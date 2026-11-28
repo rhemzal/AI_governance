@@ -62,6 +62,8 @@ The [matched trial, operator prompt and independent checks](../tooling/BENCHMARK
 
 `usage/FOR_EXISTING_PROJECTS.md` now points at the snapshot importer. `notes/README.md` points at the advisory parking-lot note.
 
+**Superseded for the open-finding count.** The sentence in this section that 11 findings remain unaddressed described 2026-09-27. The current disposition is the 2026-11-03 section above: A-08 through A-17 are repaired. Release closure is still not established.
+
 ## Repair follow-up — A-03/A-04/A-05/A-07 (2026-09-27)
 
 **Disposition:** A-01/A-02 are merged in PR #36. A-03, A-04, A-05 and A-07 are implemented and regression-verified in [PR #37](https://github.com/rhemzal/AI_governance/pull/37), effective for main on merge. **11 findings remain unaddressed (8 Medium, 3 Low): A-06 and A-08–A-17.** This is a scoped retest, not release-audit closure.

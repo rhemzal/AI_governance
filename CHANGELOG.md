@@ -4,6 +4,10 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Documentation audit (2026-11-28)
+
+- [Docs] An ADR is required only for the first architecture-style selection and for Gate A3. The ADR index lists ADR-0010 through ADR-0012 and marks ADR-0008 and ADR-0009 accepted. The fix plan no longer reopens repaired findings A-09, A-10, and A-16. Schema evolution is linked from the architecture start page, and the debugging index points at bebugging and metamorphic relations.
+
 ### Relation checks (2026-11-28)
 
 - [Advisory-only] Bundle selection, requirement and behavior tokens, and skill-copy bytes now have local checks under `ci/gate_tests`, together with a resume-ledger hash compare. No adopter gate was added. ADR-0020.

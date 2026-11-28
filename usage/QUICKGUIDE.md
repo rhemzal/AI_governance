@@ -3,14 +3,17 @@
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
 
 ## Practical Recommendations
+
 This is the fastest path to get value from this repository.
 
 ## 0) What You’re Trying to Achieve
+
 - Prevent architecture drift during AI-assisted changes.
 - Keep tests and documentation aligned with behavior.
 - Make decisions explicit (ADRs) so the AI stops guessing.
 
 ## 1) 10-Minute Adoption (Any Repo)
+
 1. Import a bundle from `kit-manifest.yml` (start with `minimal` or `standard`; add `architecture` / `research` as needed).
 2. Link imported paths from your repo’s main README (so developers find them).
 3. Decide how strict you want to be:
@@ -20,28 +23,35 @@ This is the fastest path to get value from this repository.
 ## 2) Copy-Paste Prompts (Recipes)
 
 ### Recipe A — Daily (90% of work)
+
 Paste this at the top of your prompt:
 
 - `constitution/AI_ENFORCEMENT_DAILY.md`
 
 Then ask:
+
 - “List the files you will change and why. Keep the diff minimal.”
 - “Add tests in the correct layer. If unclear, propose options.”
 
 ### Recipe B — High-Risk Change (Boundaries / Contracts)
+
 Paste this at the top of your prompt:
 
 - `constitution/AI_ENFORCEMENT.md`
 
 Then require:
+
 - a compliance report
-- ADR-first workflow (decision before code)
+- an ADR only when `constitution/AI_RULES.md` (Architecture Selection) and Gate A3 in `ci/ARCHITECTURE_GATES.md` require one
 
 ### Recipe C — Behavior Change With Docs
+
 Add:
+
 - “Include the `### DOC DELTA` block in your output (see `usage/HOW_TO_USE_WITH_COPILOT.md`).”
 
 ### Recipe D — Adoption Assessment (Existing Repo; Kit Imported)
+
 Use this when the kit is already present in the repo and you want an AI to recommend what to adopt (and in what order) without blindly copying everything.
 
 **Scope:** Use `usage/PROACTIVE_TRIGGER_MAP.md` to narrow discovery — if only `minimal` is imported, do not audit the full kit tree; assess what is present and what to add next per `usage/ADOPTION_BUNDLES.md`.
@@ -77,6 +87,7 @@ Output:
 ```
 
 ### Recipe E — Adoption Assessment (Existing Repo; Kit Not Yet Imported / URL Reference)
+
 Use this when the kit is not yet imported and you only have a Git URL reference. The goal is to decide how to import first, then run Recipe D.
 
 Paste this prompt:
@@ -100,6 +111,7 @@ Output:
 ```
 
 ### Recipe F — Architecture Decision Precheck (Before Style / ADR)
+
 Use before picking hexagonal vs layered vs event-driven vs hybrid, or before architecture-impacting implementation.
 
 1. Paste the prompt from `architecture/ARCHITECTURE_DECISION_PROMPT.md` (step A precheck, then step B RAG triage).
@@ -107,6 +119,7 @@ Use before picking hexagonal vs layered vs event-driven vs hybrid, or before arc
 3. If `ADR required: yes`, stop and use `adr/ADR_TEMPLATE.md` before code changes — do not load `architecture/rag/` beyond the triaged notes.
 
 ### Recipe G — Governance Audit (Kit or Imported Repo)
+
 Use quarterly, before a release tag, or after `[Import bundle change]` / governance-impacting edits.
 
 For **release** or **quarterly** scope on this kit repo, run **Full audit waves** (0–8) in `usage/AUDIT_PLAYBOOK.md`; track status in `usage/AUDIT_REPORT.md` and backlog in `usage/FIX_PLAN.md`.
@@ -138,6 +151,7 @@ Deliverables:
 For audit Recipe G, import the `standard` bundle first so the Doc Hygiene Checklist (development guide) is available; complete it as part of Step 1 evidence.
 
 ### Recipe H — Debugging (Triage First)
+
 Use when troubleshooting, performance investigation, or test diagnosis — before the assistant jumps to a fix.
 
 **Default (unclear cause or first fix failed):** paste **Prompt 7** from `usage/DECISION_PROMPTS_DEBUGGING.md`, then **Prompt 6** if the scientific path applies.
@@ -224,30 +238,34 @@ copied files alone. Do not activate downstream controls outside the task's autho
 Use kit-relative `usage/AI_ENGINEERING_METHODS.md` and
 `usage/ENGINEERING_METHODS_ADOPTION.md`; both are included in minimal.
 
-## 3) When ADR-First is Mandatory
-Use ADR-first when you:
-- change architecture boundaries/dependency rules
-- change public contracts (APIs, event schemas, CLI interface)
-- change system-of-record assumptions (state vs event)
-- introduce a new adapter or new interface mode (automation/headless)
+## 3) When an ADR is required
 
-Start with:
-- `adr/ADR_TEMPLATE.md`
+Follow `constitution/AI_RULES.md` (Architecture Selection) and Gate A3 in `ci/ARCHITECTURE_GATES.md`:
+
+- The first selection of an architecture style is recorded as an ADR.
+- A later reversible change inside that style does not require a new ADR.
+- A change of boundaries, layering, or cross-cutting patterns follows Gate A3. An ADR is recommended at Governance Level G3 and mandatory at G4. Adopter CI requires it at CI Maturity CM3.
+
+Start the record from `adr/ADR_TEMPLATE.md`.
 
 ## 4) Minimal PR Rules (Even Without CI)
+
 - Keep PRs small (one intent).
 - Require `### DOC DELTA` for behavior changes.
-- Require ADRs for architecture-impacting changes.
+- Require an ADR when section 3 requires one.
 - Treat failing tests as a hard stop.
 
 ## 5) CI On-Ramp (Add Later)
+
 When ready, implement these gates in your CI tool:
+
 - `ci/ARCHITECTURE_GATES.md`
 - `ci/TEST_GATES.md`
 - `ci/DOC_GATES.md`
 - `ci/INTERFACE_GATES.md` (if you have interfaces)
 
 ## 6) “Where Do I Start Reading?”
+
 1. `constitution/AI_RULES.md`
 2. `constitution/AI_ENFORCEMENT_DAILY.md`
 3. `usage/HOW_TO_USE_WITH_COPILOT.md`
@@ -255,6 +273,7 @@ When ready, implement these gates in your CI tool:
 5. `adr/ADR_TEMPLATE.md`
 
 ## Related Documents
+
 - `usage/AI_PRODUCTIVITY_CALIBRATION.md`
 - `usage/DEBUGGING_EFFECTIVENESS_CATALOG.md`
 - `usage/DEBUGGING_ACCELERATION_PLAYBOOK.md`

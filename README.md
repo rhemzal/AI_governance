@@ -96,7 +96,7 @@ If you actually adopt the kit (import + follow the workflows), you should expect
 
 - consult repo sources of truth first (rules/docs/tests/ADRs) before asking basic questions
 - keep scope explicit and diffs small
-- escalate to “high-risk mode” (ADR-first + compliance reporting) for boundary/contract changes
+- escalate to high-risk mode for boundary and contract changes: a compliance report, and an ADR when `constitution/AI_RULES.md` (Architecture Selection) and Gate A3 require one
 - treat CI adoption progressively (high-signal checks first, stricter gates when prerequisites exist)
 - keep documentation aligned with behavior (using `DOC DELTA` as PR evidence/metadata)
 - treat `notes/**` as non-canonical working notes (do not rewrite unless explicitly instructed)

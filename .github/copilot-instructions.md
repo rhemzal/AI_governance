@@ -63,7 +63,7 @@ Use high-risk mode before changing:
 - error model
 - system-of-record assumptions
 
-High-risk work must include a full compliance report, ADR consideration, explicit affected-file list, and verification evidence.
+High-risk work must include a full compliance report, an ADR when `constitution/AI_RULES.md` (Architecture Selection) and Gate A3 in `ci/ARCHITECTURE_GATES.md` require one, an explicit affected-file list, and verification evidence.
 
 ## AEP and verification
 

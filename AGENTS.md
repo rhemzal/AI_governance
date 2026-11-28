@@ -12,14 +12,15 @@ Kit-document references are relative to the **kit root** (this file's directory;
 In **this upstream repository**, the active overlay is `governance/LOCAL_OVERLAY.md` (excluded from import bundles). Load its constraint rows only when the task matches their **Load when** column.
 
 Consult documents from the declared bundle selection. The manifest lists all available bundles, not which optional bundles were imported. If a referenced path is missing:
+
 - a required baseline file is an incomplete import: stop the affected task and repair it
 - an optional/add-on or Related Documents reference is upstream-only unless included; skip it without inventing rules
 - if a task needs that optional material, obtain it from the same pinned revision before the affected step
 
-| Bundle | Agent projections include | Typical optional paths (upgrade to `standard` / add bundles) |
-| --- | --- | --- |
-| **minimal** | Manifest, core/daily/adaptive enforcement, AEP spec, method selector/rollout, quick guide, ADR template, architecture framework and glossary | Remaining `architecture/`, extended `usage/`, `ci/`, root kit meta docs |
-| **standard** | Everything in minimal; full `constitution/`, `ci/`, `usage/`, overlay template | Remaining `architecture/`, `research/`, `interface/` proposals |
+| Bundle       | Agent projections include                                                                                                                    | Typical optional paths (upgrade to `standard` / add bundles)            |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **minimal**  | Manifest, core/daily/adaptive enforcement, AEP spec, method selector/rollout, quick guide, ADR template, architecture framework and glossary | Remaining `architecture/`, extended `usage/`, `ci/`, root kit meta docs |
+| **standard** | Everything in minimal; full `constitution/`, `ci/`, `usage/`, overlay template                                                               | Remaining `architecture/`, `research/`, `interface/` proposals          |
 
 **Terminology:** **Governance Level (G0–G4)** vs **CI Maturity (CM0–CM3)** — `architecture/TERMINOLOGY_GLOSSARY.md` is included in every baseline.
 
@@ -37,19 +38,20 @@ Consult documents from the declared bundle selection. The manifest lists all ava
 
 Before work, read or consult as applicable (**only explicitly optional context may be absent**):
 
-- `constitution/AI_RULES.md` *(minimal+)*
-- `constitution/AI_ENFORCEMENT_DAILY.md` *(minimal+)*
-- `constitution/AI_ENFORCEMENT.md` *(minimal+)*
-- `constitution/ADAPTIVE_GOVERNANCE.md` *(minimal+)*
-- `usage/AEP_VALIDATION.md` *(minimal+)*
-- `usage/AI_ENGINEERING_METHODS.md` and `usage/ENGINEERING_METHODS_ADOPTION.md` *(minimal+; method choice / rollout, consult relevant sections)*
-- `architecture/TERMINOLOGY_GLOSSARY.md` *(minimal+)*
-- `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` *(minimal+; architecture decisions)*
-- `architecture/README.md` *(optional `architecture` bundle or `full`; consult before RAG work)*
+- `constitution/AI_RULES.md` _(minimal+)_
+- `constitution/AI_ENFORCEMENT_DAILY.md` _(minimal+)_
+- `constitution/AI_ENFORCEMENT.md` _(minimal+)_
+- `constitution/ADAPTIVE_GOVERNANCE.md` _(minimal+)_
+- `usage/AEP_VALIDATION.md` _(minimal+)_
+- `usage/AI_ENGINEERING_METHODS.md` and `usage/ENGINEERING_METHODS_ADOPTION.md` _(minimal+; method choice / rollout, consult relevant sections)_
+- `architecture/TERMINOLOGY_GLOSSARY.md` _(minimal+)_
+- `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` _(minimal+; architecture decisions)_
+- `architecture/README.md` _(optional `architecture` bundle or `full`; consult before RAG work)_
 
 ## Default operating mode
 
 For routine work:
+
 - use `constitution/AI_ENFORCEMENT_DAILY.md`
 - keep scope explicit
 - keep diffs small
@@ -59,6 +61,7 @@ For routine work:
 ## High-risk mode
 
 Use `constitution/AI_ENFORCEMENT.md` before changing:
+
 - architecture boundaries
 - dependency rules
 - public contracts
@@ -70,14 +73,16 @@ Use `constitution/AI_ENFORCEMENT.md` before changing:
 - system-of-record assumptions
 
 High-risk work requires:
+
 - compliance report
-- ADR consideration
+- an ADR when `constitution/AI_RULES.md` (Architecture Selection) and Gate A3 in `ci/ARCHITECTURE_GATES.md` require one
 - explicit affected-file list
 - verification evidence
 
 ## AEP requirement
 
 For HIGH-risk work, dependent non-trivial steps, handoff, or concurrency:
+
 - produce an Autonomous Execution Plan (AEP)
 - declare `AEP Status: READY | BLOCKED`
 - READY means the next planned actions are authorized and no blocking questions prevent them
@@ -90,6 +95,7 @@ Use `usage/AEP_VALIDATION.md` when present.
 ## AVR loop
 
 When verification fails:
+
 - detect the failure
 - diagnose the likely cause
 - apply the smallest compliant repair
@@ -101,6 +107,7 @@ Do not ask the operator unless genuinely blocked. Stop the affected action when 
 ## Test diagnostics
 
 When testing:
+
 - run the smallest useful scope first
 - prefer fail-fast diagnostics over long post-run log analysis
 - stop on first critical signal
@@ -136,6 +143,7 @@ Do not paste full playbooks into every task; link and load selected sections onl
 ## Verification
 
 Always discover repo-local verification first:
+
 - prefer `make` targets if available
 - otherwise use repo-local tooling from `DEVELOPMENT.md` when present
 - do not assume global test runners
@@ -145,6 +153,7 @@ Always discover repo-local verification first:
 ## Documentation impact
 
 When behavior changes:
+
 - include or update `DOC DELTA`
 - preserve single source of truth
 - update existing docs before adding new docs
@@ -153,6 +162,7 @@ When behavior changes:
 ## Terminology
 
 When using acronyms or overloaded terms:
+
 - expand on first use
 - consult `architecture/TERMINOLOGY_GLOSSARY.md` when present
 - do not introduce project-local acronyms unless explicitly defined

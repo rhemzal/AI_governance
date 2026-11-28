@@ -30,9 +30,9 @@ Each row is a focused repair theme with acceptance criteria, not a new workflow 
 
 ### Ordering and decisions
 
-- Safe imports are merged; P1 boundary/AEP/ADR input repairs are verified. A-06 advisory evidence now warns on empty templates and ignores mentions outside the section. Next themes are reconciliation of canonical applicability/gate mappings (A-09/A-10/A-16), followed by the remaining P2/P3 rows.
+- Safe imports are merged; P1 boundary/AEP/ADR input repairs are verified. A-06 advisory evidence now warns on empty templates and ignores mentions outside the section. A-01 through A-17 have a recorded repair. Release closure and the unpublished `v0.3.0` tag remain open. Do not reopen A-09, A-10, or A-16 as the next theme.
 - Repair demonstrated detection gaps before presenting green checks as substantive evidence. A populated plan or ADR still needs review of meaning and authority.
-- Resolve canonical applicability before copying more quick rules. Decide A3 timing explicitly; this audit does not silently choose G3 or G4.
+- Gate A3 timing is recorded: recommended at Governance Level G3, mandatory at G4, and required for adopters at CI Maturity CM3. Release closure is still not claimed.
 - Branch protection is **not** a prerequisite for repairs. If the maintainer wants required checks, prepare compatible statuses first and make that policy decision separately. Preserve adaptive governance for solo use.
 - Tag creation and manifest `1.0` promotion remain separate maintainer decisions. Do not publish a tag just to reconcile stale text.
 

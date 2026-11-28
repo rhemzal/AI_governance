@@ -42,7 +42,7 @@ AEP is required for HIGH-risk work, dependent non-trivial steps, handoff, or con
 
 ### Risk and Authority
 
-HIGH risk includes public contracts, architecture boundaries, migrations, security behavior, canonical governance/gates, and significant external effects. It requires proportionate verification and ADR consideration. It does not require asking again for actions already authorized.
+HIGH risk includes public contracts, architecture boundaries, migrations, security behavior, canonical governance/gates, and significant external effects. It requires proportionate verification. An ADR is required when `constitution/AI_RULES.md` (Architecture Selection) and Gate A3 require one. It does not require asking again for actions already authorized.
 
 Supporting helpers/tests/docs within the same mandate are permitted; update the affected-file list. Obtain approval before a new objective or an effect outside the mandate. Preparing an isolated patch does not authorize applying a migration or deploying it.
 

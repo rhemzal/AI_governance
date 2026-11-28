@@ -20,8 +20,11 @@ This folder contains Architecture Decision Records (ADRs) that define and evolve
 - [ADR_0005_Kit_CI_Dogfooding.md](ADR_0005_Kit_CI_Dogfooding.md)
 - [ADR_0006_Adopter_Enforcement_Contract.md](ADR_0006_Adopter_Enforcement_Contract.md)
 - [ADR_0007_Governance_Level_vs_CI_Maturity.md](ADR_0007_Governance_Level_vs_CI_Maturity.md)
-- [ADR_0008_Bounded_Agent_Execution.md](ADR_0008_Bounded_Agent_Execution.md) — proposed
-- [ADR_0009_Structured_AEP_Validation.md](ADR_0009_Structured_AEP_Validation.md) — proposed
+- [ADR_0008_Bounded_Agent_Execution.md](ADR_0008_Bounded_Agent_Execution.md) — accepted
+- [ADR_0009_Structured_AEP_Validation.md](ADR_0009_Structured_AEP_Validation.md) — accepted
+- [ADR_0010_Safe_Bundle_Import.md](ADR_0010_Safe_Bundle_Import.md) — accepted
+- [ADR_0011_Gate_Input_Validation.md](ADR_0011_Gate_Input_Validation.md) — accepted
+- [ADR_0012_Outcome_Based_Method_Adoption.md](ADR_0012_Outcome_Based_Method_Adoption.md) — proposed
 
 - [ADR_0013_Test_Evidence_And_Runner_Conformance.md](ADR_0013_Test_Evidence_And_Runner_Conformance.md) — proposed
 - [ADR_0014_Claim_Card_Registry.md](ADR_0014_Claim_Card_Registry.md) — proposed
