@@ -10,7 +10,7 @@ AEP Status: READY
   "discovery": [
     "specs/008-relation-checks/spec.md records the rulings. The 2026-11-28 seed in ci/gate_tests/bebugging_seeds.py already asserts that the token checker, the resume hash compare, and the skill parity test are absent.",
     "ci/import_bundle.resolve_paths unions extends and composes. kit-manifest.yml has standard extends minimal and full composes standard, architecture, and research. The importer reads JSON, so a second YAML reader is not a current dual path.",
-    "On 2026-11-28 the 20 paths shared by .cursor/skills and .github/skills had equal bytes. Nineteen further files exist only under .github/skills and are pinned procedure copies.",
+    "On 2026-11-28, .cursor/skills had 20 regular files and seven directory symlinks into vendor/superpowers/v7.0.2/skills. Following those links, both skill trees contain the same 39 files. A path reached only through a symlink is still shared.",
     "A progress ledger line in specs/001-benchmark-trial-records/progress.md has the form - `path` sha256 `64 hex digits`.",
     "ci/ and architecture/ are adr-required paths. Risk is HIGH because those governance paths change. The added behavior is deterministic tests plus advisory text. No constitution edit and no new workflow."
   ],

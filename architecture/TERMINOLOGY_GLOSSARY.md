@@ -149,6 +149,7 @@ Use this section to keep AI conversations precise.
 - **Stateful testing**: Testing behavior across sequences of operations (e.g., state machines, workflows, resource lifecycles).
 - **Schema-driven testing**: API testing that validates conformance to schemas (OpenAPI, GraphQL, JSON Schema) programmatically.
 - **Mutation testing**: Testing the tests by injecting faults into code to verify tests catch real bugs.
+- **Metamorphic testing**: Checking a relation between two runs when the exact expected value is not enumerated. The routine is `usage/AI_TEST_EXECUTION_AND_DIAGNOSTICS.md`.
 - **Chaos testing**: Testing resilience by deliberately injecting failures (network, dependencies, infrastructure) to validate recovery behavior.
 - **Load/soak testing**: Testing system behavior under sustained load to find throughput limits, latency issues, or resource exhaustion.
 - **Fuzzing**: Testing by feeding randomized or malformed inputs to discover crashes, hangs, or vulnerabilities.

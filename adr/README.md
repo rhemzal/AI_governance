@@ -28,6 +28,9 @@ This folder contains Architecture Decision Records (ADRs) that define and evolve
 - [ADR_0015_Pinned_Work_Procedures.md](ADR_0015_Pinned_Work_Procedures.md) — proposed
 - [ADR_0016_Workflow_Post_Implement_Acceptance.md](ADR_0016_Workflow_Post_Implement_Acceptance.md) — accepted
 - [ADR_0017_Opt_In_Stack_Installer_Template.md](ADR_0017_Opt_In_Stack_Installer_Template.md) — accepted
+- [ADR_0018_Optional_Harbor_Result_Gate.md](ADR_0018_Optional_Harbor_Result_Gate.md) — accepted
+- [ADR_0019_VS_Code_Copilot_Stop_Adapter.md](ADR_0019_VS_Code_Copilot_Stop_Adapter.md) — accepted
+- [ADR_0020_Local_Oracle_Relations.md](ADR_0020_Local_Oracle_Relations.md) — proposed
 
 ## Status Convention (Recommended)
 

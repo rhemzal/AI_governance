@@ -70,7 +70,7 @@ VERDICTS = {
 def current_spec_findings(root: Path) -> list[str]:
     """Return findings from an executable spec/code checker, excluding this seed."""
     for path in (root / "ci").rglob("*.py"):
-        if path.name in {"bebugging_seeds.py", "test_bebugging_seeds.py"}:
+        if path.name == "bebugging_seeds.py" or path.name.startswith("test_"):
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         if "missing_from_spec" in text and "missing_from_code" in text:
@@ -80,12 +80,9 @@ def current_spec_findings(root: Path) -> list[str]:
 
 def local_spec_findings(spec_ids: list[str], code_tokens: list[str]) -> dict[str, list[str]]:
     """The smallest check that can express the planted spec drift."""
-    spec = set(spec_ids)
-    code = set(code_tokens)
-    return {
-        "missing_from_code": sorted(spec - code),
-        "missing_from_spec": sorted(code - spec),
-    }
+    from ci.spec_token_check import cross_check
+
+    return cross_check(spec_ids, code_tokens)
 
 
 def skill_marks_hash_mismatch_stale(root: Path) -> bool:
@@ -95,7 +92,7 @@ def skill_marks_hash_mismatch_stale(root: Path) -> bool:
 
 def resume_hash_is_executable(root: Path) -> bool:
     for path in (root / "ci").rglob("*.py"):
-        if path.name in {"bebugging_seeds.py", "test_bebugging_seeds.py"}:
+        if path.name == "bebugging_seeds.py" or path.name.startswith("test_"):
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         if "progress.md" in text and "different hash" in text:

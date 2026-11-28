@@ -177,6 +177,30 @@ for code: a small syntactic fault counts as caught only when the check's result
 changes. The survey of which deferred tools this replaces is in
 `research/EXTERNAL_PROJECT_EVALUATIONS.md`.
 
+## Metamorphic relations
+
+Use this when the exact expected value is hard to enumerate and a relation between
+two runs is known. One relation and one benign control are enough. Do not add a
+generator, a fuzzer, or a second parser to express the relation.
+
+1. Name the relation and the two runs it compares.
+2. Run the existing function on an accepted pair. The relation holds.
+3. Break one input so a correct function must violate the relation. That plant fails the check.
+4. Keep one accepted detail that must stay quiet, such as an unrelated field that does not change.
+5. Do not install a checker whose relation is true of both a good and a bad result.
+
+A bundle example is `ci/gate_tests/test_bundle_relations.py`: selecting `minimal`
+twice returns the same paths and excludes, `minimal` paths stay inside `standard`
+and `full`, and the exclude list does not depend on the baseline. A `standard`
+bundle that omits `kit-manifest.yml` is not monotone. The check calls
+`ci.import_bundle.resolve_paths` and does not parse YAML.
+
+`ci.spec_token_check.cross_check` reports a requirement token that is missing from the code list and a behavior token that is missing from the spec list. A token on both lists stays quiet. The function compares the two lists it is given. It does not scan the repository.
+
+`ci.resume_ledger.stale_paths` reads a ledger line of the form `` - `path` sha256 `64 hex digits` ``. A different hash is stale. A listed path that cannot be read is stale. A path the ledger does not name is quiet. The unit fixture is not a live feature ledger.
+
+`ci.skill_copies.differing_shared_paths` reports a shared relative path whose bytes differ, including a path reached through a directory symlink. A file on only one side stays quiet. The governed-work skill under `.cursor/skills/` and `.github/skills/` is the required pair.
+
 ## Do not hide failures
 
 The AI must not:

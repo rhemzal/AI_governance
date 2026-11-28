@@ -4,6 +4,11 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Relation checks (2026-11-28)
+
+- [Advisory-only] Bundle selection, requirement and behavior tokens, and skill-copy bytes now have local checks under `ci/gate_tests`, together with a resume-ledger hash compare. No adopter gate was added. ADR-0020.
+- [Fix] A listed ledger path that cannot be read is stale. The resume-hash scan ignores test modules. Skill parity follows directory symlinks, and a file on only one side stays quiet.
+
 ### Defect seeding (2026-11-28)
 
 - [Governance] A check offered as proof it catches a defect class must be run against one planted defect and one benign control, and the plant must be removed. The routine is `usage/AI_TEST_EXECUTION_AND_DIAGNOSTICS.md`. Another product is installed only after the current check misses the seed.

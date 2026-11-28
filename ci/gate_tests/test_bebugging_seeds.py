@@ -5,6 +5,7 @@ Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 
 from __future__ import annotations
 
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class BebuggingSeeds(unittest.TestCase):
-    def test_spec_drift_is_missed_by_current_commands_and_expressible_locally(self):
+    def test_spec_drift_is_caught_by_cross_check(self):
         from ci.gate_tests.bebugging_seeds import (
             current_spec_findings,
             local_spec_findings,
@@ -21,14 +22,14 @@ class BebuggingSeeds(unittest.TestCase):
 
         spec = ["REQ-KEEP", "REQ-GONE", "REQ-UNRELATED"]
         code = ["REQ-KEEP", "REQ-UNRELATED", "BEHAVE-NEW"]
-        self.assertEqual(current_spec_findings(ROOT), [])
+        self.assertEqual(current_spec_findings(ROOT), ["checker-present"])
         found = local_spec_findings(spec, code)
         self.assertIn("REQ-GONE", found["missing_from_code"])
         self.assertIn("BEHAVE-NEW", found["missing_from_spec"])
         self.assertNotIn("REQ-UNRELATED", found["missing_from_code"])
         self.assertNotIn("REQ-KEEP", found["missing_from_code"])
 
-    def test_stale_resume_is_prose_only(self):
+    def test_stale_resume_hash_is_executable(self):
         from ci.gate_tests.bebugging_seeds import (
             file_hash,
             resume_hash_is_executable,
@@ -36,17 +37,41 @@ class BebuggingSeeds(unittest.TestCase):
         )
 
         self.assertTrue(skill_marks_hash_mismatch_stale(ROOT))
-        self.assertFalse(resume_hash_is_executable(ROOT))
+        self.assertTrue(resume_hash_is_executable(ROOT))
         original = b"done\n"
         changed = b"changed\n"
         self.assertNotEqual(file_hash(original), file_hash(changed))
+        from ci.resume_ledger import stale_paths
+
+        ledger = f"- `a.txt` sha256 `{file_hash(original)}`\n"
+        files = {"a.txt": original, "b.txt": b"other\n"}
+        self.assertEqual(stale_paths(ledger, files.__getitem__), [])
+        files["a.txt"] = changed
+        self.assertEqual(stale_paths(ledger, files.__getitem__), ["a.txt"])
+
+    def test_resume_hash_scan_ignores_test_modules(self):
+        from ci.gate_tests.bebugging_seeds import resume_hash_is_executable
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "ci").mkdir()
+            (root / "ci" / "test_noise.py").write_text(
+                "progress.md different hash\n",
+                encoding="utf-8",
+            )
+            self.assertFalse(resume_hash_is_executable(root))
+            (root / "ci" / "checker.py").write_text(
+                "progress.md different hash\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(resume_hash_is_executable(root))
 
     def test_two_writers_conflict_on_the_same_line(self):
         from ci.gate_tests.bebugging_seeds import two_writer_result
 
         self.assertEqual(two_writer_result(), "conflict")
 
-    def test_instruction_copies_can_drift_without_a_parity_check(self):
+    def test_instruction_copies_have_a_parity_check(self):
         from ci.gate_tests.bebugging_seeds import (
             instruction_copies_match,
             parity_check_exists,
@@ -58,7 +83,16 @@ class BebuggingSeeds(unittest.TestCase):
                 ROOT / ".github/skills/governed-work/SKILL.md",
             )
         )
-        self.assertFalse(parity_check_exists(ROOT))
+        self.assertTrue(parity_check_exists(ROOT))
+        from ci.skill_copies import differing_shared_paths
+
+        self.assertEqual(
+            differing_shared_paths(
+                ROOT / ".cursor/skills",
+                ROOT / ".github/skills",
+            ),
+            [],
+        )
 
     def test_one_of_two_acceptance_commands_stays_unfinished(self):
         from ci.gate_tests.bebugging_seeds import two_command_result

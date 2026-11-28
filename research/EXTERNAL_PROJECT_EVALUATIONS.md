@@ -527,6 +527,8 @@ the resume hash compare. A TODO-only ADR still passes the presence gate; that
 limit does not justify the architecture preset. Native fail dispatch of the
 stop hook was not planted, because this process cannot dispatch Cursor.
 
+Follow-up (2026-11-28): those local checks now exist. `ci.spec_token_check.cross_check` reports planted spec drift and stays quiet on a shared token. `ci.resume_ledger.stale_paths` reports a listed path whose bytes no longer match the recorded sha256 and stays quiet on an unlisted path. `ci.skill_copies.differing_shared_paths` reports a shared skill path whose bytes differ, and the two governed-work copies match. `ci/gate_tests/test_bundle_relations.py` locks the monotone bundle relation. The verdict sentences above stay the record of what the kit did before these checks. No product was installed. ADR-0020.
+
 The shortlisted upstream projects are available under MIT (Superpowers, Spec Kit,
 spec-gates, Agent OS, Ruler, OpenSpec) or Apache-2.0 (EGM). Check exact files/notices
 when copying. A free software license does not make model calls, host subscriptions
