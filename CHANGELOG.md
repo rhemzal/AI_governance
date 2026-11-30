@@ -4,9 +4,9 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-## v0.3.1 — 2026-11-30 (candidate; tag pending)
+## v0.3.1 — 2026-11-30
 
-Documentation-only correction candidate. It will clarify the published status of `v0.3.0` while retaining manifest version `0.2`; one tagged adopter cycle and stable promotion remain outstanding.
+Documentation-only correction release. It clarifies the published status of `v0.3.0` while retaining manifest version `0.2`; one tagged downstream adopter cycle and stable promotion remain outstanding.
 
 ## v0.3.0 — 2026-11-30
 
