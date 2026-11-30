@@ -22,6 +22,14 @@ Normative sources live in `constitution/` and `ci/`. Advisory reasoning notes li
 
 Copy the selected snapshot into a fresh `vendor/AI_governance/` directory and merge a short host instruction entry point. Preserve project-owned agent instructions, changelog, development commands and version policy. The scoped importer refuses existing destinations and verifies the selected bundle against its source; optional bundles are not silently required. See [import procedure](usage/HOW_TO_IMPORT.md) and [ADR-0010](adr/ADR_0010_Safe_Bundle_Import.md).
 
+## Adoption tiers
+
+- **A — Project-agnostic governance baseline:** import a chosen kit bundle and merge host guidance; no project-local spec-gates runtime.
+- **B — IDE-routed agent procedures:** add the pinned procedure library and route its skill through each selected IDE; no spec-gates or Stop hook by itself.
+- **C — Host-integrated verification workflow:** with explicit authorization, add experimental spec-gates, host-specific Stop adapters, workflow integration, and a real adopter acceptance command. Verify native dispatch separately for each host.
+
+See [adoption scope, authorization, and hosts](usage/ADOPTION_SCOPE_AND_HOSTS.md) for the full comparison and requirements.
+
 ## Bounded agent execution
 
 The task mandate defines the outcome, allowed targets/effects, and separate approvals. Agents refine plans and repair verification failures within that mandate and a declared budget. Technical risk determines verification depth; it does not automatically require repeated approval for authorized preparation. Completion evidence identifies the tested revisions and environment; long-running work preserves compact state for resume or handoff.

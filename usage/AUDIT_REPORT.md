@@ -2,6 +2,24 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Focused tier naming audit — 2026-11-30
+
+**Scope:** focused audit of `usage/**` tier guidance and the related root `README.md`, applying Steps 2–3 of `usage/AUDIT_PLAYBOOK.md`. The proactive trigger map calls for adoption-consistency and link checks in `usage/**`, and brevity/link integrity for the README projection. This is not a full release audit and does not perform Wave 8.
+
+**Coverage:** compared the names and descriptions in `ADOPTION_SCOPE_AND_HOSTS.md`, `ADOPTION_REPO_FOOTPRINT.md`, and `FULL_OPT_IN_ADOPTION_PLAYBOOK.md` with the README summary. Tier A scopes project-agnostic claims to the kit baseline; Tier B adds IDE-routed procedures without spec-gates or Stop hooks; Tier C requires authorization and adds experimental spec-gates, host-specific Stop adapters, workflow integration, and a real adopter acceptance command. No inconsistency was found in the canonical tier names or the A/B boundaries.
+
+### A-19 — README Tier C summary omits its defining host integrations
+
+- **Severity**: Low
+- **Category**: findability
+- **Evidence**: the README previously described Tier C only as adding “host adapters, workflow integration” and an acceptance command; the canonical tier table names experimental spec-gates 0.5.1 and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters.
+- **Impact**: readers could not tell from the README summary what makes Tier C distinct without opening the detailed adoption page.
+- **Fix proposal**: name spec-gates and host-specific Stop adapters in the README summary, retaining the authorization and per-host dispatch requirements.
+- **Verification**: README wording now names both integration types; `ci/gate_tests/test_local_links.py` passes.
+- **Status**: Resolved in the current `main` worktree. No host-native dispatch is claimed or tested.
+
+**Limitations:** this is a static documentation audit. It does not establish that a host discovers an IDE route or dispatches a Stop hook, and it does not resume release preparation.
+
 ## Cursor ending a task after a milestone (2026-11-27)
 
 The operator reports having to prompt Cursor, especially with Grok, to continue an assigned task after a partial result. On kit revision `06a7806ac670c021404355354c267a96335018f6`, finishing steps in an existing plan has an explicit route. Discovering the next step when the list is exhausted and the requested outcome is still missing has a weaker prompt and no behavioral measurement. The failing session's transcript, selected model ID and effective workspace configuration were unavailable for this audit. The specific cause in that session remains open.
