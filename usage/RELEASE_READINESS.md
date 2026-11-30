@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-The published `v0.3.0` is an intermediate experimental Git tag; it keeps manifest version `0.2`. Complete one tagged adopter cycle before considering stable manifest `1.0` promotion with the checklist below. Do not treat the `v0.3.0` tag as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+The published `v0.3.0` is an intermediate experimental Git tag; it keeps manifest version `0.2`. A documentation-only `v0.3.1` correction is being prepared to make the tag's release status accurate. Complete one tagged adopter cycle using the corrected tag before considering stable manifest `1.0` promotion with the checklist below. Do not treat either experimental tag as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -18,11 +18,11 @@ The published `v0.3.0` is an intermediate experimental Git tag; it keeps manifes
 - [ ] **Bundle stability** — bundle paths must remain stable through one tagged adopter cycle
 - [x] **Enforcement matrix** — current gate mappings distinguish policy and check execution from actual branch enforcement; `main` is not protected, consistently with the documented status.
 - [x] **Navigation** — README/debugging/adopter routing retained; `ci/gate_tests/test_local_links.py` passes for tracked Markdown links. External hub-link checking was unavailable locally.
-- [x] **CHANGELOG + tag** — dated notes and experimental tag `v0.3.0` are published. Complete the tagged adopter cycle before stable promotion.
+- [x] **CHANGELOG + tag** — dated notes and experimental tag `v0.3.0` are published; corrective `v0.3.1` is being prepared. Complete the tagged adopter cycle before stable promotion.
 
 ## Stable manifest 1.0 release cut steps
 
-1. After the experimental `v0.3.0` adopter cycle and all preconditions above, move `CHANGELOG.md` **Unreleased** entries into a dated stable version section.
+1. After the latest experimental tag's adopter cycle and all preconditions above, move `CHANGELOG.md` **Unreleased** entries into a dated stable version section.
 2. Update `VERSIONING.md` **Current release mapping** (git tag ↔ manifest `version`).
 3. Bump `kit-manifest.yml` `version` to `1.0` with explicit note if breaking vs `0.2`.
 4. Tag repository (recommended: `v1.0.0-manifest` or next semver per policy).

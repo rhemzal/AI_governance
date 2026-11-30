@@ -4,6 +4,10 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+## v0.3.1 — 2026-11-30 (candidate; tag pending)
+
+Documentation-only correction candidate. It will clarify the published status of `v0.3.0` while retaining manifest version `0.2`; one tagged adopter cycle and stable promotion remain outstanding.
+
 ## v0.3.0 — 2026-11-30
 
 This experimental release consolidates changes since `v0.2.0` and retains manifest version `0.2`. Stable promotion still requires one tagged adopter cycle.

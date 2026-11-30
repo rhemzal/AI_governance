@@ -4,7 +4,7 @@ This repository is a reusable governance kit for **AI-assisted software developm
 
 Normative sources live in `constitution/` and `ci/`. Advisory reasoning notes live in `architecture/rag/`.
 
-**Version note:** The latest published tag is experimental `v0.3.0` (manifest `0.2`); `v0.2.0` is the prior bundled release, and historical `v1.0.0` predates the bundle manifest. Stable manifest `1.0` promotion still requires one tagged adopter cycle. Pin a published tag or a commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
+**Version note:** The latest published tag is experimental `v0.3.0` (manifest `0.2`); a documentation-only `v0.3.1` correction is being prepared and is not yet a published pin. `v0.2.0` is the prior bundled release, and historical `v1.0.0` predates the bundle manifest. Stable manifest `1.0` promotion still requires one tagged adopter cycle. Pin a published tag or a commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
 
 ## I am…
 
