@@ -2,6 +2,58 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Release audit — 2026-11-30
+
+**Scope:** `release`; Steps 1–5 and Waves 0–7 of `usage/AUDIT_PLAYBOOK.md`. Wave 8 was deferred at audit time pending authorization of the release cut; the later publication is recorded below.
+
+**Audit basis:** the Waves 0–7 release audit was run on `release/prep-2026-11` at `ec7ebb6`, based on `05f7b02daa80d77861a1646f2b229e6b82c67a59`, plus the four carried adoption-tier edits and release-prep edits. The final Tier wording and README audit from `main` at `96421db` and `736d509` were later integrated into this worktree; the focused audit below covers those changes, and gate/link checks were rerun. At audit time, the worktree was not yet committed as a release tag; this report is not a tag or released-tree attestation.
+
+**Outcome:** Waves 0–7 were rechecked; four planted drift scenarios were detected by the current checks, and no open High finding was found. A-01's prior High finding has a recorded repair. New finding A-18 below is resolved by explicitly separating the experimental `v0.3.0` tag/adopter cycle from stable manifest `1.0` promotion. The bundle/adopter cycle remains outstanding, so stable promotion is not established.
+
+| Wave | Areas examined and evidence | Result and limitations |
+| ---- | --------------------------- | ----------------------- |
+| 0 — Baseline & scavenger | README, hub indexes, `kit-manifest.yml`, release/version metadata, and tracked Markdown links. The five scavenger topics resolve to `constitution/AI_ENFORCEMENT.md`, `adr/ADR_TEMPLATE.md`, `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md`, `architecture/rag/SCHEMA_EVOLUTION_AND_VERSIONING.md`, and `constitution/AI_RULES.md` §6.2. `test_local_links.py` passed. | Required entry points were findable. This was not an external-link health check. |
+| 1 — Level taxonomy | `ADAPTIVE_GOVERNANCE.md`, `CI_MINIMUM_ADOPTION.md`, `ADOPTION_ENFORCEMENT_CONTRACT.md`, and `TERMINOLOGY_GLOSSARY.md`. | Governance Level (G) and CI Maturity (CM) remain distinct and qualified in the reviewed normative paths; no new contradiction found. |
+| 2 — Gate × maturity alignment | `ci/*_GATES.md`, `ENFORCEMENT_MATRIX.md`, and `ADOPTION_ENFORCEMENT_CONTRACT.md`; workflow triggers and branch-enforcement claims. | Gate timing and adopter defaults are mapped; kit check execution is distinguished from branch protection. GitHub reported `main` unprotected during the prior metadata check, consistent with the docs. |
+| 3 — Bundle & import graph | `kit-manifest.yml`, `ADOPTION_BUNDLES.md`, `AGENTS.md`, `.github/copilot-instructions.md`, and `doc-hygiene.yml`; 35 explicit manifest paths exist. `test_bundle_relations.py` passed 6 tests; `ci/bundle_tests` passed 35 tests; a PyYAML-backed equivalent of the workflow's bundled usage cross-reference check passed. | Bundle regressions and selected-reference checks passed. `yq` is unavailable locally, so the workflow's exact yq conversion and shell step were not run; PyYAML supplied the manifest data. |
+| 4 — Agent projection parity | `AGENTS.md`, `.github/copilot-instructions.md`, and daily enforcement guidance; `test_work_procedures.py` passed 19 tests. | Reviewed quick rules, authority, and host-copy routing remain aligned. Fresh-session skill activation was not tested. |
+| 5 — Enforceability & dogfooding | Kit workflows, release checklist, local overlay template, enforcement matrix, and relevant gate regressions. | CI and policy claims are bounded; host-native Cursor/VS Code Stop dispatch is not established by this audit. No branch protection or adopter runtime behavior is claimed. |
+| 6 — Theory & architecture corpus | `architecture/README.md`, architecture decision framework, style matrix, taxonomy, and selected RAG notes on quality attributes, streaming, and layered boundaries. | No new release-blocking theory conflict found in the selected corpus. This is not a full review of every RAG note or a security assessment. |
+| 7 — Red-team retest | Four scenarios below, using planted defects and benign controls. | All four were detected by existing tests/checks; no open High finding. |
+
+**Step 1 findability:** high-risk changes, ADR contents, hybrid architecture, schema evolution, and non-interactive/timeout expectations were all found at the paths listed in Wave 0. This records findability, not a timed usability study.
+
+**Step 2 consistency:** A-18 was the only new material release-process ambiguity found. The 2026-11-27 Cursor continuation report remains an explicit evidence limitation: the original session transcript and effective host configuration are unavailable, so the candidate rule is not cleared for adopter use and no continuation guarantee is claimed.
+
+**Step 3 enforceability:** the reviewed CI workflows execute local checks on pull requests, but their existence does not establish required branch status checks. Native IDE dispatch and downstream adoption are outside the evidence collected here.
+
+**Step 4 theory:** reviewed quality-attribute scenarios, trade-offs, dependency direction, and streaming semantics against the framework and selected RAG notes. The broader architecture corpus and external standards were not re-audited.
+
+**Step 5 planted drift scenarios:**
+
+| Scenario | Seed and benign control | Evidence and result |
+| -------- | ----------------------- | ------------------- |
+| A requirement token disappears from code while a new behavior token lacks a requirement | `REQ-GONE` and `BEHAVE-NEW` planted; shared and unrelated tokens are controls. | `ci.spec_token_check.cross_check`; `test_spec_token_check.py` and `test_bebugging_seeds.py` passed. Both drifts were reported; controls stayed quiet. |
+| A recorded resume-ledger file changes or becomes unreadable | Changed/missing listed paths are planted; unchanged and unlisted paths are controls. | `ci.resume_ledger`; `test_resume_ledger.py` passed. Stale evidence was reported without flagging controls. |
+| A selected bundle omits a required baseline path | `standard` omits `kit-manifest.yml`; a kit-shaped monotone selection is the control. | `test_bundle_relations.py` passed. The omission failed monotonicity; the valid selection remained idempotent and monotone. |
+| Cursor and Copilot copies of a governed skill diverge | Byte comparison checks the paired skill copies. | `test_work_procedures.py` and `test_bebugging_seeds.py` passed; the parity check is present and the current copies match. |
+
+### A-18 — Release sequence does not distinguish an experimental tag from stable manifest promotion
+
+- **Severity**: Medium
+- **Category**: contradiction
+- **Evidence**: `usage/RELEASE_READINESS.md` identifies itself as the manifest `1.0` promotion checklist, while its unchecked bundle-stability and changelog items refer to the pending `v0.3.0` tag. The release cut steps then bump the manifest to `1.0` without stating that the `v0.3.0` tag and one adopter cycle come first.
+- **Impact**: a maintainer could conflate an experimental `0.x` snapshot with stable manifest promotion or treat the historical pre-bundle `v1.0.0` tag as the stable bundle release.
+- **Fix proposal**: state the sequence explicitly in `RELEASE_READINESS.md` and `VERSIONING.md`: cut the experimental `v0.3.0` snapshot with manifest `0.2`, complete one tagged adopter cycle, then consider manifest `1.0` under the stable-promotion checklist; do not reuse the historical `v1.0.0` tag.
+- **Verification**: revised release sequence and version mapping agree; before publication on 2026-11-30, the remote tag listing contained `v0.2.0` and historical `v1.0.0`, but no `v0.3.0`.
+- **Status**: Resolved in the release-prep worktree before publication. No manifest bump was made.
+
+**Release disposition at audit time:** the 2026-11-27 Cursor continuation cause remains open as an opt-in evidence limitation, not a release claim: the candidate rule remains experimental and is not represented as adopter-cleared. The v0.3.0 tag and adopter cycle were not yet complete; stable manifest promotion was not established. The local `lychee` and `yq` binaries were unavailable; external hub-link checking and the exact yq-based workflow step were not run.
+
+**Publication update — 2026-11-30:** Annotated tag `v0.3.0` was published at commit [`b9086ac`](https://github.com/rhemzal/AI_governance/commit/b9086acbc2a697cf183ff60b819549d54c648780), with manifest version `0.2`, as the [experimental GitHub prerelease](https://github.com/rhemzal/AI_governance/releases/tag/v0.3.0). This closes tag publication only; one tagged adopter cycle remains open, and stable manifest `1.0` promotion is not established.
+
+The 17-test seed suite had one skip: the Spec Kit running-workflow probe requires the absent `specify-cli 1.2.5` interpreter. It was not counted among the four passing drift scenarios. The bundle suite printed two expected `FAIL: disk full` diagnostics from rollback-failure fixtures and exited successfully with all 35 tests passing.
+
 ## Focused tier naming audit — 2026-11-30
 
 **Scope:** focused audit of `usage/**` tier guidance and the related root `README.md`, applying Steps 2–3 of `usage/AUDIT_PLAYBOOK.md`. The proactive trigger map calls for adoption-consistency and link checks in `usage/**`, and brevity/link integrity for the README projection. This is not a full release audit and does not perform Wave 8.
@@ -15,10 +67,10 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Evidence**: the README previously described Tier C only as adding “host adapters, workflow integration” and an acceptance command; the canonical tier table names experimental spec-gates 0.5.1 and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters.
 - **Impact**: readers could not tell from the README summary what makes Tier C distinct without opening the detailed adoption page.
 - **Fix proposal**: name spec-gates and host-specific Stop adapters in the README summary, retaining the authorization and per-host dispatch requirements.
-- **Verification**: README wording now names both integration types; `ci/gate_tests/test_local_links.py` passes.
-- **Status**: Resolved in the current `main` worktree. No host-native dispatch is claimed or tested.
+- **Verification**: README wording now names both integration types; `timeout 60s python3 -m unittest discover -s ci/gate_tests -p 'test_local_links.py' -v` passed in the integrated release worktree, and `timeout 120s python3 -m unittest discover -s ci/gate_tests -q` passed 219 tests with 1 skip.
+- **Status**: Resolved in the release-prep worktree after integrating current `main`. No host-native dispatch is claimed or tested.
 
-**Limitations:** this is a static documentation audit. It does not establish that a host discovers an IDE route or dispatches a Stop hook, and it does not resume release preparation.
+**Limitations:** this is a static documentation audit. It does not establish that a host discovers an IDE route or dispatches a Stop hook, and it does not by itself close the release checklist.
 
 ## Cursor ending a task after a milestone (2026-11-27)
 

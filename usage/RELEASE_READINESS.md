@@ -4,21 +4,25 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable adoption contract **`1.0`**. See `VERSIONING.md` for version semantics.
 
+## Release sequence
+
+The published `v0.3.0` is an intermediate experimental Git tag; it keeps manifest version `0.2`. Complete one tagged adopter cycle before considering stable manifest `1.0` promotion with the checklist below. Do not treat the `v0.3.0` tag as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+
 ## Preconditions (all required)
 
 - [x] **Enforcement dogfood (phase 1)** — `doc-hygiene`, `aep-advisory`, `adr-required` ([ADR-0005](../adr/ADR_0005_Kit_CI_Dogfooding.md))
 - [x] **Adopter contract (phase 2)** — `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`, `GOVERNANCE_WAIVERS.md`, `BOUNDARY_GATE_RECIPES.md` ([ADR-0006](../adr/ADR_0006_Adopter_Enforcement_Contract.md))
 - [x] **Extended CI dogfood** — `doc-delta-advisory`, `governance-waiver-advisory`; enhanced AEP field checks; D5 **error** mode in `doc-hygiene`
-- [ ] **Reference tooling adoption** — ADR-0009 permits the AEP validator; ADR-0010 adds scoped snapshot import/verification; ADR-0011 adds regression fixtures for inline boundary/ADR checks. Confirm one tagged bundle cycle before promotion
-- [ ] **Audit clean** — A-01–A-17 have recorded repairs in [the audit report](AUDIT_REPORT.md). That is not full wave or release closure; see [repair plan](FIX_PLAN.md). The July PASS is historical.
-- [ ] **Bundle stability** — bundle paths stable one tagged release cycle (`v0.3.0` tag pending)
-- [ ] **Enforcement matrix** — reconcile missing/conflicting gate mappings and distinguish policy from actual branch enforcement (September findings A-08/A-09).
-- [ ] **Navigation** — retain README/debugging/adopter routing. The two ADR links in this checklist now use `../adr/`. `ci/gate_tests/test_local_links.py` checks tracked Markdown links. Release closure is still a separate checklist item.
-- [ ] **CHANGELOG + tag** — release section cut in `CHANGELOG.md` v0.3.0; git tag `v0.3.0` aligned with `VERSIONING.md` (section cut **done**; tag pending)
+- [ ] **Reference tooling adoption** — ADR-0009 permits the AEP validator; ADR-0010 adds scoped snapshot import/verification; ADR-0011 adds regression fixtures for inline boundary/ADR checks. One tagged bundle cycle is still required before promotion.
+- [x] **Audit clean** — the 2026-11-30 release audit rechecked Waves 0–7, resolved A-18, and found no open High finding; the focused Tier audit's low A-19 is resolved on the integrated candidate. The opt-in Cursor limitation and unavailable exact yq/lychee checks are recorded in [the audit report](AUDIT_REPORT.md). The July PASS is historical.
+- [ ] **Bundle stability** — bundle paths must remain stable through one tagged adopter cycle
+- [x] **Enforcement matrix** — current gate mappings distinguish policy and check execution from actual branch enforcement; `main` is not protected, consistently with the documented status.
+- [x] **Navigation** — README/debugging/adopter routing retained; `ci/gate_tests/test_local_links.py` passes for tracked Markdown links. External hub-link checking was unavailable locally.
+- [x] **CHANGELOG + tag** — dated notes and experimental tag `v0.3.0` are published. Complete the tagged adopter cycle before stable promotion.
 
-## Release cut steps
+## Stable manifest 1.0 release cut steps
 
-1. Move `CHANGELOG.md` **Unreleased** entries into a dated version section.
+1. After the experimental `v0.3.0` adopter cycle and all preconditions above, move `CHANGELOG.md` **Unreleased** entries into a dated stable version section.
 2. Update `VERSIONING.md` **Current release mapping** (git tag ↔ manifest `version`).
 3. Bump `kit-manifest.yml` `version` to `1.0` with explicit note if breaking vs `0.2`.
 4. Tag repository (recommended: `v1.0.0-manifest` or next semver per policy).
