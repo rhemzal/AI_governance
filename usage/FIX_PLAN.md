@@ -8,7 +8,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **Report:** [AUDIT_REPORT.md](AUDIT_REPORT.md), release audit dated 2026-11-30; the September findings remain historical baseline evidence.
 
-**State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the 2026-11-30 release audit rechecked Waves 0–7, found no open High finding, and resolved A-18. The `v0.3.0` tag and one tagged adopter cycle remain open; stable manifest promotion is not established.
+**State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the 2026-11-30 release audit rechecked Waves 0–7, found no open High finding, and resolved A-18. Experimental tag `v0.3.0` is published; one tagged adopter cycle remains open, so stable manifest promotion is not established.
 
 Prioritize safe adoption and truthful verification before adding enforcement. Fix existing checks with small negative fixtures; do not introduce a general script pack, agent orchestrator, mandatory extra reviewers, or broad new process. Existing tests passing is compatible with uncovered defects.
 
@@ -30,9 +30,9 @@ Each row is a focused repair theme with acceptance criteria, not a new workflow 
 
 ### Ordering and decisions
 
-- Safe imports are merged; P1 boundary/AEP/ADR input repairs are verified. A-06 advisory evidence now warns on empty templates and ignores mentions outside the section. A-01 through A-17 have a recorded repair. Release closure and the unpublished `v0.3.0` tag remain open. Do not reopen A-09, A-10, or A-16 as the next theme.
+- Safe imports are merged; P1 boundary/AEP/ADR input repairs are verified. A-06 advisory evidence now warns on empty templates and ignores mentions outside the section. A-01 through A-17 have a recorded repair. Experimental `v0.3.0` is published; the tagged adopter cycle and stable promotion remain open. Do not reopen A-09, A-10, or A-16 as the next theme.
 - Repair demonstrated detection gaps before presenting green checks as substantive evidence. A populated plan or ADR still needs review of meaning and authority.
-- Gate A3 timing is recorded: recommended at Governance Level G3, mandatory at G4, and required for adopters at CI Maturity CM3. Release closure is still not claimed.
+- Gate A3 timing is recorded: recommended at Governance Level G3, mandatory at G4, and required for adopters at CI Maturity CM3. Stable manifest promotion is still not claimed.
 - Branch protection is **not** a prerequisite for repairs. If the maintainer wants required checks, prepare compatible statuses first and make that policy decision separately. Preserve adaptive governance for solo use.
 - Tag creation and manifest `1.0` promotion remain separate maintainer decisions. Do not publish a tag just to reconcile stale text.
 
@@ -40,7 +40,7 @@ Each row is a focused repair theme with acceptance criteria, not a new workflow 
 
 | Checkpoint             | Required evidence                                                                                                                        | Current state                                                                                  |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Finding remediated     | Implemented repair; original failing scenario now behaves correctly; unaffected control still works                                      | A-01–A-17 have a recorded repair. Release closure is still not claimed.                        |
+| Finding remediated     | Implemented repair; original failing scenario now behaves correctly; unaffected control still works                                      | A-01–A-17 have a recorded repair. Stable manifest promotion is still not claimed.               |
 | Wave 7 closure         | At least three distinct drift scenarios recorded; no open High finding                                                                   | Four current scenarios detected; no open High; see the 2026-11-30 audit report                  |
 | Clean release audit    | Material findings repaired or explicitly dispositioned with rationale; applicable wave exit criteria rechecked against an exact revision | Waves 0–7 recorded; A-18 resolved; working-tree audit is not a released-tree attestation         |
 | Stable bundle contract | Selected-bundle adoption works; one tagged stable cycle; release mapping and remaining checklist conditions satisfied                    | Not established                                                                                |

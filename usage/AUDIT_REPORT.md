@@ -4,9 +4,9 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 ## Release audit — 2026-11-30
 
-**Scope:** `release`; Steps 1–5 and Waves 0–7 of `usage/AUDIT_PLAYBOOK.md`. Wave 8 remains deferred until the release cut is authorized.
+**Scope:** `release`; Steps 1–5 and Waves 0–7 of `usage/AUDIT_PLAYBOOK.md`. Wave 8 was deferred at audit time pending authorization of the release cut; the later publication is recorded below.
 
-**Audit basis:** the Waves 0–7 release audit was run on `release/prep-2026-11` at `ec7ebb6`, based on `05f7b02daa80d77861a1646f2b229e6b82c67a59`, plus the four carried adoption-tier edits and release-prep edits. The final Tier wording and README audit from `main` at `96421db` and `736d509` were later integrated into this worktree; the focused audit below covers those changes, and gate/link checks were rerun. The worktree remains uncommitted; this is not a tag or released-tree attestation.
+**Audit basis:** the Waves 0–7 release audit was run on `release/prep-2026-11` at `ec7ebb6`, based on `05f7b02daa80d77861a1646f2b229e6b82c67a59`, plus the four carried adoption-tier edits and release-prep edits. The final Tier wording and README audit from `main` at `96421db` and `736d509` were later integrated into this worktree; the focused audit below covers those changes, and gate/link checks were rerun. At audit time, the worktree was not yet committed as a release tag; this report is not a tag or released-tree attestation.
 
 **Outcome:** Waves 0–7 were rechecked; four planted drift scenarios were detected by the current checks, and no open High finding was found. A-01's prior High finding has a recorded repair. New finding A-18 below is resolved by explicitly separating the experimental `v0.3.0` tag/adopter cycle from stable manifest `1.0` promotion. The bundle/adopter cycle remains outstanding, so stable promotion is not established.
 
@@ -45,10 +45,12 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Evidence**: `usage/RELEASE_READINESS.md` identifies itself as the manifest `1.0` promotion checklist, while its unchecked bundle-stability and changelog items refer to the pending `v0.3.0` tag. The release cut steps then bump the manifest to `1.0` without stating that the `v0.3.0` tag and one adopter cycle come first.
 - **Impact**: a maintainer could conflate an experimental `0.x` snapshot with stable manifest promotion or treat the historical pre-bundle `v1.0.0` tag as the stable bundle release.
 - **Fix proposal**: state the sequence explicitly in `RELEASE_READINESS.md` and `VERSIONING.md`: cut the experimental `v0.3.0` snapshot with manifest `0.2`, complete one tagged adopter cycle, then consider manifest `1.0` under the stable-promotion checklist; do not reuse the historical `v1.0.0` tag.
-- **Verification**: revised release sequence and version mapping agree; remote tag listing on 2026-11-30 contains `v0.2.0` and historical `v1.0.0`, but no `v0.3.0`.
-- **Status**: Resolved in this release-prep worktree. No tag or manifest bump was made.
+- **Verification**: revised release sequence and version mapping agree; before publication on 2026-11-30, the remote tag listing contained `v0.2.0` and historical `v1.0.0`, but no `v0.3.0`.
+- **Status**: Resolved in the release-prep worktree before publication. No manifest bump was made.
 
-**Release disposition:** the 2026-11-27 Cursor continuation cause remains open as an opt-in evidence limitation, not a release claim: the candidate rule remains experimental and is not represented as adopter-cleared. The missing v0.3.0 tag/adopter cycle blocks stable manifest promotion. The local `lychee` and `yq` binaries were unavailable; external hub-link checking and the exact yq-based workflow step were not run.
+**Release disposition at audit time:** the 2026-11-27 Cursor continuation cause remains open as an opt-in evidence limitation, not a release claim: the candidate rule remains experimental and is not represented as adopter-cleared. The v0.3.0 tag and adopter cycle were not yet complete; stable manifest promotion was not established. The local `lychee` and `yq` binaries were unavailable; external hub-link checking and the exact yq-based workflow step were not run.
+
+**Publication update — 2026-11-30:** Annotated tag `v0.3.0` was published at commit [`b9086ac`](https://github.com/rhemzal/AI_governance/commit/b9086acbc2a697cf183ff60b819549d54c648780), with manifest version `0.2`, as the [experimental GitHub prerelease](https://github.com/rhemzal/AI_governance/releases/tag/v0.3.0). This closes tag publication only; one tagged adopter cycle remains open, and stable manifest `1.0` promotion is not established.
 
 The 17-test seed suite had one skip: the Spec Kit running-workflow probe requires the absent `specify-cli 1.2.5` interpreter. It was not counted among the four passing drift scenarios. The bundle suite printed two expected `FAIL: disk full` diagnostics from rollback-failure fixtures and exited successfully with all 35 tests passing.
 
