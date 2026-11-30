@@ -6,7 +6,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **Scope:** `release`; Steps 1–5 and Waves 0–7 of `usage/AUDIT_PLAYBOOK.md`. Wave 8 remains deferred until the release cut is authorized.
 
-**Audit basis:** branch `release/prep-2026-11`, based on `05f7b02daa80d77861a1646f2b229e6b82c67a59`, plus the four carried adoption-tier documentation edits and the release-prep edits recorded here. The worktree is uncommitted; this is not a tag or released-tree attestation.
+**Audit basis:** the Waves 0–7 release audit was run on `release/prep-2026-11` at `ec7ebb6`, based on `05f7b02daa80d77861a1646f2b229e6b82c67a59`, plus the four carried adoption-tier edits and release-prep edits. The final Tier wording and README audit from `main` at `96421db` and `736d509` were later integrated into this worktree; the focused audit below covers those changes, and gate/link checks were rerun. The worktree remains uncommitted; this is not a tag or released-tree attestation.
 
 **Outcome:** Waves 0–7 were rechecked; four planted drift scenarios were detected by the current checks, and no open High finding was found. A-01's prior High finding has a recorded repair. New finding A-18 below is resolved by explicitly separating the experimental `v0.3.0` tag/adopter cycle from stable manifest `1.0` promotion. The bundle/adopter cycle remains outstanding, so stable promotion is not established.
 
@@ -51,6 +51,24 @@ _Provenance: This document originates from the AI_governance kit (https://github
 **Release disposition:** the 2026-11-27 Cursor continuation cause remains open as an opt-in evidence limitation, not a release claim: the candidate rule remains experimental and is not represented as adopter-cleared. The missing v0.3.0 tag/adopter cycle blocks stable manifest promotion. The local `lychee` and `yq` binaries were unavailable; external hub-link checking and the exact yq-based workflow step were not run.
 
 The 17-test seed suite had one skip: the Spec Kit running-workflow probe requires the absent `specify-cli 1.2.5` interpreter. It was not counted among the four passing drift scenarios. The bundle suite printed two expected `FAIL: disk full` diagnostics from rollback-failure fixtures and exited successfully with all 35 tests passing.
+
+## Focused tier naming audit — 2026-11-30
+
+**Scope:** focused audit of `usage/**` tier guidance and the related root `README.md`, applying Steps 2–3 of `usage/AUDIT_PLAYBOOK.md`. The proactive trigger map calls for adoption-consistency and link checks in `usage/**`, and brevity/link integrity for the README projection. This is not a full release audit and does not perform Wave 8.
+
+**Coverage:** compared the names and descriptions in `ADOPTION_SCOPE_AND_HOSTS.md`, `ADOPTION_REPO_FOOTPRINT.md`, and `FULL_OPT_IN_ADOPTION_PLAYBOOK.md` with the README summary. Tier A scopes project-agnostic claims to the kit baseline; Tier B adds IDE-routed procedures without spec-gates or Stop hooks; Tier C requires authorization and adds experimental spec-gates, host-specific Stop adapters, workflow integration, and a real adopter acceptance command. No inconsistency was found in the canonical tier names or the A/B boundaries.
+
+### A-19 — README Tier C summary omits its defining host integrations
+
+- **Severity**: Low
+- **Category**: findability
+- **Evidence**: the README previously described Tier C only as adding “host adapters, workflow integration” and an acceptance command; the canonical tier table names experimental spec-gates 0.5.1 and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters.
+- **Impact**: readers could not tell from the README summary what makes Tier C distinct without opening the detailed adoption page.
+- **Fix proposal**: name spec-gates and host-specific Stop adapters in the README summary, retaining the authorization and per-host dispatch requirements.
+- **Verification**: README wording now names both integration types; `timeout 60s python3 -m unittest discover -s ci/gate_tests -p 'test_local_links.py' -v` passed in the integrated release worktree, and `timeout 120s python3 -m unittest discover -s ci/gate_tests -q` passed 219 tests with 1 skip.
+- **Status**: Resolved in the release-prep worktree after integrating current `main`. No host-native dispatch is claimed or tested.
+
+**Limitations:** this is a static documentation audit. It does not establish that a host discovers an IDE route or dispatches a Stop hook, and it does not by itself close the release checklist.
 
 ## Cursor ending a task after a milestone (2026-11-27)
 

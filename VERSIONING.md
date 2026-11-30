@@ -19,7 +19,7 @@ The kit version is recorded in:
 
 Record **all three** in your import ADR when they differ (common on `main` between tags).
 
-**Release sequence:** `v0.3.0` is the next experimental Git-tag snapshot and keeps manifest version `0.2`. Complete one tagged adopter cycle before using `usage/RELEASE_READINESS.md` to consider stable manifest `1.0`. The existing `v1.0.0` is a pre-bundle baseline, not the stable manifest release.
+**Release sequence:** The pending `v0.3.0` candidate is an intermediate experimental Git-tag snapshot and keeps manifest version `0.2`. Its dated changelog section is prepared, but the tag is not published yet. Complete one tagged adopter cycle before using `usage/RELEASE_READINESS.md` to consider stable manifest `1.0`. The existing `v1.0.0` is a pre-bundle baseline, not the stable manifest release.
 
 ## Current release mapping
 
@@ -27,8 +27,8 @@ Record **all three** in your import ADR when they differ (common on `main` betwe
 | ------------------------------------------------------ | -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `v1.0.0` (2025-12-31)                                  | _(no manifest file)_ | Pre-bundle baseline  | Public-ready kit without `kit-manifest.yml` bundles.                                                              |
 | `v0.2.0` (2026-07-05)                                  | `0.2`                | Experimental (`0.x`) | Bundles, meta docs in `standard`, doc-hygiene CI reference, audit 2026-07-05.                                     |
-| `v0.3.0` (changelog 2026-07-11; **tag not published**) | `0.2`                | Experimental (`0.x`) | G vs CM taxonomy (ADR-0007); gate × CM × G matrix; minimal bundle expansion. Not a pin until a tag exists.        |
-| `main` (ahead of `v0.2.0`)                             | `0.2`                | Experimental (`0.x`) | See `CHANGELOG.md` **Unreleased**. On 2026-11-30 `git ls-remote --tags origin` listed `v0.2.0` and `v1.0.0` only. |
+| `v0.3.0` (candidate dated 2026-11-30; **tag pending**) | `0.2`                | Experimental (`0.x`) | Candidate consolidates changes since `v0.2.0`, including the previously planned July scope. Not available as a pin until the tag is published. |
+| `main` (`736d509`; ahead of `v0.2.0`)                  | `0.2`                | Experimental (`0.x`) | Its accumulated changes are included in the pending `v0.3.0` candidate; no stable contract is implied. |
 
 **Rule:** Pin imports by **git tag and/or commit SHA**. Read `kit-manifest.yml` `version` from the **same** commit you copy or submodule-pin. Do not mix a release tag with a manifest from a newer branch.
 

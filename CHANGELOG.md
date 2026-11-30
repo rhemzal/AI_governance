@@ -4,6 +4,10 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+## v0.3.0 — 2026-11-30
+
+This experimental release consolidates changes since `v0.2.0` and retains manifest version `0.2`. Stable promotion still requires one tagged adopter cycle.
+
 ### Adoption tier names (2026-11-30)
 
 - [Docs] Give Tiers A, B, and C descriptive names and scope project-agnostic claims to the baseline; higher adoption tiers explicitly add host and product dependencies.
@@ -256,18 +260,18 @@ This project follows a lightweight changelog intended for governance-kit consume
 - [Advisory-only] `usage/ADOPTION_BUNDLES.md` — standard bundle notes for calibration templates.
 - [Import bundle change] `kit-manifest.yml` — `standard` adds `governance/AI_CALIBRATION_SUMMARY.template.md`.
 
-## v0.3.0 — 2026-07-11
+### Previously planned v0.3.0 scope (2026-07-11)
 
 Full consistency audit (Waves 0–8). Terminology and gate-timing alignment; minimal bundle expansion; audit closure.
 
-### Added
+#### Added
 
 - [Governance-impacting] `adr/ADR_0007_Governance_Level_vs_CI_Maturity.md` — G0–G4 vs CM0–CM3 disambiguation.
 - [Advisory-only] `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`, `usage/GOVERNANCE_WAIVERS.md`, `usage/BOUNDARY_GATE_RECIPES.md`, `adr/ADR_0006_Adopter_Enforcement_Contract.md` (shipped post-v0.2.0; recorded here).
 - [Advisory-only] Kit CI: `doc-delta-advisory.yml`, `governance-waiver-advisory.yml`.
 - [Advisory-only] `usage/AUDIT_PLAYBOOK.md` — Full audit waves (0–8) procedure.
 
-### Changed
+#### Changed
 
 - [Import bundle change] `kit-manifest.yml` — `minimal` bundle adds `constitution/AI_ENFORCEMENT.md`, `ADAPTIVE_GOVERNANCE.md`, `usage/AEP_VALIDATION.md`.
 - [Governance-impacting] `architecture/TERMINOLOGY_GLOSSARY.md` — Governance Level (G) and CI Maturity (CM) terms + orientation map.

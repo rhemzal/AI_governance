@@ -14,11 +14,11 @@ The pending `v0.3.0` is an intermediate experimental Git tag; it keeps manifest 
 - [x] **Adopter contract (phase 2)** — `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`, `GOVERNANCE_WAIVERS.md`, `BOUNDARY_GATE_RECIPES.md` ([ADR-0006](../adr/ADR_0006_Adopter_Enforcement_Contract.md))
 - [x] **Extended CI dogfood** — `doc-delta-advisory`, `governance-waiver-advisory`; enhanced AEP field checks; D5 **error** mode in `doc-hygiene`
 - [ ] **Reference tooling adoption** — ADR-0009 permits the AEP validator; ADR-0010 adds scoped snapshot import/verification; ADR-0011 adds regression fixtures for inline boundary/ADR checks. One tagged bundle cycle is still required before promotion.
-- [x] **Audit clean** — the 2026-11-30 release audit rechecked Waves 0–7, resolved A-18, and found no open High finding; the opt-in Cursor limitation and unavailable exact yq/lychee checks are recorded in [the audit report](AUDIT_REPORT.md). The July PASS is historical.
+- [x] **Audit clean** — the 2026-11-30 release audit rechecked Waves 0–7, resolved A-18, and found no open High finding; the focused Tier audit's low A-19 is resolved on the integrated candidate. The opt-in Cursor limitation and unavailable exact yq/lychee checks are recorded in [the audit report](AUDIT_REPORT.md). The July PASS is historical.
 - [ ] **Bundle stability** — bundle paths stable one tagged release cycle (`v0.3.0` tag pending)
 - [x] **Enforcement matrix** — current gate mappings distinguish policy and check execution from actual branch enforcement; `main` is not protected, consistently with the documented status.
 - [x] **Navigation** — README/debugging/adopter routing retained; `ci/gate_tests/test_local_links.py` passes for tracked Markdown links. External hub-link checking was unavailable locally.
-- [ ] **CHANGELOG + tag** — the `v0.3.0` section exists but later `Unreleased` entries still need reconciliation; the `v0.3.0` tag is not published.
+- [ ] **CHANGELOG + tag** — notes are consolidated under the dated `v0.3.0` release; tag publication remains pending. Complete the tagged adopter cycle before stable promotion.
 
 ## Stable manifest 1.0 release cut steps
 

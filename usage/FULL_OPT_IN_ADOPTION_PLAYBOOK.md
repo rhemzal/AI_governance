@@ -6,7 +6,7 @@ This playbook is the **single end-to-end path** from zero (or legacy layout) to:
 
 - pinned `vendor/AI_governance/` snapshot (standard + research),
 - one shared Superpowers pin + a `governed-work` entry and instruction route for each selected IDE,
-- **integrated opt-in workflow** with experimental spec-gates 0.5.1 and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters, plus a Spec Kit workflow with post-implement acceptance and a local `specify` venv.
+- the **host-integrated verification workflow** with experimental spec-gates 0.5.1 and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters, plus a Spec Kit workflow with post-implement acceptance and a local `specify` venv.
 
 Normative detail stays in `usage/HOW_TO_IMPORT.md`, `governance/experimental/spec_gates/OPT_IN_STACK.md`, and `usage/FOR_EXISTING_PROJECTS.md`. **Eligibility (which repo/host/tier):** [ADOPTION_SCOPE_AND_HOSTS.md](./ADOPTION_SCOPE_AND_HOSTS.md). This document **orders** those steps and records safe defaults.
 
