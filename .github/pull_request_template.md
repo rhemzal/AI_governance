@@ -9,14 +9,17 @@
 ## Documentation impact
 
 ## Governance checks
+
 - [ ] AEP applicability assessed (HIGH risk, dependent non-trivial steps, handoff, or concurrency)
 - [ ] Structured `aep` declaration added from `usage/AEP_VALIDATION.md`, or concise scope/verification statement for routine work
+- [ ] For non-trivial work, review §6.5 evidence in the existing AEP/task fields using the [manual review checklist](../usage/AEP_VALIDATION.md#manual-review-checklist)
 - [ ] Declaration shape checked; authorization, feasibility, and acceptance reviewed separately
 - [ ] Evidence identifies tested revision(s), environment, and unmet criteria (`usage/AI_RUN_EVIDENCE.md`)
 - [ ] Architecture-impacting paths changed (`constitution/**`, `ci/**`, `usage/**`, `architecture/**`, `adr/**`, `interface/**`) and ADR added/updated
 - [ ] No architecture-impacting paths changed, ADR not required
 
 ### DOC DELTA
+
 - What behavior changed?
 - What rule / gate is affected?
 - What should downstream repos update?
@@ -24,6 +27,7 @@
 - Reminder: for behavior changes, do not leave this section empty.
 
 ### Governance waiver (only if gate bypassed)
+
 - Gate ID:
 - Owner:
 - Expiration: YYYY-MM-DD

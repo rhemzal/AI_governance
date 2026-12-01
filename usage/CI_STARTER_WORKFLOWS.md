@@ -18,10 +18,10 @@ Use this project-owned pattern after the selected import has been verified as in
 name: doc-hygiene
 on:
   pull_request:
-    paths: ['**.md', '**/kit-manifest.yml']
+    paths: ["**.md", "**/kit-manifest.yml"]
   push:
     branches: [main]
-    paths: ['**.md', '**/kit-manifest.yml']
+    paths: ["**.md", "**/kit-manifest.yml"]
 
 concurrency:
   group: doc-hygiene-${{ github.ref }}
@@ -56,7 +56,9 @@ jobs:
       # The upstream all-bundle catalog check is NOT an adopter check.
 ```
 
-Gate intent: `ci/DOC_GATES.md` (D1–D3, D5 warning). Manual checklist: `DEVELOPMENT.md`. Matrix: `usage/ENFORCEMENT_MATRIX.md`.
+This example intentionally path-filters to documentation and manifest changes. Do not configure this workflow as an unconditional required status check: GitHub leaves the check pending when a workflow is skipped by path filters ([GitHub documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs)). Where branch protection or an equivalent required-status feature is unavailable, the CM0 gate can be evidenced through the PR/manual checklist; a paid GitHub plan is not required by this kit. If an adopter chooses a required status, use an always-triggered check that reports on every PR and conditionally runs the hygiene work.
+
+Gate context: `ci/DOC_GATES.md` (D1–D3, D5 warning). This example checks provenance and hub links; section 1b describes selected-bundle verification. It does not detect semantic duplication of normative rules (D1); use the CM3 review evidence in `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`. Manual checklist: `DEVELOPMENT.md`. Matrix: `usage/ENFORCEMENT_MATRIX.md`.
 
 ## 1b) Selected-bundle verification versus kit catalog checks
 
@@ -113,63 +115,63 @@ Full stack-specific inline examples: `usage/BOUNDARY_GATE_RECIPES.md` and below.
 Same check and limitations as `usage/BOUNDARY_GATE_RECIPES.md`; configure the root and forbidden components before adoption.
 
 ```yaml
-      - name: Python boundary syntax check (example)
-        run: |
-          set -euo pipefail
-          python3 - <<'PYTHON'
-          import ast
-          import os
-          import tokenize
-          from pathlib import Path
+- name: Python boundary syntax check (example)
+  run: |
+    set -euo pipefail
+    python3 - <<'PYTHON'
+    import ast
+    import os
+    import tokenize
+    from pathlib import Path
 
-          # Adapt the root and forbidden module components to the declared boundaries.
-          root = Path("src/myapp/domain")
-          forbidden = {"infra", "adapters"}
-          if not root.is_dir() or root.is_symlink():
-              raise SystemExit(f"Invalid source directory: {root}")
+    # Adapt the root and forbidden module components to the declared boundaries.
+    root = Path("src/myapp/domain")
+    forbidden = {"infra", "adapters"}
+    if not root.is_dir() or root.is_symlink():
+        raise SystemExit(f"Invalid source directory: {root}")
 
-          def scan_error(error):
-              raise error  # os.walk otherwise ignores directory-read failures
+    def scan_error(error):
+        raise error  # os.walk otherwise ignores directory-read failures
 
-          count = 0
-          violations = []
-          for directory, dirs, files in os.walk(root, onerror=scan_error):
-              dirs.sort()
-              for name in sorted(dirs + files):
-                  if (Path(directory) / name).is_symlink():
-                      raise SystemExit(f"Unsupported source symlink: {Path(directory) / name}")
-              for name in sorted(files):
-                  if not name.endswith(".py"):
-                      continue
-                  path = Path(directory) / name
-                  with tokenize.open(path) as source:
-                      tree = ast.parse(source.read(), filename=str(path))
-                  count += 1
-                  for node in ast.walk(tree):
-                      if isinstance(node, ast.Import):
-                          imports = [alias.name for alias in node.names]
-                      elif isinstance(node, ast.ImportFrom):
-                          imports = [node.module or ""]
-                          imports += [(node.module or "") + "." + alias.name for alias in node.names]
-                      else:
-                          continue
-                      if any(forbidden.intersection(name.split(".")) for name in imports):
-                          violations.append(f"{path}:{node.lineno}: forbidden infrastructure import")
-          if not count:
-              raise SystemExit(f"No Python source files found: {root}")
-          if violations:
-              raise SystemExit("\n".join(violations))
-          print(f"PASS: checked {count} Python source files")
-          PYTHON
+    count = 0
+    violations = []
+    for directory, dirs, files in os.walk(root, onerror=scan_error):
+        dirs.sort()
+        for name in sorted(dirs + files):
+            if (Path(directory) / name).is_symlink():
+                raise SystemExit(f"Unsupported source symlink: {Path(directory) / name}")
+        for name in sorted(files):
+            if not name.endswith(".py"):
+                continue
+            path = Path(directory) / name
+            with tokenize.open(path) as source:
+                tree = ast.parse(source.read(), filename=str(path))
+            count += 1
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    imports = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    imports = [node.module or ""]
+                    imports += [(node.module or "") + "." + alias.name for alias in node.names]
+                else:
+                    continue
+                if any(forbidden.intersection(name.split(".")) for name in imports):
+                    violations.append(f"{path}:{node.lineno}: forbidden infrastructure import")
+    if not count:
+        raise SystemExit(f"No Python source files found: {root}")
+    if violations:
+        raise SystemExit("\n".join(violations))
+    print(f"PASS: checked {count} Python source files")
+    PYTHON
 ```
 
 ### 3b) TypeScript — dependency-cruiser (inline invoke)
 
 ```yaml
-      - name: TS boundary (dependency-cruiser)
-        run: |
-          set -euo pipefail
-          npx --yes dependency-cruiser@16 --config .dependency-cruiser.cjs src
+- name: TS boundary (dependency-cruiser)
+  run: |
+    set -euo pipefail
+    npx --yes dependency-cruiser@16 --config .dependency-cruiser.cjs src
 ```
 
 ### 3c) Go — forbidden quoted import path (inline)
@@ -177,21 +179,21 @@ Same check and limitations as `usage/BOUNDARY_GATE_RECIPES.md`; configure the ro
 Conservative text tripwire; review the limitations in `usage/BOUNDARY_GATE_RECIPES.md` before using it as boundary evidence.
 
 ```yaml
-      - name: Go boundary path scan (example)
-        run: |
-          set -euo pipefail
-          # Adapt the directory and escaped module prefix. This is a text scan, not a Go parser.
-          ROOT=./pkg/domain
-          test -d "$ROOT" || { echo "Missing source directory: $ROOT" >&2; exit 1; }
-          SOURCE="$(find "$ROOT" -type f -name '*.go' -print -quit)"
-          test -n "$SOURCE" || { echo "No Go source files found: $ROOT" >&2; exit 1; }
-          status=0
-          grep -rEn --include='*.go' '["`]example\.com/myapp/internal/infra(/[^"`]*)?["`]' "$ROOT" || status=$?
-          case "$status" in
-            0) echo "Boundary violation: domain references infrastructure" >&2; exit 1 ;;
-            1) echo "PASS: no forbidden quoted import path found" ;;
-            *) echo "Boundary scan failed (grep exit $status)" >&2; exit "$status" ;;
-          esac
+- name: Go boundary path scan (example)
+  run: |
+    set -euo pipefail
+    # Adapt the directory and escaped module prefix. This is a text scan, not a Go parser.
+    ROOT=./pkg/domain
+    test -d "$ROOT" || { echo "Missing source directory: $ROOT" >&2; exit 1; }
+    SOURCE="$(find "$ROOT" -type f -name '*.go' -print -quit)"
+    test -n "$SOURCE" || { echo "No Go source files found: $ROOT" >&2; exit 1; }
+    status=0
+    grep -rEn --include='*.go' '["`]example\.com/myapp/internal/infra(/[^"`]*)?["`]' "$ROOT" || status=$?
+    case "$status" in
+      0) echo "Boundary violation: domain references infrastructure" >&2; exit 1 ;;
+      1) echo "PASS: no forbidden quoted import path found" ;;
+      *) echo "Boundary scan failed (grep exit $status)" >&2; exit "$status" ;;
+    esac
 ```
 
 ## 4) ADR-required check for architecture-impacting paths
@@ -429,6 +431,7 @@ jobs:
 ```
 
 ## Notes for adopters
+
 - Keep this file as a **starter pack**; adapt commands to your stack.
 - Prefer **inline CI `run:` steps** and existing CI actions over custom repository scripts (`adr/ADR_0004_Tooling_Is_Experimental.md`).
 - Keep rule text canonical in:
@@ -438,6 +441,7 @@ jobs:
   - `constitution/AI_ENFORCEMENT.md`
 
 ## Related Documents
+
 - `.github/workflows/doc-hygiene.yml` (kit repo reference)
 - `.github/workflows/aep-advisory.yml` (kit repo reference)
 - `.github/workflows/adr-required.yml` (kit repo reference)

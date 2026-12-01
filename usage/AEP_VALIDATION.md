@@ -68,19 +68,19 @@ The scanner is a bounded declaration reader, not a full Markdown renderer. Extra
 
 The reference validator is `ci/validate_aep.py` (Python 3 standard library, included in the `standard` bundle through `ci/`; minimal adopters can read it from the upstream kit or copy it explicitly).
 
-| Field | Shape |
-| --- | --- |
-| `schema_version` | Integer `1` |
-| `status` | `READY`, `BLOCKED`, or `NOT-REQUIRED` |
-| `objective`, `doc_delta` | Non-empty text; describe no documentation impact with a reason |
-| `discovery`, `acceptance` | Non-empty lists of non-empty strings |
-| `risk` | `LOW` or `HIGH`; justify it in discovery |
-| `scope` | Exactly `paths`, `allowed_effects`, `approval_required`; lists of strings; only approval_required may be empty |
-| `steps` | Non-empty list of objects with `paths` (non-empty list), `action`, `reason` |
-| `verification` | Non-empty list of objects with `command`, `expected`; both non-empty text |
-| `blocking_questions` | List; empty for READY, non-empty for BLOCKED |
-| `budget` | `max_repair_attempts` (non-negative integer), `on_exhaustion` (non-empty text) |
-| `reason` | Only for NOT-REQUIRED; non-empty text; no full-plan fields in this form |
+| Field                     | Shape                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `schema_version`          | Integer `1`                                                                                                    |
+| `status`                  | `READY`, `BLOCKED`, or `NOT-REQUIRED`                                                                          |
+| `objective`, `doc_delta`  | Non-empty text; describe no documentation impact with a reason                                                 |
+| `discovery`, `acceptance` | Non-empty lists of non-empty strings                                                                           |
+| `risk`                    | `LOW` or `HIGH`; justify it in discovery                                                                       |
+| `scope`                   | Exactly `paths`, `allowed_effects`, `approval_required`; lists of strings; only approval_required may be empty |
+| `steps`                   | Non-empty list of objects with `paths` (non-empty list), `action`, `reason`                                    |
+| `verification`            | Non-empty list of objects with `command`, `expected`; both non-empty text                                      |
+| `blocking_questions`      | List; empty for READY, non-empty for BLOCKED                                                                   |
+| `budget`                  | `max_repair_attempts` (non-negative integer), `on_exhaustion` (non-empty text)                                 |
+| `reason`                  | Only for NOT-REQUIRED; non-empty text; no full-plan fields in this form                                        |
 
 Paths use repository-relative POSIX paths or globs. For multi-repository work, use logical repository prefixes (for example `backend/src/**`) and map them to actual checkouts in the task record. New paths need not exist yet. Path-to-step scope containment and the checkout mapping require review.
 
@@ -97,13 +97,25 @@ python3 ci/validate_aep.py --changed-files 2 < pr-body.md
 
 `PR_BODY`, when set, supplies the body instead of stdin. Output starts with PASS, FAIL, WARN, or SKIP; malformed declarations exit 1. The validator reads declaration data only: it never runs supplied verification commands, changes permissions, or authorizes a merge.
 
-Review still checks applicability, risk justification, real authorization, path containment, feasibility, acceptance quality, and whether claimed evidence matches the tested revision/environment. Do not call this semantic validation or proof of correctness. Changes to the validator/gates need governance review under current controls; an agent cannot approve its own weakened checker.
+### Manual review checklist
+
+For non-trivial implementation, debugging, or harness changes, review the existing AEP/task fields against `constitution/AI_RULES.md` §6.5:
+
+- Record the observed baseline or verification gap and the relevant compatibility boundary.
+- State the observable acceptance result and cheapest credible verification, including a negative and known-good control when needed.
+- Explain the smallest sufficient method (including keeping existing tooling), why it fits, and any unresolved assumption that could change the decision.
+- When a check is offered as evidence that it catches a class of defect, record that a seeded defect failed and a benign control passed, and that every seed was removed.
+
+Routine reversible work retains the concise scope-and-verification exception in `constitution/AI_ENFORCEMENT.md` §1.1. These are semantic review criteria over existing fields, not new schema fields or automated validation.
+
+Review also checks applicability, risk justification, real authorization, path containment, feasibility, acceptance quality, and whether claimed evidence matches the tested revision/environment. Do not call structural validation semantic validation or proof of correctness. Changes to the validator/gates need governance review under current controls; an agent cannot approve its own weakened checker.
 
 ## Migration from the grep gate
 
 Update `.github/workflows/aep-advisory.yml`, the reference validator, and the PR template together, pinned to the same kit revision. Convert legacy PR plans to the structured block. Copy-importers using only the YAML starter must also copy `ci/validate_aep.py`; existing minimal imports do not gain a Python requirement unless they opt into this gate. The machine-readable format change is breaking for repositories using the old gate; review the Unreleased changelog before upgrading.
 
 ## Related Documents
+
 - `constitution/AI_ENFORCEMENT.md`
 - `governance/LOCAL_OVERLAY_TEMPLATE.md`
 - `usage/AI_RUN_EVIDENCE.md`

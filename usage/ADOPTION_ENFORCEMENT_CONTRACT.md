@@ -12,39 +12,40 @@ Kit files live under the declared kit root; host instructions, workflow activati
 
 ## Status legend
 
-| Status | Meaning |
-| --- | --- |
+| Status       | Meaning                                                |
+| ------------ | ------------------------------------------------------ |
 | **Required** | Must be satisfied at this CM level (CI or PR evidence) |
-| **Advisory** | Recommended; failures are warnings or review items |
-| **Deferred** | Intentionally not enforced until prerequisites exist |
+| **Advisory** | Recommended; failures are warnings or review items     |
+| **Deferred** | Intentionally not enforced until prerequisites exist   |
 
 ## Bundle × CI Maturity matrix
 
 ### minimal bundle
 
-| CM | Gates / practices | Status | Prerequisite | Evidence |
-| --- | --- | --- | --- | --- |
-| CM0 | Agent projections and host entry point | Required | Bundle imported safely | Kit projections present; host instructions preserved and reference the declared kit root |
-| CM0 | Daily enforcement prompt (`constitution/AI_ENFORCEMENT_DAILY.md`) | Required | — | PR / agent output |
-| CM0 | ADR template available | Advisory | — | `adr/ADR_TEMPLATE.md` |
-| CM1+ | Doc hygiene CI, tests, boundary, AEP CI | Deferred | Upgrade to `standard` | — |
+| CM   | Gates / practices                                                 | Status   | Prerequisite           | Evidence                                                                                 |
+| ---- | ----------------------------------------------------------------- | -------- | ---------------------- | ---------------------------------------------------------------------------------------- |
+| CM0  | Agent projections and host entry point                            | Required | Bundle imported safely | Kit projections present; host instructions preserved and reference the declared kit root |
+| CM0  | Daily enforcement prompt (`constitution/AI_ENFORCEMENT_DAILY.md`) | Required | —                      | PR / agent output                                                                        |
+| CM0  | ADR template available                                            | Advisory | —                      | `adr/ADR_TEMPLATE.md`                                                                    |
+| CM1+ | Doc hygiene CI, tests, boundary, AEP CI                           | Deferred | Upgrade to `standard`  | —                                                                                        |
 
 ### standard bundle
 
-| CM | Gates / practices | Status | Prerequisite | Evidence |
-| --- | --- | --- | --- | --- |
-| CM0 | Everything in **minimal** CM0 | Required | `standard` imported | Overlay declares CM level |
-| CM0 | Doc hygiene: selected import, actual project links, provenance (D3) | Required | CI or manual checklist | Selected-bundle comparison; project-owned doc checks |
-| CM0 | Applicable context / references | Required | Declared kit root and bundle selection | Baseline context present; optional upstream references explicitly identified |
-| CM1 | Deterministic tests (T1) | Required | Test suite exists | `deterministic-tests` job |
-| CM1 | AEP applicability / declaration shape | Missing plan advisory; declared plan validated | Agents active | `aep-advisory` + `ci/validate_aep.py` / PR body |
-| CM1 | Canonical test command in overlay | Required | CM1 declared | `governance/LOCAL_OVERLAY.md` |
-| CM2 | DOC DELTA on behavior-changing PRs (D2) | Required | Review or CI | PR `### DOC DELTA` / `doc-delta-advisory` |
-| CM2 | Boundary integrity (A1) | Required when tooling exists | Import lint / graph tool | `boundary-integrity` job |
-| CM2 | D5 anti-fragmentation (hub links for new docs) | Advisory → Required | Hub indexes exist | `doc-hygiene` D5 step |
-| CM3 | ADR on governance-impacting paths (A3) | Required | Stable team process | `adr-required` job |
-| CM3 | Coverage / flakiness signals (T2, T4) | Advisory | Stable test history | Scorecard / CI |
-| CM3 | AEP field completeness on READY | Advisory | Multi-agent workflow | Enhanced `aep-advisory` |
+| CM  | Gates / practices                                                   | Status                                         | Prerequisite                           | Evidence                                                                                                                             |
+| --- | ------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| CM0 | Everything in **minimal** CM0                                       | Required                                       | `standard` imported                    | Overlay declares CM level                                                                                                            |
+| CM0 | Doc hygiene: selected import, actual project links, provenance (D3) | Required                                       | CI or manual checklist                 | Selected-bundle comparison; project-owned doc checks                                                                                 |
+| CM0 | Applicable context / references                                     | Required                                       | Declared kit root and bundle selection | Baseline context present; optional upstream references explicitly identified                                                         |
+| CM1 | Deterministic tests (T1)                                            | Required                                       | Test suite exists                      | `deterministic-tests` job                                                                                                            |
+| CM1 | AEP applicability / declaration shape                               | Missing plan advisory; declared plan validated | Agents active                          | `aep-advisory` + `ci/validate_aep.py` / PR body                                                                                      |
+| CM1 | Canonical test command in overlay                                   | Required                                       | CM1 declared                           | `governance/LOCAL_OVERLAY.md`                                                                                                        |
+| CM2 | DOC DELTA on behavior-changing PRs (D2)                             | Required                                       | Review or CI                           | PR `### DOC DELTA` / `doc-delta-advisory`                                                                                            |
+| CM2 | Boundary integrity (A1)                                             | Required when tooling exists                   | Import lint / graph tool               | `boundary-integrity` job                                                                                                             |
+| CM2 | D5 anti-fragmentation (hub links for new docs)                      | Advisory → Required                            | Hub indexes exist                      | `doc-hygiene` D5 step                                                                                                                |
+| CM3 | Single source of truth (D1)                                         | Required                                       | Canonical normative sources identified | PR review records the canonical source and whether changed policy text duplicates a normative rule; resolve or justify any duplicate |
+| CM3 | ADR on governance-impacting paths (A3)                              | Required                                       | Stable team process                    | `adr-required` job                                                                                                                   |
+| CM3 | Coverage / flakiness signals (T2, T4)                               | Advisory                                       | Stable test history                    | Scorecard / CI                                                                                                                       |
+| CM3 | AEP field completeness on READY                                     | Advisory                                       | Multi-agent workflow                   | Enhanced `aep-advisory`                                                                                                              |
 
 ## Promotion path (recommended)
 
@@ -82,6 +83,7 @@ When a **Required** gate cannot pass yet:
 
 ```markdown
 ## Enforcement maturity (CI Maturity)
+
 - CM level: CM0 | CM1 | CM2 | CM3
 - Declared: YYYY-MM-DD
 - Next review: YYYY-MM-DD
@@ -91,14 +93,17 @@ When a **Required** gate cannot pass yet:
 - Governance Level (G) note (optional): G0 | G1 | G2 | G3 | G4 — project risk band; see ADAPTIVE_GOVERNANCE
 
 ## Required gates (this repo)
+
 - [ ] List from contract for chosen CM level — check when CI/review active
 
 ## Canonical test command (CM1+)
+
 - Command: `[e.g. make test]`
 
 ## Waiver registry
+
 | Gate ID | Owner | Expiration | PR/issue | Status |
-| --- | --- | --- | --- | --- |
+| ------- | ----- | ---------- | -------- | ------ |
 ```
 
 ## Related Documents
