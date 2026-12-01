@@ -784,6 +784,25 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
     def _install_stack_twice(self, adopter, kit, revision, host_configuration):
         adopter.mkdir()
         subprocess.run(["git", "init", "-q"], cwd=adopter, check=True, timeout=15)
+        subprocess.run(
+            ["git", "config", "user.email", "probe@example.com"],
+            cwd=adopter,
+            check=True,
+            timeout=15,
+        )
+        subprocess.run(
+            ["git", "config", "user.name", "probe"],
+            cwd=adopter,
+            check=True,
+            timeout=15,
+        )
+        (adopter / "README.md").write_text("probe\n", encoding="utf-8")
+        subprocess.run(
+            ["git", "add", "README.md"], cwd=adopter, check=True, timeout=15
+        )
+        subprocess.run(
+            ["git", "commit", "-qm", "init"], cwd=adopter, check=True, timeout=15
+        )
         agent_log = adopter.parent / f"{adopter.name}-agent.log"
         if host_configuration:
             self._seed_host_configuration(adopter)
