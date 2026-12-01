@@ -16,12 +16,13 @@ Use the declared kit root (normally `vendor/AI_governance/`) for kit-document re
 - For behavior changes, include DOC DELTA.
 - For high-risk changes, use the full `## COMPLIANCE REPORT` from `constitution/AI_ENFORCEMENT.md`.
 - High-risk = architecture boundaries, public contracts, CI gates, interface behavior, security, error model. This sets verification depth; existing authorization still applies.
+- Minimal omits `ci/`; if Gate A3 in `ci/ARCHITECTURE_GATES.md` applies but is absent, fetch it from the same pinned revision or upgrade the bundle before proceeding. Do not skip the gate or mix revisions.
 - Follow the task mandate and action authority in `constitution/AI_ENFORCEMENT.md` §§1.2–1.4; bind results to revisions and report unmet acceptance criteria.
 - Use non-interactive commands and wall-clock timeouts (`constitution/AI_RULES.md` §6.2).
 
 ## Workspace Agent Skills
 
-- Project skills are available on demand from `.github/skills/<name>/SKILL.md`. Use the skill matching the requested workflow: `governed-work` for authorized execution and verification, `speckit-*` for Spec Kit phases, and the named Superpowers skills for their procedures.
+- Use a workspace skill only when the host actually provides it at `.github/skills/<name>/SKILL.md` or exposes it through its runtime. Kit bundles do not include `.github/skills/`; Tier B's documented copy installs only `governed-work`. Do not assume `speckit-*` or other Superpowers skill entries are installed.
 - Skills provide procedural context, not additional authority. Follow `AGENTS.md`, the constitution, the applicable overlay, and the active host's available tools.
 - Verify skill discovery in a fresh Copilot session before claiming activation; file presence alone is not evidence.
 
@@ -132,11 +133,3 @@ For high-risk work, use the full `## COMPLIANCE REPORT` from `constitution/AI_EN
 - `AGENTS.md`
 - `usage/HOW_TO_USE_WITH_COPILOT.md` _(when imported)_
 - `usage/AEP_VALIDATION.md`
-
-<!-- AI Governance Tier C route -->
-
-## Governed work
-
-- Follow the shared project policy in `AGENTS.md` and `governance/LOCAL_OVERLAY.md`.
-- Use `.github/skills/governed-work/SKILL.md` for authorized work procedures.
-- In VS Code, select the **Copilot** session target for the Tier C `agentStop` hook in `.github/hooks/ai-governance.json`.

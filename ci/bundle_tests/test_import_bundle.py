@@ -549,6 +549,15 @@ class RealManifestTests(unittest.TestCase):
                 with self.assertRaisesRegex(bundle.BundleError, "missing"):
                     bundle.verify_copy(destination, files, excludes)
 
+    def test_full_manifest_snapshot_excludes_tier_c_spec_gates_projection(self):
+        files, _ = bundle.snapshot(REPO, self.manifest, ("full",))
+        tier_c_paths = [
+            path
+            for path in files
+            if path.startswith("governance/experimental/spec_gates/")
+        ]
+        self.assertEqual(tier_c_paths, [])
+
 
 if __name__ == "__main__":
     unittest.main()

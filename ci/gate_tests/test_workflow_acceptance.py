@@ -5,6 +5,7 @@ Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import os
 import re
@@ -36,7 +37,8 @@ class RunTaskAcceptanceCheck(unittest.TestCase):
             adopter = Path(tmp)
             _init_git(adopter)
             env = os.environ.copy()
-            env["TASK_ACCEPTANCE_CMD"] = "printf 'ok\\n'"
+            command = "printf 'OUTPUT-CANARY-9f8d\\n'"
+            env["TASK_ACCEPTANCE_CMD"] = command
             env["TASK_ACCEPTANCE_EVIDENCE"] = str(adopter / "evidence.md")
             result = subprocess.run(
                 ["bash", str(RUNNER)],
@@ -49,13 +51,20 @@ class RunTaskAcceptanceCheck(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             text = (adopter / "evidence.md").read_text(encoding="utf-8")
-            self.assertIn("Task outcome: VERIFIED", text)
-            self.assertIn("printf 'ok", text)
+            self.assertIn("Task outcome: NOT ASSESSED", text)
+            self.assertIn("Acceptance command status: PASS", text)
+            self.assertIn(
+                hashlib.sha256(command.encode("utf-8")).hexdigest(), text
+            )
+            self.assertNotIn(command, text)
+            self.assertNotIn("OUTPUT-CANARY-9f8d", text)
             self.assertIn("Result: exit 0", text)
-            self.assertIn("@", text)
-            self.assertTrue((adopter / "evidence.log").is_file())
+            self.assertIn("Execution mode: direct invocation", text)
+            self.assertRegex(text, r"Runtime environment: .+; Python [0-9.]+")
+            log = (adopter / "evidence.log").read_text(encoding="utf-8")
+            self.assertNotIn("OUTPUT-CANARY-9f8d", log)
 
-    def test_failure_writes_blocked_outcome_and_preserves_exit_code(self):
+    def test_failure_records_failed_check_without_claiming_task_outcome(self):
         with tempfile.TemporaryDirectory() as tmp:
             adopter = Path(tmp)
             _init_git(adopter)
@@ -73,8 +82,176 @@ class RunTaskAcceptanceCheck(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 7, result.stdout + result.stderr)
             text = (adopter / "evidence.md").read_text(encoding="utf-8")
-            self.assertIn("Task outcome: BLOCKED", text)
+            self.assertIn("Task outcome: NOT ASSESSED", text)
+            self.assertIn("Acceptance command status: FAIL", text)
             self.assertIn("Result: exit 7", text)
+            self.assertNotIn("Task outcome: VERIFIED", text)
+
+    def test_runner_fails_closed_outside_git_before_running_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            adopter = Path(tmp)
+            marker = adopter / "command-ran"
+            env = os.environ.copy()
+            env["TASK_ACCEPTANCE_CMD"] = f"touch {marker}"
+            env["TASK_ACCEPTANCE_EVIDENCE"] = str(adopter / "evidence.md")
+            env["TASK_ACCEPTANCE_LOG"] = str(adopter / "evidence.log")
+            result = subprocess.run(
+                ["bash", str(RUNNER)],
+                cwd=adopter,
+                env=env,
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertFalse(marker.exists())
+            self.assertFalse((adopter / "evidence.md").exists())
+            self.assertFalse((adopter / "evidence.log").exists())
+
+    def test_declared_ignored_input_has_identity_separate_from_source_tree(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            adopter = root / "adopter"
+            adopter.mkdir()
+            _init_git(adopter)
+            (adopter / ".gitignore").write_text("build/\n", encoding="utf-8")
+            subprocess.run(["git", "add", ".gitignore"], cwd=adopter, check=True)
+            subprocess.run(
+                ["git", "commit", "-qm", "ignore build output"],
+                cwd=adopter,
+                check=True,
+            )
+            artifact = adopter / "build/app.bin"
+            artifact.parent.mkdir()
+            env_base = os.environ.copy()
+            env_base["TASK_ACCEPTANCE_CMD"] = "test -s build/app.bin"
+            env_base["TASK_ACCEPTANCE_INPUTS"] = "build/app.bin"
+            env_base["TASK_ACCEPTANCE_EVIDENCE"] = str(root / "evidence.md")
+            env_base["TASK_ACCEPTANCE_LOG"] = str(root / "evidence.log")
+
+            def run_and_id(content: bytes) -> tuple[str, str]:
+                artifact.write_bytes(content)
+                result = subprocess.run(
+                    ["bash", str(RUNNER)],
+                    cwd=adopter,
+                    env=env_base,
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                    timeout=30,
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                evidence = (root / "evidence.md").read_text(encoding="utf-8")
+                source_match = re.search(
+                    r"Uncommitted source identity: ([0-9a-f]{64}|clean|unknown)",
+                    evidence,
+                )
+                input_match = re.search(
+                    r"Additional acceptance input identity: ([0-9a-f]{64}|not declared|unknown)",
+                    evidence,
+                )
+                self.assertIsNotNone(source_match, evidence)
+                self.assertIsNotNone(input_match, evidence)
+                return source_match.group(1), input_match.group(1)  # type: ignore[union-attr]
+
+            first = run_and_id(b"first build")
+            second = run_and_id(b"second build")
+            self.assertEqual(first[0], "clean")
+            self.assertEqual(second[0], "clean")
+            self.assertNotEqual(first[1], "not declared")
+            self.assertNotEqual(first[1], second[1])
+
+    def test_invalid_declared_input_stops_before_running_command(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            adopter = root / "adopter"
+            adopter.mkdir()
+            _init_git(adopter)
+            outside = root / "outside.bin"
+            outside.write_bytes(b"outside")
+            (adopter / "escape.bin").symlink_to(outside)
+            marker = adopter / "command-ran"
+            for input_path in ("missing.bin", "../outside.bin", "escape.bin"):
+                with self.subTest(input_path=input_path):
+                    evidence = adopter / "evidence.md"
+                    if evidence.exists():
+                        evidence.unlink()
+                    env = os.environ.copy()
+                    env["TASK_ACCEPTANCE_CMD"] = f"touch {marker}"
+                    env["TASK_ACCEPTANCE_INPUTS"] = input_path
+                    env["TASK_ACCEPTANCE_EVIDENCE"] = str(evidence)
+                    result = subprocess.run(
+                        ["bash", str(RUNNER)],
+                        cwd=adopter,
+                        env=env,
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
+                    self.assertEqual(
+                        result.returncode, 2, result.stdout + result.stderr
+                    )
+                    self.assertFalse(marker.exists())
+                    self.assertFalse(evidence.exists())
+
+    def test_remote_credentials_and_raw_command_output_are_not_persisted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            adopter = Path(tmp)
+            _init_git(adopter)
+            remote = (
+                "https://dummy-user:DUMMY-CREDENTIAL@example.test/org/repo.git"
+                "?token=QUERY-CREDENTIAL#fragment"
+            )
+            subprocess.run(
+                ["git", "remote", "add", "origin", remote],
+                cwd=adopter,
+                check=True,
+            )
+            env = os.environ.copy()
+            env["TASK_ACCEPTANCE_CMD"] = "printf 'RAW-OUTPUT-CANARY\\n'"
+            env["TASK_ACCEPTANCE_EVIDENCE"] = str(adopter / "evidence.md")
+            result = subprocess.run(
+                ["bash", str(RUNNER)],
+                cwd=adopter,
+                env=env,
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            persisted = "".join(
+                path.read_text(encoding="utf-8")
+                for path in [adopter / "evidence.md", adopter / "evidence.log"]
+            )
+            for secret in (
+                "dummy-user",
+                "DUMMY-CREDENTIAL",
+                "QUERY-CREDENTIAL",
+                "RAW-OUTPUT-CANARY",
+            ):
+                self.assertNotIn(secret, persisted)
+            self.assertIn("https://example.test", persisted)
+
+            subprocess.run(
+                ["git", "remote", "set-url", "origin", "https://[broken"],
+                cwd=adopter,
+                check=True,
+            )
+            result = subprocess.run(
+                ["bash", str(RUNNER)],
+                cwd=adopter,
+                env=env,
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            text = (adopter / "evidence.md").read_text(encoding="utf-8")
+            self.assertIn("Repository remote (sanitized): configured remote (redacted)", text)
 
     def test_runner_refuses_a_no_op_acceptance_command(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -138,7 +315,7 @@ class RunTaskAcceptanceCheck(unittest.TestCase):
                 )
                 text = (adopter / "evidence.md").read_text(encoding="utf-8")
                 match = re.search(
-                    r"Uncommitted diff identity \(if any\): ([0-9a-f]{64}|clean|unknown)",
+                    r"Uncommitted source identity: ([0-9a-f]{64}|clean|unknown)",
                     text,
                 )
                 self.assertIsNotNone(match, text)
@@ -177,7 +354,7 @@ class RunTaskAcceptanceCheck(unittest.TestCase):
                 )
                 text = (adopter / "evidence.md").read_text(encoding="utf-8")
                 match = re.search(
-                    r"Uncommitted diff identity \(if any\): ([0-9a-f]{64}|clean|unknown)",
+                    r"Uncommitted source identity: ([0-9a-f]{64}|clean|unknown)",
                     text,
                 )
                 self.assertIsNotNone(match, text)
@@ -200,16 +377,19 @@ class SavedAcceptanceCommand(unittest.TestCase):
             red = _run_acceptance(adopter)
             self.assertEqual(red.returncode, 1, red.stdout + red.stderr)
             red_text = _evidence(adopter)
-            self.assertIn("Task outcome: BLOCKED", red_text)
+            self.assertIn("Task outcome: NOT ASSESSED", red_text)
+            self.assertIn("Acceptance command status: FAIL", red_text)
             self.assertIn("Result: exit 1", red_text)
-            self.assertIn("bash ci/adopter_task_acceptance_cmd.sh", red_text)
+            self.assertIn("Command source: saved adopter command", red_text)
+            self.assertNotIn("bash ci/adopter_task_acceptance_cmd.sh", red_text)
             self.assertNotIn("kit-default", red_text)
 
             (adopter / "outcome.txt").write_text("complete\n", encoding="utf-8")
             green = _run_acceptance(adopter)
             self.assertEqual(green.returncode, 0, green.stdout + green.stderr)
             green_text = _evidence(adopter)
-            self.assertIn("Task outcome: VERIFIED", green_text)
+            self.assertIn("Task outcome: NOT ASSESSED", green_text)
+            self.assertIn("Acceptance command status: PASS", green_text)
             self.assertIn("Result: exit 0", green_text)
 
             (adopter / "outcome.txt").unlink()
@@ -219,7 +399,7 @@ class SavedAcceptanceCommand(unittest.TestCase):
             self.assertEqual(
                 empty_verify.returncode, 1, empty_verify.stdout + empty_verify.stderr
             )
-            self.assertIn("Task outcome: BLOCKED", _evidence(adopter))
+            self.assertIn("Task outcome: NOT ASSESSED", _evidence(adopter))
 
     def test_explicit_command_overrides_saved_wrapper(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -232,8 +412,9 @@ class SavedAcceptanceCommand(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             text = _evidence(adopter)
-            self.assertIn("Task outcome: VERIFIED", text)
-            self.assertIn("task-override", text)
+            self.assertIn("Task outcome: NOT ASSESSED", text)
+            self.assertIn("Acceptance command status: PASS", text)
+            self.assertNotIn("task-override", text)
             self.assertNotIn("adopter_task_acceptance_cmd.sh", text)
 
     def test_kit_default_is_used_only_when_no_saved_command_exists(self):
@@ -246,8 +427,10 @@ class SavedAcceptanceCommand(unittest.TestCase):
             result = _run_acceptance(adopter)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             text = _evidence(adopter)
-            self.assertIn("Task outcome: VERIFIED", text)
-            self.assertIn("kit-default", text)
+            self.assertIn("Task outcome: NOT ASSESSED", text)
+            self.assertIn("Acceptance command status: PASS", text)
+            self.assertIn("Command source: kit maintenance default", text)
+            self.assertNotIn("kit-default", text)
 
     def test_symlinked_saved_command_is_not_executed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -305,6 +488,7 @@ class GovernedWorkflowDefinition(unittest.TestCase):
         self.assertIn("verify-acceptance", text)
         self.assertIn("type: shell", text)
         self.assertIn("bash ci/run_task_acceptance_check.sh", text)
+        self.assertIn("TASK_ACCEPTANCE_MODE=workflow", text)
         self.assertIn("verify:", text)
         self.assertIn("saved project command", text)
         self.assertRegex(
@@ -436,6 +620,8 @@ def _run_acceptance(adopter: Path, updates: dict | None = None, unset: bool = Tr
     env = os.environ.copy()
     if unset:
         env.pop("TASK_ACCEPTANCE_CMD", None)
+    env.pop("TASK_ACCEPTANCE_MODE", None)
+    env.pop("TASK_ACCEPTANCE_INPUTS", None)
     if updates:
         env.update(updates)
     env.pop("TASK_ACCEPTANCE_EVIDENCE", None)

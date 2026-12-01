@@ -29,8 +29,9 @@ schema, orchestrator, or mandatory adopter gate.
 1. Add a final native `type: shell` step to `.specify/workflows/ai-governance/workflow.yml`
    after `implement`. It runs `ci/run_task_acceptance_check.sh`, which executes the
    host-selected command, propagates its exit code, and writes an `AI RUN EVIDENCE`
-   markdown block with commit and dirty-tree identity. The workflow input `verify`
-   supplies the command when present; direct invocation uses `TASK_ACCEPTANCE_CMD`.
+   block with command status and state identity; it does not assess or certify task
+   acceptance criteria. The workflow input `verify` supplies the command when present;
+   direct invocation uses `TASK_ACCEPTANCE_CMD`.
    **Amendment (2026-11-04):** dirty-tree identity must incorporate uncommitted file
    content (porcelain status plus blob hashes via `ci/uncommitted_diff_identity.py`),
    not `git status` text alone, so distinct edits to the same path do not collide.
@@ -41,6 +42,15 @@ schema, orchestrator, or mandatory adopter gate.
    regular file exists, then `ci/kit_maintenance_acceptance_cmd.sh` beside the runner.
    An empty workflow `verify` input follows that order. A missing command exits 2 and
    writes no evidence. A symlinked saved command is refused.
+   **Amendment (2026-12-01):** the runner requires a Git commit and computable
+   source-tree identity before execution; it fails closed rather than recording an
+   unknown revision. `TASK_ACCEPTANCE_INPUTS` may declare newline-separated
+   repository-relative files whose content identity is recorded separately from the
+   source tree; missing, symlinked, non-file, or out-of-repository inputs are refused.
+   The runner records only command source, SHA-256 fingerprint, and exit result,
+   discards stdout/stderr, and limits remote metadata to its scheme/host. The local log
+   contains execution status only. `TASK_ACCEPTANCE_MODE` distinguishes direct from
+   workflow invocation; the block records observed OS, architecture, and Python version.
 2. Introduce `ci/kit_maintenance_acceptance_cmd.sh` as the kit-repo default command
    for maintenance tasks, shared by the runner, workflow examples, and gate tests.
 3. Extend `ci/validate_test_evidence.py` with non-blocking `advisories` and stderr
@@ -71,7 +81,8 @@ native Cursor Stop proof, productivity claims, and replacing host test runners.
 - Workflow users gain a deterministic completion boundary when they run the preset.
   Ordinary chats still depend on governed-work and direct verification.
 - The runner refuses `true`, `:`, and `exit 0` no-ops, but cannot judge whether the
-  command is sufficient for the product task.
+  command is sufficient for the product task. A zero exit is a command PASS, never a
+  task-level `VERIFIED` verdict.
 - Missing-artifact advisories improve honesty without blocking VERIFIED on schema
   agreement; they do not dereference or authenticate artifacts.
 
@@ -84,6 +95,9 @@ native Cursor Stop proof, productivity claims, and replacing host test runners.
 - Porcelain-only dirty identity (pre-amendment) could not distinguish two different
   edits to the same path; content-aware hashing closes that audit gap without changing
   the evidence schema.
+- Extra ignored inputs are represented only when explicitly declared. A command
+  fingerprint is correlation evidence, not authentication or proof of command
+  sufficiency.
 - Adopters must wire their own acceptance command when copying the workflow; the
   kit default applies to kit maintenance only.
 

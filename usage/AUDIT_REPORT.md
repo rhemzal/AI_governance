@@ -2,6 +2,196 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Focused agent-projection and bundle-route audit — 2026-12-01
+
+**Scope:** Targeted Steps 2–3 review of bundle-aware agent instructions and host skill routing. Reviewed `AGENTS.md`, `.github/copilot-instructions.md`, `kit-manifest.yml`, adoption guidance, the bundle importer, and the work-procedure / Tier C adapter regressions. This is not a full release audit.
+
+**Audit basis:** `HEAD` at `202c35d066c77dd34f3c9b399194d2fa94c6109d`. The worktree already contained audit-document changes for A-23–A-27. No kit runtime, manifest, or normative policy was changed in this audit.
+
+**Outcome:** Five new findings, A-28–A-32, are open. The actual minimal snapshot omits a referenced architecture gate and all workspace skill files; the full snapshot includes Tier C files despite the published exclusion; and the Copilot projection carries a Tier C hook route in every baseline selection. The opt-in activation smoke test does not verify the host instruction route it says needs no path repair.
+
+| Area                    | Evidence reviewed                                                                                                                        | Result                                                                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minimal bundle contract | `AGENTS.md`, `constitution/AI_RULES.md`, `kit-manifest.yml`; actual `snapshot()` output                                                  | The high-risk architecture instruction points to Gate A3 in `ci/`, which minimal omits.                                                                     |
+| Workspace skills        | `.github/copilot-instructions.md`, `ADOPTION_BUNDLES.md`, `HOW_TO_IMPORT.md`, `test_work_procedures.py`; minimal/standard/full snapshots | No bundle contains `.github/skills/`; the Tier B copy adds only `governed-work`, while the projection also routes to Spec Kit and named Superpowers skills. |
+| Tier C boundary         | `kit-manifest.yml`, `ADOPTION_SCOPE_AND_HOSTS.md`; actual full snapshot                                                                  | Full imports 17 tracked files under `governance/experimental/spec_gates/`, although the adoption contract says these are excluded from import bundles.      |
+| Copilot hook route      | `.github/copilot-instructions.md`, `ADOPTION_SCOPE_AND_HOSTS.md`, the Tier C opt-in template and installer tests                         | The baseline projection includes the Tier C `agentStop` instruction, while minimal and standard contain no `.github/hooks/` files.                          |
+| Activation smoke claim  | `test_work_procedures.py`, `HOW_TO_IMPORT.md`; disposable copy probe                                                                     | The smoke test passes with a Copilot skill entry but no `.github/copilot-instructions.md` route.                                                            |
+
+### A-28 — Minimal high-risk guidance depends on an omitted architecture gate
+
+- **ID**: A-28
+- **Severity**: Medium
+- **Category**: bundle consistency
+- **Evidence**: `kit-manifest.yml:32-49` selects `AGENTS.md` and `constitution/AI_RULES.md` for minimal but no `ci/` paths. `constitution/AI_RULES.md:15` says Gate A3 in `ci/ARCHITECTURE_GATES.md` governs boundary, layering, and cross-cutting changes; `AGENTS.md:78` tells high-risk work to use that gate to determine when an ADR is required. The actual minimal snapshot contains the instruction and core rule but not the gate.
+- **Impact**: A minimal adopter handling an architecture-boundary change cannot inspect Gate A3's governance-level thresholds and alternatives from the selected snapshot. The general bundle guidance treats `ci/` as optional, but this specific high-risk instruction does not say to fetch the omitted gate or upgrade before proceeding.
+- **Fix proposal**: Make the dependency explicit: either include the applicable Gate A3 rule in minimal, or mark it as standard-only and direct minimal adopters to obtain the same-pinned file or upgrade before the affected architecture decision.
+- **Verification**: Against the actual minimal snapshot, verify that every high-risk ADR instruction resolves to an included rule or an explicit fetch/upgrade step; retain a standard-bundle control with the full gate available.
+- **Status**: Open; no policy or bundle change was made.
+
+### A-29 — Copilot projection routes to workspace skills absent from adoption bundles
+
+- **ID**: A-29
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `.github/copilot-instructions.md:22-24` says project skills are available at `.github/skills/<name>/SKILL.md` and routes to `governed-work`, `speckit-*`, and named Superpowers skills. `kit-manifest.yml` selects no `.github/skills/` files in minimal, standard, or full. `usage/ADOPTION_BUNDLES.md:11` and the opt-in copy in `usage/HOW_TO_IMPORT.md:211-257` provide only the `governed-work` entry; the other named skill routes are not installed by that procedure.
+- **Impact**: An adopter following the bundle and documented Tier B setup can receive a Copilot projection that directs the agent to skill files that are not present in the project. This is a file-availability gap before host activation, not evidence that Copilot itself failed to load a present skill.
+- **Fix proposal**: Make each route bundle-/host-aware, or provide an explicit reviewed installation path for every skill the projection tells Copilot to invoke. Do not imply that importing the policy snapshot installs workspace skills.
+- **Verification**: For minimal, standard, full, and documented Tier B outputs, assert that each unconditional skill route resolves to an installed entry; absent skills must be explicitly gated as optional/upstream-only.
+- **Status**: Open; no host activation behavior was tested.
+
+### A-30 — Full bundle includes Tier C files despite the published exclusion
+
+- **ID**: A-30
+- **Severity**: Medium
+- **Category**: bundle consistency
+- **Evidence**: `usage/ADOPTION_SCOPE_AND_HOSTS.md:51` says the Tier C adapter and installer under `governance/experimental/` are excluded from import bundles. `kit-manifest.yml:81-90` makes `full` include `governance/`, excluding only `governance/LOCAL_OVERLAY.md`. Running the repository's actual `snapshot()` for `full` returns 345 tracked files, including 17 under `governance/experimental/spec_gates/` such as the installers and VS Code adapter.
+- **Impact**: A full-bundle adopter receives experimental Tier C installation tooling through the normal importer despite documentation promising a boundary. Importing the files does not execute them, but it undermines the stated opt-in separation and may make those tools appear part of the ordinary bundle.
+- **Fix proposal**: If the exclusion is the contract, exclude `governance/experimental/**` from all bundles and retain explicit pinned-source opt-in. If full is intentionally different, revise the contract and state the authorization boundary before import.
+- **Verification**: Test the actual manifest and snapshot, not only a fixture manifest: full must contain no Tier C paths if the exclusion remains; the explicit Tier C installation path must continue to work from its reviewed source.
+- **Status**: Open; no manifest or installer change was made.
+
+### A-31 — Tier C hook activation route is present in baseline Copilot instructions
+
+- **ID**: A-31
+- **Severity**: Low
+- **Category**: bundle consistency
+- **Evidence**: `.github/copilot-instructions.md:136-142` includes a Tier C route ending with “select the Copilot session target” for `.github/hooks/ai-governance.json`. The same block is the opt-in template at `governance/experimental/spec_gates/templates/copilot-instructions-opt-in.md.template`. The minimal and standard snapshots include the Copilot projection but no `.github/hooks/` files; `usage/ADOPTION_SCOPE_AND_HOSTS.md:48,51` says Tier B does not install a Stop hook and Tier C requires a named downstream trial or equivalent host ADR before installation.
+- **Impact**: A baseline adopter can merge a route to a hook that is not installed and is not authorized by the baseline tier. Although the bullet names Tier C, it does not say to act only after the Tier C installation and authorization conditions are met.
+- **Fix proposal**: Keep this route only in the Tier C opt-in template, or make the projection explicitly conditional on an authorized, installed Tier C adapter.
+- **Verification**: Baseline bundle projections contain no actionable hook-selection instruction; the authorized Tier C installer still adds the route idempotently alongside its hook.
+- **Status**: Open; no hook behavior was exercised in a live IDE.
+
+### A-32 — Activation smoke test claims routing coverage it does not assert
+
+- **ID**: A-32
+- **Severity**: Low
+- **Category**: test evidence
+- **Evidence**: `ci/gate_tests/test_work_procedures.py:177-196` describes the disposable-adopter smoke as proving “entry, pin, and routing need no path repair.” Its `_copy_procedures` helper creates the Copilot skill entry but does not create or inspect `.github/copilot-instructions.md`; a direct probe confirmed the entry exists while the instruction file does not. `usage/HOW_TO_IMPORT.md:375-380` cites this test for the disposable adopter path check, while separately and correctly warning that file presence does not prove host activation.
+- **Impact**: The test can pass with no Copilot instruction route at all, so its “routing” claim can be mistaken for evidence that the route was installed. It also does not exercise a fresh Copilot session.
+- **Fix proposal**: Either test the route explicitly in a fixture that includes the host instruction file, or narrow the test/doc wording to the skill-entry and pin paths only. Keep fresh-session activation as a separate manual host check.
+- **Verification**: A route-claiming test must fail when the route is absent; a path-only test must not claim to verify routing or activation.
+- **Status**: Open; the disposable probe did not invoke an IDE.
+
+**Verification evidence:** `timeout 120s python3 -m unittest discover -s ci/gate_tests -p 'test_work_procedures.py' -v` — 19 tests passed; the matching `test_install_opt_in_stack.py` command — 15 passed; the matching `test_bundle_relations.py` command — 6 passed; `timeout 150s` with PyYAML-converted `kit-manifest.yml` supplied as `KIT_MANIFEST_JSON` and `python3 -m unittest discover -s ci/bundle_tests -p 'test_import_bundle.py' -v` — 35 passed. Snapshot probes confirmed minimal/standard have no workspace skill or hook files and full includes 17 Tier C files. A disposable procedure-copy probe produced the Copilot skill entry without a Copilot instruction file.
+
+**Limitations:** No downstream adopter or fresh VS Code + Copilot session was available. No native skill discovery or `agentStop` dispatch is claimed. This is a focused consistency/enforceability review, not a release-readiness audit.
+
+## Focused task-outcome evidence enforceability audit — 2026-12-01
+
+**Scope:** Targeted Steps 2–3 review of the task outcome evidence path: `constitution/AI_ENFORCEMENT.md` §1.4, `usage/AI_RUN_EVIDENCE.md`, the optional test-evidence assessor, and the post-implement workflow runner. This is not a release or quarterly audit.
+
+**Audit basis:** `HEAD` at `202c35d066c77dd34f3c9b399194d2fa94c6109d`. No implementation or policy was changed.
+
+**Outcome:** The optional `validate_test_evidence.py` limitation is explicit and tested; no new finding was opened for it. Five findings, A-23–A-27, are open: command success is promoted to task success; source/artifact identity can be missing; sensitive data can be persisted; and execution context is not accurately recorded.
+
+| Area                   | Evidence reviewed                                                                                                                         | Result                                                                                                                                                                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normative task outcome | `constitution/AI_ENFORCEMENT.md` §1.4; `usage/AI_RUN_EVIDENCE.md`                                                                         | `VERIFIED` means agreed criteria are met with evidence; the evidence template asks for criterion → evidence / unmet reason.                                                                                                                     |
+| Optional data assessor | `ci/validate_test_evidence.py`, `ci/gate_tests/test_test_evidence.py`, `ci/claim_cards.json`, ADR-0013/0016                               | Hand-written matching records can return `VERIFIED` with a missing-artifact advisory. The helper and its non-authenticating boundary are explicit; this is a documented accepted limit, not a new finding.                                      |
+| Workflow runner        | `ci/run_task_acceptance_check.sh`, `.specify/workflows/ai-governance/workflow.yml`, `ci/gate_tests/test_workflow_acceptance.py`, ADR-0016 | The runner derives `Task outcome: VERIFIED` from exit code zero. Its evidence says acceptance criteria are elsewhere and records only the executed check. The regression test uses `printf 'ok\n'` and expects the task-level `VERIFIED` label. |
+| Source-state binding   | `ci/run_task_acceptance_check.sh`, `ci/uncommitted_diff_identity.py`, `constitution/AI_ENFORCEMENT.md` §1.4                               | The runner reports `VERIFIED` with unknown Git identity outside a checkout. Separately, ignored build inputs can change while the reported dirty identity remains `clean`.                                                                      |
+| Sensitive evidence     | `ci/run_task_acceptance_check.sh`, `usage/AI_RUN_EVIDENCE.md`                                                                             | Credential-bearing remote metadata and raw command output are persisted without redaction, contrary to the no-secrets guidance.                                                                                                                 |
+| Execution context      | `ci/run_task_acceptance_check.sh`, `usage/AI_RUN_EVIDENCE.md`                                                                             | The generated evidence hard-codes an ambiguous execution mode and generic environment instead of recording actual context.                                                                                                                      |
+
+### A-23 — Successful acceptance-command exit is labeled as task verification
+
+- **ID**: A-23
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `constitution/AI_ENFORCEMENT.md` §1.4 defines `VERIFIED` as agreed task criteria met with evidence. `usage/AI_RUN_EVIDENCE.md` requires supporting evidence for all agreed criteria and its template asks for criterion-to-evidence mapping. In contrast, `ci/run_task_acceptance_check.sh:101-126` maps any selected command exit code 0 to `Task outcome: VERIFIED` and writes that acceptance criteria are elsewhere while the block records only the command. The governed workflow invokes this runner after implementation (`.specify/workflows/ai-governance/workflow.yml:50-53`). `ci/gate_tests/test_workflow_acceptance.py:34-54` verifies that `printf 'ok\n'` is accepted and labeled `Task outcome: VERIFIED`. ADR-0016:80-81 acknowledges a weak non-no-op command can pass and says independent review remains necessary, but the generated block already asserts the task-level outcome.
+- **Impact**: A passing command that is irrelevant or covers only some acceptance criteria can produce a task-level `VERIFIED` evidence block. The workflow's successful shell step and the generated outcome can therefore be mistaken for proof of full task acceptance, even though neither checks criterion coverage.
+- **Fix proposal**: Keep the selected command and its exit status as execution evidence, but label the generated result as the acceptance-command result rather than the task outcome. Reserve task-level `VERIFIED` for an explicit criterion-to-evidence assessment; preserve the existing nonzero-exit failure behavior.
+- **Verification**: The existing runner regression reproduces the gap using `printf 'ok\n'`; the targeted workflow acceptance suite passes while asserting the current misleading outcome. The optional helper suite passes its declared-data controls, including the missing-artifact advisory case; that suite does not establish runner authenticity or task-level criteria coverage.
+- **Status**: Open. No runner, workflow, evidence schema, or adoption contract was changed in this audit.
+
+### A-24 — The runner reports VERIFIED without a known source revision
+
+- **ID**: A-24
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `ci/run_task_acceptance_check.sh:91-93` substitutes `unknown` when Git cannot provide the commit, while `ci/uncommitted_diff_identity.py` returns `unknown` outside a Git checkout. The runner still sets `OUTCOME="VERIFIED"` on exit zero (`ci/run_task_acceptance_check.sh:101`). A temporary non-Git directory with `TASK_ACCEPTANCE_CMD="printf 'ok\n'"` reproducibly exits 0 and writes `Task outcome: VERIFIED`, with both commit and dirty identity unknown. `constitution/AI_ENFORCEMENT.md` §1.4 requires verification to be bound to the tested commit(s) and uncommitted diff.
+- **Impact**: The generated task outcome can be called VERIFIED without identifying which source state was tested, weakening reproducibility and stale-evidence detection.
+- **Fix proposal**: Do not generate task-level `VERIFIED` when the source state is unknown. Require an immutable alternative identity for non-Git contexts or report the result as incomplete.
+- **Verification**: The non-Git temporary-directory probe reproduced the success-shaped report. Add a regression that expects a non-verified outcome or an explicit source identity when Git metadata is unavailable.
+- **Status**: Open; no runtime behavior was changed.
+
+### A-25 — Ignored build inputs are absent from the reported tested-state identity
+
+- **ID**: A-25
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `ci/uncommitted_diff_identity.py` calls `git status --porcelain=v1 --untracked-files=all`; Git excludes ignored paths. In a temporary repository with `build/` ignored, changing `build/app.bin` between runs leaves the helper result `clean` both times. `usage/AI_RUN_EVIDENCE.md` requires relevant build, configuration, fixture, and tested-state identities.
+- **Impact**: A check that executes an ignored/stale binary or fixture can produce the same recorded source-state identity after that input changes; the report does not distinguish what actually ran.
+- **Fix proposal**: Keep source-tree identity separate from execution identity and require the acceptance adapter to record immutable identities for the actual executable, fixture, and relevant generated configuration. Do not hash every ignored file indiscriminately.
+- **Verification**: The ignored-build probe reproduced an unchanged `clean` identity after changing the build input. Add a focused regression/control around explicit artifact identity when a command consumes ignored outputs.
+- **Status**: Open; no runtime behavior was changed.
+
+### A-26 — Credential-bearing metadata and raw acceptance output are persisted unredacted
+
+- **ID**: A-26
+- **Severity**: Medium
+- **Category**: security
+- **Evidence**: `ci/run_task_acceptance_check.sh:92` reads `remote.origin.url` verbatim; lines 106–146 pass the remote and raw command into the Markdown evidence and persist stdout/stderr in the log. A temporary Git remote containing a dummy credential marker wrote that marker into `evidence.md`. A command emitting a dummy sentinel wrote it unredacted into the log. `usage/AI_RUN_EVIDENCE.md:42` says not to include tokens, secrets, or sensitive raw logs.
+- **Impact**: Credentials embedded in a remote URL, command, or test output can persist in evidence/log files and be copied into a review or artifact.
+- **Fix proposal**: Record a sanitized repository identifier instead of the raw remote URL; avoid persisting literal secret-bearing command text; define a redaction/retention boundary for raw logs and keep sensitive output out of saved artifacts. Preserve enough non-sensitive command/result evidence for review.
+- **Verification**: Both temporary sentinel probes reproduced persistence. Add regressions proving a dummy remote credential and marked sensitive output are absent from saved evidence/logs while benign output remains available.
+- **Status**: Open; no runtime behavior was changed.
+
+### A-27 — Generated evidence does not state the actual execution mode or environment
+
+- **ID**: A-27
+- **Severity**: Low
+- **Category**: enforceability
+- **Evidence**: `ci/run_task_acceptance_check.sh:124,131` writes the literal `Execution mode: workflow or direct invocation` and `Environment ...: local host shell` for every run. `usage/AI_RUN_EVIDENCE.md:17,24` asks for the execution mode and relevant environment/configuration. The runner does not distinguish invocation paths or collect host/environment details.
+- **Impact**: The evidence can be copied as if it records actual execution context, but it does not let a reviewer distinguish a direct run from a workflow run or reproduce environment-sensitive results.
+- **Fix proposal**: Record the actual invocation mode and relevant environment values, or label them explicitly as not captured and require the task owner to complete them before treating the block as final evidence.
+- **Verification**: Static comparison confirms these fields are constants, not runtime observations. Add a runner test for distinct direct/workflow context, plus a control that marks unavailable environment details rather than asserting a generic value.
+- **Status**: Open; no runtime behavior was changed.
+
+**Drift scenarios (targeted scope):**
+
+| Scenario                                                                                 | Assessment                                                                                                                                 | Status                                                                         |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| A hand-written report matches its expectation while a referenced artifact is absent.     | The helper returns `VERIFIED` with `ADVISORY`; the docs and ADRs say the helper does not authenticate reports or prove artifact existence. | Explicitly accepted helper limit; no new finding.                              |
+| The post-implement workflow runs `printf 'ok\n'` as its selected command and exits zero. | The runner writes `Task outcome: VERIFIED` without mapping the command to the task's acceptance criteria.                                  | A-23 confirmed by the existing regression scenario.                            |
+| The runner is invoked outside a Git checkout.                                            | It writes `VERIFIED` while both commit and dirty identity are unknown.                                                                     | A-24 confirmed by a temporary-directory probe.                                 |
+| A command consumes an ignored build artifact which changes between runs.                 | The recorded dirty identity remains `clean`.                                                                                               | A-25 confirmed by an ignored-file probe.                                       |
+| A remote URL or command output contains a dummy secret marker.                           | The marker is persisted in the evidence block or raw log.                                                                                  | A-26 confirmed by temporary sentinel probes; no real secret was used.          |
+| The runner is invoked directly versus through the workflow.                              | Both reports contain the same generic execution-mode and environment strings.                                                              | A-27 confirmed by the runner's constant output; no host workflow was launched. |
+
+**Verification evidence:** `timeout 60s python3 -m unittest discover -s ci/gate_tests -p 'test_test_evidence.py' -v` — 16 tests passed; `timeout 60s python3 -m unittest discover -s ci/gate_tests -p 'test_workflow_acceptance.py' -v` — 19 tests passed. Temporary probes reproduced the unknown-state, ignored-artifact, and unredacted-output cases. These checks establish current local behavior, not actual downstream command quality or human review.
+
+**Limitations:** No downstream adopter workflow or independent PR review was available. No actual product acceptance command was evaluated for adequacy, and no host-native workflow invocation was run. Synthetic markers were used; no real credential was handled. This is a focused enforceability review, not release-readiness evidence.
+
+## Repair follow-up — A-23–A-32 — 2026-12-01
+
+**Disposition:** All ten findings are repaired and regression-verified in the current worktree. This closes the listed local findings only; it does not claim a merge, release, downstream adoption, or live IDE activation.
+
+| Findings  | Repair and evidence                                                                                                                                                                                                                                                                      |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-23/A-24 | Runner evidence now separates command PASS/FAIL from task outcome (`NOT ASSESSED`) and fails closed before execution when Git commit/source identity is unavailable. Regressions cover zero/nonzero exits, non-Git refusal, and valid Git state.                                         |
+| A-25      | `TASK_ACCEPTANCE_INPUTS` explicitly identifies consumed repo-relative files; a changed ignored artifact changes its separate identity. Missing, symlinked, non-file, and outside-repository inputs are rejected. No blanket ignored-file scan is performed.                              |
+| A-26      | Command text and stdout/stderr are not persisted; the local log stores status only. Evidence records command source/fingerprint, exit result, and sanitized remote host. Synthetic credential/query/output sentinels and malformed remote metadata are covered.                          |
+| A-27      | The runner records direct/workflow mode and observed OS, architecture, and Python version. Workflow YAML sets the mode marker; no live Spec Kit or Copilot workflow dispatch was run.                                                                                                    |
+| A-28/A-29 | Actual snapshots establish that minimal omits the architecture gate and all bundles omit `.github/skills/`. Agent and adoption guidance now requires same-pin Gate A3 retrieval/upgrade and makes workspace skills conditional; Tier B is documented as installing only `governed-work`. |
+| A-30      | The actual-manifest regression first reproduced all 17 Tier C spec-gates paths in `full`, then passed after the manifest exclusion. The opt-in installer remains tested separately.                                                                                                      |
+| A-31      | Baseline Copilot instructions no longer contain the Tier C hook route; the route remains in the opt-in template and installer tests.                                                                                                                                                     |
+| A-32      | The disposable smoke test is named and documented as checking copied skill-entry/pin files only; it makes no host-routing or activation claim.                                                                                                                                           |
+
+**Verification evidence:**
+
+- `timeout 120s python3 -m unittest discover -s ci/gate_tests -v` — 223 tests passed.
+- `timeout 60s python3 -m unittest discover -s ci/tests -v` — 18 tests passed.
+- Bundle suite with the actual `kit-manifest.yml` converted to JSON via PyYAML and supplied as `KIT_MANIFEST_JSON`, running `timeout 60s python3 -m unittest discover -s ci/bundle_tests -v` — 36 tests passed.
+- `timeout 60s python3 -m unittest discover -s ci/ratchet_tests -v` — 13 tests passed.
+- `timeout 60s python3 -m unittest discover -s ci/gate_tests -p 'test_local_links.py' -v` — 1 test passed; `git diff --check` — passed.
+- Actual snapshot scenario: minimal 14 files, standard 133, full 328; no `.github/skills/` or `governance/experimental/spec_gates/` paths; minimal guidance directs same-pin Gate A3 retrieval/upgrade.
+- A direct runner probe with `TASK_ACCEPTANCE_MODE=workflow` recorded workflow mode and did not persist command output.
+- Read-only review of the uncommitted diff found no Critical, Important, or Minor issues.
+
+**Limitations:** No fresh VS Code + Copilot session, downstream adopter, or native `agentStop` dispatch was available. The runner records an exit result and identities; it cannot judge command sufficiency, prove command selection was pre-run, or authenticate the evidence. Stable manifest promotion remains open.
+
 ## Focused AEP method-evidence enforceability audit — 2026-12-01
 
 **Scope:** Targeted Steps 2–3 review of the Autonomous Execution Plan (AEP) contract: method-selection evidence for non-trivial work. Reviewed `constitution/AI_RULES.md` §6.5, `constitution/AI_ENFORCEMENT.md` §§1.1–1.4, `usage/AEP_VALIDATION.md`, `usage/ENFORCEMENT_MATRIX.md`, `usage/CI_STARTER_WORKFLOWS.md`, the PR template, ADR-0012/0014, and the reference validator and tests. This is not a release or quarterly audit.

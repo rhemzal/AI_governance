@@ -22,6 +22,11 @@ Consult documents from the declared bundle selection. The manifest lists all ava
 | **minimal**  | Manifest, core/daily/adaptive enforcement, AEP spec, method selector/rollout, quick guide, ADR template, architecture framework and glossary | Remaining `architecture/`, extended `usage/`, `ci/`, root kit meta docs |
 | **standard** | Everything in minimal; full `constitution/`, `ci/`, `usage/`, overlay template                                                               | Remaining `architecture/`, `research/`, `interface/` proposals          |
 
+Minimal intentionally omits `ci/`. If the task triggers Gate A3 but
+`ci/ARCHITECTURE_GATES.md` is absent, obtain it from the same pinned revision or
+upgrade the selected bundle before the affected step; do not silently skip the gate
+or mix revisions.
+
 **Terminology:** **Governance Level (G0–G4)** vs **CI Maturity (CM0–CM3)** — `architecture/TERMINOLOGY_GLOSSARY.md` is included in every baseline.
 
 ## Quick rules

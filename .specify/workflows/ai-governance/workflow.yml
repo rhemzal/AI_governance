@@ -50,4 +50,4 @@ steps:
   - id: verify-acceptance
     type: shell
     timeout: 600
-    run: 'TASK_ACCEPTANCE_CMD="{{ inputs.verify }}" bash ci/run_task_acceptance_check.sh'
+    run: 'TASK_ACCEPTANCE_MODE=workflow TASK_ACCEPTANCE_CMD="{{ inputs.verify }}" bash ci/run_task_acceptance_check.sh'

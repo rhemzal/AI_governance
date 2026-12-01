@@ -4,6 +4,14 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Acceptance evidence runner
+
+- [Governance-impacting] The acceptance runner now requires a known Git state, records command status rather than task-level `VERIFIED`, fingerprints rather than persists command text, discards raw command output, sanitizes remote metadata, and supports explicit identities for declared extra inputs. Workflow mode and measured OS/architecture/Python context are recorded.
+
+### Import bundle change
+
+- [Import bundle change] `full` now excludes `governance/experimental/spec_gates/**`; the actual-manifest regression guards the Tier C boundary (manifest schema remains `0.2`). Copilot guidance treats workspace skills and the VS Code Tier C hook route as opt-in, while minimal-bundle Gate A3 guidance requires same-pin retrieval or upgrade.
+
 ## v0.3.1 — 2026-11-30
 
 Documentation-only correction release. It clarifies the published status of `v0.3.0` while retaining manifest version `0.2`; one tagged downstream adopter cycle and stable promotion remain outstanding.

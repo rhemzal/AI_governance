@@ -8,7 +8,7 @@ This is the human companion to `kit-manifest.yml`. Use the manifest for bundle s
 
 Bundle selection is IDE-independent. Keep one project policy and overlay, then merge a short route into each IDE's native instruction entry point; one IDE's files do not activate another IDE.
 
-The pinned work procedures and `governed-work` entry skill are not in any bundle, including `full`. Copy the shared pin once and add a host-native skill entry for each IDE that needs it, following `usage/HOW_TO_IMPORT.md` § IDE host adapters and § Opt-in work procedures. That copy does not install spec-gates or a Stop hook.
+No bundle, including `full`, includes `.github/skills/`, the pinned work procedures, or the `governed-work` entry skill. Tier B's documented opt-in installs only `governed-work`; other `speckit-*` or Superpowers skill entries must not be assumed present. Copy the shared pin once and add a host-native skill entry for each IDE that needs it, following `usage/HOW_TO_IMPORT.md` § IDE host adapters and § Opt-in work procedures. That copy does not install spec-gates or a Stop hook.
 
 ## Quick picker
 
@@ -33,6 +33,10 @@ Smallest useful set for “try it this week”:
 - Method selector and existing-project rollout (`usage/AI_ENGINEERING_METHODS.md`, `usage/ENGINEERING_METHODS_ADOPTION.md`); deeper method guides remain optional
 - ADR template
 - Manifest catalog, architecture decision framework and terminology glossary required by the constitution
+
+Minimal omits `ci/`. When Gate A3 applies but `ci/ARCHITECTURE_GATES.md` is absent,
+fetch that file from the same pinned revision or upgrade the selected bundle before
+the affected step; do not skip the gate or mix revisions.
 
 **Typical next step:** run Recipe D/E from `usage/QUICKGUIDE.md`, then upgrade to `standard` when you are ready for CI gate principles and full usage workflows.
 

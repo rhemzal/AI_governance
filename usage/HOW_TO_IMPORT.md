@@ -136,6 +136,9 @@ For each selected IDE, verify discovery and routing in a fresh session with one 
 task. A file existing on disk is not activation evidence. Record tested IDE/harness,
 version, entry path, task, and observed result. A project opened in multiple IDEs still
 has one policy source; do not let agents write to the same checkout concurrently.
+The upstream path-only regression
+[`test_opt_in_copy_smoke_checks_skill_entry_and_pin_only`](../ci/gate_tests/test_work_procedures.py)
+checks copied files, not IDE discovery or routing.
 Tier C provides separate native Stop adapters for Cursor and VS Code + GitHub Copilot.
 VS Code agent hooks are Preview. A configured adapter and its contract tests do not prove
 host dispatch; verify it in a fresh session in the matching IDE as described in
@@ -215,6 +218,11 @@ The copy bundles do not include the pinned Superpowers procedures, the
 rejects symlinks, and the kit's active `.cursor/skills/` entries for those
 procedures are symlinks. Do not put those symlinks in a bundle and do not
 relax that check.
+
+The documented Tier B entry procedure below installs only `governed-work`; it does
+not copy the `.github/skills/` tree or install `speckit-*` / other Superpowers skill
+entries. Treat those skills as unavailable unless separately installed and discovered
+through the selected host.
 
 Copy the shared pin once as regular files. Stop before the copy if the destination
 already exists, including as a dangling symlink. From the adopter root, with `KIT`

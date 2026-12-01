@@ -11,10 +11,11 @@ Symlinks contribute `link:<target>`; missing paths contribute `absent`. Returns
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 def _porcelain_entries(root: Path, data: bytes):
@@ -92,8 +93,70 @@ def uncommitted_diff_identity(root: Path | None = None) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def explicit_input_identity(root: Path, inputs: list[str]) -> str:
+    root = root.resolve(strict=True)
+    entries: list[tuple[str, bytes]] = []
+    seen: set[str] = set()
+
+    for raw in inputs:
+        rel = PurePosixPath(raw)
+        if (
+            not raw
+            or rel.is_absolute()
+            or not rel.parts
+            or rel.as_posix() != raw
+            or ".." in rel.parts
+            or ":" in rel.parts[0]
+            or "\\" in raw
+            or any(ord(char) < 32 for char in raw)
+            or raw in seen
+        ):
+            raise ValueError("invalid input path")
+        seen.add(raw)
+
+        candidate = root
+        for part in rel.parts:
+            candidate = candidate / part
+            if candidate.is_symlink():
+                raise ValueError("symlinked input path")
+        if not candidate.is_file():
+            raise ValueError("missing or non-file input")
+
+        digest = hashlib.sha256()
+        with candidate.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        entries.append((raw, digest.digest()))
+
+    if not entries:
+        raise ValueError("no input paths")
+
+    identity = hashlib.sha256()
+    for path, digest in sorted(entries):
+        encoded_path = path.encode("utf-8")
+        identity.update(len(encoded_path).to_bytes(8, "big"))
+        identity.update(encoded_path)
+        identity.update(digest)
+    return identity.hexdigest()
+
+
 def main() -> int:
-    root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path.cwd()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", nargs="?", default=".")
+    parser.add_argument("--input", action="append", default=[])
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    if args.input:
+        try:
+            print(explicit_input_identity(root, args.input))
+        except (OSError, ValueError):
+            print(
+                "uncommitted_diff_identity: declared inputs must be existing "
+                "regular files inside the repository with no symlink components",
+                file=sys.stderr,
+            )
+            return 2
+        return 0
     print(uncommitted_diff_identity(root))
     return 0
 

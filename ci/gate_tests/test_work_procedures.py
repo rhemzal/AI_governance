@@ -103,6 +103,8 @@ class WorkProcedures(unittest.TestCase):
         instructions = (ROOT / ".github/copilot-instructions.md").read_text(encoding="utf-8")
         self.assertIn(".github/skills/<name>/SKILL.md", instructions)
         self.assertIn("## Import scope (bundle-aware)", instructions)
+        self.assertNotIn("AI Governance Tier C route", instructions)
+        self.assertNotIn("agentStop hook", instructions)
 
     def test_documentation_exception_is_in_the_entry_point(self):
         text = (ROOT / ".cursor/skills/governed-work/SKILL.md").read_text(encoding="utf-8")
@@ -174,8 +176,8 @@ class WorkProcedures(unittest.TestCase):
                 _copy_procedures(ROOT, adopter)
             self.assertFalse((adopter / ".specify/presets/ai-governance").exists())
 
-    def test_activation_smoke_after_opt_in_copy(self):
-        """SC-002 disposable adopter: entry, pin, and routing need no path repair."""
+    def test_opt_in_copy_smoke_checks_skill_entry_and_pin_only(self):
+        """SC-002 checks copied entry and pin files, not IDE routing or activation."""
         with tempfile.TemporaryDirectory() as tmp:
             adopter = Path(tmp)
             _copy_procedures(ROOT, adopter)

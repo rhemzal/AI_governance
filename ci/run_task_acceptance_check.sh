@@ -8,8 +8,10 @@
 #
 # Environment:
 #   TASK_ACCEPTANCE_CMD   Explicit shell command. When set, it wins over the saved command.
+#   TASK_ACCEPTANCE_MODE  direct (default) or workflow.
+#   TASK_ACCEPTANCE_INPUTS  Newline-separated repo-relative files consumed by the check.
 #   TASK_ACCEPTANCE_EVIDENCE  Output markdown path (optional)
-#   TASK_ACCEPTANCE_LOG   Command log path (optional; defaults beside evidence)
+#   TASK_ACCEPTANCE_LOG   Status-only log path (optional; defaults beside evidence)
 #   SPECIFY_FEATURE       When set, default evidence goes under specs/<feature>/
 #
 # With no explicit command, use ci/adopter_task_acceptance_cmd.sh when that file
@@ -17,14 +19,25 @@
 # ci/kit_maintenance_acceptance_cmd.sh beside this script. If that script is
 # missing, fails, or prints no command, exit 2 and write no evidence.
 #
-# Exit code matches the acceptance command. A report-shaped file is written even
-# on failure so reviewers can see what ran; outcome lines reflect the real exit code.
+# Exit code matches the acceptance command. Evidence records check status only;
+# it does not assess or certify the task's acceptance criteria.
 
 set -euo pipefail
 
-ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+if ! ROOT="$(git rev-parse --show-toplevel 2>/dev/null)"; then
+  echo "run_task_acceptance_check: a Git working tree is required for evidence" >&2
+  exit 2
+fi
 cd "$ROOT"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+case "${TASK_ACCEPTANCE_MODE:-direct}" in
+  direct|workflow) EXECUTION_MODE="${TASK_ACCEPTANCE_MODE:-direct}" ;;
+  *)
+    echo "run_task_acceptance_check: TASK_ACCEPTANCE_MODE must be direct or workflow" >&2
+    exit 2
+    ;;
+esac
 
 resolve_acceptance_command() {
   local explicit="${TASK_ACCEPTANCE_CMD:-}"
@@ -64,6 +77,13 @@ resolve_acceptance_command() {
 }
 
 CMD="$(resolve_acceptance_command)"
+if [[ -n "${TASK_ACCEPTANCE_CMD:-}" && -n "${TASK_ACCEPTANCE_CMD//[[:space:]]/}" ]]; then
+  COMMAND_SOURCE="explicit command input"
+elif [[ -f "$ROOT/ci/adopter_task_acceptance_cmd.sh" ]]; then
+  COMMAND_SOURCE="saved adopter command"
+else
+  COMMAND_SOURCE="kit maintenance default"
+fi
 
 case "${CMD//[[:space:]]/}" in
   true|:)
@@ -88,58 +108,129 @@ fi
 LOG_FILE="${TASK_ACCEPTANCE_LOG:-${EVIDENCE_PATH%.md}.log}"
 mkdir -p "$(dirname "$EVIDENCE_PATH")" "$(dirname "$LOG_FILE")"
 
-COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
-REMOTE="$(git config --get remote.origin.url 2>/dev/null || echo unknown)"
-DIRTY_ID="$(python3 "$SCRIPT_DIR/uncommitted_diff_identity.py" "$ROOT")"
+if ! COMMIT="$(git rev-parse --verify 'HEAD^{commit}' 2>/dev/null)"; then
+  echo "run_task_acceptance_check: unable to identify the current commit" >&2
+  exit 2
+fi
+REMOTE="$(git config --get remote.origin.url 2>/dev/null || true)"
+if ! DIRTY_ID="$(python3 "$SCRIPT_DIR/uncommitted_diff_identity.py" "$ROOT")"; then
+  echo "run_task_acceptance_check: unable to identify the uncommitted source tree" >&2
+  exit 2
+fi
+if [[ "$DIRTY_ID" == "unknown" ]]; then
+  echo "run_task_acceptance_check: unable to identify the uncommitted source tree" >&2
+  exit 2
+fi
+
+INPUT_ARGS=()
+while IFS= read -r input_path || [[ -n "$input_path" ]]; do
+  [[ -n "${input_path//[[:space:]]/}" ]] || continue
+  INPUT_ARGS+=(--input "$input_path")
+done <<< "${TASK_ACCEPTANCE_INPUTS:-}"
+INPUT_ID="not declared"
+if ((${#INPUT_ARGS[@]})); then
+  if ! INPUT_ID="$(
+    python3 "$SCRIPT_DIR/uncommitted_diff_identity.py" "$ROOT" "${INPUT_ARGS[@]}"
+  )"; then
+    echo "run_task_acceptance_check: unable to identify declared acceptance inputs" >&2
+    exit 2
+  fi
+fi
+if [[ ! "$INPUT_ID" =~ ^[0-9a-f]{64}$ && "$INPUT_ID" != "not declared" ]]; then
+  echo "run_task_acceptance_check: invalid declared acceptance input identity" >&2
+  exit 2
+fi
+
+RUNTIME_ENV="$(
+  python3 -c 'import platform, sys; print(f"{platform.system()}/{platform.machine()}; Python {platform.python_version()}")'
+)"
 
 set +e
-bash -lc "$CMD" >"$LOG_FILE" 2>&1
+bash -lc "$CMD" >/dev/null 2>&1
 EXIT=$?
 set -e
 
 if [[ "$EXIT" -eq 0 ]]; then
-  OUTCOME="VERIFIED"
+  COMMAND_STATUS="PASS"
 else
-  OUTCOME="BLOCKED"
+  COMMAND_STATUS="FAIL"
 fi
 
-python3 - <<'PY' "$EVIDENCE_PATH" "$LOG_FILE" "$CMD" "$EXIT" "$OUTCOME" "$COMMIT" "$REMOTE" "$DIRTY_ID"
+python3 - <<'PY' "$EVIDENCE_PATH" "$LOG_FILE" "$CMD" "$EXIT" "$COMMAND_STATUS" "$COMMAND_SOURCE" "$COMMIT" "$REMOTE" "$DIRTY_ID" "$INPUT_ID" "$EXECUTION_MODE" "$RUNTIME_ENV"
+import hashlib
+import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 (
     evidence_path,
     log_file,
     command,
     exit_code,
-    outcome,
+    command_status,
+    command_source,
     commit,
     remote,
     dirty_id,
+    input_id,
+    execution_mode,
+    runtime_environment,
 ) = sys.argv[1:]
+
+def safe_remote(value: str) -> str:
+    if not value:
+        return "not configured"
+    if "://" in value:
+        try:
+            parsed = urlsplit(value)
+            host = parsed.hostname
+        except ValueError:
+            return "configured remote (redacted)"
+        if not host:
+            return "configured remote (redacted)"
+        if ":" in host:
+            host = f"[{host}]"
+        return f"{parsed.scheme}://{host}"
+    scp_remote = re.fullmatch(r"(?:[^@/]+@)?([^:/]+):.+", value)
+    if scp_remote:
+        return f"ssh://{scp_remote.group(1)}"
+    return "configured remote (redacted)"
+
+command_fingerprint = hashlib.sha256(command.encode("utf-8")).hexdigest()
+log_summary = (
+    f"Acceptance command status: {command_status} (exit {exit_code}). "
+    "Standard output and standard error were discarded.\n"
+)
+Path(log_file).write_text(log_summary, encoding="utf-8")
 
 body = f"""### AI RUN EVIDENCE
 - Model/tooling context (high level, no secrets):
   - Assistant/tool: native shell acceptance runner (`ci/run_task_acceptance_check.sh`)
-  - Execution mode: workflow or direct invocation
+  - Execution mode: {execution_mode} invocation
   - Key constraints/rules consulted: task mandate acceptance command (pre-selected)
-- Task outcome: {outcome}
-- Acceptance criteria: see feature spec / task mandate; this file records only the executed check
+- Task outcome: NOT ASSESSED
+- Acceptance criteria: not evaluated by this runner; map agreed criteria to separate evidence
 - Tested state:
-  - Repository and exact commit(s): {remote} @ {commit}
-  - Uncommitted diff identity (if any): {dirty_id}
-  - Environment, relevant configuration, hardware/fixture identity: local host shell
+  - Repository remote (sanitized): {safe_remote(remote)}
+  - Exact commit: {commit}
+  - Uncommitted source identity: {dirty_id}
+  - Additional acceptance input identity: {input_id}
+  - Runtime environment: {runtime_environment}
 - Checks run:
-  - Command/check: {command}
+  - Command source: {command_source}
+  - Command fingerprint (SHA-256): {command_fingerprint}
+  - Acceptance command status: {command_status}
   - Result: exit {exit_code}
 - Artifacts/logs:
-  - Local evidence (if any): {log_file}
+  - Local log: execution status only; command text and output are not retained
 - Assumptions:
-  - The command above was chosen before its outcome was known
+  - Command selection and sufficiency are not authenticated by this runner
 - Known limitations:
-  - This file does not authenticate the producer or scan referenced artifacts
+  - A passing command does not establish that the task's acceptance criteria are met
+  - The command fingerprint does not authenticate the command or its inputs
 - Unverified or stale checks, and why:
-  - Outcome is historical if the tree changes after this run
+  - Evidence is historical if the source tree or declared inputs change after this run
 - Merge/deployment authorization (separate from verification):
   - Not recorded here
 """
