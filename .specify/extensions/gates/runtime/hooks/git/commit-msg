@@ -17,6 +17,50 @@ fi
 # protected-change trailers.
 
 MSG_FILE="$1"
+strip_copilot_coauthor_trailer() { # <message-file> <normalized-message>
+    local msg_file="$1" message="$2" trailers normalized tmp
+    trailers="$(git interpret-trailers --parse --no-divider <<<"$message" 2>/dev/null || true)"
+    if ! grep -qiE '^Co-authored-by:[[:space:]]*Copilot[[:space:]]+<223556219[+]Copilot@users[.]noreply[.]github[.]com>[[:space:]]*$' \
+        <<<"$trailers"; then
+        printf '%s\n' "$message"
+        return 0
+    fi
+
+    if ! normalized="$(printf '%s\n' "$message" | awk '
+        { lines[NR] = $0 }
+        END {
+            last = NR
+            while (last > 0 && lines[last] == "") last--
+            start = last
+            while (start > 1 && lines[start - 1] != "") start--
+            for (i = 1; i < start; i++) print lines[i]
+            for (i = start; i <= last; i++) {
+                if (tolower(lines[i]) ~ /^co-authored-by:[[:space:]]*copilot[[:space:]]+<223556219[+]copilot@users[.]noreply[.]github[.]com>[[:space:]]*$/) {
+                    removed = 1
+                } else {
+                    print lines[i]
+                }
+            }
+            for (i = last + 1; i <= NR; i++) print lines[i]
+            if (!removed) exit 1
+        }')"; then
+        echo "ERROR: commit-msg could not safely remove the Copilot Co-Authored-By trailer." >&2
+        return 1
+    fi
+
+    tmp="$(mktemp "${msg_file}.XXXXXX")" || {
+        echo "ERROR: commit-msg could not create a temporary message file." >&2
+        return 1
+    }
+    if ! printf '%s\n' "$normalized" >"$tmp" || ! mv "$tmp" "$msg_file"; then
+        rm -f "$tmp"
+        echo "ERROR: commit-msg could not update the commit message file." >&2
+        return 1
+    fi
+    echo "commit-msg: automatically removed Copilot Co-Authored-By trailer." >&2
+    printf '%s\n' "$normalized"
+}
+
 # git hands this hook the editor file BEFORE its own cleanup. Drop the
 # scissors section (`git commit -v` diff) and comment lines so template text
 # such as "# On branch feat/x" or diff content is never checked as message.
@@ -24,6 +68,9 @@ COMMENT_CHAR="$(git config core.commentChar 2>/dev/null || true)"
 [[ ${#COMMENT_CHAR} -eq 1 ]] || COMMENT_CHAR='#'
 MSG=$(awk -v c="$COMMENT_CHAR" '$0 == c " ------------------------ >8 ------------------------" { exit } { print }' "$MSG_FILE" \
     | git -c core.commentChar="$COMMENT_CHAR" stripspace --strip-comments 2>/dev/null) || MSG=$(cat "$MSG_FILE")
+if ! MSG="$(strip_copilot_coauthor_trailer "$MSG_FILE" "$MSG")"; then
+    exit 1
+fi
 
 PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 # The git boundary judges the repository being committed. An inherited

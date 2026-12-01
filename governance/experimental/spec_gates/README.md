@@ -71,7 +71,7 @@ Root `.gitignore` excludes machine-local Spec Kit state (`.specify-dev/`, `featu
 
 Re-run `sync-policy.sh` after changing `policy.kit.json`; never treat `.specify/gates/policy.json` as the source of truth.
 
-**Local git hooks:** after the projected runtime is installed, `project.sh` installs spec-gates into `.git/hooks/`. The commit-msg gate rejects `Co-Authored-By:` trailers (spec-gates default). Pass a message file that does not contain that trailer (`git commit -F file`). Skipping the git hook is not the way to resolve that conflict.
+**Local git hooks:** after the projected runtime is installed, `project.sh` installs spec-gates into `.git/hooks/`. The commit-msg hook automatically removes the exact Copilot `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer before validation; other `Co-Authored-By:` trailers remain rejected. PR text validation still rejects co-author trailers. Skipping the git hook is not the way to resolve that conflict.
 
 ## Full opt-in stack (adopter template)
 

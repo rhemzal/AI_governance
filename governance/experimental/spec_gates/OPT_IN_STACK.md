@@ -97,7 +97,7 @@ entries is left byte-for-byte unchanged. A conflicting host file is left unchang
 named in the installer output. The pinned acceptance runner is refreshed from the kit.
 Each install rewrites `ci/adopter_task_acceptance_cmd.sh` from `ADOPTER_VERIFY_COMMAND`.
 
-Git commits with projected hooks: `git commit -F msg.txt` (no `Co-Authored-By` trailer).
+With projected hooks, the commit-msg hook automatically removes Copilot's exact `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer. Other `Co-Authored-By` trailers remain rejected.
 
 ### Verifying native Cursor Stop (optional)
 
