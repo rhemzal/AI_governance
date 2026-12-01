@@ -71,8 +71,11 @@ bash ci/run_task_acceptance_check.sh
 ```
 
 An explicit `TASK_ACCEPTANCE_CMD`, including the workflow `verify` input, is used
-instead of that saved command. The runner writes `VERIFIED` or `BLOCKED` and exits
-with the command's code. When neither an explicit command nor
+instead of that saved command. The runner records `Task outcome: NOT ASSESSED`
+separately from `Acceptance command status: PASS` or `FAIL` and `Result: exit N`;
+it exits with the command's code. A passing command records execution only and
+does not establish task acceptance, which needs separate acceptance-criteria
+evidence. When neither an explicit command nor
 `ci/adopter_task_acceptance_cmd.sh` is present, a kit checkout uses the command
 printed by `ci/kit_maintenance_acceptance_cmd.sh`. If that script is missing,
 fails, or prints no command, the runner exits 2 and writes no evidence.
@@ -97,7 +100,7 @@ entries is left byte-for-byte unchanged. A conflicting host file is left unchang
 named in the installer output. The pinned acceptance runner is refreshed from the kit.
 Each install rewrites `ci/adopter_task_acceptance_cmd.sh` from `ADOPTER_VERIFY_COMMAND`.
 
-With projected hooks, the commit-msg hook automatically removes Copilot's exact `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer. Other `Co-Authored-By` trailers remain rejected.
+The installer patches the pinned spec-gates 0.5.1 commit-msg source before projection; an unsupported source layout fails the install rather than silently dropping this behavior. With projected hooks, the commit-msg hook automatically removes Copilot's exact `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer. Other `Co-Authored-By` trailers remain rejected.
 
 ### Verifying native Cursor Stop (optional)
 

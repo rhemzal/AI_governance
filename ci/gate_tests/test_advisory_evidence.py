@@ -1,7 +1,7 @@
-"""Execute the DOC DELTA and waiver advisories against empty and populated fixtures.
+"""Execute DOC DELTA modes and waiver advisories against populated fixtures.
 
 Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
-Python standard library, Bash and Git. Advisory checks warn and still exit 0.
+Python standard library, Bash and Git. DOC DELTA defaults to advisory mode.
 """
 
 import os
@@ -51,6 +51,9 @@ POPULATED_WAIVER = """### Governance waiver (only if gate bypassed)
 def section_block(text, heading):
     section = text.split(heading, 1)[1]
     return section.split("```yaml\n", 1)[1].split("```", 1)[0]
+
+
+DOC_STARTER_YAML = section_block(STARTERS, "## 7)")
 
 
 def run_block(yaml_text):
@@ -114,9 +117,11 @@ class AdvisoryEvidence(unittest.TestCase):
         self.write(path, text)
         self.head = self.commit()
 
-    def invoke(self, script, body):
+    def invoke(self, script, body, doc_delta_mode=None):
         env = os.environ.copy()
         env.update(PR_BODY=body, BASE_SHA=self.base, HEAD_SHA=self.head)
+        if doc_delta_mode is not None:
+            env["DOC_DELTA_MODE"] = doc_delta_mode
         return shell(script, self.root, env)
 
     def assert_doc_warns(self, result):
@@ -148,6 +153,25 @@ class AdvisoryEvidence(unittest.TestCase):
         for script in (DOC_KIT, DOC_STARTER):
             self.assert_doc_present(self.invoke(script, POPULATED_DOC))
 
+    def test_required_mode_fails_without_doc_delta_and_passes_with_evidence(self):
+        self.change("src/app.py", "print(1)\n")
+        for script in (DOC_KIT, DOC_STARTER):
+            with self.subTest(script=script[:24]):
+                missing = self.invoke(script, "", "required")
+                self.assertNotEqual(missing.returncode, 0, missing.stdout + missing.stderr)
+                self.assertIn("required", (missing.stdout + missing.stderr).casefold())
+                populated = self.invoke(script, POPULATED_DOC, "required")
+                self.assert_doc_present(populated)
+
+    def test_invalid_doc_delta_mode_fails_closed(self):
+        self.change("src/app.py", "print(1)\n")
+        for script in (DOC_KIT, DOC_STARTER):
+            for mode in ("", "mandatory"):
+                with self.subTest(script=script[:24], mode=mode):
+                    result = self.invoke(script, "", mode)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn("DOC_DELTA_MODE", result.stdout + result.stderr)
+
     def test_doc_only_change_does_not_require_a_section(self):
         self.change("usage/NOTE.md", "note\n")
         for script in (DOC_KIT, DOC_STARTER):
@@ -156,13 +180,30 @@ class AdvisoryEvidence(unittest.TestCase):
             self.assertEqual(result.returncode, 0, message)
             self.assertNotIn("::warning::", result.stdout)
 
-    def test_kit_workflow_prefix_exemption_is_not_in_the_starter(self):
-        self.change(".github/workflows/extra.yml", "name: extra\n")
-        kit = self.invoke(DOC_KIT, "")
-        starter = self.invoke(DOC_STARTER, "")
-        self.assertIn("not required", kit.stdout)
-        self.assertNotIn("::warning::", kit.stdout)
-        self.assert_doc_warns(starter)
+    def test_workflow_and_governance_implementation_paths_require_doc_delta(self):
+        for path in (".github/workflows/extra.yml", "governance/install.sh"):
+            with self.subTest(path=path):
+                self.git("reset", "--hard", self.base)
+                self.head = self.base
+                self.change(path, "implementation changed\n")
+                for script in (DOC_KIT, DOC_STARTER):
+                    self.assert_doc_warns(self.invoke(script, ""))
+                    self.assert_doc_present(self.invoke(script, POPULATED_DOC))
+
+    def test_doc_delta_advisory_runs_again_after_pr_body_edits(self):
+        event_sets = []
+        for workflow in (DOC_WORKFLOW, DOC_STARTER_YAML):
+            with self.subTest(workflow=workflow[:32]):
+                match = re.search(r"(?m)^\s+types:\s*\[([^\]]+)\]", workflow)
+                self.assertIsNotNone(match, "PR activity types must be explicit")
+                event_sets.append({event.strip() for event in match.group(1).split(",")})
+        self.assertEqual(event_sets[0], event_sets[1])
+        self.assertTrue({"opened", "synchronize", "reopened", "edited"} <= event_sets[0])
+
+    def test_workflow_path_filter_does_not_skip_execution_bearing_directories(self):
+        ignored = DOC_WORKFLOW.split("paths-ignore:", 1)[1].split("concurrency:", 1)[0]
+        self.assertNotIn(".github/workflows/**", ignored)
+        self.assertNotIn("governance/**", ignored)
 
     def test_empty_waiver_template_warns(self):
         for body in ("", "Gate ID: D2 is mentioned outside any section.\n", EMPTY_WAIVER):

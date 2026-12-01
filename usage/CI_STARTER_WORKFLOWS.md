@@ -58,7 +58,7 @@ jobs:
 
 This example intentionally path-filters to documentation and manifest changes. Do not configure this workflow as an unconditional required status check: GitHub leaves the check pending when a workflow is skipped by path filters ([GitHub documentation](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/skip-workflow-runs)). Where branch protection or an equivalent required-status feature is unavailable, the CM0 gate can be evidenced through the PR/manual checklist; a paid GitHub plan is not required by this kit. If an adopter chooses a required status, use an always-triggered check that reports on every PR and conditionally runs the hygiene work.
 
-Gate context: `ci/DOC_GATES.md` (D1–D3, D5 warning). This example checks provenance and hub links; section 1b describes selected-bundle verification. It does not detect semantic duplication of normative rules (D1); use the CM3 review evidence in `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`. Manual checklist: `DEVELOPMENT.md`. Matrix: `usage/ENFORCEMENT_MATRIX.md`.
+Gate context: `ci/DOC_GATES.md` (D1–D3, D5). This minimal example checks provenance and hub links; it does not copy the kit's D5 PR-body overlap/consolidation review check. At CM2, record the D5 review as advisory evidence; at CM3, adapt the corresponding link and review-evidence check. Section 1b describes selected-bundle verification. This example does not detect semantic duplication of normative rules (D1); use the CM3 review evidence in `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`. Manual checklist: `DEVELOPMENT.md`. Matrix: `usage/ENFORCEMENT_MATRIX.md`.
 
 ## 1b) Selected-bundle verification versus kit catalog checks
 
@@ -66,7 +66,9 @@ For an adopter, keep a clean checkout of the recorded upstream SHA available as 
 
 The upstream `.github/workflows/doc-hygiene.yml` intentionally checks all catalog bundles and bundled references in the complete kit repository. Retain that maintainer check upstream; do not require unselected architecture/research paths in minimal or standard adopters. It does not replace semantic review of required/optional context or project-owned links.
 
-## 2) Deterministic test gate (starter with timeout)
+## 2) Deterministic test gate (fail-closed starter)
+
+Set `TEST_COMMAND` to the repository's canonical non-interactive test command before enabling this job. The placeholder and common no-op commands fail instead of producing a green check.
 
 ```yaml
 name: deterministic-tests
@@ -79,12 +81,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run deterministic tests (non-interactive)
         timeout-minutes: 15
+        env:
+          TEST_COMMAND: REPLACE_WITH_REPO_LOCAL_TEST_COMMAND
         run: |
-          echo "Use repo-local canonical test command."
-          echo "Examples: make test OR your stack's headless test runner"
+          set -euo pipefail
+          case "${TEST_COMMAND:-}" in
+            ""|REPLACE_WITH_*|true|":"|"exit 0")
+              echo "::error::Set TEST_COMMAND to the repository's real test command." >&2
+              exit 2
+              ;;
+          esac
+          timeout 600s bash -euo pipefail -c "$TEST_COMMAND"
+          echo "PASS: deterministic test command completed."
 ```
 
-## 3) Boundary integrity gate (starter)
+## 3) Boundary integrity gate (fail-closed starter)
+
+Set `BOUNDARY_CHECK_COMMAND` to a real check for the project's declared dependency rules. Do not enable this as a required check until the boundaries and the check are defined; the placeholder fails closed.
 
 ```yaml
 name: boundary-integrity
@@ -96,16 +109,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run boundary checks
+        timeout-minutes: 10
+        env:
+          BOUNDARY_CHECK_COMMAND: REPLACE_WITH_REPO_BOUNDARY_CHECK
         run: |
           set -euo pipefail
-          echo "Implement per ecosystem (ci/ARCHITECTURE_GATES.md Gate A1):"
-          echo "- Python: import-linter or custom import allow/deny checks"
-          echo "- TypeScript: dependency-cruiser / eslint import boundaries"
-          echo "- JVM: ArchUnit tests"
-          echo "- Go: package dependency checks + architectural tests"
-          # Example: fail if a forbidden import pattern appears
-          # if grep -R "from domain.internal" src/; then exit 1; fi
-          exit 0
+          case "${BOUNDARY_CHECK_COMMAND:-}" in
+            ""|REPLACE_WITH_*|true|":"|"exit 0")
+              echo "::error::Set BOUNDARY_CHECK_COMMAND to a real boundary check." >&2
+              exit 2
+              ;;
+          esac
+          timeout 600s bash -euo pipefail -c "$BOUNDARY_CHECK_COMMAND"
+          echo "PASS: configured boundary check completed."
 ```
 
 Full stack-specific inline examples: `usage/BOUNDARY_GATE_RECIPES.md` and below.
@@ -196,9 +212,9 @@ Conservative text tripwire; review the limitations in `usage/BOUNDARY_GATE_RECIP
     esac
 ```
 
-## 4) ADR-required check for architecture-impacting paths
+## 4) ADR check for architecture-impacting paths
 
-Python 3 standard library and Git only. The comparison uses the PR base and tested merge revision. Full history makes both revisions available; a missing revision is a check failure. Keep the inline check synchronized with `.github/workflows/adr-required.yml` at the pinned kit revision.
+Python 3 standard library and Git only. Set `GOVERNANCE_LEVEL` to the level declared by the project. At G3, a missing ADR warns but does not block; at G4, it blocks. G0–G2 do not require a formal ADR. The kit's own `adr-required.yml` is stricter maintainer dogfood and is not the adopter threshold policy. The comparison uses the PR base and tested merge revision. Full history makes both revisions available; a missing revision is a check failure.
 
 ```yaml
 name: adr-required
@@ -214,18 +230,21 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Require ADR when governance paths change
+      - name: Check ADR evidence at the declared governance level
         env:
+          GOVERNANCE_LEVEL: REPLACE_WITH_GOVERNANCE_LEVEL
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          python3 - "$BASE_SHA" "$HEAD_SHA" <<'PYTHON'
+          python3 - "$BASE_SHA" "$HEAD_SHA" "$GOVERNANCE_LEVEL" <<'PYTHON'
           import re
           import subprocess
           import sys
 
-          base, head = sys.argv[1:]
+          base, head, governance_level = sys.argv[1:]
+          if governance_level not in {"G0", "G1", "G2", "G3", "G4"}:
+              raise SystemExit("GOVERNANCE_LEVEL must match the value declared in the local overlay.")
 
           def changed(*options):
               output = subprocess.check_output(
@@ -247,7 +266,12 @@ jobs:
               if len(metadata) == 3 and metadata[:2] in ([b"100644", b"blob"], [b"100755", b"blob"]):
                   print("PASS: added/modified numbered ADR exists at HEAD; content still needs review")
                   sys.exit(0)
-          raise SystemExit("Governance-impacting paths changed without an added/modified numbered ADR")
+          if governance_level == "G4":
+              raise SystemExit("G4 requires an added or modified numbered ADR for governance-impacting paths.")
+          if governance_level == "G3":
+              print("::warning::A3 recommends an ADR at G3; this warning does not block the merge.")
+          else:
+              print(f"SKIP: A3 does not require a formal ADR at {governance_level}.")
           PYTHON
 ```
 
@@ -353,15 +377,15 @@ jobs:
           PY
 ```
 
-## 7) DOC DELTA advisory (behavior-changing PRs)
+## 7) DOC DELTA check (advisory by default)
 
-Warn when non-documentation paths change without a populated `DOC DELTA` section in the PR body. A mention outside the section, an empty heading, or a template whose values are blank or placeholders does not count. CM2+ adopters may promote the warning to `exit 1` via overlay. Kit repo: `.github/workflows/doc-delta-advisory.yml`. Doc-only path prefixes in the starter are the small default; the kit workflow also treats `.github/workflows/` and `governance/` as doc-only.
+By default, warn when non-documentation paths change without a populated `DOC DELTA` section in the PR body. A mention outside the section, an empty heading, or a template whose values are blank or placeholders does not count. Set `DOC_DELTA_MODE: required` when the local overlay makes CI enforcement mandatory; this makes missing evidence fail the job. Keep the workflow setting aligned with the overlay—declaring policy in the overlay alone does not change CI behavior. Invalid mode values fail closed. Workflow and governance implementation changes are in scope; only Markdown and the documented `docs/`, `usage/`, and `adr/` paths are exempt. Kit repo: `.github/workflows/doc-delta-advisory.yml`.
 
 ```yaml
 name: doc-delta-advisory
 on:
   pull_request:
-    types: [opened, edited, synchronize]
+    types: [opened, synchronize, reopened, edited]
 jobs:
   doc-delta:
     runs-on: ubuntu-latest
@@ -375,8 +399,14 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.sha }}
+          DOC_DELTA_MODE: advisory
         run: |
           set -euo pipefail
+          DOC_DELTA_MODE="${DOC_DELTA_MODE-advisory}"
+          case "$DOC_DELTA_MODE" in
+            advisory|required) ;;
+            *) echo "::error::DOC_DELTA_MODE must be 'advisory' or 'required'."; exit 2 ;;
+          esac
           BASE="$BASE_SHA"
           HEAD="$HEAD_SHA"
           CHANGED="$(git diff --name-only "$BASE" "$HEAD")"
@@ -426,6 +456,10 @@ jobs:
           then
             echo "DOC DELTA present."
             exit 0
+          fi
+          if [ "$DOC_DELTA_MODE" = "required" ]; then
+            echo "::error::Non-doc paths changed without a populated DOC DELTA section; required by DOC_DELTA_MODE."
+            exit 1
           fi
           echo "::warning::Non-doc paths changed without a populated DOC DELTA section (ci/DOC_GATES.md D2)"
 ```

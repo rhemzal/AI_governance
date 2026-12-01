@@ -1,18 +1,16 @@
 # Kit-repo dogfood: DOC DELTA advisory for non-doc-only PRs.
 # Adopters: copy/adapt from usage/CI_STARTER_WORKFLOWS.md §7 — inline CI only.
-# paths-ignore: skip doc-only PRs; PR description edits use synchronize after a push.
+# PR-body edits rerun this advisory; paths-ignore skips doc-only file sets.
 name: doc-delta-advisory
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, edited]
     paths-ignore:
       - "**.md"
       - "docs/**"
       - "usage/**"
       - "adr/**"
-      - "governance/**"
-      - ".github/workflows/**"
 
 concurrency:
   group: doc-delta-advisory-${{ github.ref }}
@@ -32,15 +30,21 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.sha }}
+          DOC_DELTA_MODE: advisory
         run: |
           set -euo pipefail
+          DOC_DELTA_MODE="${DOC_DELTA_MODE-advisory}"
+          case "$DOC_DELTA_MODE" in
+            advisory|required) ;;
+            *) echo "::error::DOC_DELTA_MODE must be 'advisory' or 'required'."; exit 2 ;;
+          esac
           BASE="$BASE_SHA"
           HEAD="$HEAD_SHA"
           CHANGED="$(git diff --name-only "$BASE" "$HEAD")"
-          # Doc-only prefixes (adapt for your repo). A mention outside the section does not count.
-          NON_DOC="$(echo "$CHANGED" | grep -Ev '^(.*\.md$|docs/|usage/|adr/|\.github/workflows/|governance/)' || true)"
+          # Only documented documentation paths are exempt; workflow/governance code stays in scope.
+          NON_DOC="$(echo "$CHANGED" | grep -Ev '^(.*\.md$|docs/|usage/|adr/)' || true)"
           if [ -z "$NON_DOC" ]; then
-            echo "Doc-only or governance-workflow change; DOC DELTA not required."
+            echo "Doc-only change; DOC DELTA not required."
             exit 0
           fi
           if python3 - "$PR_BODY" <<'PY'
@@ -87,5 +91,9 @@ jobs:
           then
             echo "DOC DELTA present."
             exit 0
+          fi
+          if [ "$DOC_DELTA_MODE" = "required" ]; then
+            echo "::error::Non-doc paths changed without a populated DOC DELTA section; required by DOC_DELTA_MODE."
+            exit 1
           fi
           echo "::warning::Non-doc paths changed without a populated DOC DELTA section (ci/DOC_GATES.md D2; see usage/GOVERNANCE_WAIVERS.md if deferred)"

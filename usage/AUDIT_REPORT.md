@@ -2,6 +2,181 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Focused CI consistency and enforceability audit — 2026-12-01
+
+**Scope:** Targeted Steps 2–3 from `usage/AUDIT_PLAYBOOK.md`: gate definitions and maturity mapping, workflow triggers and path classification, copyable test/boundary starters, and the Tier C commit-hook install path. This is not a full release audit.
+
+**Audit basis:** Clean `main` at `fe8f175`. Reviewed `ci/*_GATES.md`, the enforcement matrix and adoption contract, relevant workflow and starter sections, the acceptance runner, and the opt-in installer. No runtime, workflow, or normative gate implementation was changed.
+
+**Outcome:** Ten new findings, A-33–A-42, are open. A residual A3 wording conflict reopens A-09. The active fix plan therefore has eleven open items, exceeding the requested minimum without counting historical findings marked addressed. Findings concern distinct controls and installer/documentation routes; no findings were added merely to meet the target.
+
+| Area                     | Evidence reviewed                                                                                     | Result                                                                                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gate timing and action   | `ci/ARCHITECTURE_GATES.md`, `usage/ENFORCEMENT_MATRIX.md`                                             | A2's unqualified block action conflicts with its G/CM advisory timing; A3 retains an unqualified ADR requirement after its conditional G3/G4 action.                         |
+| D5 reference enforcement | `ci/DOC_GATES.md`, the D5 step in `.github/workflows/doc-hygiene.yml`                                 | The workflow checks links only for new `usage/` and `architecture/` Markdown; it does not cover the gate's other documentation locations or overlap-justification condition. |
+| DOC DELTA behavior       | `.github/workflows/doc-delta-advisory.yml`, starter §7                                                | The kit omits `edited`, suppresses governance/CI implementation paths, and its “promote via overlay” wording does not change the advisory job's exit behavior.               |
+| Regression reachability  | `.github/workflows/doc-hygiene.yml`, `ci/gate_tests/`                                                 | The job runs the acceptance-runner tests when triggered, but changing the runner alone does not match its path filters.                                                      |
+| Starter gates            | Starter §§2–3 and their normative gates                                                               | Both copyable examples return success without running the named test or boundary check.                                                                                      |
+| Tier C installer         | `OPT_IN_STACK.md`, `install-opt-in-stack.sh`, `install-and-project.sh`, projected hook and hook tests | The installed upstream runtime is not patched with the local Copilot-trailer behavior documented by the kit.                                                                 |
+
+### A-09 — A3 still has an unqualified ADR requirement (reopened residual)
+
+- **ID**: A-09
+- **Severity**: Medium
+- **Category**: contradiction
+- **Evidence**: `ci/ARCHITECTURE_GATES.md:49-61` says A3 is recommended at G3 and mandatory at G4, and its failure action warns without blocking at G3 but blocks at G4. The following condition nevertheless says to “require an ADR” for every PR changing boundaries, layering, or cross-cutting patterns, without preserving that distinction. `usage/ENFORCEMENT_MATRIX.md:48` confirms `Rec G3; Mand G4`.
+- **Impact**: G3 work can be treated as unconditionally requiring an ADR despite the gate's stated recommendation and non-blocking action. This is a residual of A-09, whose previous repair recorded the G4 block threshold but did not qualify this final rule.
+- **Fix proposal**: Qualify the final rule by governance level and align it with the G3 warning/G4 blocking action.
+- **Verification**: Review explicit G3 and G4 examples against the gate and matrix; a G3 example must not be blocked while a G4 example must require the ADR.
+- **Status**: Reopened; no gate text was changed in this audit.
+
+### A-33 — Opt-in installer does not preserve the documented Copilot trailer hook
+
+- **ID**: A-33
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `governance/experimental/spec_gates/OPT_IN_STACK.md:100` promises that the projected commit-msg hook removes Copilot's exact co-author trailer. The opt-in installer invokes `install-and-project.sh` (`install-opt-in-stack.sh:461`); that script replaces the `gates` extension from the pinned upstream v0.5.1 release and runs its `project.sh` (`install-and-project.sh:10,53,67`), with no patch step for the Copilot behavior. The checked-in projected hook contains the custom removal at `.specify/extensions/gates/runtime/hooks/git/commit-msg:23-60`, and `ci/gate_tests/test_commit_msg_hook.py:50-62` tests that projection directly, not the install-and-project flow.
+- **Impact**: An adopter following the documented install can receive a hook without the behavior the docs and the projected-hook regression describe, leaving the original commit-message conflict in place.
+- **Fix proposal**: Apply and verify the reviewed local hook patch as part of the install/projection flow, or remove the promise and make the required post-projection patch an explicit, tested step.
+- **Verification**: Run the real installer in an isolated fixture or add a deterministic projection test proving the installed hook strips only the exact Copilot trailer and preserves other message content.
+- **Status**: Open; no downstream installation was run.
+
+### A-34 — Opt-in documentation reports obsolete acceptance outcomes
+
+- **ID**: A-34
+- **Severity**: Medium
+- **Category**: documentation drift
+- **Evidence**: `governance/experimental/spec_gates/OPT_IN_STACK.md:74-75` says the runner writes `VERIFIED` or `BLOCKED`. The current runner writes `Task outcome: NOT ASSESSED` and separately records the command as `PASS` or `FAIL` (`ci/run_task_acceptance_check.sh:212,223`). A passing run with `TASK_ACCEPTANCE_CMD="printf 'ok\\n'"` exited 0 and produced those two distinct lines.
+- **Impact**: An adopter can mistake command execution status for the task-level outcome, the exact distinction the runner now enforces.
+- **Fix proposal**: Update the opt-in instructions to describe `NOT ASSESSED` and the separate command status, matching `usage/AI_RUN_EVIDENCE.md`.
+- **Verification**: Run the documented command with passing and failing explicit commands; confirm the docs accurately describe both generated records and exit codes.
+- **Status**: Open; runner behavior was not changed.
+
+### A-35 — D5 implementation covers only part of its documented scope
+
+- **ID**: A-35
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `ci/DOC_GATES.md:80-84` applies D5 to new documentation files generally and includes both missing navigation links and overlapping topics without consolidation justification. The workflow at `.github/workflows/doc-hygiene.yml:180-199` examines only newly added Markdown under `usage/` and `architecture/`, and checks only for a basename link in three indexes. Running that exact step in disposable Git fixtures returned 0 for unlinked `ci/NEW.md`, `constitution/NEW.md`, and root `NEW.md`, but failed for unlinked `usage/NEW.md`.
+- **Impact**: A new document outside those two directories, or an overlapping document without a consolidation justification, passes the kit's claimed D5 error gate.
+- **Fix proposal**: Either narrow the normative gate to the implemented scope and define the overlap-review route, or expand the workflow and add evidence for both D5 conditions.
+- **Verification**: Add benign linked and violating unlinked/overlap fixtures across every in-scope documentation directory; ensure the workflow result matches the declared D5 policy.
+- **Status**: Open; the D5 scenario was reproduced, no workflow was changed.
+
+### A-36 — DOC DELTA advisory does not rerun on body-only edits
+
+- **ID**: A-36
+- **Severity**: Low
+- **Category**: workflow parity
+- **Evidence**: The kit workflow subscribes to `opened`, `synchronize`, and `reopened` only (`.github/workflows/doc-delta-advisory.yml:8`), while the starter includes `edited` (`usage/CI_STARTER_WORKFLOWS.md:364`). The workflow comment claims PR description edits use `synchronize after a push` (`doc-delta-advisory.yml:3`), but a description-only edit does not involve a push.
+- **Impact**: A corrected or newly populated DOC DELTA section does not trigger a fresh advisory run after a body-only edit, leaving the displayed check result stale or absent.
+- **Fix proposal**: Subscribe to `edited` and keep the event set aligned with the starter.
+- **Verification**: Compare the kit and starter event lists; a body-only PR edit must schedule the advisory without requiring a source push.
+- **Status**: Open; no live GitHub event was dispatched.
+
+### A-37 — DOC DELTA skips behavior-bearing governance and workflow changes
+
+- **ID**: A-37
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `.github/workflows/doc-delta-advisory.yml:9-14` excludes all `governance/**` and `.github/workflows/**` changes at workflow-trigger level; lines 41-44 also classify both prefixes as documentation-only. The actual advisory run block, invoked against a governance installer-only change with an empty PR body, exited 0 with “Doc-only or governance-workflow change; DOC DELTA not required.” D2 applies when behavior changes affect public contracts, boundaries, or interface usage (`ci/DOC_GATES.md:20-35`); governance installers and CI workflows can change those behaviors.
+- **Impact**: Behavior-changing installer or gate-workflow edits can bypass the DOC DELTA evidence route entirely.
+- **Fix proposal**: Do not blanket-exempt execution-bearing governance and workflow files. Define a narrow list of genuinely documentation-only paths, or require an explicit review route for these changes.
+- **Verification**: Add governance-installer and gate-workflow-only change scenarios with an empty DOC DELTA; each must trigger the declared evidence action. Retain a benign documentation-only control.
+- **Status**: Open; governance-only bypass reproduced.
+
+### A-38 — Acceptance-runner changes do not trigger their regression suite
+
+- **ID**: A-38
+- **Severity**: Medium
+- **Category**: test reachability
+- **Evidence**: `.github/workflows/doc-hygiene.yml:8-20` lists specific `ci/` paths and `ci/gate_tests/**`, but not `ci/run_task_acceptance_check.sh` or `ci/uncommitted_diff_identity.py`. The workflow runs the acceptance regressions at lines 55-56 only when the workflow itself is triggered. A change to either runner source alone therefore matches none of the listed `ci/` paths.
+- **Impact**: A regression in the acceptance evidence producer can merge without the suite that checks its output being run by the kit's PR workflow.
+- **Fix proposal**: Add the acceptance runner and its identity helper to the workflow trigger paths, and review other gate implementation files against their test-trigger coverage.
+- **Verification**: Exercise a PR changing each runner source alone and confirm `doc-hygiene` schedules and runs `test_workflow_acceptance.py`.
+- **Status**: Open; no workflow run was dispatched.
+
+### A-39 — A2 failure action ignores its stated applicability thresholds
+
+- **ID**: A-39
+- **Severity**: Medium
+- **Category**: contradiction
+- **Evidence**: A2 is recommended at G2, mandatory at G3, and Advisory CM2 (`ci/ARCHITECTURE_GATES.md:34-39`; `usage/ENFORCEMENT_MATRIX.md:47`). Its failure action nonetheless says “Block merge” without saying whether this applies only at G3+ or after an adopter promotes the advisory gate.
+- **Impact**: Maintainers and adopters cannot tell whether an A2 violation at recommended G2/advisory CM2 blocks a merge or is a review recommendation.
+- **Fix proposal**: Qualify the failure action by G/CM timing and explicitly state what an adopter must declare before making the check blocking.
+- **Verification**: Compare G2, G3, and CM2-advisory scenarios across the gate, matrix, and adoption contract; each must produce one consistent action.
+- **Status**: Open; no policy wording was changed.
+
+### A-40 — T1 starter returns success without running tests
+
+- **ID**: A-40
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `usage/CI_STARTER_WORKFLOWS.md:69-84` names the job `deterministic-tests` but its `run` block only prints instructions to use a repo-local command. Executing the block returned 0 without invoking any test command. T1 is Required CM1 (`ci/TEST_GATES.md:12-25`; `usage/ENFORCEMENT_MATRIX.md:42`).
+- **Impact**: An adopter can copy the named required job and receive a green status despite running no tests.
+- **Fix proposal**: Make the unconfigured starter fail closed or clearly label it as a non-enforcing placeholder that cannot be made required until an actual command is supplied.
+- **Verification**: The unconfigured job must fail; a configured repo-local test command must run and preserve its exit status.
+- **Status**: Open; the starter was not changed.
+
+### A-41 — A1 starter exits successfully without checking boundaries
+
+- **ID**: A-41
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `usage/CI_STARTER_WORKFLOWS.md:87-108` prints ecosystem suggestions, comments out its only sample check, then executes `exit 0`. Running the block returned 0 without a boundary check. A1 is Required CM2 when tooling exists (`ci/ARCHITECTURE_GATES.md:12-31`; `usage/ENFORCEMENT_MATRIX.md:46`).
+- **Impact**: An adopter can configure a green `boundary-integrity` required status that does not enforce A1.
+- **Fix proposal**: Make the unconfigured job fail closed or make its explicitly non-enforcing placeholder status impossible to confuse with an adopted gate; retain an example that runs an actual check.
+- **Verification**: An unconfigured job must not pass; a forbidden-boundary fixture must fail and an allowed-boundary control must pass.
+- **Status**: Open; the starter was not changed.
+
+### A-42 — Overlay alone cannot promote the DOC DELTA warning to a failing check
+
+- **ID**: A-42
+- **Severity**: Medium
+- **Category**: adoption contract
+- **Evidence**: Starter §7 says CM2+ adopters may promote the warning to `exit 1` “via overlay” (`usage/CI_STARTER_WORKFLOWS.md:356-358`). The documented kit workflow only prints a GitHub warning after the check and exits 0 (`.github/workflows/doc-delta-advisory.yml:89-91`); an overlay declaration does not alter that shell behavior.
+- **Impact**: An adopter can declare the gate required in its overlay while the CI job still reports success when DOC DELTA is missing.
+- **Fix proposal**: State that the overlay records the policy decision but the adopter must also change/adapt the workflow to fail, or provide an explicit parameterized implementation that enforces the declared mode.
+- **Verification**: With no DOC DELTA, advisory mode must warn and pass; promoted mode must fail. Confirm the overlay instructions explain the required wiring.
+- **Status**: Open; no adopter overlay or CI configuration was changed.
+
+**Verification evidence:** The exact D5 run block was exercised in disposable Git repositories: unlinked new `ci/`, `constitution/`, and root Markdown files returned 0; unlinked `usage/NEW.md` returned 1. The actual DOC DELTA check block returned 0 for a governance-installer-only change and an empty PR body. The acceptance runner with a passing `printf 'ok\\n'` command exited 0 and wrote `Task outcome: NOT ASSESSED` plus `Acceptance command status: PASS`. The starter §2 and §3 shell blocks both returned 0 while only printing placeholder guidance. `timeout 120s python3 -m unittest discover -s ci/gate_tests -p 'test_advisory_evidence.py' -v` — 7 tests passed; `timeout 120s python3 -m unittest discover -s ci/gate_tests -p 'test_workflow_acceptance.py' -v` — 23 tests passed. These existing tests do not close the newly recorded gaps.
+
+**Limitations:** No downstream opt-in installation, live GitHub event/branch-protection behavior, IDE hook dispatch, or full gate suite was run. Workflow trigger and install-flow findings are based on the checked-in definitions and projections; their downstream effects remain to be verified with the listed acceptance scenarios. This is a focused consistency/enforceability review, not a release-readiness audit.
+
+### Repair follow-up — 2026-12-01
+
+**Disposition:** A-09 and A-33–A-42 are implemented and regression-verified in the current worktree. This is not a commit, merge, or released-tree attestation.
+
+**Process record:** This task resumed from a conversation summary and the existing `FIX_PLAN.md`; no explicit READY AEP was recorded before implementation. That misses the pre-execution planning requirement in `constitution/AI_ENFORCEMENT.md` §1.1 and method evidence in `constitution/AI_RULES.md` §6.5. This cannot be corrected retroactively; the current scope, acceptance evidence, and limitation are recorded here.
+
+**Closure AEP (READY; covers only remaining work):** Objective: verify the completed A-09/A-33–A-42 repair set and close the record without publishing it. Scope: current worktree changes and the existing regression suite. Steps: obtain one independent whole-change review, then rerun the documented gate suite on the final tree. Acceptance: no unresolved Critical/Important review finding and the suite exits 0; any required fix stays within this authorized repair set and gets a failing regression first. Repair budget: one bounded fix pass, followed by the same full suite. No commit, push, merge, or external mutation is authorized.
+
+- A-09/A-39: A2/A3 failure semantics now distinguish G2/G3/G4 outcomes and adopter CM2 advisory behavior. ADR-0021 records the thresholds and preserves the stricter kit maintainer dogfood contract.
+- A-33/A-34: The opt-in installer patches the pinned trailer hook fail-closed and idempotently; the guide separates task assessment from command execution results.
+- A-35/A-38: D5 covers repo-owned Markdown across the documented scope, requires an inline Markdown link whose target resolves to the new document (not just a filename mention), checks structured review evidence, and regression triggers include the acceptance runner and identity helper.
+- A-36/A-37: DOC DELTA reruns on PR-body edits and includes governance/workflow implementation paths.
+- A-40/A-41: The T1/A1 starter blocks fail closed without configured commands and propagate actual command results.
+- A-42: DOC DELTA defaults to advisory; `DOC_DELTA_MODE=required` fails on missing evidence and passes with populated evidence. Empty and unsupported values fail closed. Overlay policy and workflow mode must be kept aligned.
+
+**TDD and review-fix evidence:**
+
+- Before implementing the A-42 mode, `timeout 60s python3 -m unittest ci.gate_tests.test_advisory_evidence -v` produced four expected subtest failures: both kit and starter blocks ignored required mode and accepted an invalid mode. The same command then passed all 11 tests.
+- Independent review found D5 accepted a plain-text basename. The new negative fixture failed before the link parser change because the gate returned 0 for a bare mention. The first implementation run also exposed three positive fixtures that depended on basename matching; those fixtures were changed to real relative Markdown links. `timeout 60s python3 -m unittest ci.gate_tests.test_doc_hygiene_blocks -v` then passed all 21 tests with a real Markdown-link control.
+- Independent review found an explicitly empty `DOC_DELTA_MODE` fell back to advisory. The new empty-value case failed for both kit and starter blocks before changing shell defaulting from `:-` to `-`; the advisory-evidence module then passed all 11 tests.
+
+**Independent review:** No Critical findings. Both Important findings (D5 basename matching; empty-mode fallback) were fixed in one bounded pass and covered with RED→GREEN regressions. The reviewer set aside live GitHub event/branch-protection behavior, downstream adopter installation/overlay wiring, and semantic accuracy of human D5 overlap evidence:
+
+- **Ruling:** Do not trigger or change live GitHub workflows/branch protection in this task; that is an external side effect not authorized by the in-repository repair mandate. Cost if wrong: path scheduling or required-status behavior may differ from the checked-in definition.
+- **Ruling:** Do not apply the starter to an external adopter without a designated adopter checkout and authorization. Cost if wrong: downstream install behavior or overlay-to-workflow configuration may differ.
+- **Ruling:** Keep D5 overlap/consolidation truth as human review; CI checks evidence presence, not the quality of the reasoning. Cost if wrong: an inaccurate review can satisfy the mechanical evidence gate.
+
+**Full verification:** `timeout 60s python3 -m unittest discover -s ci/gate_tests -v` — **241 tests passed** in 24.573 seconds; exit code 0 on the final implementation and documentation tree.
+
+**Ruling:** For A-42, use the explicitly parameterized `DOC_DELTA_MODE` implementation rather than documentation-only instructions to edit the shell block. This makes promoted behavior executable and testable while preserving advisory as the default; the cost if wrong is one additional workflow setting adopters must keep aligned with their overlay.
+
+**Limitations:** No live GitHub event, branch-protection change, downstream adopter installation, or fresh host skill-discovery test was performed. The fixes and test results apply to the current worktree only; they do not prove downstream wiring or stable manifest promotion.
+
 ## Focused agent-projection and bundle-route audit — 2026-12-01
 
 **Scope:** Targeted Steps 2–3 review of bundle-aware agent instructions and host skill routing. Reviewed `AGENTS.md`, `.github/copilot-instructions.md`, `kit-manifest.yml`, adoption guidance, the bundle importer, and the work-procedure / Tier C adapter regressions. This is not a full release audit.

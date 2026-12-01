@@ -42,7 +42,10 @@ GO_RECIPE = section_block(RECIPES, "## Go\n", "bash")
 PYTHON_STARTER = run_block(section_block(STARTERS, "### 3a)", "yaml"))
 GO_STARTER = run_block(section_block(STARTERS, "### 3c)", "yaml"))
 ADR_STARTER_YAML = section_block(STARTERS, "## 4)", "yaml")
+ADOPTER_ADR_CHECK = run_block(ADR_STARTER_YAML)
 ADR_CHECKS = (run_block(ADR_WORKFLOW), run_block(ADR_STARTER_YAML))
+T1_CHECK = run_block(section_block(STARTERS, "## 2)", "yaml"))
+A1_CHECK = run_block(section_block(STARTERS, "## 3)", "yaml"))
 
 
 def shell(script, cwd, **kwargs):
@@ -73,6 +76,46 @@ class BoundaryRecipes(unittest.TestCase):
                 else:
                     self.assertNotEqual(result.returncode, 0, message)
                     self.assertTrue(message.strip(), "Failure needs a diagnostic")
+
+    def test_deterministic_test_starter_requires_and_executes_a_real_command(self):
+        for command in (None, "REPLACE_WITH_REPO_LOCAL_TEST_COMMAND", "true", "exit 0"):
+            with self.subTest(command=command):
+                env = os.environ.copy()
+                if command is None:
+                    env.pop("TEST_COMMAND", None)
+                else:
+                    env["TEST_COMMAND"] = command
+                result = shell(T1_CHECK, self.root, env=env)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("TEST_COMMAND", result.stdout + result.stderr)
+
+        marker = self.source("tests/pass.marker", "present\n")
+        env = {**os.environ, "TEST_COMMAND": "test -f tests/pass.marker"}
+        passed = shell(T1_CHECK, self.root, env=env)
+        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+        marker.unlink()
+        failed = shell(T1_CHECK, self.root, env=env)
+        self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
+
+    def test_boundary_starter_requires_and_executes_a_real_check(self):
+        for command in (None, "REPLACE_WITH_REPO_BOUNDARY_CHECK", "true", "exit 0"):
+            with self.subTest(command=command):
+                env = os.environ.copy()
+                if command is None:
+                    env.pop("BOUNDARY_CHECK_COMMAND", None)
+                else:
+                    env["BOUNDARY_CHECK_COMMAND"] = command
+                result = shell(A1_CHECK, self.root, env=env)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("BOUNDARY_CHECK_COMMAND", result.stdout + result.stderr)
+
+        marker = self.source("boundary.ok", "boundary checked\n")
+        env = {**os.environ, "BOUNDARY_CHECK_COMMAND": "test -f boundary.ok"}
+        passed = shell(A1_CHECK, self.root, env=env)
+        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+        marker.unlink()
+        failed = shell(A1_CHECK, self.root, env=env)
+        self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
 
     def test_copyable_boundary_blocks_match_the_recipes(self):
         self.assertEqual(PYTHON_RECIPE, PYTHON_STARTER)
@@ -189,7 +232,12 @@ class AdrGate(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def check(self, passes, head=None, cwd=None):
-        env = {**os.environ, "BASE_SHA": self.base, "HEAD_SHA": head or self.commit()}
+        env = {
+            **os.environ,
+            "BASE_SHA": self.base,
+            "HEAD_SHA": head or self.commit(),
+            "GOVERNANCE_LEVEL": "G4",
+        }
         for script in ADR_CHECKS:
             result = shell(script, cwd or self.root, env=env)
             with self.subTest(script=script[:60]):
@@ -198,16 +246,49 @@ class AdrGate(unittest.TestCase):
                 else:
                     self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_starter_and_workflow_share_check_and_full_history_configuration(self):
-        self.assertEqual(*ADR_CHECKS)
+    def run_adopter_check(self, level, head=None):
+        env = {
+            **os.environ,
+            "BASE_SHA": self.base,
+            "HEAD_SHA": head or self.commit(),
+            "GOVERNANCE_LEVEL": level,
+        }
+        return shell(ADOPTER_ADR_CHECK, self.root, env=env)
+
+    def test_starter_and_workflow_share_full_history_configuration(self):
         for text in (ADR_STARTER_YAML, ADR_WORKFLOW):
             self.assertRegex(text, r"uses: actions/checkout@v4\n\s+with:\n\s+fetch-depth: 0\n")
             self.assertIn("BASE_SHA: ${{ github.event.pull_request.base.sha }}", text)
             self.assertIn("HEAD_SHA: ${{ github.sha }}", text)
+        self.assertIn("GOVERNANCE_LEVEL: REPLACE_WITH_GOVERNANCE_LEVEL", ADR_STARTER_YAML)
 
     def test_governance_change_without_adr_fails(self):
         self.write("constitution/RULES.md", "Changed rule\n")
         self.check(False)
+
+    def test_adopter_adr_requirement_warns_at_g3_and_blocks_at_g4(self):
+        self.write("constitution/RULES.md", "Changed rule\n")
+        head = self.commit()
+        g3 = self.run_adopter_check("G3", head)
+        self.assertEqual(g3.returncode, 0, g3.stdout + g3.stderr)
+        self.assertIn("::warning::", g3.stdout)
+        g4 = self.run_adopter_check("G4", head)
+        self.assertNotEqual(g4.returncode, 0, g4.stdout + g4.stderr)
+        self.assertIn("G4", g4.stdout + g4.stderr)
+
+    def test_adopter_g2_does_not_require_a_formal_adr(self):
+        self.write("constitution/RULES.md", "Changed rule\n")
+        head = self.commit()
+        result = self.run_adopter_check("G2", head)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("::warning::", result.stdout)
+
+    def test_adopter_starter_rejects_an_invalid_governance_level(self):
+        self.write("constitution/RULES.md", "Changed rule\n")
+        head = self.commit()
+        result = self.run_adopter_check("G5", head)
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("GOVERNANCE_LEVEL", result.stdout + result.stderr)
 
     def test_deleted_numbered_adr_does_not_satisfy_gate(self):
         self.write("constitution/RULES.md", "Changed rule\n")
@@ -231,7 +312,12 @@ class AdrGate(unittest.TestCase):
         self.write("constitution/RULES.md", "Changed rule\n")
         placeholder = "# ADR 0002\n\nTODO\n"
         self.write("adr/ADR_0002_Placeholder.md", placeholder)
-        env = {**os.environ, "BASE_SHA": self.base, "HEAD_SHA": self.commit()}
+        env = {
+            **os.environ,
+            "BASE_SHA": self.base,
+            "HEAD_SHA": self.commit(),
+            "GOVERNANCE_LEVEL": "G4",
+        }
         for script in ADR_CHECKS:
             result = shell(script, self.root, env=env)
             message = result.stdout + result.stderr

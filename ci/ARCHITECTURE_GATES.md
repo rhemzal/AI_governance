@@ -39,26 +39,27 @@ Expected implementation options:
 - **Risk mitigated:** Adapters introduced without a defined port/interface; tight coupling that makes swapping or testing adapters difficult.
 - **Local alternative:** PR description or commit message must state the contract name; reviewer (or AI agent) verifies it exists.
 - **Cost:** Low. Requires only a naming convention check and a brief review step.
-- **Failure action:** Block merge. Require the author to define and reference a boundary contract before the adapter is accepted.
+- **Failure action:** At G3+, do not accept an adapter without a boundary contract and tests proving its behavior against that contract. At G2, warn and record follow-up; do not block merge. The default CM2 CI status is advisory; an adopter that promotes it must change both local policy and workflow behavior. The G3+ review requirement still applies when CI is advisory.
 
-If a new adapter is introduced, require:
+If a new adapter is introduced:
 
-- a boundary contract (port/interface) defined inward
-- tests proving adapter behavior against the contract
+- At G3+, require a boundary contract (port/interface) defined inward and tests proving adapter behavior against the contract.
+- At G2, recommend the same evidence; a missing contract or test is a review warning, not a blocking failure.
 
 ## Gate: A3 — Architectural Change Requires ADR
 
 - **Recommended from Governance Level (G):** G3
 - **Mandatory from Governance Level (G):** G4
-- **Adopter CI Maturity (CM):** Required CM3 — see `usage/ENFORCEMENT_MATRIX.md`
+- **Adopter CI Maturity (CM):** G-aware check at CM3 — warning at G3, blocking at G4; see `usage/ENFORCEMENT_MATRIX.md`
 - **Risk mitigated:** Undocumented architectural decisions that are later reversed or misunderstood; loss of decision rationale over time.
 - **Local alternative:** At G1–G2, a short comment in the commit message or a one-paragraph note in `notes/` is sufficient. A formal ADR is recommended at G3 and mandatory at G4.
 - **Cost:** Medium. ADRs take time to write and maintain. Do not require them for reversible or small-scope decisions.
-- **Failure action:** At G4, block merge until an ADR is present in `adr/`. At G3, warn but do not block.
+- **Failure action:** At G4, block merge until an ADR is present in `adr/`. At G3, warn but do not block. G0–G2 do not require a formal ADR.
 
 If PR changes boundaries, layering, or introduces new cross-cutting patterns:
 
-- require an ADR in `adr/`
+- At G4, require an ADR in `adr/` before merge.
+- At G3, recommend an ADR and warn without blocking; at G0–G2, use the local alternative.
 
 ## Gate: A4 — No Hidden Global State
 

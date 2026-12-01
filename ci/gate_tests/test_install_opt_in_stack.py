@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLER = ROOT / "governance/experimental/spec_gates/install-opt-in-stack.sh"
+HOOK_PATCHER = ROOT / "governance/experimental/spec_gates/patch-copilot-commit-msg.py"
+INSTALL_AND_PROJECT = ROOT / "governance/experimental/spec_gates/install-and-project.sh"
 STACK_CHECKER = ROOT / "governance/experimental/spec_gates/check-opt-in-stack.sh"
 VSCODE_ADAPTER_INSTALLER = (
     ROOT / "governance/experimental/spec_gates/install-vscode-adapter.py"
@@ -20,6 +22,78 @@ VSCODE_ADAPTER_INSTALLER = (
 class InstallOptInStackTemplate(unittest.TestCase):
     def test_installer_passes_bash_syntax_check(self):
         subprocess.run(["bash", "-n", str(INSTALLER)], check=True, cwd=ROOT)
+        subprocess.run(["bash", "-n", str(INSTALL_AND_PROJECT)], check=True, cwd=ROOT)
+
+    def test_opt_in_projection_preserves_the_local_copilot_trailer_hook(self):
+        self.assertTrue(HOOK_PATCHER.is_file(), "the pinned upstream hook patcher is missing")
+        installer = INSTALL_AND_PROJECT.read_text(encoding="utf-8")
+        self.assertIn("patch-copilot-commit-msg.py", installer)
+        self.assertLess(installer.index("patch-copilot-commit-msg.py"),
+                        installer.index("runtime/project.sh"))
+
+        upstream = """#!/usr/bin/env bash
+set -euo pipefail
+MSG_FILE="$1"
+COMMENT_CHAR="$(git config core.commentChar 2>/dev/null || true)"
+[[ ${#COMMENT_CHAR} -eq 1 ]] || COMMENT_CHAR='#'
+MSG=$(awk -v c="$COMMENT_CHAR" '$0 == c " ------------------------ >8 ------------------------" { exit } { print }' "$MSG_FILE" \\
+    | git -c core.commentChar="$COMMENT_CHAR" stripspace --strip-comments 2>/dev/null) || MSG=$(cat "$MSG_FILE")
+printf '%s\\n' "$MSG"
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            hook = Path(tmp) / "commit-msg"
+            hook.write_text(upstream, encoding="utf-8")
+            hook.chmod(0o755)
+            patched = subprocess.run(
+                ["python3", str(HOOK_PATCHER), str(hook)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertEqual(patched.returncode, 0, patched.stdout + patched.stderr)
+            subprocess.run(["bash", "-n", str(hook)], check=True, timeout=10)
+            first_projection = hook.read_bytes()
+            rerun = subprocess.run(
+                ["python3", str(HOOK_PATCHER), str(hook)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertEqual(rerun.returncode, 0, rerun.stdout + rerun.stderr)
+            self.assertEqual(hook.read_bytes(), first_projection)
+
+            message = Path(tmp) / "message.txt"
+            message.write_text(
+                "feat: preserve host checks\n\n"
+                "Body stays intact.\n\n"
+                "Co-authored-by: Alice Example <alice@example.invalid>\n"
+                "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                ["bash", str(hook), str(message)],
+                cwd=tmp,
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            normalized = message.read_text(encoding="utf-8")
+            self.assertIn("Body stays intact.", normalized)
+            self.assertIn("Co-authored-by: Alice Example <alice@example.invalid>", normalized)
+            self.assertNotIn("223556219+Copilot", normalized)
+
+            unsupported = Path(tmp) / "unsupported-hook"
+            unsupported.write_text("#!/bin/sh\necho changed\n", encoding="utf-8")
+            original = unsupported.read_bytes()
+            rejected = subprocess.run(
+                ["python3", str(HOOK_PATCHER), str(unsupported)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
+            self.assertEqual(unsupported.read_bytes(), original)
 
     def test_adopter_policy_shape_from_embedded_generator(self):
         with tempfile.TemporaryDirectory() as tmp:

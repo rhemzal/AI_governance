@@ -13,6 +13,8 @@ on:
       - "ci/gate_tests/**"
       - "ci/validate_test_evidence.py"
       - "ci/validate_claim_cards.py"
+      - "ci/run_task_acceptance_check.sh"
+      - "ci/uncommitted_diff_identity.py"
       - "ci/claim_cards.json"
       - "ci/ratchet_findings.py"
       - "ci/ratchet_tests/**"
@@ -182,20 +184,120 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           set -euo pipefail
-          fail=0
-          BASE="$BASE_SHA"
-          HEAD="$HEAD_SHA"
-          while IFS= read -r f; do
-            [ -z "$f" ] && continue
-            base=$(basename "$f")
-            if ! grep -q "$base" README.md architecture/README.md usage/DEBUGGING_INDEX.md 2>/dev/null; then
-              echo "New doc $f not linked from README.md, architecture/README.md, or usage/DEBUGGING_INDEX.md (ci/DOC_GATES.md D5)"
-              fail=1
-            fi
-          done < <(git diff --name-only --diff-filter=A "$BASE" "$HEAD" | grep -E '^(usage|architecture)/.*\.md$' || true)
-          exit "$fail"
+          python3 - "$BASE_SHA" "$HEAD_SHA" "$PR_BODY" <<'PY'
+          import re
+          import posixpath
+          import subprocess
+          import sys
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          base, head, body = sys.argv[1:]
+          changed = subprocess.check_output(
+              ["git", "diff", "--name-only", "-z", "--diff-filter=A", base, head]
+          ).split(b"\0")[:-1]
+          new_docs = sorted(
+              path.decode("utf-8")
+              for path in changed
+              if path.lower().endswith(b".md")
+              and not path.startswith((b"vendor/", b".specify/"))
+          )
+          if not new_docs:
+              print("No new repository-owned Markdown documentation; D5 review not required.")
+              raise SystemExit(0)
+
+          indexes = (
+              "README.md",
+              "adr/README.md",
+              "architecture/README.md",
+              "usage/DEBUGGING_INDEX.md",
+          )
+          index_text = {
+              path: Path(path).read_text(encoding="utf-8")
+              for path in indexes
+              if Path(path).is_file()
+          }
+
+          def links_to(index_path, content, doc):
+              for match in re.finditer(
+                  r"(?<!!)\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))", content
+              ):
+                  target = match.group(1) or match.group(2)
+                  parsed = urlsplit(target)
+                  if parsed.scheme or parsed.netloc:
+                      continue
+                  target_path = unquote(parsed.path)
+                  if not target_path:
+                      continue
+                  if target_path.startswith("/"):
+                      resolved = posixpath.normpath(target_path.lstrip("/"))
+                  else:
+                      resolved = posixpath.normpath(
+                          posixpath.join(posixpath.dirname(index_path), target_path)
+                      )
+                  if resolved == doc:
+                      return True
+              return False
+
+          failures = []
+          for doc in new_docs:
+              if doc in indexes:
+                  continue
+              if not any(
+                  links_to(index, content, doc)
+                  for index, content in index_text.items()
+              ):
+                  failures.append(
+                      f"New doc {doc} is not linked from README.md, architecture/README.md, "
+                      "usage/DEBUGGING_INDEX.md, or adr/README.md."
+                  )
+
+          lines = body.splitlines()
+          section = None
+          level = None
+          for index, line in enumerate(lines):
+              match = re.match(r"^(#{1,6})\s+(.*?)\s*$", line)
+              if match and re.fullmatch(
+                  r"D5 New documentation review", match.group(2), re.IGNORECASE
+              ):
+                  section, level = index + 1, len(match.group(1))
+                  break
+          section_lines = []
+          if section is not None:
+              for line in lines[section:]:
+                  match = re.match(r"^(#{1,6})\s+", line)
+                  if match and len(match.group(1)) <= level:
+                      break
+                  section_lines.append(line)
+          fields = {}
+          for line in section_lines:
+              match = re.match(
+                  r"^\s*[-*]\s*(New docs|Overlap review|Consolidation decision)\s*:\s*(.*)$",
+                  line,
+                  re.IGNORECASE,
+              )
+              if match:
+                  fields[match.group(1).casefold()] = match.group(2).strip()
+
+          placeholders = {"", "todo", "tbd", "n/a", "na", "none", "later", "...", "-"}
+          if not section_lines:
+              failures.append("PR body is missing the D5 New documentation review section.")
+          for field in ("new docs", "overlap review", "consolidation decision"):
+              if fields.get(field, "").casefold().rstrip(".") in placeholders:
+                  failures.append(f"D5 review is missing a non-placeholder {field} value.")
+          listed = fields.get("new docs", "")
+          for doc in new_docs:
+              if doc not in listed:
+                  failures.append(f"D5 review does not list new documentation path: {doc}")
+
+          if failures:
+              print("\n".join(failures), file=sys.stderr)
+              raise SystemExit(1)
+          print(f"PASS: D5 links and overlap/consolidation review recorded for {len(new_docs)} new docs.")
+          PY
 
       - name: Constitution edits touch the claim-card registry
         if: github.event_name == 'pull_request'

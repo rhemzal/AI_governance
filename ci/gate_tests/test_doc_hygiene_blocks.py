@@ -20,6 +20,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = (ROOT / ".github/workflows/doc-hygiene.yml").read_text()
+PR_TEMPLATE = (ROOT / ".github/pull_request_template.md").read_text()
 
 
 def named_run(yaml_text, step_name):
@@ -47,6 +48,15 @@ CROSS_REF = named_run(WORKFLOW, "Bundled cross-refs (checklist item 3)")
 MANIFEST_PATHS = named_run(WORKFLOW, "Manifest explicit paths exist")
 COUPLING = named_run(WORKFLOW, "Constitution edits touch the claim-card registry")
 ROOT_FILES = ("README.md", "kit-manifest.yml", "VERSIONING.md", "DEVELOPMENT.md", "CHANGELOG.md")
+
+
+def d5_review(paths, overlap="none identified", consolidation="no merge required; topics are distinct"):
+    return (
+        "### D5 New documentation review\n"
+        f"- New docs: {', '.join(paths)}\n"
+        f"- Overlap review: {overlap}\n"
+        f"- Consolidation decision: {consolidation}\n"
+    )
 
 
 def pinned_yq():
@@ -165,7 +175,7 @@ class DocHygieneBlocks(unittest.TestCase):
         result = shell(PROVENANCE, self.root)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_unlinked_new_usage_doc_fails_and_a_linked_name_passes(self):
+    def test_d5_requires_a_markdown_link_from_an_index(self):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Gate fixture")
         self.git("config", "user.email", "gate-fixture@example.invalid")
@@ -176,7 +186,7 @@ class DocHygieneBlocks(unittest.TestCase):
         self.write("usage/UNLINKED_DOC.md", "new\n")
         head = self.commit()
         env = os.environ.copy()
-        env.update(BASE_SHA=base, HEAD_SHA=head)
+        env.update(BASE_SHA=base, HEAD_SHA=head, PR_BODY=d5_review(["usage/UNLINKED_DOC.md"]))
         failed = shell(ANTI_FRAGMENTATION, self.root, env)
         message = failed.stdout + failed.stderr
         self.assertNotEqual(failed.returncode, 0, message)
@@ -185,8 +195,114 @@ class DocHygieneBlocks(unittest.TestCase):
         self.write("usage/AGENT_EVALUATION.md", "linked by basename\n")
         head = self.commit()
         env["HEAD_SHA"] = head
-        passed = shell(ANTI_FRAGMENTATION, self.root, env)
-        self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+        env["PR_BODY"] = d5_review(["usage/AGENT_EVALUATION.md"])
+        bare_mention = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertNotEqual(bare_mention.returncode, 0, bare_mention.stdout + bare_mention.stderr)
+        self.assertIn("not linked", (bare_mention.stdout + bare_mention.stderr).casefold())
+        self.write("README.md", "See [Agent evaluation](usage/AGENT_EVALUATION.md).\n")
+        env["HEAD_SHA"] = self.commit()
+        linked = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(linked.returncode, 0, linked.stdout + linked.stderr)
+
+    def test_d5_scans_new_docs_across_repository_owned_directories(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Gate fixture")
+        self.git("config", "user.email", "gate-fixture@example.invalid")
+        paths = (
+            "NEW_ROOT_GUIDE.md",
+            ".github/agent-guide.md",
+            "adr/new-decision.md",
+            "architecture/new-topic.md",
+            "ci/new-policy.md",
+            "constitution/new-rule.md",
+            "governance/new-process.md",
+            "interface/new-contract.md",
+            "research/new-study.md",
+            "usage/new-guide.md",
+        )
+        self.write("README.md", "Repository guide\n")
+        base = self.commit()
+        for path in paths:
+            self.write(path, "New documentation.\n")
+        head = self.commit()
+        env = os.environ.copy()
+        env.update(BASE_SHA=base, HEAD_SHA=head, PR_BODY=d5_review(paths))
+
+        rejected = shell(ANTI_FRAGMENTATION, self.root, env)
+        message = rejected.stdout + rejected.stderr
+        self.assertNotEqual(rejected.returncode, 0, message)
+        for path in paths:
+            self.assertIn(path, message)
+
+        self.write(
+            "README.md",
+            "\n".join(f"[{path}]({path})" for path in paths) + "\n",
+        )
+        env["HEAD_SHA"] = self.commit()
+        accepted = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+
+    def test_d5_requires_overlap_review_and_consolidation_evidence(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Gate fixture")
+        self.git("config", "user.email", "gate-fixture@example.invalid")
+        self.write("README.md", "See [the new guide](new-guide.md).\n")
+        base = self.commit()
+        self.write("new-guide.md", "A new topic.\n")
+        head = self.commit()
+        env = os.environ.copy()
+        env.update(
+            BASE_SHA=base,
+            HEAD_SHA=head,
+            PR_BODY=d5_review(
+                ["new-guide.md"],
+                overlap="usage/EXISTING.md covers a related topic",
+                consolidation="TODO",
+            ),
+        )
+        rejected = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertNotEqual(rejected.returncode, 0, rejected.stdout + rejected.stderr)
+        self.assertIn("consolidation", (rejected.stdout + rejected.stderr).casefold())
+
+        env["PR_BODY"] = d5_review(
+            ["new-guide.md"],
+            overlap="usage/EXISTING.md covers a related topic",
+            consolidation="Keep separate because this guide serves a different audience.",
+        )
+        accepted = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+
+    def test_d5_accepts_the_adr_index_as_a_known_navigation_hub(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Gate fixture")
+        self.git("config", "user.email", "gate-fixture@example.invalid")
+        self.write("README.md", "See the ADR index at adr/README.md.\n")
+        self.write("adr/README.md", "# Accepted decisions\n")
+        base = self.commit()
+        path = "adr/ADR_0021_Gate_Failure_Semantics.md"
+        self.write(path, "Decision record.\n")
+        self.write(
+            "adr/README.md",
+            "# Accepted decisions\n\n- [ADR 0021](ADR_0021_Gate_Failure_Semantics.md)\n",
+        )
+        head = self.commit()
+        env = os.environ.copy()
+        env.update(BASE_SHA=base, HEAD_SHA=head, PR_BODY=d5_review([path]))
+
+        result = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_acceptance_runner_sources_trigger_doc_hygiene(self):
+        for path in ("ci/run_task_acceptance_check.sh", "ci/uncommitted_diff_identity.py"):
+            with self.subTest(path=path):
+                self.assertIn(f'      - "{path}"', WORKFLOW)
+
+    def test_pull_request_template_exposes_machine_checked_d5_evidence_fields(self):
+        self.assertIn("### D5 New documentation review", PR_TEMPLATE)
+        section = PR_TEMPLATE.split("### D5 New documentation review", 1)[1]
+        for field in ("New docs", "Overlap review", "Consolidation decision"):
+            with self.subTest(field=field):
+                self.assertRegex(section, rf"(?im)^\s*-\s*{re.escape(field)}\s*:")
 
     def yq_env(self, paths, fail=False):
         bindir = Path(self.temp.name) / "bin"

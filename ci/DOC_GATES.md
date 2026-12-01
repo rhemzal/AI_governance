@@ -3,6 +3,7 @@
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
 
 ## Purpose
+
 Prevent “documentation drift” and duplicated, conflicting rules.
 
 **Level columns:** **Governance Level (G0–G4)** = project maturity (`constitution/ADAPTIVE_GOVERNANCE.md`). **CI Maturity (CM0–CM3)** = adopter automation stage — canonical mapping in `usage/ENFORCEMENT_MATRIX.md`. Do not use bare `L0`–`L3`.
@@ -30,14 +31,16 @@ Fail if governance rules are duplicated outside `constitution/`.
 - **Failure action:** At G3+, block merge if behavior-changing PRs omit required doc updates. At G2, warn and require a follow-up issue.
 
 If a PR changes behavior that affects:
+
 - interface usage
 - public contracts
 - architecture boundaries
 
 Then require updates to:
+
 - `usage/` docs and/or ADRs
 
-**Optional automation (CM2+):** PR body check for a populated `DOC DELTA` section when non-doc paths change — see `usage/CI_STARTER_WORKFLOWS.md` §7 and kit `.github/workflows/doc-delta-advisory.yml`. A mention outside the section, an empty heading, or placeholder values do not count. The kit check warns and exits 0. Adopters may promote that warning to required via `governance/LOCAL_OVERLAY.md`.
+**Optional automation (CM2+):** PR body check for a populated `DOC DELTA` section when non-doc paths change — see `usage/CI_STARTER_WORKFLOWS.md` §7 and kit `.github/workflows/doc-delta-advisory.yml`. A mention outside the section, an empty heading, or placeholder values do not count. The default `DOC_DELTA_MODE: advisory` warns and exits 0. To promote CI, declare the requirement in `governance/LOCAL_OVERLAY.md` and set `DOC_DELTA_MODE: required` in the workflow; the overlay alone does not change CI behavior.
 
 ## Gate: D3 — Broken Links / Missing Files
 
@@ -50,6 +53,7 @@ Then require updates to:
 - **Failure action:** Fail the pipeline. Broken links MUST be fixed or removed before merge.
 
 Fail if:
+
 - markdown links point to missing files
 - referenced ADRs do not exist
 
@@ -64,6 +68,7 @@ Fail if:
 - **Failure action:** At G3+, block merge if generated documentation was manually edited without updating the source or generator.
 
 If documentation is mechanically generated from a maintained source or generator, require:
+
 - a clear source-of-truth reference
 - a repeatable regeneration process (documented in PR or in the repo)
 
@@ -76,14 +81,19 @@ AI-assisted authored prose is maintained and reviewed as source documentation; A
 - **Adopter CI Maturity (CM):** Advisory CM2; Required CM3 — see `usage/ENFORCEMENT_MATRIX.md` (kit repo dogfoods D5 error earlier)
 - **Risk mitigated:** Documentation sprawl; new files added without integration into the navigation structure; overlapping topics creating confusion.
 - **Local alternative:** At G1–G2, the developer (or AI agent) checks that any new doc file is linked from `README.md` or a known index before commit.
-- **Cost:** Low. A grep for the new filename in `README.md` is sufficient at G2.
-- **Failure action:** At G3+, fail (or warn then fail) if a new documentation file is added without a link from `README.md` or without a consolidation justification for overlapping topics.
+- **Cost:** Low. Check that an index's Markdown link target resolves to the new document path; semantic navigation quality remains a human judgment.
+- **Scope:** Repository-owned Markdown documentation, including root, `.github/`, `adr/`, `architecture/`, `ci/`, `constitution/`, `governance/`, `interface/`, `research/`, and `usage/`; imported `vendor/` snapshots and generated `.specify/` files are excluded.
+- **Failure action:** At G3+, fail (or warn then fail) if a new documentation file is unlinked from `README.md` or a known index, or if its PR lacks D5 evidence listing the new paths, reviewing topic overlap, and stating the consolidation/separation decision.
 
 Fail (or warn, then fail) if:
+
 - a new documentation file is added without being linked from `README.md`
-- a new documentation file overlaps an existing topic without consolidation justification
+- a new documentation file has no review evidence for overlapping topics and consolidation or separation
+
+The kit workflow validates links and the presence of review evidence; reviewers assess whether the overlap analysis and rationale are accurate.
 
 ## Related Documents
+
 - `constitution/AI_RULES.md`
 - `constitution/ADAPTIVE_GOVERNANCE.md`
 - `usage/ENFORCEMENT_MATRIX.md`

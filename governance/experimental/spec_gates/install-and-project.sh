@@ -60,6 +60,9 @@ if [[ "$installed_ver" != "$SPEC_GATES_VERSION" || "$reg_ver" != "$SPEC_GATES_VE
   exit 1
 fi
 
+timeout 10s python3 "$root/governance/experimental/spec_gates/patch-copilot-commit-msg.py" \
+  .specify/extensions/gates/runtime/hooks/git/commit-msg
+
 mkdir -p .specify/gates
 install -m 0644 "$root/governance/experimental/spec_gates/policy.kit.json" \
   .specify/gates/policy.json
