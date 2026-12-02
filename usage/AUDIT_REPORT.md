@@ -2,6 +2,41 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Stable manifest 1.0 release closure — 2026-12-02
+
+**Scope:** Wave 8 release closure against the exact stable tag, following the release sequence in `usage/RELEASE_READINESS.md`. Waves 0–7 and the tagged adopter precondition are covered by the preceding post-adopter release audit on `v0.3.3`; this pass did not repeat the full theory-corpus review.
+
+**Audit basis:** Annotated tag `v1.0.0-manifest` (tag object `4728cbae24bcd883594a35e3eb92d501b972087c`) resolves to commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The tag's tree matches the tested release-candidate tree. The published [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) is non-draft and non-prerelease. Historical `v1.0.0` remains at `5c47248409dac3f870395cb79f4cc8841cf9ed7a`.
+
+**Outcome:** The stable manifest `1.0` contract was published without changing manifest structure, bundle names, or selected paths. Wave 8 checks passed, and no new open High finding was identified. A downstream adoption cycle using the stable tag remains follow-up evidence and is not claimed.
+
+| Wave 8 criterion | Evidence | Result |
+| --- | --- | --- |
+| Audit clean | The preceding post-adopter audit completed Waves 0–7 on `v0.3.3` with no open High finding. Four targeted drift-detection controls passed on the release tree. | Met for this release closure; scope distinction retained |
+| Changelog section cut | `CHANGELOG.md` has a dated `v1.0.0-manifest` section; this closeout updates current `main` from candidate wording to the published release state. The immutable tag is not rewritten. | Met |
+| Version mapping updated | Current `VERSIONING.md` maps `v1.0.0-manifest` to manifest `1.0` and identifies `main` as stable development. | Met |
+
+**Exact-tag verification:**
+
+- `timeout 60s python3 -m unittest discover -s ci/tests -q` — 18 tests passed.
+- `timeout 60s python3 -m unittest discover -s ci/gate_tests -q` — 250 tests passed.
+- `python3 -c 'import json, yaml; print(json.dumps(yaml.safe_load(open("kit-manifest.yml", encoding="utf-8"))))' > /tmp/ai-governance-manifest.json && KIT_MANIFEST_JSON=/tmp/ai-governance-manifest.json timeout 60s python3 -m unittest discover -s ci/bundle_tests -q` — 36 tests passed; the two `FAIL: disk full` lines are expected negative-path fixture output.
+- Parsed `v0.3.3:kit-manifest.yml` and `v1.0.0-manifest:kit-manifest.yml` and confirmed they are identical after excluding `version`; the only manifest change is `0.2` → `1.0`.
+- `git diff --check v0.3.3..v1.0.0-manifest` — passed; the tagged tree matches the tested candidate tree.
+- Four focused drift controls passed: bundle missing/changed/extra/symlink detection; malformed AEP example rejection; invalid/missing gate-source detection; and deleted numbered-ADR detection.
+- GitHub `doc-hygiene` run [46942174933](https://github.com/rhemzal/AI_governance/actions/runs/46942174933) passed on the same tree. GitHub reported no PR-associated status checks for the candidate branch; `main` has no active branch rules requiring them.
+- GitHub Release for `v1.0.0-manifest` is published as a non-draft, non-prerelease release and marked latest.
+
+**Three drift/bypass scenarios revalidated:**
+
+| Scenario | Detection/control | Result |
+| --- | --- | --- |
+| A bundle snapshot silently loses, changes, adds, or symlinks a selected file. | `ci/bundle_tests/test_import_bundle.py::test_missing_changed_extra_and_symlink_target_fail_read_only_verification` | Detected; focused test passed. |
+| Example or malformed fenced content is mistaken for an authoritative AEP. | `ci/tests/test_validate_aep.py::test_fenced_examples_are_not_authoritative_declarations_or_markers` | Detected; focused test passed. |
+| Missing/invalid gate sources or a deleted numbered ADR falsely satisfy reference gates. | `ci/gate_tests/test_reference_gates.py::test_python_missing_empty_invalid_and_symlinked_sources_fail` and `::test_deleted_numbered_adr_does_not_satisfy_gate` | Detected; both focused tests passed. |
+
+**Limitations:** Waves 0–7 were not repeated at the stable tag; their evidence remains the preceding post-adopter audit against `v0.3.3`. The stable-tag downstream adoption cycle remains pending. External hub URL health and native adopter IDE skill/hook activation were not retested. The immutable tag preserves its pre-publication candidate-status documentation; current `main` now records the published state without retagging.
+
 ## Post-adopter release audit — 2026-12-02
 
 **Scope:** `release`; Steps 1–5 and Waves 0–7 of `usage/AUDIT_PLAYBOOK.md`, after a downstream adopter completed the tagged `v0.3.3` adoption. Wave 8 stable-release actions were not authorized or performed.

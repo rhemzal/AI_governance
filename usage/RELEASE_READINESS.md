@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-The experimental `v0.3.3` source tag retains manifest `0.2`; its tagged downstream adopter cycle and post-adopter audit are complete. This satisfies the adopter-cycle precondition for the stable `1.0` release. The release candidate promotes the existing manifest contract without changing its structure, bundle names, or selected paths. The release tag and GitHub Release remain pending until the candidate is merged and the exact tag is audited. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+Stable manifest `1.0` is published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The release followed the completed tagged adopter cycle and post-adopter audit on experimental `v0.3.3`, and promotes the existing manifest contract without changing its structure, bundle names, or selected paths. A downstream adoption cycle using the stable tag remains follow-up evidence and is not claimed. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -18,16 +18,16 @@ The experimental `v0.3.3` source tag retains manifest `0.2`; its tagged downstre
 - [x] **Bundle stability** — the selected `standard` + `architecture` paths and bytes remained pinned to `v0.3.3` through the tagged adopter cycle; the merged copy passed read-only verification.
 - [x] **Enforcement matrix** — current gate mappings distinguish policy and check execution from actual branch enforcement; `main` is not protected, consistently with the documented status.
 - [x] **Navigation** — README/debugging/adopter routing retained; `ci/gate_tests/test_local_links.py` passes for tracked Markdown links. External hub-link checking was unavailable locally.
-- [x] **Release candidate metadata** — the dated stable `1.0` changelog entry and manifest-version mapping are prepared; the stable tag and GitHub Release are still pending.
+- [x] **Stable release publication** — annotated tag `v1.0.0-manifest` and its non-prerelease [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) are published; the exact-tag Wave 8 audit is recorded below.
 
 ## Stable manifest 1.0 release cut steps
 
 1. [x] After the completed `v0.3.3` tagged adopter cycle and all preconditions above, move `CHANGELOG.md` **Unreleased** entries into a dated stable version section.
 2. [x] Update `VERSIONING.md` **Current release mapping** and the `main` manifest mapping.
 3. [x] Bump `kit-manifest.yml` `version` to `1.0`. This is a non-breaking promotion from `0.2`: the manifest structure, bundle names, and selected paths are unchanged.
-4. [ ] After the release candidate PR is merged, create annotated tag `v1.0.0-manifest`; do not reuse historical pre-bundle tag `v1.0.0`.
-5. [ ] Re-run the release audit against the exact tag and update `usage/AUDIT_REPORT.md` with the tag SHA, coverage, verification, and result.
-6. [ ] Publish the GitHub Release for `v1.0.0-manifest` after tag verification and the post-tag audit.
+4. [x] Create annotated tag `v1.0.0-manifest` at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`; do not reuse historical pre-bundle tag `v1.0.0`.
+5. [x] Re-run Wave 8 release closure against the exact tag; record its SHA, coverage, verification, and result in [the audit report](AUDIT_REPORT.md). Waves 0–7 remain covered by the preceding post-adopter audit on `v0.3.3`.
+6. [x] Publish the non-draft, non-prerelease [GitHub Release for `v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) after tag verification and the post-tag audit.
 
 ## Explicitly deferred past 1.0
 
