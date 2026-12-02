@@ -4,9 +4,11 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Docs] Record completion of the tagged `v0.3.3` adopter cycle and post-adopter release audit; stable manifest promotion remains unmade.
+
 ## v0.3.3 — 2026-12-02
 
-Documentation-only correction release, retaining manifest version `0.2`. It aligns the current release records with the experimental `v0.3.3` source tag and keeps stable promotion pending the tagged adopter cycle and release audit.
+Documentation-only correction release, retaining manifest version `0.2`. It aligns the current release records with the experimental `v0.3.3` source tag. The adopter cycle and post-adopter audit are now complete; stable manifest promotion remains unmade.
 
 - [Docs] Align current release mapping, release readiness, and project version note with the corrected experimental tag.
 
