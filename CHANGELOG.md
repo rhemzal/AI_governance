@@ -4,7 +4,12 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-- [Docs] Record completion of the tagged `v0.3.3` adopter cycle and post-adopter release audit; stable manifest promotion remains unmade.
+## v1.0.0-manifest — 2026-12-02
+
+Stable manifest 1.0 release candidate. This is a non-breaking promotion of the existing manifest contract from experimental `0.2`: the manifest structure, bundle names, and selected paths are unchanged. The historical `v1.0.0` tag remains the pre-bundle baseline; the stable release uses `v1.0.0-manifest`.
+
+- [Governance-impacting] Promote the manifest adoption contract to stable `1.0`; no bundle composition or file path changes.
+- [Docs] Record completion of the tagged `v0.3.3` adopter cycle and post-adopter release audit.
 
 ## v0.3.3 — 2026-12-02
 

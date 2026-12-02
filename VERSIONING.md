@@ -19,7 +19,7 @@ The kit version is recorded in:
 
 Record **all three** in your import ADR when they differ (common on `main` between tags).
 
-**Release sequence:** The experimental `v0.3.3` tag is the latest snapshot and keeps manifest version `0.2`; it corrects release metadata after the `v0.3.2` tag was cut from `main`. Complete one tagged adopter cycle in a real downstream project using `v0.3.3` before considering stable manifest `1.0`. The existing `v1.0.0` is a pre-bundle baseline, not the stable manifest release.
+**Release sequence:** The stable manifest `1.0` release candidate follows the completed tagged adopter cycle and post-adopter audit on experimental `v0.3.3`. It promotes the existing manifest contract without changing its structure, bundle names, or selected paths. The current `v0.3.3` source tag remains the latest published tag until the release candidate is merged and `v1.0.0-manifest` is published. The existing `v1.0.0` is a pre-bundle baseline, not the stable manifest release.
 
 ## Current release mapping
 
@@ -31,7 +31,7 @@ Record **all three** in your import ADR when they differ (common on `main` betwe
 | `v0.3.1` (published 2026-11-30)  | `0.2`                | Experimental (`0.x`) | Documentation-only correction to `v0.3.0` release status; the downstream adopter cycle remains open.                                                                                                                                  |
 | `v0.3.2` (tag pushed 2026-12-02) | `0.2`                | Experimental (`0.x`) | Main snapshot at `bdf606c`; release metadata correction and tagged adopter cycle follow in `v0.3.3`.                                                                                                                                  |
 | `v0.3.3` (2026-12-02)            | `0.2`                | Experimental (`0.x`) | The tagged downstream adopter cycle is complete; the post-adopter audit is recorded in `usage/AUDIT_REPORT.md`. No GitHub Release or stable manifest promotion has been made. |
-| `main`                           | `0.2`                | Experimental (`0.x`) | Development branch; may include unreleased changes and implies no stable contract.                                                                                                                                                    |
+| `main`                           | `1.0`                | Stable candidate      | Development branch; may include unreleased changes. Pin the published stable tag after the release cut; do not treat an untagged branch as a release.                                                                                 |
 
 **Rule:** Pin imports by **git tag and/or commit SHA**. Read `kit-manifest.yml` `version` from the **same** commit you copy or submodule-pin. Do not mix a release tag with a manifest from a newer branch.
 
