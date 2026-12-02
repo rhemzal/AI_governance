@@ -6,19 +6,19 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-The published `v0.3.1` is an intermediate experimental Git tag; it keeps manifest version `0.2` and corrects prepublication wording in `v0.3.0`. Complete one tagged adopter cycle in a real downstream project using `v0.3.1` before considering stable manifest `1.0` promotion with the checklist below. Do not treat either experimental tag as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+The experimental `v0.3.3` is the current source tag; it keeps manifest version `0.2` and has no GitHub Release yet. It corrects release metadata left stale in the `v0.3.2` tag. Complete one tagged adopter cycle in a real downstream project using `v0.3.3` before considering stable manifest `1.0` promotion with the checklist below. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
 - [x] **Enforcement dogfood (phase 1)** — `doc-hygiene`, `aep-advisory`, `adr-required` ([ADR-0005](../adr/ADR_0005_Kit_CI_Dogfooding.md))
 - [x] **Adopter contract (phase 2)** — `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`, `GOVERNANCE_WAIVERS.md`, `BOUNDARY_GATE_RECIPES.md` ([ADR-0006](../adr/ADR_0006_Adopter_Enforcement_Contract.md))
 - [x] **Extended CI dogfood** — `doc-delta-advisory`, `governance-waiver-advisory`; enhanced AEP field checks; D5 **error** mode in `doc-hygiene`
-- [ ] **Reference tooling adoption** — ADR-0009 permits the AEP validator; ADR-0010 adds scoped snapshot import/verification; ADR-0011 adds regression fixtures for inline boundary/ADR checks. One tagged bundle cycle is still required before promotion.
-- [x] **Audit clean** — the 2026-11-30 release audit rechecked Waves 0–7, resolved A-18, and found no open High finding; the focused Tier audit's low A-19 is resolved on the integrated candidate. The opt-in Cursor limitation and unavailable exact yq/lychee checks are recorded in [the audit report](AUDIT_REPORT.md). The July PASS is historical.
-- [ ] **Bundle stability** — bundle paths must remain stable through one tagged adopter cycle
+- [ ] **Reference tooling adoption** — ADR-0009 permits the AEP validator; ADR-0010 adds scoped snapshot import/verification; ADR-0011 adds regression fixtures for inline boundary/ADR checks. Exercise the applicable reference tooling in the tagged `v0.3.3` adopter cycle before promotion.
+- [ ] **Audit clean** — the 2026-11-30 release audit predates `v0.3.3` and does not attest to this tagged candidate. Re-run the release audit after the adopter cycle; prior audit limitations are recorded in [the audit report](AUDIT_REPORT.md).
+- [ ] **Bundle stability** — bundle paths must remain stable through one tagged adopter cycle using `v0.3.3`
 - [x] **Enforcement matrix** — current gate mappings distinguish policy and check execution from actual branch enforcement; `main` is not protected, consistently with the documented status.
 - [x] **Navigation** — README/debugging/adopter routing retained; `ci/gate_tests/test_local_links.py` passes for tracked Markdown links. External hub-link checking was unavailable locally.
-- [x] **CHANGELOG + tag** — dated notes and experimental tag `v0.3.1` are published. Complete the downstream adopter cycle before stable promotion.
+- [x] **CHANGELOG + tag** — dated notes record the pushed experimental tag `v0.3.3`; no GitHub Release has been created. Complete the downstream adopter cycle before stable promotion.
 
 ## Stable manifest 1.0 release cut steps
 

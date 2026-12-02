@@ -4,6 +4,16 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+## v0.3.3 — 2026-12-02
+
+Documentation-only correction release, retaining manifest version `0.2`. It aligns the current release records with the experimental `v0.3.3` source tag and keeps stable promotion pending the tagged adopter cycle and release audit.
+
+- [Docs] Align current release mapping, release readiness, and project version note with the corrected experimental tag.
+
+## v0.3.2 — 2026-12-02
+
+Experimental source tag on commit `bdf606c`, retaining manifest version `0.2`. No GitHub Release was created; its tagged adopter cycle remains outstanding.
+
 ### Acceptance evidence runner
 
 - [Governance-impacting] The acceptance runner now requires a known Git state, records command status rather than task-level `VERIFIED`, fingerprints rather than persists command text, discards raw command output, sanitizes remote metadata, and supports explicit identities for declared extra inputs. Workflow mode and measured OS/architecture/Python context are recorded.

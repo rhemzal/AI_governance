@@ -4,7 +4,7 @@ This repository is a reusable governance kit for **AI-assisted software developm
 
 Normative sources live in `constitution/` and `ci/`. Advisory reasoning notes live in `architecture/rag/`.
 
-**Version note:** The latest published tag is experimental `v0.3.1` (manifest `0.2`); it corrects the publication-status wording in `v0.3.0`. `v0.2.0` is the prior bundled release, and historical `v1.0.0` predates the bundle manifest. Stable manifest `1.0` promotion still requires one tagged adopter cycle in a real downstream project; see [adoption scope and hosts](usage/ADOPTION_SCOPE_AND_HOSTS.md). Pin a published tag or a commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
+**Version note:** The latest source tag is experimental `v0.3.3` (manifest `0.2`), following the metadata-correction tag `v0.3.2`; no GitHub Release has been created for `v0.3.3`. `v0.2.0` is the prior bundled release, and historical `v1.0.0` predates the bundle manifest. Stable manifest `1.0` promotion still requires one tagged adopter cycle in a real downstream project using `v0.3.3`; see [release readiness](usage/RELEASE_READINESS.md) and [adoption scope and hosts](usage/ADOPTION_SCOPE_AND_HOSTS.md). Pin a published tag or a commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
 
 ## I am…
 
