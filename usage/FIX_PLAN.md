@@ -8,9 +8,9 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **Report:** [AUDIT_REPORT.md](AUDIT_REPORT.md), latest focused adoption/enforceability audit dated 2026-12-02; the 2026-11-30 release audit and September findings remain historical baseline evidence.
 
-**Wave 8 closure (2026-12-02):** The tagged `v0.3.3` adopter cycle and post-adopter release audit are complete; the experimental tag retains manifest `0.2`. Stable manifest `1.0` remains unpromoted, and no GitHub Release or stable tag was created. See the latest release-audit record in `AUDIT_REPORT.md`.
+**Release state (2026-12-02):** The tagged `v0.3.3` adopter cycle and post-adopter release audit are complete. A stable manifest `1.0` release candidate is prepared as a non-breaking promotion; tag `v1.0.0-manifest`, the post-tag audit, and the GitHub Release remain pending. A downstream adoption cycle on the stable tag remains follow-up evidence, not a prerequisite for this release cut.
 
-**State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the A-09 residual is implemented and regression-verified. A-18 was resolved in the 2026-11-30 audit. A-20–A-53 have recorded repairs and verification in `AUDIT_REPORT.md`; the complete repo-local gate suite passes. The tagged `v0.3.3` downstream adopter cycle subsequently completed, and the 2026-12-02 post-adopter audit resolved A-54 with no open High finding. Earlier VS Code and scratch-import checks remain distinct and do not claim native adopter skill or hook activation. Stable manifest promotion remains unmade.
+**State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the A-09 residual is implemented and regression-verified. A-18 was resolved in the 2026-11-30 audit. A-20–A-53 have recorded repairs and verification in `AUDIT_REPORT.md`; the complete repo-local gate suite passes. The tagged `v0.3.3` downstream adopter cycle subsequently completed, and the 2026-12-02 post-adopter audit resolved A-54 with no open High finding. Earlier VS Code and scratch-import checks remain distinct and do not claim native adopter skill or hook activation. The stable manifest `1.0` candidate is prepared; publication and final audit closure remain pending.
 
 **Adoption verification (2026-12-01):** In a fresh VS Code Copilot chat, a natural-language AEP request routed to and loaded `governed-work`; a separate documentation-only task correctly did not invoke it. A standard `v0.3.1` bundle import and `--check` passed in a disposable project (133 files; host sentinels unchanged). The manifest JSON was prepared with PyYAML because `yq` was unavailable, so the documented `yq` conversion was not exercised. In the separate local `qual/igpu01-amd-media-20261101` checkout, the declared `minimal` bundle's 14 manifest paths matched the working tree and index. That inventory check does not establish source-byte provenance: the declared source SHA `4ce30effc5b7baecb2ce492666f5c0a857bc0a51` is absent from that checkout's Git object database, and `HEAD` still records the earlier `vendor/AI_governance` gitlink. These checks do not constitute tagged bundle adoption in the active `dev8x` checkout. Cursor, a new lab run, commit, and push were not part of this verification.
 
@@ -101,7 +101,7 @@ For A-20–A-22, the documentation scenarios and controls are recorded in `usage
 - Repair demonstrated detection gaps before presenting green checks as substantive evidence. A populated plan or ADR still needs review of meaning and authority.
 - Gate A3 timing is recorded: recommended at Governance Level G3, mandatory at G4, and required for adopters at CI Maturity CM3. Stable manifest promotion is still not claimed.
 - Branch protection is **not** a prerequisite for repairs. If the maintainer wants required checks, prepare compatible statuses first and make that policy decision separately. Preserve adaptive governance for solo use.
-- Tag creation and manifest `1.0` promotion remain separate maintainer decisions. Do not publish a tag just to reconcile stale text.
+- Create the stable tag and GitHub Release only after the release candidate is merged and the exact tag passes the release audit; do not create another experimental tag for the audit-only documentation changes.
 
 ### Retest and closure
 
@@ -110,7 +110,7 @@ For A-20–A-22, the documentation scenarios and controls are recorded in `usage
 | Finding remediated     | Implemented repair; original failing scenario now behaves correctly; unaffected control still works                                      | A-01–A-17 and A-23–A-42 have recorded repairs in the current worktree; A-20–A-22 documentation scenarios and local suites are recorded in `AUDIT_REPORT.md`. The 2026-12-01 gate suite passed 241 tests. Tagged bundle adoption in the active `dev8x` checkout remains untested; stable manifest promotion is still not claimed. |
 | Wave 7 closure         | At least three distinct drift scenarios recorded; no open High finding                                                                   | Four current scenarios detected; no open High; see the 2026-11-30 audit report                                                                                                                                                                                                                                                   |
 | Clean release audit    | Material findings repaired or explicitly dispositioned with rationale; applicable wave exit criteria rechecked against an exact revision | Waves 0–7 recorded; A-18 resolved; working-tree audit is not a released-tree attestation                                                                                                                                                                                                                                         |
-| Stable bundle contract | Selected-bundle adoption works; one tagged stable cycle; release mapping and remaining checklist conditions satisfied                    | Not established. Scratch `v0.3.1` import/check and the local minimal inventory pass are useful evidence but do not verify adoption in the active `dev8x` checkout.                                                                                                                                                               |
+| Stable bundle contract | Stable manifest `1.0` is published; release mapping and checklist are satisfied; a downstream adoption cycle provides follow-up evidence       | The `v0.3.3` tagged experimental adopter cycle satisfies the current pre-release checklist. Stable-tag adoption remains pending after publication; the prior scratch `v0.3.1` import and local minimal inventory do not establish it.                                                                                             |
 
 Record the new SHA and environment beside retest results; retain original failure evidence. A passing doc-hygiene job or merge of this audit PR closes no finding by itself. This plan waives none.
 
@@ -141,14 +141,14 @@ Preserved as recorded. “All waves complete” and “PASS” below refer to th
 | 5    | Enforceability & dogfooding  | **Done** — matrix kit exceptions; AEP doc-only escape                          |
 | 6    | Theory & architecture corpus | **Done** — theory notes in AUDIT_REPORT                                        |
 | 7    | Red-team retest              | **Done**                                                                       |
-| 8    | Release closure              | **Done** — `CHANGELOG.md` v0.3.0; `VERSIONING.md` updated; **git tag pending** |
+| 8    | Release closure              | **In progress** — stable manifest `1.0` candidate prepared; tag, post-tag audit, and GitHub Release pending |
 
 ### Remaining maintainer actions (post-wave)
 
 | Action                   | Owner      | Notes                                                            |
 | ------------------------ | ---------- | ---------------------------------------------------------------- |
-| Git tag `v0.3.0`         | Maintainer | Changelog section cut; tag when ready                            |
-| Manifest `1.0` promotion | Maintainer | See `usage/RELEASE_READINESS.md` — after one stable tagged cycle |
+| Stable tag `v1.0.0-manifest` | Maintainer | Create after the candidate PR merges; verify the exact tag before release |
+| Post-tag audit and release | Maintainer | Re-run the audit on the exact tag, then publish the matching GitHub Release |
 | Offline-first RAG depth  | Optional   | Low-priority theory bridge per AUDIT_REPORT Wave 6               |
 
 ---

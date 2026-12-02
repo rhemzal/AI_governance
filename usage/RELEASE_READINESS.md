@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-The experimental `v0.3.3` is the current source tag; it keeps manifest version `0.2` and has no GitHub Release. It corrects release metadata left stale in the `v0.3.2` tag. The tagged adopter cycle completed in a downstream project; the post-adopter audit is recorded in [AUDIT_REPORT.md](AUDIT_REPORT.md). Downstream repository and commit identifiers are omitted from this public kit documentation. This completes the adopter-cycle precondition, but does not authorize or perform stable manifest `1.0` promotion. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+The experimental `v0.3.3` source tag retains manifest `0.2`; its tagged downstream adopter cycle and post-adopter audit are complete. This satisfies the adopter-cycle precondition for the stable `1.0` release. The release candidate promotes the existing manifest contract without changing its structure, bundle names, or selected paths. The release tag and GitHub Release remain pending until the candidate is merged and the exact tag is audited. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -18,15 +18,16 @@ The experimental `v0.3.3` is the current source tag; it keeps manifest version `
 - [x] **Bundle stability** — the selected `standard` + `architecture` paths and bytes remained pinned to `v0.3.3` through the tagged adopter cycle; the merged copy passed read-only verification.
 - [x] **Enforcement matrix** — current gate mappings distinguish policy and check execution from actual branch enforcement; `main` is not protected, consistently with the documented status.
 - [x] **Navigation** — README/debugging/adopter routing retained; `ci/gate_tests/test_local_links.py` passes for tracked Markdown links. External hub-link checking was unavailable locally.
-- [x] **CHANGELOG + tag** — dated notes record the experimental tag `v0.3.3` and the completed adopter cycle; no GitHub Release has been created. Stable promotion remains unmade.
+- [x] **Release candidate metadata** — the dated stable `1.0` changelog entry and manifest-version mapping are prepared; the stable tag and GitHub Release are still pending.
 
 ## Stable manifest 1.0 release cut steps
 
-1. After the latest experimental tag's adopter cycle and all preconditions above, move `CHANGELOG.md` **Unreleased** entries into a dated stable version section.
-2. Update `VERSIONING.md` **Current release mapping** (git tag ↔ manifest `version`).
-3. Bump `kit-manifest.yml` `version` to `1.0` with explicit note if breaking vs `0.2`.
-4. Tag repository (recommended: `v1.0.0-manifest` or next semver per policy).
-5. Re-run audit; update `usage/AUDIT_REPORT.md`.
+1. [x] After the completed `v0.3.3` tagged adopter cycle and all preconditions above, move `CHANGELOG.md` **Unreleased** entries into a dated stable version section.
+2. [x] Update `VERSIONING.md` **Current release mapping** and the `main` manifest mapping.
+3. [x] Bump `kit-manifest.yml` `version` to `1.0`. This is a non-breaking promotion from `0.2`: the manifest structure, bundle names, and selected paths are unchanged.
+4. [ ] After the release candidate PR is merged, create annotated tag `v1.0.0-manifest`; do not reuse historical pre-bundle tag `v1.0.0`.
+5. [ ] Re-run the release audit against the exact tag and update `usage/AUDIT_REPORT.md` with the tag SHA, coverage, verification, and result.
+6. [ ] Publish the GitHub Release for `v1.0.0-manifest` after tag verification and the post-tag audit.
 
 ## Explicitly deferred past 1.0
 
