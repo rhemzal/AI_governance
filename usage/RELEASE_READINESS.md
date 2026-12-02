@@ -6,14 +6,14 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-The experimental `v0.3.3` is the current source tag; it keeps manifest version `0.2` and has no GitHub Release. It corrects release metadata left stale in the `v0.3.2` tag. The tagged adopter cycle completed in [Modelbench PR 50](https://github.com/rhemzal/modelbench/pull/50), merged as `3ca34dd`; the post-adopter audit is recorded in [AUDIT_REPORT.md](AUDIT_REPORT.md). This completes the adopter-cycle precondition, but does not authorize or perform stable manifest `1.0` promotion. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+The experimental `v0.3.3` is the current source tag; it keeps manifest version `0.2` and has no GitHub Release. It corrects release metadata left stale in the `v0.3.2` tag. The tagged adopter cycle completed in a downstream project; the post-adopter audit is recorded in [AUDIT_REPORT.md](AUDIT_REPORT.md). Downstream repository and commit identifiers are omitted from this public kit documentation. This completes the adopter-cycle precondition, but does not authorize or perform stable manifest `1.0` promotion. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
 - [x] **Enforcement dogfood (phase 1)** — `doc-hygiene`, `aep-advisory`, `adr-required` ([ADR-0005](../adr/ADR_0005_Kit_CI_Dogfooding.md))
 - [x] **Adopter contract (phase 2)** — `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`, `GOVERNANCE_WAIVERS.md`, `BOUNDARY_GATE_RECIPES.md` ([ADR-0006](../adr/ADR_0006_Adopter_Enforcement_Contract.md))
 - [x] **Extended CI dogfood** — `doc-delta-advisory`, `governance-waiver-advisory`; enhanced AEP field checks; D5 **error** mode in `doc-hygiene`
-- [x] **Reference tooling adoption** — `ci/import_bundle.py --check` verified the exact 170-file `standard` + `architecture` snapshot in the merged adopter against `v0.3.3`. Modelbench remained CM0 with CI paused, so it did not activate the optional AEP validator or inline boundary/ADR gates; their upstream regression suites were run for this audit.
+- [x] **Reference tooling adoption** — `ci/import_bundle.py --check` verified the exact 170-file `standard` + `architecture` snapshot in the merged adopter against `v0.3.3`. The adopter remained CM0 with CI paused, so it did not activate the optional AEP validator or inline boundary/ADR gates; their upstream regression suites were run for this audit.
 - [x] **Audit clean** — the 2026-12-02 post-adopter release audit rechecked Steps 1–5 and Waves 0–7 against `v0.3.3`; A-54 was resolved and no open High finding remains. Coverage and limitations are recorded in [the audit report](AUDIT_REPORT.md).
 - [x] **Bundle stability** — the selected `standard` + `architecture` paths and bytes remained pinned to `v0.3.3` through the tagged adopter cycle; the merged copy passed read-only verification.
 - [x] **Enforcement matrix** — current gate mappings distinguish policy and check execution from actual branch enforcement; `main` is not protected, consistently with the documented status.
