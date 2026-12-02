@@ -5,6 +5,7 @@ Python standard library, Bash and Git. DOC DELTA defaults to advisory mode.
 """
 
 import os
+from datetime import date, timedelta
 from pathlib import Path
 import re
 import subprocess
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 STARTERS = (ROOT / "usage/CI_STARTER_WORKFLOWS.md").read_text()
 DOC_WORKFLOW = (ROOT / ".github/workflows/doc-delta-advisory.yml").read_text()
 WAIVER_WORKFLOW = (ROOT / ".github/workflows/governance-waiver-advisory.yml").read_text()
+AEP_WORKFLOW = (ROOT / ".github/workflows/aep-advisory.yml").read_text()
 
 EMPTY_DOC = """### DOC DELTA
 - Source of truth:
@@ -40,11 +42,12 @@ EMPTY_WAIVER = """### Governance waiver (only if gate bypassed)
 - Compensating control:
 - PR/issue:
 """
-POPULATED_WAIVER = """### Governance waiver (only if gate bypassed)
+POPULATED_WAIVER = f"""### Governance waiver (only if gate bypassed)
 - Gate ID: D2
 - Owner: kit maintainer
-- Expiration: 2026-12-01
+- Expiration: {(date.today() + timedelta(days=30)).isoformat()}
 - Compensating control: Reviewer reads the documentation list.
+- PR/issue: https://github.com/rhemzal/AI_governance/issues/123
 """
 
 
@@ -78,7 +81,8 @@ def heredoc(script):
 DOC_KIT = run_block(DOC_WORKFLOW)
 DOC_STARTER = run_block(section_block(STARTERS, "## 7)"))
 WAIVER_KIT = run_block(WAIVER_WORKFLOW)
-WAIVER_STARTER = run_block(section_block(STARTERS, "## 6)"))
+WAIVER_STARTER_YAML = section_block(STARTERS, "## 6)")
+WAIVER_STARTER = run_block(WAIVER_STARTER_YAML)
 
 
 def shell(script, cwd, env):
@@ -200,10 +204,32 @@ class AdvisoryEvidence(unittest.TestCase):
         self.assertEqual(event_sets[0], event_sets[1])
         self.assertTrue({"opened", "synchronize", "reopened", "edited"} <= event_sets[0])
 
+    def test_aep_advisory_reruns_after_pr_body_edits(self):
+        match = re.search(r"(?m)^\s+types:\s*\[([^\]]+)\]", AEP_WORKFLOW)
+        self.assertIsNotNone(match, "AEP PR activity types must be explicit")
+        events = {event.strip() for event in match.group(1).split(",")}
+        self.assertTrue({"opened", "synchronize", "reopened", "edited"} <= events)
+
+    def test_aep_advisory_does_not_skip_high_risk_markdown_paths(self):
+        trigger = AEP_WORKFLOW.split("  pull_request:", 1)[1].split(
+            "\n\npermissions:", 1
+        )[0]
+        self.assertNotIn("paths-ignore:", trigger)
+
     def test_workflow_path_filter_does_not_skip_execution_bearing_directories(self):
         ignored = DOC_WORKFLOW.split("paths-ignore:", 1)[1].split("concurrency:", 1)[0]
         self.assertNotIn(".github/workflows/**", ignored)
         self.assertNotIn("governance/**", ignored)
+
+    def test_waiver_advisory_reruns_after_pr_body_edits(self):
+        event_sets = []
+        for workflow in (WAIVER_WORKFLOW, WAIVER_STARTER_YAML):
+            with self.subTest(workflow=workflow[:32]):
+                match = re.search(r"(?m)^\s+types:\s*\[([^\]]+)\]", workflow)
+                self.assertIsNotNone(match, "Waiver PR activity types must be explicit")
+                event_sets.append({event.strip() for event in match.group(1).split(",")})
+        self.assertEqual(event_sets[0], event_sets[1])
+        self.assertTrue({"opened", "synchronize", "reopened", "labeled", "edited"} <= event_sets[0])
 
     def test_empty_waiver_template_warns(self):
         for body in ("", "Gate ID: D2 is mentioned outside any section.\n", EMPTY_WAIVER):
@@ -213,8 +239,43 @@ class AdvisoryEvidence(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, message)
                 self.assertIn("::warning::", result.stdout)
 
+    def test_waiver_requires_pr_issue_link(self):
+        link_line = "- PR/issue: https://github.com/rhemzal/AI_governance/issues/123\n"
+        for body in (
+            POPULATED_WAIVER.replace(link_line, ""),
+            POPULATED_WAIVER.replace(link_line, "- PR/issue: TODO\n"),
+        ):
+            with self.subTest(body=body[-48:]):
+                result = self.invoke(WAIVER_KIT, body)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Waiver block missing value: PR/issue", result.stdout)
+
+    def test_expired_waiver_warns_but_today_and_future_dates_do_not(self):
+        cases = (
+            ((date.today() - timedelta(days=1)).isoformat(), True),
+            (date.today().isoformat(), False),
+            ((date.today() + timedelta(days=1)).isoformat(), False),
+        )
+        for expiration, expired in cases:
+            body = re.sub(
+                r"(?m)^- Expiration: .+$",
+                f"- Expiration: {expiration}",
+                POPULATED_WAIVER,
+            )
+            result = self.invoke(WAIVER_KIT, body)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            with self.subTest(expiration=expiration):
+                if expired:
+                    self.assertIn("Waiver expiration has passed", result.stdout)
+                else:
+                    self.assertNotIn("::warning::", result.stdout)
+
     def test_placeholder_expiration_warns_and_a_real_date_does_not(self):
-        bad = POPULATED_WAIVER.replace("2026-12-01", "2026-02-31")
+        bad = re.sub(
+            r"(?m)^- Expiration: .+$",
+            "- Expiration: 2026-02-31",
+            POPULATED_WAIVER,
+        )
         warned = self.invoke(WAIVER_KIT, bad)
         self.assertEqual(warned.returncode, 0, warned.stderr)
         self.assertIn("Waiver block missing value: Expiration", warned.stdout)

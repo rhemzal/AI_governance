@@ -283,6 +283,8 @@ Applicability is based on risk, dependent non-trivial steps, handoff, and concur
 
 Merge the upstream `.github/workflows/aep-advisory.yml` into a host-owned workflow and point its validator/test paths to the declared kit root (for example `vendor/AI_governance/ci/validate_aep.py`). Use the workflow and validator from the **same pinned kit revision**. Copy `ci/tests/` as well if retaining the reference workflow's regression-test step. The standard bundle includes `ci/`; minimal adopters can read/copy these files from the upstream kit. No external Python packages are needed.
 
+The reference workflow runs on documentation-only PRs too, because canonical governance and agent-policy Markdown can be HIGH-risk, and reruns when the PR is edited. Missing declarations remain advisory.
+
 The validation step is:
 
 ```yaml
@@ -299,13 +301,13 @@ The checker validates declared data, not authority, feasibility, completion, or 
 
 ## 6) Governance waiver label advisory
 
-When a PR uses label `governance-waiver`, require the waiver block in the PR body (`usage/GOVERNANCE_WAIVERS.md`). The heading must contain a non-placeholder value for each required field, and Expiration must be an ISO date. Field names mentioned outside that section do not count. The check warns and still exits 0. Kit repo reference: `.github/workflows/governance-waiver-advisory.yml`.
+When a PR uses label `governance-waiver`, require the waiver block in the PR body (`usage/GOVERNANCE_WAIVERS.md`). The heading must contain a non-placeholder value for each required field, including the PR/issue link, and Expiration must be a current or future ISO date (inclusive through the stated date). Field names mentioned outside that section do not count. The check warns and still exits 0; the reference job reruns when the PR is edited. Kit repo reference: `.github/workflows/governance-waiver-advisory.yml`.
 
 ```yaml
 name: governance-waiver-advisory
 on:
   pull_request:
-    types: [opened, edited, synchronize, labeled]
+    types: [opened, synchronize, reopened, labeled, edited]
 jobs:
   waiver:
     if: contains(github.event.pull_request.labels.*.name, 'governance-waiver')
@@ -328,6 +330,7 @@ jobs:
               ("owner", "Owner"),
               ("expiration", "Expiration"),
               ("compensating control", "Compensating control"),
+              ("pr/issue", "PR/issue"),
           )
           def heading(line):
               match = re.match(r"^(#{1,6})\s+(.*?)\s*$", line)
@@ -366,8 +369,11 @@ jobs:
               raw = found.get(key, "")
               if key == "expiration":
                   try:
-                      date.fromisoformat(raw)
-                      ok = True
+                      expiration = date.fromisoformat(raw)
+                      ok = expiration >= date.today()
+                      if not ok:
+                          print(f"::warning::Waiver expiration has passed: {raw}")
+                          continue
                   except ValueError:
                       ok = False
               else:

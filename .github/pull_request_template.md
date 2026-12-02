@@ -28,7 +28,7 @@
 
 ### D5 New documentation review
 
-Complete when adding repository-owned Markdown documentation; otherwise leave this section as not applicable. List every new path, state whether an existing topic overlaps, and explain the consolidation or separation decision.
+Complete when adding repository-owned Markdown documentation; otherwise leave this section as not applicable. List every new path as an exact repository-relative Markdown path (comma-separated), state whether an existing topic overlaps, and explain the consolidation or separation decision.
 
 - New docs: TODO
 - Overlap review: TODO

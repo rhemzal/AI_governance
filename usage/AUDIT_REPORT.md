@@ -2,6 +2,145 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Targeted adoption/enforceability follow-up — 2026-12-02
+
+**Scope:** Targeted Steps 2–3 from `usage/AUDIT_PLAYBOOK.md`: consistency between CI maturity guidance and the enforcement matrix; PR event/path triggers; waiver and D5 evidence checks; and workflow permissions. The audit stopped after identifying eleven distinct, evidence-backed findings, meeting the requested minimum. This is not a full release audit.
+
+**Audit basis:** Clean `main` at `d6268ea2543b533f464507c1af7279ec018e6c61`. Reviewed the relevant adoption guidance, matrix, workflows, and regression fixtures. No implementation, policy, or workflow behavior was changed.
+
+**Outcome (at audit time):** A-43–A-53 were open. Static workflow analysis and disposable fixtures were used; no live GitHub event or token-permission setting was inspected. Existing tests passing does not close these gaps.
+
+## Remediation follow-up — 2026-12-02
+
+**Result:** A-43–A-53 are implemented and regression-verified in the current worktree. Documentation-only findings were reconciled against the existing matrix and contract; workflow behavior changes were covered by failing-first regression tests.
+
+**Verification:** `timeout 60s python3 -m unittest discover -s ci/gate_tests -v` — 249 tests, OK; `timeout 60s python3 -m unittest discover -s ci/tests -v` — 18 tests, OK; `timeout 60s python3 -m unittest discover -s ci/gate_tests -p 'test_local_links.py' -v` — 1 test, OK; `git diff --check` — OK.
+
+**Limitations:** No live GitHub event was dispatched and no repository/organization settings were inspected. The workflow now declares `contents: read` and disables persisted checkout credentials; this verifies the checked-in workflow contract, not external settings.
+
+**Deferred Minor from final review:** The D5 path-list parser splits on whitespace, so a valid Markdown path containing spaces cannot be represented as one exact entry. The A-52 acceptance cases pass; this edge case is deferred, with avoiding spaces in new documentation paths as the current workaround.
+
+### A-43 — Concurrency example assumes the default branch is named `main`
+
+- **ID**: A-43
+- **Severity**: Medium
+- **Category**: portability
+- **Evidence**: `usage/CI_MINIMUM_ADOPTION.md:78-85` says not to cancel runs on the “main/default branch,” but its expression protects only `refs/heads/main`.
+- **Impact**: In a repository whose default branch is `master`, `trunk`, or another name, the example evaluates `cancel-in-progress` to true for that default branch and may cancel its in-progress run.
+- **Fix proposal**: Compare against the repository's configured default branch rather than a hard-coded branch name.
+- **Verification**: Exercise the expression with `main`, `master`, a custom default branch, and a feature branch; only the feature branch should be cancellable.
+- **Status**: Resolved in documentation; simulated `main`, `master`, a custom default branch, and a feature branch; local link and diff checks passed.
+
+### A-44 — CM3 summary overstates T2 and T4 as required
+
+- **ID**: A-44
+- **Severity**: Medium
+- **Category**: contradiction
+- **Evidence**: `usage/CI_MINIMUM_ADOPTION.md:66-68` labels CM3 risk signals “required when stable” and lists T2 and T4. `usage/ENFORCEMENT_MATRIX.md:43,45` and `usage/ADOPTION_ENFORCEMENT_CONTRACT.md:48` classify both signals as advisory.
+- **Impact**: Adopters may mistake advisory coverage/flakiness signals for required CM3 gates or apply a stricter maturity contract than the matrix defines.
+- **Fix proposal**: Clarify that T2/T4 remain advisory at CM3, or intentionally promote the policy consistently across the matrix and contract.
+- **Verification**: Compare the CM3 summary, matrix, and contract; each must state the same T2/T4 status.
+- **Status**: Resolved in documentation; CM3 T2/T4 statements now agree with the enforcement matrix and adoption contract.
+
+### A-45 — CM3 summary omits A3's Governance Level threshold
+
+- **ID**: A-45
+- **Severity**: Medium
+- **Category**: contradiction
+- **Evidence**: `usage/CI_MINIMUM_ADOPTION.md:67` says “ADR required on governance paths (A3)” without qualification. `usage/ENFORCEMENT_MATRIX.md:48` and `usage/ADOPTION_ENFORCEMENT_CONTRACT.md:47` specify G3 warning and G4 required/blocking.
+- **Impact**: The CM3 summary can be read as requiring an ADR at every Governance Level, contradicting the documented G3/G4 threshold and the repaired A3 rule.
+- **Fix proposal**: Qualify the summary with the G3 warning and G4 required/blocking behavior.
+- **Verification**: G3 and G4 scenarios agree across `CI_MINIMUM_ADOPTION.md`, the matrix, the contract, and `ci/ARCHITECTURE_GATES.md`.
+- **Status**: Resolved in documentation; G3 warning and G4 ADR/blocking thresholds now agree across the adoption references.
+
+### A-46 — AEP advisory skips high-risk documentation-only changes
+
+- **ID**: A-46
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `.github/workflows/aep-advisory.yml:8-15` ignores all `**.md`, `governance/**`, and workflow-only changes. The AEP requirement applies to HIGH-risk work (`constitution/AI_ENFORCEMENT.md:32-42`, `usage/AEP_VALIDATION.md` applicability section), and canonical governance/policy files are explicitly high-risk in `AGENTS.md:70-76`.
+- **Impact**: A PR changing only a canonical governance or agent-policy document can bypass the AEP advisory even though the change can be high-risk.
+- **Fix proposal**: Replace blanket documentation exclusions with narrower exclusions that preserve advisory scheduling for normative and other high-risk paths.
+- **Verification**: A governance-only high-risk fixture schedules the advisory; a routine documentation-only control retains the intended low-noise behavior.
+- **Status**: Implemented and regression-verified; full gate suite passed. No live GitHub event was dispatched.
+
+### A-47 — AEP advisory does not rerun after PR-body edits
+
+- **ID**: A-47
+- **Severity**: Low
+- **Category**: workflow parity
+- **Evidence**: `.github/workflows/aep-advisory.yml:7-8` subscribes to `opened`, `synchronize`, and `reopened` only, while its validation step reads the current PR body at lines 54-58. A body-only edit does not produce a subscribed event.
+- **Impact**: Adding or correcting an AEP in the PR description leaves the advisory status stale or absent until another subscribed event occurs.
+- **Fix proposal**: Subscribe to `edited` and add a regression check for the activity types.
+- **Verification**: A body-only edit schedules validation against the current PR body; the starter/reference event set remains aligned.
+- **Status**: Implemented and regression-verified; full gate suite passed. No live GitHub event was dispatched.
+
+### A-48 — Waiver advisory does not rerun after PR-body edits
+
+- **ID**: A-48
+- **Severity**: Low
+- **Category**: workflow parity
+- **Evidence**: `.github/workflows/governance-waiver-advisory.yml:6-7` subscribes to `opened`, `synchronize`, `reopened`, and `labeled`, but the job reads `github.event.pull_request.body` at lines 19-24. `edited` is absent.
+- **Impact**: After a waiver label is applied, correcting or completing its PR-body fields does not refresh the check result.
+- **Fix proposal**: Add `edited` to the trigger and assert it in the existing advisory workflow regression suite.
+- **Verification**: Editing waiver fields after label application schedules a fresh check.
+- **Status**: Implemented and regression-verified; full gate suite passed. No live GitHub event was dispatched.
+
+### A-49 — D5 review evidence does not rerun after PR-body edits
+
+- **ID**: A-49
+- **Severity**: Medium
+- **Category**: test reachability
+- **Evidence**: `.github/workflows/doc-hygiene.yml:7` declares `pull_request` without explicit activity types, while the D5 step reads the PR body at lines 182-190. GitHub's default pull-request activity set does not include `edited`; the existing DOC DELTA regression explicitly requires that event at `ci/gate_tests/test_advisory_evidence.py:195-201`.
+- **Impact**: A corrected D5 review section can remain failed or stale because the body edit alone does not schedule the workflow.
+- **Fix proposal**: Declare PR activity types including `edited` and add a D5 trigger regression.
+- **Verification**: A body-only edit schedules doc-hygiene and evaluates the updated D5 section.
+- **Status**: Implemented and regression-verified; full gate suite passed. No live GitHub event was dispatched.
+
+### A-50 — Waiver checker omits the required PR/issue link
+
+- **ID**: A-50
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `usage/GOVERNANCE_WAIVERS.md:24-42` makes the PR/issue link a required field and includes it in the template. The workflow's `required` tuple at `.github/workflows/governance-waiver-advisory.yml:30-35` checks only Gate ID, Owner, Expiration, and Compensating control. A disposable run with the PR/issue field omitted exited 0 without a warning.
+- **Impact**: The advisory silently accepts a waiver record missing a field the guide says every waiver must include.
+- **Fix proposal**: Add the PR/issue link to the required-field validation and cover empty/placeholder values.
+- **Verification**: Missing or placeholder PR/issue fields warn; a populated field does not.
+- **Status**: Implemented and regression-verified; missing and placeholder PR/issue values warn, and a populated link remains quiet.
+
+### A-51 — Waiver checker accepts expired dates
+
+- **ID**: A-51
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `.github/workflows/governance-waiver-advisory.yml:71-76` accepts any date parsed by `date.fromisoformat` without comparing it with the current date. A disposable run with `Expiration: 2000-01-01` exited 0 without a warning. The current populated fixture also tests only date syntax (`ci/gate_tests/test_advisory_evidence.py:216-224`).
+- **Impact**: An already expired exception is presented as a valid waiver, despite the guide defining waivers as time-boxed and requiring expired rows to be closed (`usage/GOVERNANCE_WAIVERS.md:5,46`).
+- **Fix proposal**: Warn when the expiration is before today, with an explicit policy for a same-day expiration.
+- **Verification**: Past, same-day, and future dates produce the documented outcomes.
+- **Status**: Implemented and regression-verified; past dates warn, while today and future dates remain valid through the stated date.
+
+### A-52 — D5 accepts a near-match instead of the exact new-document path
+
+- **ID**: A-52
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: The D5 step at `.github/workflows/doc-hygiene.yml:291-294` checks `doc not in listed`, a substring test. A disposable Git fixture added and linked `usage/guide.md`, listed `usage/guide.md-extra` in the PR body, and the step exited 0 with a PASS message.
+- **Impact**: A near-match or longer unrelated path can satisfy the D5 requirement without listing the exact new document.
+- **Fix proposal**: Parse the field into discrete paths and compare exact normalized values.
+- **Verification**: The exact path passes; prefix, suffix, and unrelated-path near-matches fail.
+- **Status**: Implemented and regression-verified; exact paths pass and prefix, suffix, and unrelated-path near-matches fail.
+
+### A-53 — Doc-hygiene relies on inherited token permissions while executing PR tests
+
+- **ID**: A-53
+- **Severity**: Medium
+- **Category**: least privilege
+- **Evidence**: `.github/workflows/doc-hygiene.yml` has no workflow- or job-level `permissions:` declaration. It checks out the PR tree at lines 34-37 and runs `ci/gate_tests` from that tree at line 58; checkout does not disable persisted credentials. The effective token scope therefore depends on repository/organization defaults, which were not inspected.
+- **Impact**: Where those defaults grant more than read access, PR-controlled test code runs with unnecessarily broad token authority.
+- **Fix proposal**: Declare the minimum required token permissions (expected `contents: read`) and set `persist-credentials: false` unless a documented step needs the credential.
+- **Verification**: Workflow configuration grants no write permissions; the test suite still passes with read-only checkout access and no persisted credential.
+- **Status**: Implemented and regression-verified; the workflow grants only `contents: read` and disables checkout credential persistence. External repository/organization settings were not inspected.
+
 ## Focused CI consistency and enforceability audit — 2026-12-01
 
 **Scope:** Targeted Steps 2–3 from `usage/AUDIT_PLAYBOOK.md`: gate definitions and maturity mapping, workflow triggers and path classification, copyable test/boundary starters, and the Tier C commit-hook install path. This is not a full release audit.

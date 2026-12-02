@@ -25,7 +25,7 @@ Every waiver MUST include:
 | --- | --- |
 | **Gate ID** | e.g. `T1`, `A1`, `D2`, `AEP`, `A3` (from `ci/` or contract) |
 | **Owner** | Person or team accountable |
-| **Expiration** | Date (ISO) — max 90 days recommended for first waiver |
+| **Expiration** | ISO date, inclusive through that date; the advisory warns once the date is past — max 90 days recommended for first waiver |
 | **Compensating control** | What manual check replaces automation |
 | **PR/issue link** | Where waiver was recorded |
 

@@ -4,7 +4,7 @@ name: governance-waiver-advisory
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
+    types: [opened, synchronize, reopened, labeled, edited]
 
 concurrency:
   group: governance-waiver-advisory-${{ github.ref }}
@@ -32,6 +32,7 @@ jobs:
               ("owner", "Owner"),
               ("expiration", "Expiration"),
               ("compensating control", "Compensating control"),
+              ("pr/issue", "PR/issue"),
           )
           def heading(line):
               match = re.match(r"^(#{1,6})\s+(.*?)\s*$", line)
@@ -70,8 +71,11 @@ jobs:
               raw = found.get(key, "")
               if key == "expiration":
                   try:
-                      date.fromisoformat(raw)
-                      ok = True
+                      expiration = date.fromisoformat(raw)
+                      ok = expiration >= date.today()
+                      if not ok:
+                          print(f"::warning::Waiver expiration has passed: {raw}")
+                          continue
                   except ValueError:
                       ok = False
               else:

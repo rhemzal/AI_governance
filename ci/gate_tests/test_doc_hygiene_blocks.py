@@ -242,6 +242,49 @@ class DocHygieneBlocks(unittest.TestCase):
         accepted = shell(ANTI_FRAGMENTATION, self.root, env)
         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
 
+    def test_d5_requires_each_new_path_as_an_exact_list_entry(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Gate fixture")
+        self.git("config", "user.email", "gate-fixture@example.invalid")
+        path = "usage/guide.md"
+        self.write("README.md", f"See [the new guide]({path}).\n")
+        base = self.commit()
+        self.write(path, "New guide.\n")
+        head = self.commit()
+        env = os.environ.copy()
+        env.update(BASE_SHA=base, HEAD_SHA=head)
+
+        for near_match in (
+            "usage/guide.md-extra",
+            "prefix/usage/guide.md",
+            "usage/other.md",
+        ):
+            with self.subTest(near_match=near_match):
+                env["PR_BODY"] = d5_review([near_match])
+                rejected = shell(ANTI_FRAGMENTATION, self.root, env)
+                message = rejected.stdout + rejected.stderr
+                self.assertNotEqual(rejected.returncode, 0, message)
+                self.assertIn(f"does not list exact new documentation path: {path}", message)
+
+        env["PR_BODY"] = d5_review([path])
+        exact = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(exact.returncode, 0, exact.stdout + exact.stderr)
+
+    def test_d5_runs_when_the_pull_request_body_is_edited(self):
+        trigger = WORKFLOW.split("  workflow_dispatch:", 1)[0].split("  pull_request:", 1)[1]
+        match = re.search(r"(?m)^\s+types:\s*\[([^\]]+)\]", trigger)
+        self.assertIsNotNone(match, "doc-hygiene must declare pull_request activity types")
+        event_types = {event.strip() for event in match.group(1).split(",")}
+        self.assertTrue({"opened", "synchronize", "reopened", "edited"} <= event_types)
+
+    def test_doc_hygiene_uses_read_only_permissions_and_does_not_persist_checkout_credentials(self):
+        self.assertRegex(WORKFLOW, r"(?m)^permissions:\n  contents: read$")
+        self.assertRegex(
+            WORKFLOW,
+            r"(?ms)- uses: actions/checkout@v4\n\s+with:\n\s+fetch-depth: 0\n\s+persist-credentials: false",
+        )
+        self.assertNotRegex(WORKFLOW, r"(?mi)^\s+(?:actions|checks|contents|pull-requests):\s+write$")
+
     def test_d5_requires_overlap_review_and_consolidation_evidence(self):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Gate fixture")

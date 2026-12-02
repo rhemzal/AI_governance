@@ -1,18 +1,11 @@
 # Missing declarations are advisory; declared plans receive structural validation.
 # Copy the validator and workflow from the same kit revision (usage/AEP_VALIDATION.md).
-# paths-ignore: skip doc-only PRs (same exemptions as doc-delta run block); see DEVELOPMENT.md.
+# Run on documentation changes too; normative and agent-policy Markdown can be HIGH-risk.
 name: aep-advisory
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "usage/**"
-      - "adr/**"
-      - "governance/**"
-      - ".github/workflows/**"
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read

@@ -63,9 +63,9 @@ Use staged **CI Maturity (CM)**. Keep automation running, but keep early checks 
   - Checks: `ci/ARCHITECTURE_GATES.md` Gate A1; DOC DELTA (D2) on behavior-changing PRs
   - Prerequisites: a tooling mechanism exists (static analysis / import allow/deny / dependency graph) and boundary terms are agreed
 
-- **CM3: Risk signals (required when stable)**
-  - Checks: coverage as a risk signal (T2), flakiness budget (T4), ADR required on governance paths (A3)
-  - Prerequisites: stable test execution history; agreed ownership for waivers and quarantine policies
+- **CM3: Stable risk signals and governance-aware ADR check**
+  - Checks: coverage (T2) and flakiness (T4) remain advisory signals; A3 warns at G3 and is required/blocking at G4 on governance-impacting paths
+  - Prerequisites: stable test execution history; declared Governance Level; agreed ownership for waivers and quarantine policies
 
 Declare your active CM level in `governance/LOCAL_OVERLAY.md`. Defaults per bundle: `usage/ADOPTION_ENFORCEMENT_CONTRACT.md`.
 
@@ -82,7 +82,7 @@ Example pattern (GitHub Actions):
 ```yaml
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 ```
 
 Why: avoids wasting resources on outdated commits; keeps feedback loops fast during active development.
