@@ -2,6 +2,74 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Post-adopter release audit — 2026-12-02
+
+**Scope:** `release`; Steps 1–5 and Waves 0–7 of `usage/AUDIT_PLAYBOOK.md`, after a downstream adopter completed the tagged `v0.3.3` adoption. Wave 8 stable-release actions were not authorized or performed.
+
+**Audit basis:** Upstream tag `v0.3.3` and upstream `main` both resolve to `0fd5ff420b5e38112121f022e048555a7655a54f`. A downstream adopter manifest records that `v0.3.3` source SHA and `standard` + `architecture`; a fresh read-only comparison verified 170 selected files against that source. The downstream repository and its commit identifiers are omitted from this public report.
+
+**Outcome:** The tagged adopter cycle and its applicable importer check are complete. One release-status contradiction, A-54, was found and resolved in this audit. No open High finding remains in the reviewed scope. This is not a stable manifest `1.0` release, GitHub Release, or release-tag attestation.
+
+**Affected files:** `README.md`, `VERSIONING.md`, `CHANGELOG.md`, `usage/RELEASE_READINESS.md`, `usage/FIX_PLAN.md`, and `usage/AUDIT_REPORT.md`.
+
+| Wave                             | Areas examined and evidence                                                                                                                     | Result and limitations                                                                                                                                                                                                                        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 — Baseline & scavenger         | README, manifest, hub indexes, release/version metadata, and the five scavenger topics.                                                         | All five topics were found at the paths below. No timed usability study was recorded. A-54 identified stale adopter-cycle status in release documentation.                                                                                    |
+| 1 — Level taxonomy               | Adaptive governance, CI minimum adoption, enforcement contract, and terminology glossary.                                                       | Governance Level (G0–G4) and CI Maturity (CM0–CM3) remain distinct; no unqualified bare `L0`–`L3` conflict was found in the reviewed normative paths.                                                                                         |
+| 2 — Gate × maturity alignment    | `ci/*_GATES.md`, enforcement matrix, adoption contract, workflow declarations, and GitHub branch metadata.                                      | Gate timing and adopter defaults remain aligned. GitHub reports upstream `main` is not protected, consistent with the documented status; CI execution is not represented as required branch protection.                                       |
+| 3 — Bundle & import graph        | Manifest, bundle guide, import procedure, agent projections, doc-hygiene workflow, and the merged downstream snapshot.                          | The pinned importer verified 170 `standard` + `architecture` files byte-for-byte. Local `yq` was absent; the bundle suite used a PyYAML manifest conversion. The gate suite's pinned yq canary passed.                                        |
+| 4 — Agent projection parity      | `AGENTS.md`, Copilot instructions, and daily enforcement.                                                                                       | Quick rules, authority, and bundle-aware routing remain aligned. No fresh adopter IDE session or native skill/hook dispatch was tested.                                                                                                      |
+| 5 — Enforceability & dogfooding  | Kit workflows, release checklist, overlay template, enforcement matrix, adopter verification evidence, and regression suites.                    | Reference checks and limitations are explicit. The adopter retained CM0 with CI paused; AEP and inline boundary/ADR gates were not activated there. The adopter PR reported no GitHub status checks.                                            |
+| 6 — Theory & architecture corpus | Architecture README, decision framework, style matrix, taxonomy §C, and selected RAG notes `QUALITY_ATTRIBUTES.md` and `STREAMING_REACTIVE.md`. | Measurable quality-attribute scenarios, trade-offs, sensitivity points, and hybrid boundaries are present in the selected material. No material theory-bridge gap was found; this is not a review of every RAG note or a security assessment. |
+| 7 — Red-team retest              | Three drift/bypass scenarios below, checked against current regression tests and the pinned adopter copy.                                       | All three scenarios were detected by the referenced checks; no new open High finding.                                                                                                                                                         |
+
+**Step 1 findability:**
+
+- High-risk boundary/contract change: `constitution/AI_ENFORCEMENT.md` and `ci/ARCHITECTURE_GATES.md`.
+- ADR template and required content: `adr/ADR_TEMPLATE.md`.
+- Hybrid architecture guidance: `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` §6a.
+- Schema evolution/versioning: `architecture/rag/SCHEMA_EVOLUTION_AND_VERSIONING.md`; kit release-version semantics are separately in `VERSIONING.md`.
+- Non-interactive/timeout expectations: `constitution/AI_RULES.md` §6.2 and `constitution/AI_ENFORCEMENT.md` §2.1.
+
+**Step 2 consistency:** A-54 was the only new material release-status contradiction found. Normative/advisory separation and G/CM terminology remained consistent across the reviewed paths.
+
+**Step 3 enforceability:** The review checked selected-import byte/inventory verification, AEP declaration structure, boundary and ADR gate inputs, D3 local-link evidence, and the distinction between workflow runs and required branch checks. The upstream branch is not protected. The adopter's CM0 posture does not claim its optional CI workflows are active.
+
+**Step 4 theory:** The selected quality-attribute note connects measurable scenarios to tactics, architecture, tests, and enforcement. The streaming note states its backpressure, ordering, idempotency, and schema-evolution risks; the framework and matrix define where hybrid patterns apply. No missing theory bridge was found in this bounded selection.
+
+**Step 5 drift/bypass scenarios:**
+
+| Scenario                                                                                                      | How it could slip through                                                                              | Detection and control                                                                                                                                                                                                                                                                                                       | Result                                                                                    |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| A copied snapshot looks pinned but an imported file is locally edited, removed, or added.                     | A reviewer trusts the manifest label without comparing the selected file inventory and bytes.          | The fresh adopter `--check` passed for 170 files. `ci/bundle_tests/test_import_bundle.py::test_missing_changed_extra_and_symlink_target_fail_read_only_verification` covers missing, changed, extra, and symlinked entries. Keep the read-only comparison tied to the exact source SHA.                                  | Detected; clean adopter copy verified.                                                    |
+| A PR appears to contain an AEP because an example or malformed fence contains AEP-like text.                  | A text search mistakes quoted examples or incomplete declarations for an authoritative, complete plan. | `ci/tests/test_validate_aep.py::test_fenced_examples_are_not_authoritative_declarations_or_markers` and `::test_supported_fences_validate_identical_good_and_bad_payloads` exercise examples and supported declaration forms. Use the validator only when that optional gate is adopted; semantic authority remains review. | Detected by the reference validator tests; the adopter did not activate this gate at CM0. |
+| A boundary/ADR change appears compliant after its source is missing or its existing numbered ADR was deleted. | A shallow or presence-only check accepts invalid inputs or treats deletion as decision evidence.       | `ci/gate_tests/test_reference_gates.py::test_python_missing_empty_invalid_and_symlinked_sources_fail` and `::test_deleted_numbered_adr_does_not_satisfy_gate` exercise negative inputs; valid boundary/ADR controls are in the same suite.                                                                                  | Detected by the reference gate tests; the adopter did not activate these gates at CM0.    |
+
+### A-54 — Release documentation still said the tagged adopter cycle was pending
+
+- **ID**: A-54
+- **Severity**: Medium
+- **Category**: contradiction
+- **Evidence**: `README.md` said stable promotion “still requires one tagged adopter cycle”; the `CHANGELOG.md` `v0.3.3` entry said it “keeps stable promotion pending the tagged adopter cycle and release audit”; the `VERSIONING.md` `v0.3.3` row said “adopter cycle and release audit remain pending”; `usage/FIX_PLAN.md` said “the tagged downstream adopter cycle remains open.” These statements contradicted the verified tagged adopter evidence and its `v0.3.3` pin.
+- **Impact**: Maintainers could treat a completed precondition as outstanding or make a release decision from conflicting status records.
+- **Fix proposal**: Align the current README, version mapping, changelog, release checklist, fix plan, and audit report with the verified adopter and audit status; keep stable manifest promotion and publication separate.
+- **Verification**: The adopter manifest pins `0fd5ff4`, the exact `v0.3.3` source; the importer verified 170 files. Downstream repository and commit identifiers are omitted from this public report. The audit suites and adopter checks below passed.
+- **Status**: Resolved in this audit.
+
+**Verification evidence:**
+
+- `timeout 60s python3 -m unittest discover -s ci/tests -q` — 18 tests, OK.
+- `timeout 60s python3 -m unittest discover -s ci/gate_tests -q` — 250 tests, OK; includes the pinned yq v4.44.3 and offline lychee v0.24.2 canaries. Offline link checks do not establish remote URL health.
+- `KIT_MANIFEST_JSON=<temporary PyYAML conversion> timeout 60s python3 -m unittest discover -s ci/bundle_tests -q` — 36 tests, OK; two expected `FAIL: disk full` diagnostics came from rollback-failure fixtures.
+- Pinned importer `--check` on the downstream adopter snapshot against source `0fd5ff420b5e38112121f022e048555a7655a54f` — PASS, 170 files; adopter repository and commit identifiers omitted.
+- On the adopter's tested merge target (repository and commit identifiers omitted): `make test` — 618 passed, 5 skipped, 3 deselected; `make bench-smoke` — `success=True`; `make lint` — Ruff passed. One Starlette/httpx deprecation warning remains. These downstream checks were reported for the adoption and were not rerun in this upstream checkout.
+- `gh api repos/rhemzal/AI_governance/branches/main/protection` — HTTP 404, “Branch not protected”; `gh release list` returned no `v0.3.3` GitHub Release.
+- `git diff --check` and local-link verification are run on the audit documentation change.
+
+**Limitations:** No live GitHub event was dispatched; the upstream branch is unprotected; no native adopter IDE skill/hook activation was tested. Standalone local yq/lychee binaries were unavailable. The pinned tool canaries ran in `ci/gate_tests`, while PyYAML supplied the manifest JSON for the bundle suite. External hub URLs were not checked. The adopter's optional AEP and inline gate workflows remained paused at CM0.
+
+**Release disposition:** The tagged adopter-cycle, applicable importer, bundle-stability, and post-adopter audit preconditions are complete. Stable manifest `1.0` promotion, a stable tag, and a GitHub Release were not performed or authorized.
+
 ## Targeted adoption/enforceability follow-up — 2026-12-02
 
 **Scope:** Targeted Steps 2–3 from `usage/AUDIT_PLAYBOOK.md`: consistency between CI maturity guidance and the enforcement matrix; PR event/path triggers; waiver and D5 evidence checks; and workflow permissions. The audit stopped after identifying eleven distinct, evidence-backed findings, meeting the requested minimum. This is not a full release audit.
