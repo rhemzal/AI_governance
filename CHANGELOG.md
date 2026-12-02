@@ -6,7 +6,7 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## v1.0.0-manifest — 2026-12-02
 
-Stable manifest 1.0 release candidate. This is a non-breaking promotion of the existing manifest contract from experimental `0.2`: the manifest structure, bundle names, and selected paths are unchanged. The historical `v1.0.0` tag remains the pre-bundle baseline; the stable release uses `v1.0.0-manifest`.
+Stable manifest 1.0 release, published as [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. This is a non-breaking promotion of the existing manifest contract from experimental `0.2`: the manifest structure, bundle names, and selected paths are unchanged. The historical `v1.0.0` tag remains the pre-bundle baseline.
 
 - [Governance-impacting] Promote the manifest adoption contract to stable `1.0`; no bundle composition or file path changes.
 - [Docs] Record completion of the tagged `v0.3.3` adopter cycle and post-adopter release audit.

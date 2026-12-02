@@ -4,7 +4,7 @@ This repository is a reusable governance kit for **AI-assisted software developm
 
 Normative sources live in `constitution/` and `ci/`. Advisory reasoning notes live in `architecture/rag/`.
 
-**Version note:** The latest published source tag remains experimental `v0.3.3` (manifest `0.2`); its tagged adopter cycle and post-adopter audit are complete. The stable manifest `1.0` release candidate preserves the existing manifest structure, bundle names, and paths; tag `v1.0.0-manifest` and the GitHub Release follow the release audit. Historical `v1.0.0` predates the bundle manifest. See [release readiness](usage/RELEASE_READINESS.md) and [versioning](VERSIONING.md) for the release state. Pin a published tag or commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
+**Version note:** The latest published source tag is stable `v1.0.0-manifest` (manifest `1.0`), released at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` ([GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest)). This non-breaking promotion preserves the existing manifest structure, bundle names, and paths. A downstream adoption cycle using the stable tag remains follow-up evidence and is not claimed. Historical `v1.0.0` predates the bundle manifest. See [release readiness](usage/RELEASE_READINESS.md) and [versioning](VERSIONING.md) for the release state. Pin a published tag or commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
 
 ## I am…
 

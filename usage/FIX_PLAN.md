@@ -8,9 +8,9 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **Report:** [AUDIT_REPORT.md](AUDIT_REPORT.md), latest focused adoption/enforceability audit dated 2026-12-02; the 2026-11-30 release audit and September findings remain historical baseline evidence.
 
-**Release state (2026-12-02):** The tagged `v0.3.3` adopter cycle and post-adopter release audit are complete. A stable manifest `1.0` release candidate is prepared as a non-breaking promotion; tag `v1.0.0-manifest`, the post-tag audit, and the GitHub Release remain pending. A downstream adoption cycle on the stable tag remains follow-up evidence, not a prerequisite for this release cut.
+**Release state (2026-12-02):** Stable manifest `1.0` was published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The exact-tag Wave 8 audit is complete; Waves 0–7 and the tagged adopter precondition are recorded in the preceding `v0.3.3` post-adopter audit. A downstream adoption cycle using the stable tag remains follow-up evidence and is not claimed.
 
-**State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the A-09 residual is implemented and regression-verified. A-18 was resolved in the 2026-11-30 audit. A-20–A-53 have recorded repairs and verification in `AUDIT_REPORT.md`; the complete repo-local gate suite passes. The tagged `v0.3.3` downstream adopter cycle subsequently completed, and the 2026-12-02 post-adopter audit resolved A-54 with no open High finding. Earlier VS Code and scratch-import checks remain distinct and do not claim native adopter skill or hook activation. The stable manifest `1.0` candidate is prepared; publication and final audit closure remain pending.
+**State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the A-09 residual is implemented and regression-verified. A-18 was resolved in the 2026-11-30 audit. A-20–A-53 have recorded repairs and verification in `AUDIT_REPORT.md`; the complete repo-local gate suite passes. The tagged `v0.3.3` downstream adopter cycle subsequently completed, and the 2026-12-02 post-adopter audit resolved A-54 with no open High finding. Earlier VS Code and scratch-import checks remain distinct and do not claim native adopter skill or hook activation. Stable manifest `1.0` is published and Wave 8 closure is recorded; downstream adoption using the stable tag remains pending.
 
 **Adoption verification (2026-12-01):** In a fresh VS Code Copilot chat, a natural-language AEP request routed to and loaded `governed-work`; a separate documentation-only task correctly did not invoke it. A standard `v0.3.1` bundle import and `--check` passed in a disposable project (133 files; host sentinels unchanged). The manifest JSON was prepared with PyYAML because `yq` was unavailable, so the documented `yq` conversion was not exercised. In the separate local `qual/igpu01-amd-media-20261101` checkout, the declared `minimal` bundle's 14 manifest paths matched the working tree and index. That inventory check does not establish source-byte provenance: the declared source SHA `4ce30effc5b7baecb2ce492666f5c0a857bc0a51` is absent from that checkout's Git object database, and `HEAD` still records the earlier `vendor/AI_governance` gitlink. These checks do not constitute tagged bundle adoption in the active `dev8x` checkout. Cursor, a new lab run, commit, and push were not part of this verification.
 
@@ -141,14 +141,13 @@ Preserved as recorded. “All waves complete” and “PASS” below refer to th
 | 5    | Enforceability & dogfooding  | **Done** — matrix kit exceptions; AEP doc-only escape                          |
 | 6    | Theory & architecture corpus | **Done** — theory notes in AUDIT_REPORT                                        |
 | 7    | Red-team retest              | **Done**                                                                       |
-| 8    | Release closure              | **In progress** — stable manifest `1.0` candidate prepared; tag, post-tag audit, and GitHub Release pending |
+| 8    | Release closure              | **Done** — stable tag `v1.0.0-manifest`, exact-tag audit, and GitHub Release published |
 
 ### Remaining maintainer actions (post-wave)
 
 | Action                   | Owner      | Notes                                                            |
 | ------------------------ | ---------- | ---------------------------------------------------------------- |
-| Stable tag `v1.0.0-manifest` | Maintainer | Create after the candidate PR merges; verify the exact tag before release |
-| Post-tag audit and release | Maintainer | Re-run the audit on the exact tag, then publish the matching GitHub Release |
+| Stable-tag adopter cycle | Maintainer | Follow-up evidence; do not claim complete until a downstream project adopts `v1.0.0-manifest` |
 | Offline-first RAG depth  | Optional   | Low-priority theory bridge per AUDIT_REPORT Wave 6               |
 
 ---
