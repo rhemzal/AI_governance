@@ -270,6 +270,25 @@ class DocHygieneBlocks(unittest.TestCase):
         exact = shell(ANTI_FRAGMENTATION, self.root, env)
         self.assertEqual(exact.returncode, 0, exact.stdout + exact.stderr)
 
+    def test_d5_accepts_an_exact_new_path_containing_spaces(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Gate fixture")
+        self.git("config", "user.email", "gate-fixture@example.invalid")
+        path = "usage/user guide.md"
+        self.write("README.md", f"See [the new guide](<{path}>).\n")
+        base = self.commit()
+        self.write(path, "New guide.\n")
+        head = self.commit()
+        env = os.environ.copy()
+        env.update(
+            BASE_SHA=base,
+            HEAD_SHA=head,
+            PR_BODY=d5_review([path]),
+        )
+
+        accepted = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+
     def test_d5_runs_when_the_pull_request_body_is_edited(self):
         trigger = WORKFLOW.split("  workflow_dispatch:", 1)[0].split("  pull_request:", 1)[1]
         match = re.search(r"(?m)^\s+types:\s*\[([^\]]+)\]", trigger)

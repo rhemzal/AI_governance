@@ -18,7 +18,15 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **Limitations:** No live GitHub event was dispatched and no repository/organization settings were inspected. The workflow now declares `contents: read` and disables persisted checkout credentials; this verifies the checked-in workflow contract, not external settings.
 
-**Deferred Minor from final review:** The D5 path-list parser splits on whitespace, so a valid Markdown path containing spaces cannot be represented as one exact entry. The A-52 acceptance cases pass; this edge case is deferred, with avoiding spaces in new documentation paths as the current workaround.
+### Bounded follow-up — D5 paths containing spaces — 2026-12-02
+
+- **Scope:** Only D5 new-document path parsing in the doc-hygiene workflow, its regression fixture, and the PR template field instructions. No other audit areas were reopened.
+- **Finding:** The final review identified that splitting the PR field on whitespace rejected a valid repository-relative path such as `usage/user guide.md`.
+- **Acceptance:** An exact linked path containing spaces passes; existing near-match paths remain rejected; comma-separated multiple paths continue to work.
+- **Repair evidence:** The new integration fixture failed before the workflow change with `D5 review does not list exact new documentation path: usage/user guide.md`. The parser now splits only on list delimiters, and the template states that spaces within paths are preserved.
+- **Verification:** The focused space-path test passed; all three focused D5 path tests passed; `timeout 60s python3 -m unittest discover -s ci/gate_tests -q` — 250 tests, OK; `git diff --check` — OK.
+- **Review:** Independent review of the bounded diff found no Critical, Important, or Minor issues within scope.
+- **Disposition:** Resolved in the current worktree. The bounded check ended after its explicit acceptance cases; it did not search for a target number of additional findings.
 
 ### A-43 — Concurrency example assumes the default branch is named `main`
 

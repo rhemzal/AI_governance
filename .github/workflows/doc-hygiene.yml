@@ -296,7 +296,7 @@ jobs:
           listed = fields.get("new docs", "")
           listed_paths = {
               posixpath.normpath(path.strip().strip("`").rstrip(".,;"))
-              for path in re.split(r"[\s,;]+", listed)
+              for path in re.split(r"[,;]+", listed)
               if path.strip()
           }
           for doc in new_docs:
