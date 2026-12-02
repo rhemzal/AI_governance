@@ -20,7 +20,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 - `timeout 60s python3 -m unittest discover -s ci/tests -q` — 18 tests passed.
 - `timeout 60s python3 -m unittest discover -s ci/gate_tests -q` — 250 tests passed.
-- `KIT_MANIFEST_JSON=<temporary PyYAML conversion> timeout 60s python3 -m unittest discover -s ci/bundle_tests -q` — 36 tests passed; the two `FAIL: disk full` lines are expected negative-path fixture output.
+- `python3 -c 'import json, yaml; print(json.dumps(yaml.safe_load(open("kit-manifest.yml", encoding="utf-8"))))' > /tmp/ai-governance-manifest.json && KIT_MANIFEST_JSON=/tmp/ai-governance-manifest.json timeout 60s python3 -m unittest discover -s ci/bundle_tests -q` — 36 tests passed; the two `FAIL: disk full` lines are expected negative-path fixture output.
 - Parsed `v0.3.3:kit-manifest.yml` and `v1.0.0-manifest:kit-manifest.yml` and confirmed they are identical after excluding `version`; the only manifest change is `0.2` → `1.0`.
 - `git diff --check v0.3.3..v1.0.0-manifest` — passed; the tagged tree matches the tested candidate tree.
 - Four focused drift controls passed: bundle missing/changed/extra/symlink detection; malformed AEP example rejection; invalid/missing gate-source detection; and deleted numbered-ADR detection.
