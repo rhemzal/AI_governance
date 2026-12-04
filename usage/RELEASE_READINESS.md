@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-Stable manifest `1.0` is published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The release followed the completed tagged adopter cycle and post-adopter audit on experimental `v0.3.3`, and promotes the existing manifest contract without changing its structure, bundle names, or selected paths. A downstream adoption cycle using the stable tag remains follow-up evidence and is not claimed. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+Stable manifest `1.0` is published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The release followed the completed tagged adopter cycle and post-adopter audit on experimental `v0.3.3`, and promotes the existing manifest contract without changing its structure, bundle names, or selected paths. A downstream copy adopter has since verified the stable tag's `standard` + `architecture` snapshot (170 files); see [the audit report](AUDIT_REPORT.md). Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -28,6 +28,10 @@ Stable manifest `1.0` is published at [`v1.0.0-manifest`](https://github.com/rhe
 4. [x] Create annotated tag `v1.0.0-manifest` at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`; do not reuse historical pre-bundle tag `v1.0.0`.
 5. [x] Re-run Wave 8 release closure against the exact tag; record its SHA, coverage, verification, and result in [the audit report](AUDIT_REPORT.md). Waves 0–7 remain covered by the preceding post-adopter audit on `v0.3.3`.
 6. [x] Publish the non-draft, non-prerelease [GitHub Release for `v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) after tag verification and the post-tag audit.
+
+## Post-release adopter follow-up
+
+- [x] The downstream copy adopter pinned `v1.0.0-manifest` at `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`, manifest `1.0`, and bundles `standard` + `architecture`. A read-only selected-source comparison verified all 170 files. The downstream project and commit identifiers are intentionally omitted; details and verification boundaries are recorded in [the audit report](AUDIT_REPORT.md).
 
 ## Explicitly deferred past 1.0
 
