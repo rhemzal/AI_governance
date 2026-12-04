@@ -2,13 +2,23 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Stable-tag adopter follow-up — 2026-12-04
+
+**Scope:** Verify the post-release downstream copy adoption of stable manifest `1.0`; this is follow-up evidence, not a change to the already-published release.
+
+**Audit basis:** The adopter's committed manifest and adoption record identify tag `v1.0.0-manifest`, source commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`, manifest `1.0`, and bundles `standard` + `architecture`. On `slm01`, the adopter checkout was clean on `main`; its root manifest and copied kit manifest carried the reported pin and version.
+
+**Verification:** A fresh shallow checkout of `v1.0.0-manifest` was confirmed at the exact source SHA. The read-only importer check against the adopter's `vendor/AI_governance/` copy passed: `PASS: verified 170 files; bundles=standard,architecture`. The temporary source checkout was removed, and the adopter worktree remained clean. Downstream repository and commit identifiers are omitted from this public report.
+
+**Outcome:** Stable-tag adoption follow-up is complete. This verifies selected-file parity for the declared bundles; it does not claim a new downstream runtime test run, activation of optional CI/IDE controls, or a full repeat of Waves 0–7.
+
 ## Stable manifest 1.0 release closure — 2026-12-02
 
 **Scope:** Wave 8 release closure against the exact stable tag, following the release sequence in `usage/RELEASE_READINESS.md`. Waves 0–7 and the tagged adopter precondition are covered by the preceding post-adopter release audit on `v0.3.3`; this pass did not repeat the full theory-corpus review.
 
 **Audit basis:** Annotated tag `v1.0.0-manifest` (tag object `4728cbae24bcd883594a35e3eb92d501b972087c`) resolves to commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The tag's tree matches the tested release-candidate tree. The published [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) is non-draft and non-prerelease. Historical `v1.0.0` remains at `5c47248409dac3f870395cb79f4cc8841cf9ed7a`.
 
-**Outcome:** The stable manifest `1.0` contract was published without changing manifest structure, bundle names, or selected paths. Wave 8 checks passed, and no new open High finding was identified. A downstream adoption cycle using the stable tag remains follow-up evidence and is not claimed.
+**Outcome:** The stable manifest `1.0` contract was published without changing manifest structure, bundle names, or selected paths. Wave 8 checks passed, and no new open High finding was identified. The downstream stable-tag adoption follow-up was completed on 2026-12-04; see the later entry above.
 
 | Wave 8 criterion | Evidence | Result |
 | --- | --- | --- |
@@ -35,7 +45,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 | Example or malformed fenced content is mistaken for an authoritative AEP. | `ci/tests/test_validate_aep.py::test_fenced_examples_are_not_authoritative_declarations_or_markers` | Detected; focused test passed. |
 | Missing/invalid gate sources or a deleted numbered ADR falsely satisfy reference gates. | `ci/gate_tests/test_reference_gates.py::test_python_missing_empty_invalid_and_symlinked_sources_fail` and `::test_deleted_numbered_adr_does_not_satisfy_gate` | Detected; both focused tests passed. |
 
-**Limitations:** Waves 0–7 were not repeated at the stable tag; their evidence remains the preceding post-adopter audit against `v0.3.3`. The stable-tag downstream adoption cycle remains pending. External hub URL health and native adopter IDE skill/hook activation were not retested. The immutable tag preserves its pre-publication candidate-status documentation; current `main` now records the published state without retagging.
+**Limitations:** Waves 0–7 were not repeated at the stable tag; their evidence remains the preceding post-adopter audit against `v0.3.3`. External hub URL health and native adopter IDE skill/hook activation were not retested. The immutable tag preserves its pre-publication candidate-status documentation; current `main` records the published state without retagging.
 
 ## Post-adopter release audit — 2026-12-02
 
