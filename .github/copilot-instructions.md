@@ -9,6 +9,10 @@ It is not a separate source of truth. For full method triage and bundle rules, s
 
 Use the declared kit root (normally `vendor/AI_governance/`) for kit-document references; use the project root for code, commands and the local overlay. Preserve host instructions and merge an entry point; never replace the host Copilot file. Required baseline context must exist; only optional/add-on references may be skipped. See `AGENTS.md` → Import scope; the manifest catalog is not an import-selection record.
 
+## Adoption defaults
+
+Prefer bundle `standard`, Governance Level **G2**, CI Maturity **CM0**, and adoption **tier A** unless the operator chose otherwise. Assessment ends at tier A; do not install tier B/C without authorization and a verified host path (`usage/ADOPTION_SCOPE_AND_HOSTS.md`).
+
 ## Quick rules
 
 - Produce an Autonomous Execution Plan (AEP) for HIGH-risk work, dependent non-trivial steps, handoff, or concurrency (`usage/AEP_VALIDATION.md` when present).

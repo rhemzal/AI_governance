@@ -72,7 +72,7 @@ Try the [paired continuation task](../tooling/BENCHMARK_SCENARIOS.md#cursor-cont
 
 ## Named downstream trial (operator authorization required)
 
-**Scope and hosts:** Before tier C (full opt-in stack), read [Adoption scope, authorization, and hosts](./ADOPTION_SCOPE_AND_HOSTS.md). Default adoption is tier A (agnostic snapshot); tier B adds procedures without spec-gates.
+**Scope and hosts:** Before tier C (full opt-in stack), read [Adoption scope, authorization, and hosts](./ADOPTION_SCOPE_AND_HOSTS.md). Default adoption is **`standard` + G2 + CM0 + tier A**. Tier B adds procedures without spec-gates. Assessment Recipes D/E end at tier A; other agents stay on tier A until their native instruction route is proven ([Other agents](./ADOPTION_SCOPE_AND_HOSTS.md#other-agents)).
 
 Do not pick or modify another person's repository without explicit approval. When authorized:
 

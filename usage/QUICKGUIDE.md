@@ -14,11 +14,27 @@ This is the fastest path to get value from this repository.
 
 ## 1) 10-Minute Adoption (Any Repo)
 
-1. Import a bundle from `kit-manifest.yml` (start with `minimal` or `standard`; add `architecture` / `research` as needed).
+Pick the four scales before installing more. Default for a serious solo AI-assisted project:
+
+**`standard` + G2 + CM0 + adoption tier A.**
+
+| Scale                    | Choose                                            | Default                                  | Where                                    |
+| ------------------------ | ------------------------------------------------- | ---------------------------------------- | ---------------------------------------- |
+| Bundle                   | How much kit to import                            | `standard` (`minimal` for a short trial) | `usage/ADOPTION_BUNDLES.md`              |
+| Governance Level (G0–G4) | How much process the project needs                | **G2**                                   | `constitution/ADAPTIVE_GOVERNANCE.md`    |
+| CI Maturity (CM0–CM3)    | Which CI/review gates to wire now                 | **CM0** first                            | `usage/ADOPTION_ENFORCEMENT_CONTRACT.md` |
+| Adoption tier (A/B/C)    | Snapshot vs procedures vs experimental host stack | **A**                                    | `usage/ADOPTION_SCOPE_AND_HOSTS.md`      |
+
+Then:
+
+1. Import the chosen baseline from `kit-manifest.yml` (add `architecture` / `research` only when needed).
 2. Link imported paths from your repo’s main README (so developers find them).
-3. Decide how strict you want to be:
-   - day-to-day: use the daily enforcement prompt
-   - high-risk changes: require full enforcement + compliance report
+3. Merge a short host entry into each IDE/agent instruction file you actually use (see Other agents below).
+4. Day-to-day: daily enforcement prompt. High-risk: full enforcement + compliance report; an ADR only when Architecture Selection and Gate A3 require one.
+
+### Other agents
+
+Cursor and VS Code + GitHub Copilot have documented routes. For any other AI agent or harness: keep host `AGENTS.md` as policy, merge a short pointer into that harness's native instruction file, and stay on **tier A** until a fresh session proves discovery. Do not install tier B/C by guessing skill or Stop paths. Detail: `usage/ADOPTION_SCOPE_AND_HOSTS.md` § Other agents.
 
 ## 2) Copy-Paste Prompts (Recipes)
 
@@ -77,12 +93,8 @@ Assess the current repo state and recommend an adoption order:
 Output:
 - A short assessment (bullets).
 - ADOPTION BUNDLE TRIAGE (if expansion needed): 1 baseline + max 1 optional per usage/ADOPTION_BUNDLES.md.
-- A staged adoption recommendation in order (CM0 → CM3), with prerequisites for each stage:
-  - CM0: doc hygiene (fast, deterministic)
-  - CM1: deterministic tests
-  - CM2: boundary integrity + DOC DELTA
-  - CM3: risk signals (coverage/flakiness budget/ADR-required checks)
-- What to defer (and why).
+- Four choices with prerequisites: bundle, Governance Level (G), CI Maturity (CM0 → CM3), adoption tier (A/B/C). Default unless justified: standard + G2 + CM0 + tier A.
+- What to defer (and why). This assessment ends at **tier A** unless the operator already authorized tier B or C; do not install the experimental stack from assessment alone.
 - List any missing information you could not infer (max 3 questions).
 ```
 
@@ -102,11 +114,13 @@ Context:
 1) Recommend an import approach (Copy vs Submodule vs Fork) based on practical constraints (team workflow, desired update cadence, willingness to customize).
 2) Read `kit-manifest.yml` and `usage/ADOPTION_BUNDLES.md` — run bundle triage: 1 baseline (`minimal` or `standard`) + max 1 optional (`architecture` or `research`). Do NOT recommend `full` for a trial without explicit governance-baseline justification.
 3) Output ADOPTION BUNDLE TRIAGE block (see usage/ADOPTION_BUNDLES.md).
-4) After import, instruct me to run Recipe D to produce a staged adoption plan.
+4) Recommend Governance Level (G), CI Maturity (CM), and adoption tier (A/B/C). Default unless justified: G2 + CM0 + tier A.
+5) After import, instruct me to run Recipe D for the staged plan inside the chosen tier. Do not install tier B procedures or tier C experimental stack from this assessment.
 
 Output:
 - Recommended import approach + why.
 - ADOPTION BUNDLE TRIAGE (baseline, optional, deferred, full justified yes/no).
+- G, CM, and tier recommendation (assessment ends at tier A unless I already authorized more).
 - Next steps checklist (human-doable).
 ```
 

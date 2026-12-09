@@ -38,6 +38,24 @@ Use the IDE's supported, project-level paths. Merge pointers into existing instr
 files; never replace host instructions with a kit projection. For a multi-IDE checkout,
 record which adapters were actually tested and which remain unverified.
 
+### Other agents
+
+Cursor and VS Code + GitHub Copilot are the documented adapters above. For Claude Code,
+Gemini, Aider, Windsurf, Continue, or any other harness:
+
+1. Keep one project policy: host `AGENTS.md` and `governance/LOCAL_OVERLAY.md`.
+2. Merge a short pointer into that harness's native instruction file (for example
+   `CLAUDE.md`, a project system prompt, or the tool's rules path). Do not overwrite
+   host instructions with a kit projection.
+3. Stay on **tier A** until a fresh session proves that the harness discovers the entry
+   and follows daily vs high-risk rules. Do not install Superpowers / `governed-work`
+   (tier B) or Stop / workflow adapters (tier C) by guessing paths.
+4. Recipe paste from `usage/QUICKGUIDE.md` (A–E) works without a host-specific skill
+   tree: the agent only needs to load the named kit documents.
+
+Daily work and high-risk changes on tier A are technology-neutral. Tier B and C remain
+host-specific until that host has a documented, tested route.
+
 ---
 
 ## Three adoption tiers

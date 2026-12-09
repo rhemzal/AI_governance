@@ -29,6 +29,10 @@ or mix revisions.
 
 **Terminology:** **Governance Level (G0–G4)** vs **CI Maturity (CM0–CM3)** — `architecture/TERMINOLOGY_GLOSSARY.md` is included in every baseline.
 
+**Adoption defaults:** prefer bundle `standard`, Governance Level **G2**, CI Maturity **CM0**, and adoption **tier A** unless the operator chose otherwise. Assessment ends at tier A; do not install tier B/C without authorization and a verified host path (`usage/ADOPTION_SCOPE_AND_HOSTS.md`).
+
+If this host is not Cursor or VS Code + Copilot, treat the harness as unvalidated: follow this file and the overlay, stay on tier A, and do not invent skill or Stop paths.
+
 ## Quick rules
 
 - Produce an Autonomous Execution Plan (AEP) for HIGH-risk work, dependent non-trivial steps, handoff, or concurrency (`usage/AEP_VALIDATION.md` when present).

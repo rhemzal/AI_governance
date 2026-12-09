@@ -12,6 +12,31 @@ Normative sources live in `constitution/` and `ci/`. Advisory reasoning notes li
 - **Adopter** — [Adoption bundles](usage/ADOPTION_BUNDLES.md), [Enforcement contract](usage/ADOPTION_ENFORCEMENT_CONTRACT.md), [How to import](usage/HOW_TO_IMPORT.md), [**Scope & hosts (adoption tiers)**](usage/ADOPTION_SCOPE_AND_HOSTS.md), [**Full opt-in playbook**](usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md) (humans + agents), [Existing project](usage/FOR_EXISTING_PROJECTS.md), [QUICKGUIDE](usage/QUICKGUIDE.md) Recipes D/E
 - **AI agent** — [AGENTS.md](AGENTS.md), [QUICKGUIDE](usage/QUICKGUIDE.md) Recipes A/B, [Enforcement matrix](usage/ENFORCEMENT_MATRIX.md)
 
+## First choices (pick these before installing more)
+
+These four scales are separate. Default for a serious solo AI-assisted project:
+
+**`standard` + Governance Level G2 + CI Maturity CM0 + adoption tier A.**
+
+| Scale                        | What you choose                                        | Default                                                     | Detail                                                         |
+| ---------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------- |
+| **Bundle**                   | How much kit documentation to import                   | `standard` (`minimal` for a one-week trial)                 | [Adoption bundles](usage/ADOPTION_BUNDLES.md)                  |
+| **Governance Level (G0–G4)** | How much process the **project** needs                 | **G2** for serious solo / multi-agent work                  | [Adaptive governance](constitution/ADAPTIVE_GOVERNANCE.md)     |
+| **CI Maturity (CM0–CM3)**    | Which **CI/review gates** to wire now                  | **CM0** first; raise when prerequisites exist               | [Enforcement contract](usage/ADOPTION_ENFORCEMENT_CONTRACT.md) |
+| **Adoption tier (A/B/C)**    | Snapshot only vs procedures vs experimental host stack | **A**; B/C only with a verified host path and authorization | [Scope & hosts](usage/ADOPTION_SCOPE_AND_HOSTS.md)             |
+
+Assessment (Recipes D/E) ends with a **tier A** recommendation unless the operator already authorized tier B or C. Do not install the experimental stack from an assessment alone.
+
+### Other AI agents / IDEs
+
+Cursor and VS Code + GitHub Copilot have documented instruction routes. For any other agent or harness:
+
+1. Keep one project policy: host `AGENTS.md` plus `governance/LOCAL_OVERLAY.md`.
+2. Merge a short pointer into that harness's native instruction file (for example `CLAUDE.md`, a custom system prompt, or the tool's project rules). Do not replace host instructions with a kit file.
+3. Stay on **tier A** until a fresh session proves that the harness discovers and follows that entry. Do not install tier B procedures or tier C Stop/workflow adapters by guessing paths.
+
+See [IDE adapters](usage/ADOPTION_SCOPE_AND_HOSTS.md#ide-adapters) and [Other agents](usage/ADOPTION_SCOPE_AND_HOSTS.md#other-agents).
+
 ## Choose your path (evaluate / import / extend)
 
 - **Evaluate in 10 minutes**: read the assessment prompt in [Quick use](#quick-use-existing-project), then skim [Core rules](constitution/AI_RULES.md), [Daily AI work](constitution/AI_ENFORCEMENT_DAILY.md), and [Adaptive governance](constitution/ADAPTIVE_GOVERNANCE.md).
@@ -83,18 +108,13 @@ Context:
 
 1) Summarize what this kit provides (rules, enforcement, workflows) and what it does NOT provide.
 2) Assess what parts are applicable to my repo right now and what to defer.
-3) Recommend a staged adoption order (CI Maturity CM0 → CM3):
-   - CM0: doc hygiene + daily enforcement prompt
-   - CM1: deterministic tests
-   - CM2: boundary integrity + DOC DELTA
-   - CM3: risk signals (coverage/flakiness budget/ADR-required checks)
-   Also note typical Governance Level (G2) for serious solo AI-assisted work — see ADAPTIVE_GOVERNANCE.
+3) Recommend four choices separately: bundle, Governance Level (G), CI Maturity (CM0 → CM3), and adoption tier (A/B/C). Default unless justified otherwise: standard + G2 + CM0 + tier A.
 4) Recommend an import approach (Copy vs Submodule vs Fork) and the minimal set of folders to import first.
 
 Output:
 - A short assessment.
-- A recommended adoption order with prerequisites.
-- What to defer (and why).
+- The four choices with prerequisites (bundle, G, CM, tier).
+- What to defer (and why). Assessment ends at tier A unless I already authorized tier B or C; do not install the experimental stack from this assessment.
 - Max 3 blocking questions (only if truly necessary).
 ```
 

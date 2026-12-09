@@ -4,6 +4,11 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Newcomer levels and other agents (2026-12-10)
+
+- [Docs] README and QUICKGUIDE state the four adoption scales (bundle, G, CM, tier) with default `standard` + G2 + CM0 + tier A. Assessment Recipes D/E end at tier A and must not install the experimental stack alone.
+- [Docs] Other-agent guidance: keep host `AGENTS.md`, merge a short native pointer, stay on tier A until discovery is proven. Detail in `usage/ADOPTION_SCOPE_AND_HOSTS.md` § Other agents; projections updated in `AGENTS.md` and `.github/copilot-instructions.md`.
+
 ## v1.0.0-manifest — 2026-12-02
 
 Stable manifest 1.0 release, published as [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. This is a non-breaking promotion of the existing manifest contract from experimental `0.2`: the manifest structure, bundle names, and selected paths are unchanged. The historical `v1.0.0` tag remains the pre-bundle baseline.
