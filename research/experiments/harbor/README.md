@@ -102,7 +102,8 @@ records). **Agent install:** Harbor 0.25.0 downloads the current Cursor CLI; rec
 `cursor-agent --version` per trial; `skip_install` is not available in 0.25.0.
 
 **Maintainer CI:** optional [`workflow_dispatch`](../../../.github/workflows/governance-scenarios.yml)
-(`oracle-nop` default). Overview: [`research/experiments/governance-scenarios/README.md`](../governance-scenarios/README.md).
+(`oracle-nop` only — free Docker path). Paid `cursor-cli` stays local. Overview:
+[`research/experiments/governance-scenarios/README.md`](../governance-scenarios/README.md).
 
 Rebuild the task trees with `build_tasks.py` after changing the fixture or
 `grader/check.py`. The committed `tasks/` directory must match that script.

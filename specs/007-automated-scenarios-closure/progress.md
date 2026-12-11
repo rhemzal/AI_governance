@@ -4,15 +4,15 @@ See `spec.md` and `aep.md`. Closes PR #58 post-qualification gaps; not adoption.
 
 ## Task log
 
-| Task | Status | Notes |
-| --- | --- | --- |
-| 1 AEP | complete | `aep.md` validates with `ci/validate_aep.py` |
-| 2 Research DOC DELTA | complete | `EXTERNAL_PROJECT_EVALUATIONS.md` eight-task + H5 table |
-| 3 CHANGELOG + BENCHMARK | complete | Unreleased bullets; qualified command table |
-| 4 H9 overlay helper | complete | `ci/select_overlay_rows.py` + unit tests |
-| 5 H6 workflow | complete | `.github/workflows/governance-scenarios.yml` |
-| 6 H7/H8 scaffolds | complete | `fresh-context-review/`, `cursor-stop/` README |
-| 7 ADR + specs/006 | complete | ADR-0018 amendment; H6/H9 done in spec |
+| Task                    | Status   | Notes                                                   |
+| ----------------------- | -------- | ------------------------------------------------------- |
+| 1 AEP                   | complete | `aep.md` validates with `ci/validate_aep.py`            |
+| 2 Research DOC DELTA    | complete | `EXTERNAL_PROJECT_EVALUATIONS.md` eight-task + H5 table |
+| 3 CHANGELOG + BENCHMARK | complete | Unreleased bullets; qualified command table             |
+| 4 H9 overlay helper     | complete | `ci/select_overlay_rows.py` + unit tests                |
+| 5 H6 workflow           | complete | `.github/workflows/governance-scenarios.yml`            |
+| 6 H7/H8 scaffolds       | complete | `fresh-context-review/`, `cursor-stop/` README          |
+| 7 ADR + specs/006       | complete | ADR-0018 amendment; H6/H9 done in spec                  |
 
 ## Verification (2026-11-05)
 
@@ -30,8 +30,8 @@ Result: **OK** (26 tests).
 ## Workflow smoke
 
 Maintainer runs **Actions → governance-scenarios → Run workflow** with `oracle-nop`.
-Expect oracle gate ACCEPT and nop gate REJECT. `cursor-matrix` requires repository
-secret `CURSOR_API_KEY` and spends model quota.
+Expect oracle gate ACCEPT and nop gate REJECT. Paid `cursor-cli` matrices are local
+only (removed from Actions 2026-12-11); they spend model quota on the maintainer host.
 
 ## Out of scope (documented only)
 

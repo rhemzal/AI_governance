@@ -1144,7 +1144,7 @@ pre-installed-agent support (documented `skip_install` is not available in 0.25.
 
 - Local commands and merge helper: [`research/experiments/harbor/README.md`](experiments/harbor/README.md)
 - Optional overlay row filter: `ci/select_overlay_rows.py`
-- Maintainer `workflow_dispatch`: [`.github/workflows/governance-scenarios.yml`](../.github/workflows/governance-scenarios.yml) (`oracle-nop` default; paid `cursor-matrix` requires `CURSOR_API_KEY`)
+- Maintainer `workflow_dispatch`: [`.github/workflows/governance-scenarios.yml`](../.github/workflows/governance-scenarios.yml) (`oracle-nop` only; paid `cursor-cli` stays local)
 - Experiment B scaffold: [`research/experiments/fresh-context-review/README.md`](experiments/fresh-context-review/README.md)
 - Native Stop scaffold: [`research/experiments/cursor-stop/README.md`](experiments/cursor-stop/README.md)
 

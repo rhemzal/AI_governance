@@ -3,13 +3,15 @@
 _Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
 Runs on **`workflow_dispatch` only**. Required kit CI does **not** invoke Harbor on
-every pull request. Paid `cursor-cli` trials need repository secret `CURSOR_API_KEY`.
+every pull request. The Actions workflow is **free-path only** (`oracle-nop`).
+Paid `cursor-cli` trials stay local — see [`../harbor/README.md`](../harbor/README.md);
+do not re-add a paid matrix job to this workflow.
 
 ## Inputs
 
-| Input | Values | Notes |
-| --- | --- | --- |
-| `scenario` | `oracle-nop` (default), `cursor-matrix` | See workflow file |
+| Input      | Values                 | Notes                          |
+| ---------- | ---------------------- | ------------------------------ |
+| `scenario` | `oracle-nop` (default) | Docker oracle + nop gates only |
 
 ## Local equivalent
 

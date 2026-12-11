@@ -63,13 +63,13 @@ maintained deterministic checks for acceptance. The
 records eight C1–C4 controls, Docker oracle/nop qualification, and the paid
 `cursor-cli` matrix (merged result gate ACCEPT on the maintainer host).
 
-| Step              | Command / artifact                                                                                                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Regenerate tasks  | `python3 research/experiments/harbor/build_tasks.py`                                                                                                                                      |
-| Docker oracle/nop | `harbor run --config research/experiments/harbor/job.oracle.yaml` then `job.nop.yaml`; gate with `ci/check_harbor_results.py`                                                             |
-| Paid matrix       | `harbor run --config research/experiments/harbor/job.cursor.yaml`; optional retry/merge per [`harbor/README.md`](../research/experiments/harbor/README.md)                                |
-| Maintainer CI     | `workflow_dispatch` workflow [`.github/workflows/governance-scenarios.yml`](../.github/workflows/governance-scenarios.yml) (`oracle-nop` default; `cursor-matrix` needs `CURSOR_API_KEY`) |
-| Overlay helper    | `python3 ci/select_overlay_rows.py --overlay governance/LOCAL_OVERLAY.md --path <file>` (optional; not a context loader)                                                                  |
+| Step              | Command / artifact                                                                                                                                                            |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Regenerate tasks  | `python3 research/experiments/harbor/build_tasks.py`                                                                                                                          |
+| Docker oracle/nop | `harbor run --config research/experiments/harbor/job.oracle.yaml` then `job.nop.yaml`; gate with `ci/check_harbor_results.py`                                                 |
+| Paid matrix       | `harbor run --config research/experiments/harbor/job.cursor.yaml`; optional retry/merge per [`harbor/README.md`](../research/experiments/harbor/README.md)                    |
+| Maintainer CI     | `workflow_dispatch` workflow [`.github/workflows/governance-scenarios.yml`](../.github/workflows/governance-scenarios.yml) (`oracle-nop` only; paid `cursor-cli` stays local) |
+| Overlay helper    | `python3 ci/select_overlay_rows.py --overlay governance/LOCAL_OVERLAY.md --path <file>` (optional; not a context loader)                                                      |
 
 Ledger: [`specs/006-harbor-scenario-backlog/progress.md`](../specs/006-harbor-scenario-backlog/progress.md),
 closure: [`specs/007-automated-scenarios-closure/progress.md`](../specs/007-automated-scenarios-closure/progress.md).

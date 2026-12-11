@@ -43,6 +43,11 @@ This repository is the kit source, with maintainer doc-hygiene already in CI. Ad
 - Add optional `ci/select_overlay_rows.py` and `ci/gate_tests/test_select_overlay_rows.py` to filter LOCAL_OVERLAY **Load when** rows by touched paths; the helper does not load model context.
 - Document image digest capture and Cursor CLI install limits in research assessment and harbor README; publish manual scaffolds for Experiment B and native Stop under `research/experiments/fresh-context-review/` and `research/experiments/cursor-stop/`.
 
+## Amendment (2026-12-11) — Free-path Actions only
+
+- Remove the paid `cursor-matrix` job from `.github/workflows/governance-scenarios.yml`. Actions keep `oracle-nop` only.
+- Paid `cursor-cli` matrices remain local maintainer commands (`job.cursor.yaml` and related configs); do not reintroduce them as GitHub Actions jobs without an explicit cost mandate.
+
 ## Alternatives Considered
 
 - Extend `ci/validate_test_evidence.py` with Harbor fields. That helper's schema is for declared observations, and folding Harbor's result shape into it would hide which tool produced the evidence.
