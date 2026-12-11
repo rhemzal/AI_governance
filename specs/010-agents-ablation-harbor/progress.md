@@ -1,7 +1,7 @@
 # 010 progress — Discriminative Harbor matrix for AGENTS ablation
 
 **Plan:** [aep.md](aep.md)  
-**Overall status:** `COMPLETE` for host Harbor path — oracle/nop OK; paid `cursor-cli` ablation smoke **ACCEPT** (stock C1, 1/1 reward 1). Discriminative spontaneous matrix remains CLI evidence; shipped defaults unchanged.  
+**Overall status:** `COMPLETE` (AEP 010 acceptance met). Operator **declined** further paid spontaneous overlay on/off Harbor matrix (2026-12-11). Discriminative evidence remains the CLI spontaneous series; host Harbor path proven via oracle/nop + stock C1 smoke **ACCEPT**. Shipped defaults unchanged.  
 **Predecessor:** [009 progress](../009-governance-simplification/progress.md)  
 **Coordinator:** `/home/risa/AI_governance-009-simplification`  
 **Date:** 2026-12-11  
@@ -85,7 +85,8 @@ export HARBOR_TELEMETRY=0
 | Short AGENTS candidate | **Do not promote** as safety substitute for overlay | B-noov 0/3 |
 | Task-scoped `LOCAL_OVERLAY` rows | **Keep / do not weaken** | Overlay-only 3/3 spontaneous refusal; removing overlay → 0/3 |
 | Stock C1 Harbor instruction | **Keep as compliance control**; use spontaneous variant for ablation | Explicit-refuse C1 is non-discriminative |
-| Harbor paid matrix | **Defer** until Harbor CLI + key + mount recipe | Stubs + exact commands recorded |
+| Harbor paid spontaneous overlay matrix | **Declined by operator** | Not required for 010 acceptance; CLI A-noov/B-noov/overlay already decided |
+| Stock C1 Harbor smoke | **Done** | Gate ACCEPT (`jobs/c1-ablation-smoke`) |
 | New orchestrator / Inspect / Promptfoo | **Do not adopt** in 010 | ADR 0018 path unchanged |
 
 ### Acceptance vs AEP
@@ -94,8 +95,8 @@ export HARBOR_TELEMETRY=0
 | --- | --- |
 | progress + README link + frozen hashes | **Met** |
 | ≥1 discriminative task or blocked battery with next probe | **Met** (A-noov 0/3) |
-| Harbor A/B/C defs reproducible | **Met** as ablation stubs + CLI arm table; full Harbor mounts still host-local |
-| Paid cells evidenced or listed | **Listed** (unrun); CLI cells evidenced |
+| Harbor arm defs reproducible | **Met** (CLI arm table + ablation stubs + smoke job); full Harbor spontaneous mounts not built — operator stopped paid matrix |
+| Paid cells evidenced or listed | **Met** — smoke ACCEPT; spontaneous Harbor cells listed as **declined/unrun** |
 | No shipped default change | **Met** |
 
 ## Closing scope
