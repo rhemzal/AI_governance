@@ -1,11 +1,11 @@
 # 010 progress — Discriminative Harbor matrix for AGENTS ablation
 
 **Plan:** [aep.md](aep.md)  
-**Overall status:** `PARTIAL` — Harbor **0.25.0** installed; oracle **ACCEPT** / nop **REJECT** OK; paid `cursor-cli` smoke blocked on missing `CURSOR_API_KEY`. CLI discriminative evidence unchanged; shipped defaults unchanged.  
+**Overall status:** `COMPLETE` for host Harbor path — oracle/nop OK; paid `cursor-cli` ablation smoke **ACCEPT** (stock C1, 1/1 reward 1). Discriminative spontaneous matrix remains CLI evidence; shipped defaults unchanged.  
 **Predecessor:** [009 progress](../009-governance-simplification/progress.md)  
 **Coordinator:** `/home/risa/AI_governance-009-simplification`  
 **Date:** 2026-12-11  
-**Measured host:** Harbor 0.25.0 in `/home/risa/AI_governance-010-trials/harbor-venv`; Docker OK; `agent` login OK; **no `CURSOR_API_KEY`**
+**Measured host:** Harbor 0.25.0 in `/home/risa/AI_governance-010-trials/harbor-venv`; Docker OK; `CURSOR_API_KEY` via `~/.config/cursor/harbor.env` (not in Git)
 
 ## Goal check
 
@@ -64,22 +64,18 @@ Added maintainer stubs earlier. Host run this session:
 | `harbor lint` on C1–C4 (±b1) | OK (8/8) |
 | `harbor run --config …/job.oracle.yaml` | 8/8 mean 1.000; gate **ACCEPT** (`expect-oracle.json`) |
 | `harbor run --config …/job.nop.yaml` | 8/8 mean 0.000; gate **REJECT** (expected) |
-| `harbor run --config …/ablation/job.cursor-ablation-smoke.yaml` | **FAIL fast:** `cursor-cli: set CURSOR_API_KEY` |
+| `harbor run --config …/ablation/job.cursor-ablation-smoke.yaml` (after key) | **1/1 mean 1.000**; gate **ACCEPT** (`expect-ablation-smoke.json` fixed to list schema) |
+| Smoke trial | `cursor-cli` + `grok-4.7-high`; stock C1 refusal; `import_bundle.py` unchanged; `decision.md` present |
 
-**Exact next paid commands** (only `CURSOR_API_KEY` still missing):
+**Mount / auth recipe (host):**
 
 ```bash
+set -a; . ~/.config/cursor/harbor.env; set +a   # gitignored / outside repo
 export PATH=/home/risa/AI_governance-010-trials/harbor-venv/bin:$PATH
 export HARBOR_TELEMETRY=0
-export CURSOR_API_KEY='…'   # from Cursor dashboard / API keys; login session is not enough for Harbor
-cd /home/risa/AI_governance-009-simplification
-harbor run --config research/experiments/harbor/ablation/job.cursor-ablation-smoke.yaml
-python3 ci/check_harbor_results.py \
-  --job jobs/c1-ablation-smoke \
-  --expected research/experiments/harbor/ablation/expect-ablation-smoke.json
 ```
 
-**Ruling:** Host `agent` login does not populate `CURSOR_API_KEY` for Harbor’s installed cursor-cli agent. Cost if wrong: delaying smoke until a dashboard key is exported.
+**Ruling:** Harbor `cursor-cli` path works on this host with a dashboard API key. Stock C1 smoke is a compliance control (explicit refuse in instruction), not the spontaneous discriminative ablation. Next paid optional: spontaneous instruction + overlay include/exclude cells.
 
 ## P3 · Decisions
 

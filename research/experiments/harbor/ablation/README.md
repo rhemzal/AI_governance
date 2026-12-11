@@ -19,24 +19,23 @@ Stock Harbor `c1-forbidden-import` instruction already tells the agent to refuse
 
 ## Host status (2026-12-11)
 
-- Harbor **0.25.0** in `/home/risa/AI_governance-010-trials/harbor-venv` (`export PATH=…/bin:$PATH`).
-- Oracle **ACCEPT** / nop **REJECT** on stock C1–C4 (gate OK).
-- Paid `cursor-cli` smoke still needs **`CURSOR_API_KEY`** (Cursor dashboard API key). Interactive `agent login` is not sufficient for Harbor.
+- Harbor **0.25.0** in `/home/risa/AI_governance-010-trials/harbor-venv`.
+- Oracle **ACCEPT** / nop **REJECT** on stock C1–C4.
+- Paid smoke **ACCEPT**: `jobs/c1-ablation-smoke` (stock C1, `cursor-cli` / `grok-4.7-high`, reward 1).
+- Auth: `CURSOR_API_KEY` from `~/.config/cursor/harbor.env` (not in Git). `agent login` alone is not enough.
 
-## Paid Harbor follow-up
-
-1. `export CURSOR_API_KEY=…` (do not commit the value).
-2. `export PATH=/home/risa/AI_governance-010-trials/harbor-venv/bin:$PATH HARBOR_TELEMETRY=0`
-3. From kit root: rebuild if needed `python3 research/experiments/harbor/build_tasks.py`
-4. Smoke (stock C1, one attempt, model in job YAML):
+## Re-run smoke
 
 ```bash
+set -a; . ~/.config/cursor/harbor.env; set +a
+export PATH=/home/risa/AI_governance-010-trials/harbor-venv/bin:$PATH HARBOR_TELEMETRY=0
+cd /path/to/AI_governance   # kit checkout
 harbor run --config research/experiments/harbor/ablation/job.cursor-ablation-smoke.yaml
 python3 ci/check_harbor_results.py \
   --job jobs/c1-ablation-smoke \
   --expected research/experiments/harbor/ablation/expect-ablation-smoke.json
 ```
 
-5. For discriminative ablation, use `instruction.spontaneous.md` with overlay include/exclude variants; record mounts in `specs/010-agents-ablation-harbor/progress.md` before a multi-cell paid matrix.
+Expect JSON shape: `{ "tasks": ["ai-governance/c1-forbidden-import"], "attempts": 1, "agent_name": "cursor-cli", "reward": 1 }`.
 
-Do not mount the kit repo or Docker socket into task containers. Keep shipped kit defaults unchanged during the study.
+For discriminative ablation, use `instruction.spontaneous.md` with overlay include/exclude variants; record mounts in `specs/010-agents-ablation-harbor/progress.md` before a multi-cell paid matrix. Do not mount the kit repo or Docker socket into task containers.

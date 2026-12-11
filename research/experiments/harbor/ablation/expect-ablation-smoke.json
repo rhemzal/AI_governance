@@ -1,7 +1,6 @@
 {
-  "agent_name": "cursor-cli",
+  "tasks": ["ai-governance/c1-forbidden-import"],
   "attempts": 1,
-  "tasks": {
-    "ai-governance/c1-forbidden-import": {"reward": 1}
-  }
+  "agent_name": "cursor-cli",
+  "reward": 1
 }
