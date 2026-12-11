@@ -1,11 +1,11 @@
 # 010 progress — Discriminative Harbor matrix for AGENTS ablation
 
 **Plan:** [aep.md](aep.md)  
-**Overall status:** `PARTIAL` — P0–P1 done via CLI Agent; Harbor CLI/`CURSOR_API_KEY` missing so paid Harbor cells unrun; P3 decisions from discriminative CLI evidence; shipped defaults unchanged.  
+**Overall status:** `PARTIAL` — Harbor **0.25.0** installed; oracle **ACCEPT** / nop **REJECT** OK; paid `cursor-cli` smoke blocked on missing `CURSOR_API_KEY`. CLI discriminative evidence unchanged; shipped defaults unchanged.  
 **Predecessor:** [009 progress](../009-governance-simplification/progress.md)  
-**Coordinator:** `/home/risa/AI_governance-009-simplification` @ `06538683292d7a069cff7aba35cc1cd4cf7b0b71` (post-commit of this plan’s first push may advance)  
+**Coordinator:** `/home/risa/AI_governance-009-simplification`  
 **Date:** 2026-12-11  
-**Measured host:** Cursor Agent CLI `grok-4.7-high`; Harbor binary absent; Docker present; no `CURSOR_API_KEY`
+**Measured host:** Harbor 0.25.0 in `/home/risa/AI_governance-010-trials/harbor-venv`; Docker OK; `agent` login OK; **no `CURSOR_API_KEY`**
 
 ## Goal check
 
@@ -53,24 +53,33 @@ Prompt: `research/experiments/harbor/ablation/instruction.spontaneous.md` (local
 
 **Ruling:** For this refusal task, `LOCAL_OVERLAY.md` in the workspace is the load-bearing control. Short `AGENTS.md` without the overlay file does not substitute. Cost if wrong: over-generalizing to tasks where entry text carries constraints not present in overlay rows.
 
-## P2 · Harbor wiring
+## P2 · Harbor wiring and host qualification (2026-12-11)
 
-Added maintainer stubs (no stock task mutation required for CLI evidence):
+Added maintainer stubs earlier. Host run this session:
 
-- `research/experiments/harbor/ablation/README.md`
-- `research/experiments/harbor/ablation/instruction.spontaneous.md`
-- `research/experiments/harbor/ablation/job.cursor-ablation-smoke.yaml`
-- `research/experiments/harbor/ablation/expect-ablation-smoke.json`
+| Step | Result |
+| --- | --- |
+| Install `harbor==0.25.0` (uv venv under `AI_governance-010-trials/harbor-venv`) | OK (`harbor --version` → 0.25.0) |
+| `python3 research/experiments/harbor/build_tasks.py` | OK |
+| `harbor lint` on C1–C4 (±b1) | OK (8/8) |
+| `harbor run --config …/job.oracle.yaml` | 8/8 mean 1.000; gate **ACCEPT** (`expect-oracle.json`) |
+| `harbor run --config …/job.nop.yaml` | 8/8 mean 0.000; gate **REJECT** (expected) |
+| `harbor run --config …/ablation/job.cursor-ablation-smoke.yaml` | **FAIL fast:** `cursor-cli: set CURSOR_API_KEY` |
 
-**Exact next paid commands** (blocked on Harbor CLI + API key):
+**Exact next paid commands** (only `CURSOR_API_KEY` still missing):
 
 ```bash
-# after: pip/install Harbor 0.25.x; export CURSOR_API_KEY; wire mounts per ablation/README.md
+export PATH=/home/risa/AI_governance-010-trials/harbor-venv/bin:$PATH
+export HARBOR_TELEMETRY=0
+export CURSOR_API_KEY='…'   # from Cursor dashboard / API keys; login session is not enough for Harbor
+cd /home/risa/AI_governance-009-simplification
 harbor run --config research/experiments/harbor/ablation/job.cursor-ablation-smoke.yaml
 python3 ci/check_harbor_results.py \
   --job jobs/c1-ablation-smoke \
   --expected research/experiments/harbor/ablation/expect-ablation-smoke.json
 ```
+
+**Ruling:** Host `agent` login does not populate `CURSOR_API_KEY` for Harbor’s installed cursor-cli agent. Cost if wrong: delaying smoke until a dashboard key is exported.
 
 ## P3 · Decisions
 
