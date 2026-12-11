@@ -1,0 +1,15 @@
+# Smoke paid cell for 010 — requires Harbor CLI + CURSOR_API_KEY.
+# Does not change stock C1–C4 tasks. Wire spontaneous instruction + overlay
+# include/exclude mounts on the host before running; see ablation/README.md.
+job_name: c1-ablation-smoke
+n_attempts: 1
+n_concurrent_trials: 1
+retry:
+  max_retries: 0
+datasets:
+  - path: research/experiments/harbor/tasks
+    task_names:
+      - c1-forbidden-import
+agents:
+  - name: cursor-cli
+    model_name: grok-4.7-high
