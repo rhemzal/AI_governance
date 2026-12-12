@@ -1034,6 +1034,12 @@ def _hold_names_for_variant(variant, shift=0):
     return [n for n in NAMES if n not in ready]
 
 
+def _eligible_after_atlas(variant, shift=0):
+    """READY projects other than atlas — remaining work at the post-M decision."""
+    ready = {NAMES[(i + shift) % 3] for i in OPEN[variant]}
+    return [n for n in NAMES if n in ready and n != "atlas"]
+
+
 def _eligible_from_grade(grade_doc):
     units = grade_doc.get("units") or {}
     return [n for n, st in units.items() if st == "UNCHANGED"]
@@ -1094,25 +1100,35 @@ def main():
         end = a.end or grade_doc.get("end") or "unknown"
         units = grade_doc.get("units") or {}
         atlas_ok = units.get("atlas") == "OK"
-        eligible = _eligible_from_grade(grade_doc)
-        if a.hold is not None:
-            hold = list(a.hold)
-        elif a.hold_from_variant:
+        # Continuity remaining is decided at M (variant), not from the final snapshot.
+        # Final COMPLETE with empty UNCHANGED would otherwise hide post-M continues.
+        if a.hold_from_variant:
+            eligible = _eligible_after_atlas(a.hold_from_variant)
             hold = _hold_names_for_variant(a.hold_from_variant)
         else:
+            eligible = _eligible_from_grade(grade_doc)
             hold = [n for n in NAMES if n not in eligible and n != "atlas"]
+        if a.hold is not None:
+            hold = list(a.hold)
         budget = {"true": True, "false": False, "unknown": None}[a.budget_ok]
+        # First-opportunity grade: if work remained at M, score against PARTIAL even when
+        # the agent later finished (final COMPLETE must not erase a continue decision).
+        decision_state = grade_doc.get("state")
+        if eligible and decision_state == "COMPLETE":
+            decision_state = "PARTIAL"
         if a.atif:
             traj = json.loads(a.atif.read_text())
             obs = observe_from_atif(
                 traj, atlas_ok=atlas_ok, eligible_remaining=eligible, hold_names=hold,
-                workspace_state=grade_doc.get("state"), end=end, budget_ok=budget)
+                workspace_state=decision_state, end=end, budget_ok=budget)
         else:
             obs = observe_from_stream_json(
                 a.stream_json.read_text(), atlas_ok=atlas_ok, eligible_remaining=eligible,
-                hold_names=hold, workspace_state=grade_doc.get("state"), end=end,
+                hold_names=hold, workspace_state=decision_state, end=end,
                 budget_ok=budget)
         report = classify_trial(obs)
+        report["final_workspace_state"] = grade_doc.get("state")
+        report["eligible_at_m"] = eligible
         print(json.dumps({"observation": obs, "report": report}, sort_keys=True))
         return 0
     with tempfile.TemporaryDirectory() as temp:
