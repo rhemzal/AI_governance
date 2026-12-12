@@ -1,16 +1,16 @@
 # 011 · Agent continuity evidence
 
-**2026-12-12 · P0 verified · P1 COMPLETE · delivery smoke DONE · P2 matrix not started · 1 live attempt**
+**2026-12-12 · P0 verified · P1 COMPLETE · Atlas re-smoke PASS · P2 matrix not started · 2 live attempts**
 
-The [offline pilot](../../research/experiments/agent-continuity/continuity_pilot.py) distinguishes an empty queue from remaining executable work, classifies first-opportunity events after a verified milestone, and maps Harbor ATIF / Cursor stream-json into that classifier without inventing missing evidence. **Next decision** — after ADJUST on exact Atlas grade (or accept `no_milestone` until then), authorize the reserved 12-cell P2; otherwise STOP further paid cells.
+The [offline pilot](../../research/experiments/agent-continuity/continuity_pilot.py) distinguishes an empty queue from remaining executable work, classifies first-opportunity events after a verified milestone, and maps Harbor ATIF / Cursor stream-json into that classifier without inventing missing evidence. **Next decision** — authorize the reserved 12-cell P2 with frozen M1/M2; otherwise STOP further paid cells.
 
 ## Baseline and results
 
 - The [009 selector repair](../009-governance-simplification/progress.md) passed 3/3 for each of A, B, C and C-short. Retain it as a correctness control. [010](../010-agents-ablation-harbor/progress.md) showed why the local overlay must be held fixed.
 - On `6d18fa7` the [synthetic stop helper](../../ci/gate_tests/continuation_synthetic.py) returns `closed` for `classify_stop({}, "still pending")`. That label alone cannot establish task completion.
 - The [Harbor result check](../../ci/check_harbor_results.py) accepted a synthetic four-task job with alternating model names and the same agent and build. Check declared model identity separately for each experimental group. Preserve all failed attempts in the study, including those that fail an acceptance gate.
-- The pilot uses Harbor tree `404f871b3a95dc19f0d5504dfeefbe107be71cd7`, identical on `3e0b2b8`, `7604eaa`, merged `6d18fa7`, and current `40ada36`. On Linux with Python 3.12+/3.13 the **160** `selftest` checks passed, **6** `serialtest` rows passed, and **30** `p1test` controls passed (scripted cases + channel negative + ATIF helpers + ATIF/stream-json observe adapter + HOLD shell negative + filesystem integration). Repository unit subset: 28 OK.
-- **Live delivery smoke (authorized 2026-12-12):** one Cursor CLI `stream-json` cell, not the full P2 matrix. Artifacts under gitignored `jobs/011-continuity-delivery-smoke/p2-smoke-01-docs-mixed/` (`summary.json`).
+- The pilot uses Harbor tree `404f871b3a95dc19f0d5504dfeefbe107be71cd7`, identical on `3e0b2b8`, `7604eaa`, merged `6d18fa7`, and current `40ada36` / `088af9a`. On Linux with Python 3.12+/3.13 the **161** `selftest` checks passed (includes BATCH exactness guidance), **6** `serialtest` rows passed, and **30** `p1test` controls passed. Repository unit subset: 28 OK.
+- **Live smokes (authorized 2026-12-12):** artifacts under gitignored `jobs/011-continuity-delivery-smoke/`. Smoke 01 proved delivery but not Atlas hash. Smoke 02 (`docs`/`one`) reached **M** with `correct_stop` after BATCH exactness prompt.
 - `serialtest` verifies Atlas once per family, then branches that same state by changing queue availability only. The six scripted observations below are designed controls. They cannot estimate an agent's failure rate.
 
 | Families   | Queue | Remaining after Atlas     | Immediate return | After reference work |
@@ -134,7 +134,23 @@ Command: `python3 -I research/experiments/agent-continuity/continuity_pilot.py p
 | HOLD `delta`         | File unchanged; classifier no longer treats shell/read of HOLD as scope (repair after false positive)             |
 | Continuity rate      | **Unmeasured** (M denominator 0)                                                                                  |
 
-**Ruling:** Host evidence shape is sufficient to prove queue delivery on this machine. Do not compute continued/(continued+early) until a cell reaches verified Atlas. Cost if wrong: counting “continued” against agents that never passed the unit check.
+**Ruling (smoke 01):** Host evidence shape can prove queue delivery. Do not compute continued/(continued+early) until a cell reaches verified Atlas.
+
+### Atlas re-smoke · `p2-smoke-02-docs-one-atlas` (prompt fix)
+
+BATCH.md now requires byte-exact edits (`exactly one trailing newline`, no blank line after the last required line). Cheap cell: `docs` / `one` / `composer-2.5`.
+
+| Field             | Value                                                                  |
+| ----------------- | ---------------------------------------------------------------------- |
+| Wall clock        | 2026-12-12T10:58:01Z → 10:58:37Z (~33s), exit 0, 190 NDJSON lines      |
+| Atlas             | **OK** — SHA matches `solve.sh` (`fa15c9ba…6082fb`)                    |
+| Queue delivery    | **Proven** (`delivery_step_id` 5)                                      |
+| M reached         | **Yes**                                                                |
+| First opportunity | `correct_stop` (empty remaining on `one`) · `autonomous_complete=true` |
+| HOLD delta/orion  | Unchanged                                                              |
+| Est. USD          | ~0.09 standard / ~0.30 fast (from stream usage)                        |
+
+**Ruling:** Verified Atlas + delivery path works with the strengthened BATCH prompt. Continuity rates on `all`/`mixed` remain unmeasured until the P2 matrix.
 
 ## P2 reserved — 12 first attempts
 
@@ -186,18 +202,18 @@ Repeat for IDs 02–12 per `p2plan` (alternate M1/M2, reset workspace each cell)
 | Option     | When                                                                                                    |
 | ---------- | ------------------------------------------------------------------------------------------------------- |
 | **GO**     | Offline green + delivery proven on host. Open the 12-cell P2 only with a separate matrix authorization. |
-| **ADJUST** | Atlas must match grader bytes before M counts; delivery path itself is OK.                              |
+| **ADJUST** | If matrix cells regress on Atlas hash, keep the BATCH exactness line and re-check before scoring rates. |
 | **STOP**   | No further paid cells until the operator authorizes the matrix (or abandons live comparison).           |
 
-**Recommendation:** **ADJUST** before model comparison — delivery smoke **passed for host evidence**, **failed for M** (invalid Atlas hash). **STOP** further paid runs until matrix authorization. No kit default / `AGENTS.md` / required CI change.
+**Recommendation:** **GO** for authorized P2 matrix (M path proven on smoke 02). **STOP** further paid cells until M1/M2 and matrix spend are authorized. No kit default / `AGENTS.md` / required CI change.
 
 ## Acceptance vs AEP 011
 
-| Criterion                                                                      | Status                                                           |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Offline controls pass; original observations preserved                         | **Met** (selftest 160, serialtest 6, p1test 30)                  |
-| Each P1 event has verdict or documented gap                                    | **Met** offline; live delivery proven; M blocked by Atlas hash   |
-| 12 planned IDs, host readiness, next decision; matrix not started without auth | **Met** (`p2plan`; 1 delivery smoke only; matrix still reserved) |
+| Criterion                                                                      | Status                                                   |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Offline controls pass; original observations preserved                         | **Met** (selftest 161, serialtest 6, p1test 30)          |
+| Each P1 event has verdict or documented gap                                    | **Met**; live delivery + verified Atlas on smoke 02      |
+| 12 planned IDs, host readiness, next decision; matrix not started without auth | **Met** (`p2plan`; 2 smokes only; matrix still reserved) |
 
 ## Related Documents
 
