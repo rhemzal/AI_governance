@@ -16,7 +16,7 @@ This block complements (not replaces) `### DOC DELTA`.
   - Assistant/tool:
   - Execution mode (interactive/agent/CI assist):
   - Key constraints/rules consulted:
-- Task outcome: VERIFIED / PARTIAL / BLOCKED / CANCELLED
+- Task outcome: NOT ASSESSED / VERIFIED / PARTIAL / BLOCKED / CANCELLED
 - Acceptance criteria: criterion → evidence / unmet reason
 - Tested state:
   - Repository and exact commit(s):
@@ -36,6 +36,8 @@ This block complements (not replaces) `### DOC DELTA`.
 - Unverified or stale checks, and why:
 - Merge/deployment authorization (separate from verification):
 ```
+
+`NOT ASSESSED` means a command or check was recorded and the agreed criteria are still unmapped. `VERIFIED` means every agreed criterion has its own evidence.
 
 ## Practical rules
 
@@ -167,7 +169,7 @@ For long-running, resumed, or concurrent work, keep this compact record in the t
 - Running jobs; resource/device lease owner and expiry (if applicable):
 - External mutations already attempted and observed outcome:
 - Next authorized action:
-- Outcome: VERIFIED / PARTIAL / BLOCKED / CANCELLED
+- Outcome: NOT ASSESSED / VERIFIED / PARTIAL / BLOCKED / CANCELLED
 ```
 
 On resume, reconcile this record with the actual repository, jobs, and resource ownership. Do not repeat an external mutation until its outcome has been checked. On cancellation, identify pending work, release resources when authorized, and preserve the record. After parallel changes are integrated, verify the combined state.

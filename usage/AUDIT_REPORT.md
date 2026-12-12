@@ -310,7 +310,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: An adopter can mistake command execution status for the task-level outcome, the exact distinction the runner now enforces.
 - **Fix proposal**: Update the opt-in instructions to describe `NOT ASSESSED` and the separate command status, matching `usage/AI_RUN_EVIDENCE.md`.
 - **Verification**: Run the documented command with passing and failing explicit commands; confirm the docs accurately describe both generated records and exit codes.
-- **Status**: Open; runner behavior was not changed.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and the runner was not changed in that pass. `usage/FIX_PLAN.md` marks A-34 Verified. `governance/experimental/spec_gates/OPT_IN_STACK.md` now records `Task outcome: NOT ASSESSED` separately from `Acceptance command status: PASS` or `FAIL`. The evidence bullet above is the guide text from when the finding was opened.
 
 ### A-35 — D5 implementation covers only part of its documented scope
 
@@ -321,7 +321,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: A new document outside those two directories, or an overlapping document without a consolidation justification, passes the kit's claimed D5 error gate.
 - **Fix proposal**: Either narrow the normative gate to the implemented scope and define the overlap-review route, or expand the workflow and add evidence for both D5 conditions.
 - **Verification**: Add benign linked and violating unlinked/overlap fixtures across every in-scope documentation directory; ensure the workflow result matches the declared D5 policy.
-- **Status**: Open; the D5 scenario was reproduced, no workflow was changed.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and the workflow was not changed in that pass. `usage/FIX_PLAN.md` marks A-35 Verified. `ci/DOC_GATES.md` now scopes D5 to repository-owned Markdown, including `ci/`, `constitution/`, `governance/`, and `research/`. The evidence bullet above is the workflow text from when the finding was opened. On 2026-12-12, `python3 -m unittest -q ci.gate_tests.test_doc_hygiene_blocks ci.gate_tests.test_advisory_evidence ci.gate_tests.test_reference_gates` passed 67 tests. That run does not rediscover a live pull request.
 
 ### A-36 — DOC DELTA advisory does not rerun on body-only edits
 
@@ -332,7 +332,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: A corrected or newly populated DOC DELTA section does not trigger a fresh advisory run after a body-only edit, leaving the displayed check result stale or absent.
 - **Fix proposal**: Subscribe to `edited` and keep the event set aligned with the starter.
 - **Verification**: Compare the kit and starter event lists; a body-only PR edit must schedule the advisory without requiring a source push.
-- **Status**: Open; no live GitHub event was dispatched.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and no live GitHub event was dispatched. `usage/FIX_PLAN.md` marks A-36 Verified. `.github/workflows/doc-delta-advisory.yml` and the starter both include `edited` in `pull_request` types. The evidence bullet above is the event list from when the finding was opened. The 67-test run recorded under A-35 includes `test_advisory_evidence`. Live GitHub dispatch was not repeated.
 
 ### A-37 — DOC DELTA skips behavior-bearing governance and workflow changes
 
@@ -343,7 +343,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: Behavior-changing installer or gate-workflow edits can bypass the DOC DELTA evidence route entirely.
 - **Fix proposal**: Do not blanket-exempt execution-bearing governance and workflow files. Define a narrow list of genuinely documentation-only paths, or require an explicit review route for these changes.
 - **Verification**: Add governance-installer and gate-workflow-only change scenarios with an empty DOC DELTA; each must trigger the declared evidence action. Retain a benign documentation-only control.
-- **Status**: Open; governance-only bypass reproduced.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and the governance-only bypass had been reproduced. `usage/FIX_PLAN.md` marks A-37 Verified. `doc-delta-advisory.yml` now ignores only Markdown, `docs/`, `usage/`, and `adr/`; its comment keeps workflow and governance code in scope. The evidence bullet above is the exemption from when the finding was opened. The 67-test run recorded under A-35 includes this workflow's advisory block.
 
 ### A-38 — Acceptance-runner changes do not trigger their regression suite
 
@@ -354,7 +354,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: A regression in the acceptance evidence producer can merge without the suite that checks its output being run by the kit's PR workflow.
 - **Fix proposal**: Add the acceptance runner and its identity helper to the workflow trigger paths, and review other gate implementation files against their test-trigger coverage.
 - **Verification**: Exercise a PR changing each runner source alone and confirm `doc-hygiene` schedules and runs `test_workflow_acceptance.py`.
-- **Status**: Open; no workflow run was dispatched.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and no workflow run was dispatched. `usage/FIX_PLAN.md` marks A-38 Verified. `.github/workflows/doc-hygiene.yml` now triggers on `ci/run_task_acceptance_check.sh` and `ci/uncommitted_diff_identity.py`. The evidence bullet above is the path list from when the finding was opened. The 67-test run recorded under A-35 does not include a live Actions dispatch.
 
 ### A-39 — A2 failure action ignores its stated applicability thresholds
 
@@ -365,7 +365,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: Maintainers and adopters cannot tell whether an A2 violation at recommended G2/advisory CM2 blocks a merge or is a review recommendation.
 - **Fix proposal**: Qualify the failure action by G/CM timing and explicitly state what an adopter must declare before making the check blocking.
 - **Verification**: Compare G2, G3, and CM2-advisory scenarios across the gate, matrix, and adoption contract; each must produce one consistent action.
-- **Status**: Open; no policy wording was changed.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and no policy wording was changed in that pass. `usage/FIX_PLAN.md` marks A-39 Verified. `ci/ARCHITECTURE_GATES.md` now says a G2 A2 miss warns and does not block merge, and that the default CM2 status is advisory until the adopter changes both policy and workflow behavior. The evidence bullet above is the failure action from when the finding was opened.
 
 ### A-40 — T1 starter returns success without running tests
 
@@ -376,7 +376,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: An adopter can copy the named required job and receive a green status despite running no tests.
 - **Fix proposal**: Make the unconfigured starter fail closed or clearly label it as a non-enforcing placeholder that cannot be made required until an actual command is supplied.
 - **Verification**: The unconfigured job must fail; a configured repo-local test command must run and preserve its exit status.
-- **Status**: Open; the starter was not changed.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and the starter was not changed in that pass. `usage/FIX_PLAN.md` marks this finding Verified. The starter placeholder now exits 2 for an empty command, `REPLACE_WITH_*`, `true`, `:`, and `exit 0`. The evidence bullet above is the starter text from when the finding was opened. The 67-test run recorded under A-35 includes `test_reference_gates`.
 
 ### A-41 — A1 starter exits successfully without checking boundaries
 
@@ -387,7 +387,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: An adopter can configure a green `boundary-integrity` required status that does not enforce A1.
 - **Fix proposal**: Make the unconfigured job fail closed or make its explicitly non-enforcing placeholder status impossible to confuse with an adopted gate; retain an example that runs an actual check.
 - **Verification**: An unconfigured job must not pass; a forbidden-boundary fixture must fail and an allowed-boundary control must pass.
-- **Status**: Open; the starter was not changed.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and the starter was not changed in that pass. `usage/FIX_PLAN.md` marks this finding Verified. The starter placeholder now exits 2 for an empty command, `REPLACE_WITH_*`, `true`, `:`, and `exit 0`. The evidence bullet above is the starter text from when the finding was opened. The 67-test run recorded under A-35 includes `test_reference_gates`.
 
 ### A-42 — Overlay alone cannot promote the DOC DELTA warning to a failing check
 
@@ -398,7 +398,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: An adopter can declare the gate required in its overlay while the CI job still reports success when DOC DELTA is missing.
 - **Fix proposal**: State that the overlay records the policy decision but the adopter must also change/adapt the workflow to fail, or provide an explicit parameterized implementation that enforces the declared mode.
 - **Verification**: With no DOC DELTA, advisory mode must warn and pass; promoted mode must fail. Confirm the overlay instructions explain the required wiring.
-- **Status**: Open; no adopter overlay or CI configuration was changed.
+- **Status**: Closed on 2026-12-12 against the 2026-12-01 repair. At audit time this was Open and no adopter overlay or CI configuration was changed in that pass. `usage/FIX_PLAN.md` marks A-42 Verified. The starter now says an overlay declaration alone does not change CI behavior, and `DOC_DELTA_MODE: required` fails when evidence is missing. The evidence bullet above is the starter text from when the finding was opened. The 67-test run recorded under A-35 includes `test_advisory_evidence`.
 
 **Verification evidence:** The exact D5 run block was exercised in disposable Git repositories: unlinked new `ci/`, `constitution/`, and root Markdown files returned 0; unlinked `usage/NEW.md` returned 1. The actual DOC DELTA check block returned 0 for a governance-installer-only change and an empty PR body. The acceptance runner with a passing `printf 'ok\\n'` command exited 0 and wrote `Task outcome: NOT ASSESSED` plus `Acceptance command status: PASS`. The starter §2 and §3 shell blocks both returned 0 while only printing placeholder guidance. `timeout 120s python3 -m unittest discover -s ci/gate_tests -p 'test_advisory_evidence.py' -v` — 7 tests passed; `timeout 120s python3 -m unittest discover -s ci/gate_tests -p 'test_workflow_acceptance.py' -v` — 23 tests passed. These existing tests do not close the newly recorded gaps.
 
@@ -518,7 +518,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **Audit basis:** `HEAD` at `202c35d066c77dd34f3c9b399194d2fa94c6109d`. No implementation or policy was changed.
 
-**Outcome:** The optional `validate_test_evidence.py` limitation is explicit and tested; no new finding was opened for it. Five findings, A-23–A-27, are open: command success is promoted to task success; source/artifact identity can be missing; sensitive data can be persisted; and execution context is not accurately recorded.
+**Outcome:** The optional `validate_test_evidence.py` limitation is explicit and tested; no new finding was opened for it. Five findings, A-23–A-27, are open: command success is promoted to task success; source/artifact identity can be missing; sensitive data can be persisted; and execution context is not accurately recorded. That sentence is the result of this audit pass. The repair follow-up dated 2026-12-01, later in this file, records those five runner findings as repaired. Stored evidence files that still say `Task outcome: VERIFIED` are snapshots from before `702e273`.
 
 | Area                   | Evidence reviewed                                                                                                                         | Result                                                                                                                                                                                                                                          |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

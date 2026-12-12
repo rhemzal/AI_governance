@@ -1,3 +1,5 @@
+Historical runner output, written before `702e273` (2026-12-01). That runner labeled a zero exit as `Task outcome: VERIFIED`. The current `ci/run_task_acceptance_check.sh` writes `Task outcome: NOT ASSESSED` for the same kind of pass. The block below is the original record and is not a current task verdict.
+
 ### AI RUN EVIDENCE
 - Model/tooling context (high level, no secrets):
   - Assistant/tool: native shell acceptance runner (`ci/run_task_acceptance_check.sh`)
