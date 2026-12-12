@@ -4,6 +4,14 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Continuity evidence (2026-12-12)
+
+- [Docs] Withdraw the 011 live continuation rates. The agent evaluation guide now
+  illustrates how to check the order of events before drawing a behavior claim.
+- [Fix] Optional 011 research pilot only. `observe` screens scripted events and
+  excludes them from live rates. `p2plan` lists historical IDs only. See the upstream
+  011-R1 review and plan. No adopter configuration or required check changes.
+
 ### Kit verification and agent instructions (2026-12-12)
 
 - [Fix] The kit's saved command, fallback and installer example run gate discovery,

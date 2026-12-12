@@ -89,6 +89,19 @@ suite is unnecessary until the decisions require it. Published benchmark results
 case studies do not substitute for the project's task mix. Evidence caveats and primary
 sources: optional `research/AI_ENGINEERING_METHODS_EVIDENCE.md` in the upstream/research bundle.
 
+## Checking a claim about event order
+
+For a claim such as “continued after verification”, try two traces with the same
+final files. Move the next action from after the verified result to before it.
+Then put it after a user reminder. Only the first trace can demonstrate an
+unassisted continuation. Exercise the public evaluator with raw events so the
+test also checks how it recognizes delivery, action and first return.
+
+Record file correctness, scope violations and interventions separately. If the
+host cannot establish an event boundary, report the behavior as unmeasured.
+A comparison of models alone cannot isolate the effect of a kit instruction.
+This is a local review example. It adds no required tool or adopter gate.
+
 ## Regression suite principle
 
 A small stable set of representative tasks can become an **agent engineering regression suite**. Use it to detect whether a new model, tool, skill, hook, or instruction projection removes friction without silently reducing correctness.

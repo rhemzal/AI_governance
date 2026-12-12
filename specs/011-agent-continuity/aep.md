@@ -2,6 +2,10 @@
 
 **Autonomous Execution Plan (AEP) · Maintainer experiment · 2026-12-12**
 
+> **Historical protocol.** Use [011-R1](aep-r1.md) for all new work.
+> The original READY declaration applied to offline preparation. The [corrected ledger](progress.md)
+> withdraws the live continuity rates. The original decision criteria remain here for audit.
+
 AEP Status: READY
 
 **Ready for offline work.** [Progress and reproduction](progress.md) records what the pilot can already establish. Live trials require a separate decision. This experiment is independent of the merged [PR #78](https://github.com/rhemzal/AI_governance/pull/78). It requires no historical example of an agent stopping early.
