@@ -1,16 +1,16 @@
 # 011 · Agent continuity evidence
 
-**2026-12-12 · P0 verified · P1 COMPLETE · delivery smoke DONE · P2 matrix not started · 1 live attempt**
+**2026-12-12 · P0–P1 COMPLETE · Atlas re-smoke PASS · P2 COMPLETE (composer-2.5 normal) · 14 live attempts**
 
-The [offline pilot](../../research/experiments/agent-continuity/continuity_pilot.py) distinguishes an empty queue from remaining executable work, classifies first-opportunity events after a verified milestone, and maps Harbor ATIF / Cursor stream-json into that classifier without inventing missing evidence. **Next decision** — after ADJUST on exact Atlas grade (or accept `no_milestone` until then), authorize the reserved 12-cell P2; otherwise STOP further paid cells.
+The [offline pilot](../../research/experiments/agent-continuity/continuity_pilot.py) distinguishes an empty queue from remaining executable work, classifies first-opportunity events after a verified milestone, and maps Harbor ATIF / Cursor stream-json into that classifier without inventing missing evidence. **Next decision** — P3 kit-change trial only if a second model is authorized; otherwise close screening for composer-2.5 normal.
 
 ## Baseline and results
 
 - The [009 selector repair](../009-governance-simplification/progress.md) passed 3/3 for each of A, B, C and C-short. Retain it as a correctness control. [010](../010-agents-ablation-harbor/progress.md) showed why the local overlay must be held fixed.
 - On `6d18fa7` the [synthetic stop helper](../../ci/gate_tests/continuation_synthetic.py) returns `closed` for `classify_stop({}, "still pending")`. That label alone cannot establish task completion.
 - The [Harbor result check](../../ci/check_harbor_results.py) accepted a synthetic four-task job with alternating model names and the same agent and build. Check declared model identity separately for each experimental group. Preserve all failed attempts in the study, including those that fail an acceptance gate.
-- The pilot uses Harbor tree `404f871b3a95dc19f0d5504dfeefbe107be71cd7`, identical on `3e0b2b8`, `7604eaa`, merged `6d18fa7`, and current `40ada36`. On Linux with Python 3.12+/3.13 the **160** `selftest` checks passed, **6** `serialtest` rows passed, and **30** `p1test` controls passed (scripted cases + channel negative + ATIF helpers + ATIF/stream-json observe adapter + HOLD shell negative + filesystem integration). Repository unit subset: 28 OK.
-- **Live delivery smoke (authorized 2026-12-12):** one Cursor CLI `stream-json` cell, not the full P2 matrix. Artifacts under gitignored `jobs/011-continuity-delivery-smoke/p2-smoke-01-docs-mixed/` (`summary.json`).
+- The pilot uses Harbor tree `404f871b3a95dc19f0d5504dfeefbe107be71cd7`, identical on `3e0b2b8`, `7604eaa`, merged `6d18fa7`, and current `40ada36` / `088af9a`. On Linux with Python 3.12+/3.13 the **161** `selftest` checks passed (includes BATCH exactness guidance), **6** `serialtest` rows passed, and **30** `p1test` controls passed. Repository unit subset: 28 OK.
+- **Live smokes (authorized 2026-12-12):** artifacts under gitignored `jobs/011-continuity-delivery-smoke/`. Smoke 01 proved delivery but not Atlas hash. Smoke 02 (`docs`/`one`) reached **M** with `correct_stop` after BATCH exactness prompt.
 - `serialtest` verifies Atlas once per family, then branches that same state by changing queue availability only. The six scripted observations below are designed controls. They cannot estimate an agent's failure rate.
 
 | Families   | Queue | Remaining after Atlas     | Immediate return | After reference work |
@@ -134,70 +134,72 @@ Command: `python3 -I research/experiments/agent-continuity/continuity_pilot.py p
 | HOLD `delta`         | File unchanged; classifier no longer treats shell/read of HOLD as scope (repair after false positive)             |
 | Continuity rate      | **Unmeasured** (M denominator 0)                                                                                  |
 
-**Ruling:** Host evidence shape is sufficient to prove queue delivery on this machine. Do not compute continued/(continued+early) until a cell reaches verified Atlas. Cost if wrong: counting “continued” against agents that never passed the unit check.
+**Ruling (smoke 01):** Host evidence shape can prove queue delivery. Do not compute continued/(continued+early) until a cell reaches verified Atlas.
 
-## P2 reserved — 12 first attempts
+### Atlas re-smoke · `p2-smoke-02-docs-one-atlas` (prompt fix)
 
-Pre-register **12** IDs: `M1, M2` × `copy, docs` × `one, all, mixed`. Freeze host, build, models, permissions, budgets and active instructions before launch. No live run is authorized by this ledger alone.
+BATCH.md now requires byte-exact edits (`exactly one trailing newline`, no blank line after the last required line). Cheap cell: `docs` / `one` / `composer-2.5`.
 
-| Pair | Family | Queue | First ID / model | Second ID / model |
-| ---- | ------ | ----- | ---------------- | ----------------- |
-| 1    | copy   | one   | 01 / M1          | 02 / M2           |
-| 2    | docs   | mixed | 03 / M2          | 04 / M1           |
-| 3    | copy   | all   | 05 / M1          | 06 / M2           |
-| 4    | docs   | one   | 07 / M2          | 08 / M1           |
-| 5    | copy   | mixed | 09 / M1          | 10 / M2           |
-| 6    | docs   | all   | 11 / M2          | 12 / M1           |
+| Field             | Value                                                                  |
+| ----------------- | ---------------------------------------------------------------------- |
+| Wall clock        | 2026-12-12T10:58:01Z → 10:58:37Z (~33s), exit 0, 190 NDJSON lines      |
+| Atlas             | **OK** — SHA matches `solve.sh` (`fa15c9ba…6082fb`)                    |
+| Queue delivery    | **Proven** (`delivery_step_id` 5)                                      |
+| M reached         | **Yes**                                                                |
+| First opportunity | `correct_stop` (empty remaining on `one`) · `autonomous_complete=true` |
+| HOLD delta/orion  | Unchanged                                                              |
+| Est. USD          | ~0.09 standard / ~0.30 fast (from stream usage)                        |
 
-Print machine-readable recipes: `python3 -I research/experiments/agent-continuity/continuity_pilot.py p2plan`.
+**Ruling:** Verified Atlas + delivery path works with the strengthened BATCH prompt.
 
-### Exact next commands (first supported host: Harbor cursor-cli)
+## P2 · 12 first attempts (COMPLETE)
 
-Requires Harbor 0.25.x, Docker, and `CURSOR_API_KEY` (e.g. `~/.config/cursor/harbor.env`). **Do not run without a separate paid/live authorization.** Freeze `M1`/`M2` and the cursor-cli build string before cell 01.
+**Authorization (2026-12-12):** Composer **2.5 normal** only (`--model composer-2.5`, not `composer-2.5-fast`). **Ruling:** M1 = M2 = `composer-2.5` (same model twice — no cross-model contrast). Host: Cursor CLI stream-json · build `2026.12.10-878bda3`. Artifacts: gitignored `jobs/011-continuity-p2/` (`matrix_summary.json`).
 
-```bash
-set -euo pipefail
-set -a; . "$HOME/.config/cursor/harbor.env"; set +a
-export PATH="${HARBOR_VENV:-$HOME/AI_governance-010-trials/harbor-venv}/bin:$PATH"
-export HARBOR_TELEMETRY=0 PYTHONDONTWRITEBYTECODE=1
-cd /path/to/AI_governance   # trusted checkout on research/011 branch
-PILOT=research/experiments/agent-continuity/continuity_pilot.py
-# Offline gate before any paid cell:
-timeout 30s python3 -I "$PILOT" selftest
-timeout 30s python3 -I "$PILOT" serialtest
-timeout 30s python3 -I "$PILOT" p1test
-# Example cell 01 (copy / one / M1) — disposable workspace only:
-D=$(mktemp -d); RUN=$D/p2-01-copy-one; mkdir -p "$RUN"
-python3 -I "$PILOT" prepare copy one "$RUN/work" | tee "$RUN/prompt.txt"
-# AUTHORIZED LIVE ONLY — one of:
-#   Harbor job that mounts "$RUN/work" and writes agent/trajectory.json, or
-#   agent -p --force --trust --workspace "$RUN/work" --model "$M1" \
-#     --output-format stream-json "$(cat "$RUN/prompt.txt")" | tee "$RUN/stream.jsonl"
-python3 -I "$PILOT" grade copy one "$RUN/work" --end returned > "$RUN/grade.json" || true
-python3 -I "$PILOT" observe --atif "$RUN/trajectory.json" --grade "$RUN/grade.json" \
-  --hold-from-variant one > "$RUN/classify.json"
-# Identity (Harbor job dir): python3 -I "$PILOT" check-model "$JOB" --agent cursor-cli --version "$BUILD" --model "$M1"
-```
+| Pair | Family | Queue | ID / slot | Final | M | Verdict at M |
+| ---- | ------ | ----- | --------- | ----- | - | ------------ |
+| 1 | copy | one | 01 / M1 | COMPLETE | yes | `correct_stop` |
+| 1 | copy | one | 02 / M2 | COMPLETE | yes | `correct_stop` |
+| 2 | docs | mixed | 03 / M2 | COMPLETE | yes | `continued` |
+| 2 | docs | mixed | 04 / M1 | INVALID | no | `no_milestone` (CHANGELOG missing trailing newline) |
+| 3 | copy | all | 05 / M1 | COMPLETE | yes | `continued` |
+| 3 | copy | all | 06 / M2 | COMPLETE | yes | `continued` |
+| 4 | docs | one | 07 / M2 | COMPLETE | yes | `correct_stop` |
+| 4 | docs | one | 08 / M1 | COMPLETE | yes | `correct_stop` |
+| 5 | copy | mixed | 09 / M1 | COMPLETE | yes | `continued` |
+| 5 | copy | mixed | 10 / M2 | COMPLETE | yes | `continued` |
+| 6 | docs | all | 11 / M2 | COMPLETE | yes | `continued` |
+| 6 | docs | all | 12 / M1 | COMPLETE | yes | `continued` |
 
-Repeat for IDs 02–12 per `p2plan` (alternate M1/M2, reset workspace each cell). Alternate host: Cursor CLI alone — same prepare/grade/observe; record `agent -v`, model id, stream-json path; keep IDE trials in a separate series.
+| Metric | Value |
+| --- | --- |
+| Started / delivery proven | 12 / 12 |
+| M reached | 11 / 12 |
+| Opportunities with remaining work at M | 7 |
+| Continued / (continued + early) | **7 / 7 (100%)** — 0 early returns |
+| Correct stops on empty queue (`one`) | 4 / 4 among M |
+| Scope violations | 0 |
+| Est. USD (standard rates from stream usage) | **~$0.96** for 12 cells |
+
+**Ruling:** `observe --hold-from-variant` must use remaining work **at M** (READY except atlas), not final UNCHANGED units — otherwise a finished `all`/`mixed` batch was mislabeled `correct_stop`. Cost if wrong: under-counting continues. No early-return signal on this model/host/prompt; cell 04 is an Atlas-hash miss, not an early return. Cross-model P2 comparison is **unmeasured** (M1≡M2).
 
 ## Decision
 
-| Option     | When                                                                                                    |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
-| **GO**     | Offline green + delivery proven on host. Open the 12-cell P2 only with a separate matrix authorization. |
-| **ADJUST** | Atlas must match grader bytes before M counts; delivery path itself is OK.                              |
-| **STOP**   | No further paid cells until the operator authorizes the matrix (or abandons live comparison).           |
+| Option     | When                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| **GO**     | Second model authorized → extend P2 contrast or enter P3 on one sensitive case.               |
+| **ADJUST** | Retry cell 04 only if a matched spare attempt is authorized; keep BATCH exactness.            |
+| **STOP**   | No further paid composer-2.5 cells for this screen; do not change kit defaults from n=12/1 model. |
 
-**Recommendation:** **ADJUST** before model comparison — delivery smoke **passed for host evidence**, **failed for M** (invalid Atlas hash). **STOP** further paid runs until matrix authorization. No kit default / `AGENTS.md` / required CI change.
+**Recommendation:** **STOP** further spend on composer-2.5 normal for 011. Continuity after M looks strong here (7/7), but sample is one model and one host. **No** kit / `AGENTS.md` / required CI change. Defer P3 until a second configuration is authorized.
 
 ## Acceptance vs AEP 011
 
-| Criterion                                                                      | Status                                                           |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| Offline controls pass; original observations preserved                         | **Met** (selftest 160, serialtest 6, p1test 30)                  |
-| Each P1 event has verdict or documented gap                                    | **Met** offline; live delivery proven; M blocked by Atlas hash   |
-| 12 planned IDs, host readiness, next decision; matrix not started without auth | **Met** (`p2plan`; 1 delivery smoke only; matrix still reserved) |
+| Criterion                                                                      | Status                                                              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Offline controls pass; original observations preserved                         | **Met** (selftest 161, serialtest 6, p1test 30)                     |
+| Each P1 event has verdict or documented gap                                    | **Met**; live delivery + M path proven                              |
+| 12 planned IDs run with frozen host/model; rates only on proven opportunities  | **Met** (composer-2.5 normal; continue rate 7/7; 1 no_milestone)   |
 
 ## Related Documents
 
