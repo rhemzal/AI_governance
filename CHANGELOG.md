@@ -4,6 +4,17 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Kit verification and agent instructions (2026-12-12)
+
+- [Fix] The kit's saved command, fallback and installer example run gate discovery,
+  including public selector checks. Update the helper and runner together. Use
+  `bash ci/kit_maintenance_acceptance_cmd.sh --print` only to obtain command text.
+  Repeat checks that used the old print-only helper. The runner now displays
+  command and task status separately. See ADR-0016 and `DEVELOPMENT.md`.
+- [Docs] Condense both agent entry points and tie completion to the original
+  criteria. Retain the local overlay and tier defaults. Correct 009 to partial
+  coverage. No new measurement of native host behavior.
+
 ### Newcomer levels and other agents (2026-12-10)
 
 - [Docs] README and QUICKGUIDE state the four adoption scales (bundle, G, CM, tier) with default `standard` + G2 + CM0 + tier A. Assessment Recipes D/E end at tier A and must not install the experimental stack alone.

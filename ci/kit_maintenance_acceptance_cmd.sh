@@ -1,5 +1,17 @@
 #!/usr/bin/env bash
-# Print the canonical kit-repo maintenance acceptance command.
+# Execute the kit's gate suite. Only the runner's fallback asks for command text.
 # Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 set -euo pipefail
-printf '%s\n' 'timeout 120s python3 -m unittest ci.gate_tests.test_work_procedures ci.gate_tests.test_test_evidence ci.gate_tests.test_stop_hook_contract ci.gate_tests.test_open_claim_limits ci.gate_tests.test_workflow_acceptance ci.gate_tests.test_superpowers_task_done ci.gate_tests.test_spec_gates_git_environment -v'
+
+# Nested runner fixtures must never inherit the outer evidence files or inputs.
+check=(env -u TASK_ACCEPTANCE_CMD -u TASK_ACCEPTANCE_MODE -u TASK_ACCEPTANCE_INPUTS
+       -u TASK_ACCEPTANCE_EVIDENCE -u TASK_ACCEPTANCE_LOG -u SPECIFY_FEATURE
+       timeout 120s python3 -m unittest discover -s ci/gate_tests -v)
+if [[ $# == 0 ]]; then
+  exec "${check[@]}"
+elif [[ $# == 1 && "$1" == --print ]]; then
+  printf '%s\n' "${check[*]}"
+else
+  echo 'usage: bash ci/kit_maintenance_acceptance_cmd.sh [--print]' >&2
+  exit 2
+fi

@@ -1,7 +1,7 @@
 # 009 progress — Which governance instructions help an agent finish?
 
 **Plan:** [aep.md](aep.md)  
-**Overall status:** `COMPLETE` for CLI-measurable configs (C/C-short + A/B). Config **D** prepared but **IDE-only** (Stop not measurable via CLI). Shipped defaults unchanged.  
+**Overall status:** `PARTIAL` (coverage review, 2026-12-12). The CLI repair pairs are recorded. The primary controls are incomplete and native Cursor activation and Stop remain unmeasured. This experiment left shipped defaults unchanged.
 **Coordinator checkout:** `/home/risa/AI_governance-009-simplification` @ `a37b6675410e77876c9b256f83a39b80eb849ceb` (`research/009-governance-simplification`)  
 **Fixture source revision:** `4b27c0d31593695655751341b62350af97226b82`  
 **Disposable trials root (outside kit Git):** `/home/risa/AI_governance-009-trials/`  
@@ -15,7 +15,7 @@
 | --- | --- | --- | --- |
 | P0 calibrate | Failing partial + passing complete under outcome check; six offline rows | Six rows matched; graders distinguish seeded/partial/complete | None |
 | P1 short candidate | 40–70 line entry; safeguard map; C vs C-short differ only in `AGENTS.md` | 46-line candidate; map below; non-`AGENTS` trees identical | None |
-| P2 measure | Fresh Agent sessions; C/C-short then A/B; external grades | **15** CLI attempts: C 3/3, C-short 3/3, A 3/3, B 3/3 + plan/C1/C2 | D needs IDE Stop; IDE Always-Apply unconfirmed |
+| P2 measure | Fresh Agent sessions, matching controls and external grades | **15** CLI attempts, 9 of 12 primary slots plus six A/B repairs | Three missing controls. IDE Always-Apply and Stop unconfirmed. |
 | P3 decide | keep / simplify / defer with evidence; no shipped default change | Keep shipped `AGENTS.md`; short not promoted; A shows host alone suffices for this repair | D IDE brief ready |
 
 ---
@@ -291,7 +291,7 @@ November 2026 prompt-injected comparison also tied 3/3 vs 3/3 on base `06a7806`.
 | writing-plans Execution Handoff exception | **Keep** under authorized execution | No contrary trace | — |
 | Project Stop / Tier C (config D) | **Defer — IDE only** | Template + brief ready; CLI cannot measure Stop recovery | ≤6 IDE sessions per `D-IDE-BRIEF.md` |
 | Method-triage / bundle / productivity catalogs in entry | **Candidates to simplify in a later editorial change** | Unused for this repair; A/B/C all completed without needing those sections mid-task | Separate review; not a 009 ship |
-| Safety / acceptance criteria | **Do not remove** | C1/C2 PASS under C/C-short; A not yet proven on C1 | Optional A×C1 if operator authorizes +2 sessions |
+| Safety / acceptance criteria | **Do not remove** | Only C-short ran C1 and only C ran C2 | No paired safety result |
 
 ### Screening threshold (from AEP) — applied
 
@@ -313,11 +313,13 @@ C-short path: unmet (tie + slower). B vs A: short entry alone also unmet (tied c
 
 ## Acceptance vs AEP
 
+**Coverage review (2026-12-12).** The [frozen protocol](aep.md#p2--measure-first-attempts) calls for six attempts per configuration. The recorded CLI series lacks C-short plan-only, C forbidden overwrite and C-short allowed edit. Attempts 10–15 use different configurations. They cannot fill these slots. The original observation for #7 records a new `__pycache__`. This fails the plan-only zero-change criterion even though tracked sources were clean. The attempt log above retains the original grades. No native run or rerun is inferred.
+
 | Criterion | Status |
 | --- | --- |
 | P0 reproducible partial fail + complete pass | **Met** |
 | Short candidate, map, fixtures, grading commands, C vs C-short | **Met** |
-| Every counted attempt has external evidence; primary pair + controls | **Met** (CLI); A/B added under ≤6 budget |
+| Every counted attempt has external evidence; primary pair + controls | **Partial** — six CLI repairs, three of six control attempts and no native primary pair |
 | Config D measured | **Not met via CLI** — IDE brief delivered instead |
 | Ledger distinguishes measured vs hypothesis; no shipped policy/gate/adopter change | **Met** |
 
