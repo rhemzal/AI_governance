@@ -40,7 +40,7 @@ on server 3.28.7. CLI output is not reused as evidence.
 | Agent boundary (what Stop runs) | `bash .specify/gates/verify.sh --boundary agent --json` | exit 0, `failed` 0, `kit-gate-tests` 18s, parity pass. `verify-agent.json` |
 | Git boundary | `bash .specify/gates/verify.sh --boundary git --json` | exit 0, `failed` 0, `kit-gate-tests` 17s, parity pass. `verify-git.json` |
 | CI boundary | `bash .specify/gates/verify.sh --boundary ci --json` | exit 0, `failed` 0, `kit-gate-tests` 17s, parity pass. `verify-ci.json` |
-| Workflow shell step | `env -u TASK_ACCEPTANCE_EVIDENCE -u TASK_ACCEPTANCE_LOG bash ci/run_task_acceptance_check.sh` (empty verify input uses `ci/kit_maintenance_acceptance_cmd.sh`) | exit 0, evidence outcome VERIFIED. `workflow-acceptance.md` |
+| Workflow shell step | `env -u TASK_ACCEPTANCE_EVIDENCE -u TASK_ACCEPTANCE_LOG bash ci/run_task_acceptance_check.sh` (empty verify input uses `ci/kit_maintenance_acceptance_cmd.sh`) | exit 0. The file `workflow-acceptance.md` still shows `Task outcome: VERIFIED`, the runner label from before `702e273`. |
 | Installed Git hook | `bash .git/hooks/pre-commit` with an empty index | exit 0 in well under a second. The projected hook returns before `verify.sh` when nothing is staged (`.specify/gates/hooks/pre-commit`). This is not a second run of the suite. |
 
 False product blocks on those commands: 0.
