@@ -53,6 +53,17 @@ schema, orchestrator, or mandatory adopter gate.
    workflow invocation; the block records observed OS, architecture, and Python version.
 2. Introduce `ci/kit_maintenance_acceptance_cmd.sh` as the kit-repo default command
    for maintenance tasks, shared by the runner, workflow examples, and gate tests.
+   **Amendment (2026-12-12).** On `3e0b2b8`, the saved list missed a broken
+   public selector after the library test passed. The documented direct command
+   also returned success with a failing gate because it only printed test names.
+   Use the overlay's gate discovery with the existing 120-second bound. Direct
+   invocation executes it. Callers capturing text must add `--print`. Update
+   the runner and helper together. Isolate nested fixtures from outer evidence
+   paths and task inputs. This costs a full suite run including cold-cache tool
+   downloads. Explicit task commands still win. A kit pass leaves task-specific
+   acceptance to independent checks. Show the caller this distinction on stderr
+   with one next step and no command text or output. Host activation and tier
+   defaults stay unchanged.
 3. Extend `ci/validate_test_evidence.py` with non-blocking `advisories` and stderr
    `ADVISORY:` lines when declared artifact paths are missing on disk. Schema
    agreement outcomes are unchanged.

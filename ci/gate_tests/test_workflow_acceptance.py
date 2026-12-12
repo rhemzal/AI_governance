@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import os
 import re
 import shutil
@@ -25,10 +26,50 @@ FAIL_FIXTURE = Path(__file__).resolve().parent / "fixtures/disposable_workflow_f
 
 
 class WorkflowAcceptanceContract(unittest.TestCase):
-    """Fast contract checks used as the kit-repo default acceptance command."""
+    """Run the shipped commands against a tiny suite, never recursively on the kit."""
 
     def test_contract_is_discoverable(self):
         self.assertTrue(RUNNER.is_file())
+
+    def test_kit_commands_grade_the_outcome_in_a_new_gate_module(self):
+        stack = ROOT / "governance/experimental/spec_gates"
+        guide = (stack / "OPT_IN_STACK.md").read_text(encoding="utf-8")
+        command = "bash ci/kit_maintenance_acceptance_cmd.sh"
+        self.assertIn(f'export ADOPTER_VERIFY_COMMAND="{command}"', guide)
+        policy = json.loads((stack / "policy.adopter.json").read_text(encoding="utf-8"))
+        gate = policy["hooks"]["verify-quality"]["gates"]["adopter-verify"]
+        self.assertEqual(gate["command"], command)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = _adopter_with_runner(Path(tmp))
+            for name in ("kit_maintenance_acceptance_cmd.sh", "adopter_task_acceptance_cmd.sh"):
+                shutil.copy(ROOT / "ci" / name, root / "ci")
+            suite = root / "ci/gate_tests"
+            suite.mkdir()
+            (suite / "test_public_outcome.py").write_text(
+                "import unittest\n"
+                "from pathlib import Path\n"
+                "class Check(unittest.TestCase):\n"
+                "    def test_result(self):\n"
+                "        Path('observed').write_text('ran')\n"
+                "        self.assertEqual(Path('result').read_text(), 'complete')\n",
+                encoding="utf-8",
+            )
+            for route in ("saved", "guide", "fallback"):
+                if route == "fallback":
+                    (root / "ci/adopter_task_acceptance_cmd.sh").unlink()
+                env = {"TASK_ACCEPTANCE_CMD": command} if route == "guide" else {}
+                for state, rc, status in (("partial", 1, "FAIL"), ("complete", 0, "PASS")):
+                    with self.subTest(route=route, state=state):
+                        (root / "result").write_text(state, encoding="utf-8")
+                        marker = root / "observed"
+                        marker.unlink(missing_ok=True)
+                        result = _run_acceptance(root, env)
+                        self.assertTrue(marker.exists(), result.stderr)
+                        self.assertEqual(result.returncode, rc, result.stderr)
+                        for report in (_evidence(root), result.stderr):
+                            self.assertIn(f"Acceptance command status: {status}", report)
+                            self.assertIn("Task outcome: NOT ASSESSED", report)
+                        self.assertIn("Diagnose" if rc else "Check each", result.stderr)
 
 
 class RunTaskAcceptanceCheck(unittest.TestCase):
@@ -233,6 +274,7 @@ class RunTaskAcceptanceCheck(unittest.TestCase):
                 "RAW-OUTPUT-CANARY",
             ):
                 self.assertNotIn(secret, persisted)
+                self.assertNotIn(secret, result.stdout + result.stderr)
             self.assertIn("https://example.test", persisted)
 
             subprocess.run(

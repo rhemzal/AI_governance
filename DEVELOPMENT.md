@@ -61,6 +61,28 @@ that runner. An explicit `TASK_ACCEPTANCE_CMD` wins. Otherwise the runner uses
 `ci/kit_maintenance_acceptance_cmd.sh` in a kit checkout. Set the explicit command
 when the task's check differs from the saved project command.
 
+For kit maintenance, `bash ci/kit_maintenance_acceptance_cmd.sh` now **runs**
+all of `ci/gate_tests` with a 120-second timeout. Run it directly for diagnostics.
+Only callers that need command text should pass `--print`. Use a matching pin for
+the helper and runner. The suite uses Linux tools and can download pinned yq
+and lychee on a cold cache. An unavailable prerequisite leaves the check open.
+
+For a task, choose a command that fails on a partial result. For example, from
+the kit root exercise both the selector tests and the public copy and unrelated
+path checks. Here the second command must pass even if the first one succeeds.
+
+```bash
+TASK_ACCEPTANCE_CMD='python3 -m unittest ci.gate_tests.test_select_overlay_rows &&
+  python3 -m unittest ci.gate_tests.test_continuation_synthetic' \
+  timeout 60s bash ci/run_task_acceptance_check.sh
+```
+
+The runner prints the command status, `Task outcome: NOT ASSESSED` and the next
+check on stderr. It discards the child command's output. Match the observed
+outputs to the original criteria before declaring completion.
+The runner reports the exit code of the selected command. A final successful
+command after a semicolon can mask an earlier failure.
+
 These fixtures execute the published inline blocks, compare starter/reference parity, and exercise disposable repositories including a shallow PR merge. Filesystem permission cases require an unprivileged POSIX runner (the kit CI runner); they are explicitly skipped under root, which bypasses `chmod`. A separate injected scanner-error case runs under either identity. Kit `doc-hygiene` runs this suite without adding a product boundary gate. The same suite checks `ci/claim_cards.json` (ADR-0014) and executes DOC DELTA and governance-waiver checks against empty and populated fixtures. DOC DELTA defaults to advisory (warn/pass); `DOC_DELTA_MODE=required` fails without evidence, while governance waivers remain advisory. The acceptance-runner source and its diff-identity helper are included in the `doc-hygiene` path filters. The claim-card checker does not grade whether a thesis is true. An integrated card must name a `def test_` line that unittest discovery collects and that asserts a runtime value. A literal, or a name assigned from a literal in that straight-line block, does not count. The checker does not run that test. The same suite plants failures for the doc-hygiene root-file, Provenance header, new-doc link and D5 review evidence, bundled cross-ref, and manifest path steps. Stub fixtures supply yq's path list. One canary runs the yq release named in the workflow against this repo. One runs the named lychee release offline against the hub files. Offline mode does not prove remote URLs. The suite also calls the experimental Cursor stop script with a fake verifier. That is the script contract, not a native host dispatch. It also shows that a numbered ADR whose body is only TODO still satisfies the presence check, and that hand-written test evidence can assess as VERIFIED without a runner while emitting ADVISORY stderr for missing artifact paths. A READY plan with no method field still passes schema version 1. Hand-written finding reports with no new identity pass the comparator without a scanner. A constitution file that no card names does not fail the claim-card checker. A passing doc-hygiene root-file step does not close an open finding. The recorded native stop log is empty. As of 2026-11-03, B6–B8 trial records exist under `research/benchmark_trials/`; B5 still has no record. The provable-enforcement fragment is not wired into kit gates. On kit pull requests, a `constitution/` change fails `doc-hygiene` unless `ci/claim_cards.json` is added or modified and still present. A typo needs that touch. Adopters do not run this coupling. ADR-0014 records the closure criterion and the accepted limits.
 
 Import-tool or bundle changes also require the separate bundle suite (Python 3.9+, Git, yq v4.44.3). Run in a tracked checkout; include newly added source files in the Git index before testing directory expansion:

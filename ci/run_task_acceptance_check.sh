@@ -16,7 +16,7 @@
 #
 # With no explicit command, use ci/adopter_task_acceptance_cmd.sh when that file
 # is present. Otherwise use the command printed by
-# ci/kit_maintenance_acceptance_cmd.sh beside this script. If that script is
+# ci/kit_maintenance_acceptance_cmd.sh --print beside this script. If that script is
 # missing, fails, or prints no command, exit 2 and write no evidence.
 #
 # Exit code matches the acceptance command. Evidence records check status only;
@@ -62,7 +62,7 @@ resolve_acceptance_command() {
   if [[ -f "$kit_default" ]]; then
     local produced status
     set +e
-    produced="$(bash "$kit_default")"
+    produced="$(bash "$kit_default" --print)"
     status=$?
     set -e
     if [[ "$status" -ne 0 || -z "${produced//[[:space:]]/}" ]]; then
@@ -235,6 +235,16 @@ body = f"""### AI RUN EVIDENCE
   - Not recorded here
 """
 Path(evidence_path).write_text(body, encoding="utf-8")
+next_step = (
+    "Check each original criterion and continue any remaining authorized work."
+    if command_status == "PASS"
+    else "Diagnose the failed check and reverify within the repair budget."
+)
+print(
+    f"Acceptance command status: {command_status} (exit {exit_code}). "
+    f"Task outcome: NOT ASSESSED. {next_step}",
+    file=sys.stderr,
+)
 PY
 
 exit "$EXIT"

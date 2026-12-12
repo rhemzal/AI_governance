@@ -20,7 +20,10 @@ run them from `KIT_SOURCE` after authorization (ADR + overlay acceptance command
 3. Install host tools: Git, `curl`, `jq`, `sha256sum`, [uv](https://docs.astral.sh/uv/),
    **mikefarah** [yq](https://github.com/mikefarah/yq) in `~/.local/bin`.
 
-Kit dogfood on this repository (no `vendor/AI_governance`):
+For kit maintenance only, use the matching helper and runner from this revision.
+Older helpers printed a command without executing it. Rerun any verification
+that relied on that output. Downstream projects should select their own outcome
+check. The kit command runs the full gate suite (see [DEVELOPMENT](../../../DEVELOPMENT.md)).
 
 ```bash
 export ADOPTER_VERIFY_COMMAND="bash ci/kit_maintenance_acceptance_cmd.sh"
@@ -77,7 +80,8 @@ it exits with the command's code. A passing command records execution only and
 does not establish task acceptance, which needs separate acceptance-criteria
 evidence. When neither an explicit command nor
 `ci/adopter_task_acceptance_cmd.sh` is present, a kit checkout uses the command
-printed by `ci/kit_maintenance_acceptance_cmd.sh`. If that script is missing,
+printed by `ci/kit_maintenance_acceptance_cmd.sh --print`. Never save the
+`--print` form as verification. If the helper is missing,
 fails, or prints no command, the runner exits 2 and writes no evidence.
 
 ```bash
