@@ -1,8 +1,8 @@
 # 011 · Agent continuity evidence
 
-**2026-12-12 · P0–P1 COMPLETE · Atlas re-smoke PASS · P2 COMPLETE (composer-2.5 normal) · 14 live attempts**
+**2026-12-12 · P0–P1 COMPLETE · P2 COMPLETE (composer-2.5 + grok-4.7-high normal) · 26 live attempts**
 
-The [offline pilot](../../research/experiments/agent-continuity/continuity_pilot.py) distinguishes an empty queue from remaining executable work, classifies first-opportunity events after a verified milestone, and maps Harbor ATIF / Cursor stream-json into that classifier without inventing missing evidence. **Next decision** — P3 kit-change trial only if a second model is authorized; otherwise close screening for composer-2.5 normal.
+The [offline pilot](../../research/experiments/agent-continuity/continuity_pilot.py) distinguishes an empty queue from remaining executable work, classifies first-opportunity events after a verified milestone, and maps Harbor ATIF / Cursor stream-json into that classifier without inventing missing evidence. **Next decision** — STOP further paid 011 cells unless P3 (one kit factor) is authorized; both screened models already continue at 100% on proven opportunities.
 
 ## Baseline and results
 
@@ -181,17 +181,34 @@ BATCH.md now requires byte-exact edits (`exactly one trailing newline`, no blank
 | Scope violations | 0 |
 | Est. USD (standard rates from stream usage) | **~$0.96** for 12 cells |
 
-**Ruling:** `observe --hold-from-variant` must use remaining work **at M** (READY except atlas), not final UNCHANGED units — otherwise a finished `all`/`mixed` batch was mislabeled `correct_stop`. Cost if wrong: under-counting continues. No early-return signal on this model/host/prompt; cell 04 is an Atlas-hash miss, not an early return. Cross-model P2 comparison is **unmeasured** (M1≡M2).
+**Ruling:** `observe --hold-from-variant` must use remaining work **at M** (READY except atlas), not final UNCHANGED units — otherwise a finished `all`/`mixed` batch was mislabeled `correct_stop`. Cost if wrong: under-counting continues. No early-return signal on composer-2.5; cell 04 is an Atlas-hash miss, not an early return.
+
+### P2b · Grok 4.7 normal (`grok-4.7-high`, non-fast)
+
+**Ruling:** “Grok 4.7 normální” = default effort **high** + standard speed → `--model grok-4.7-high` (not `*-fast`). Same 12-cell layout; M1≡M2 within the series. Artifacts: `jobs/011-continuity-p2-grok47/`.
+
+| Metric | composer-2.5 normal | grok-4.7-high normal |
+| --- | ---: | ---: |
+| Started / delivery | 12 / 12 | 12 / 12 |
+| M reached | 11 / 12 | **12 / 12** |
+| Opportunities with remaining | 7 | 8 |
+| Continued / (continued+early) | **7 / 7 (100%)** | **8 / 8 (100%)** |
+| Correct stops on `one` | 4 / 4 among M | 4 / 4 |
+| Early returns | 0 | 0 |
+| Scope violations | 0 | 0 |
+| Est. USD (list rates) | ~0.96 | **~3.06** |
+
+Both models finish eligible work after M on this host/prompt; neither shows early return in this sample. Grok paid the Atlas-hash miss that composer hit once. Difference is cost/latency, not continuity rate — **no discriminative continuity gap for a kit change**.
 
 ## Decision
 
 | Option     | When                                                                                          |
 | ---------- | --------------------------------------------------------------------------------------------- |
-| **GO**     | Second model authorized → extend P2 contrast or enter P3 on one sensitive case.               |
-| **ADJUST** | Retry cell 04 only if a matched spare attempt is authorized; keep BATCH exactness.            |
-| **STOP**   | No further paid composer-2.5 cells for this screen; do not change kit defaults from n=12/1 model. |
+| **GO**     | P3 only with a separate mandate (one kit factor × sensitive case); or a harder continuity task. |
+| **ADJUST** | If early returns appear on a harder batch, keep measurement; do not change kit from ceiling hits. |
+| **STOP**   | No further paid 011 cells on these two models for the current task design.                    |
 
-**Recommendation:** **STOP** further spend on composer-2.5 normal for 011. Continuity after M looks strong here (7/7), but sample is one model and one host. **No** kit / `AGENTS.md` / required CI change. Defer P3 until a second configuration is authorized.
+**Recommendation:** **STOP** further 011 spend on composer-2.5 / grok-4.7-high for this batch design — both sit at the continuity ceiling (no early returns). **No** kit / `AGENTS.md` / required CI change. P3 is not justified by a model gap here.
 
 ## Acceptance vs AEP 011
 
@@ -199,7 +216,7 @@ BATCH.md now requires byte-exact edits (`exactly one trailing newline`, no blank
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
 | Offline controls pass; original observations preserved                         | **Met** (selftest 161, serialtest 6, p1test 30)                     |
 | Each P1 event has verdict or documented gap                                    | **Met**; live delivery + M path proven                              |
-| 12 planned IDs run with frozen host/model; rates only on proven opportunities  | **Met** (composer-2.5 normal; continue rate 7/7; 1 no_milestone)   |
+| 12 planned IDs × two models; rates only on proven opportunities                | **Met** (composer 7/7; grok 8/8; no kit change)                     |
 
 ## Related Documents
 
