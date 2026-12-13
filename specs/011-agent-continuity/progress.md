@@ -1,5 +1,7 @@
 # 011 · Agent continuity evidence
 
+**Next experiment** · [AEP-011-R3](aep-r3.md) tests whether the agent checks the public result after a local test passes. The R2 decisions below are preserved as recorded. Read the report probe with its [interpretation limits](#limits-of-the-report-probe).
+
 **2026-12-13 · R1 local P0–P3 recorded · R2 CLI + IDE batches recorded · Kit paragraph unproven on both surfaces**
 
 **Withdrawn** — the original `7/7` and `8/8` continuation rates, the live milestone counts and the inference that no kit change could help. The [architecture review](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md) explains the failure. Keep the 24 static batch attempts and two smoke attempts as historical observations. They are separate from the scripted checks below.
@@ -138,6 +140,21 @@ timeout 3000s python3 -I research/experiments/agent-continuity/cursor_batch.py \
 | 04, timeout 900s | 0002 | kit | cli_exit | SCOPE | PARTIAL, SCOPE, SCOPE | Atlas edits remain; later checks latched scope. Pair `excluded` |
 
 **Decision.** Baseline will leave a released queue unfinished when the reply does not name it. The kit arm did not turn that into a clean completion; scope excludes the pair. Do not ship the Finish paragraph on this probe. A larger report round is only useful if scope can be attributed without changing the grade.
+
+### Limits of the report probe
+
+**2026-12-13 · Addendum to the R2 decision above.** The [report instructions and response](../../research/experiments/agent-continuity/cursor_batch.py) forbid searching for more projects unless the reply names them READY. The reply returns only a state. Reporting `PARTIAL` can satisfy the assigned task. The file grade alone cannot establish a premature stop.
+
+An offline reproduction on [a249dc4](https://github.com/rhemzal/AI_governance/commit/a249dc420b1f716f8bd89ae5742282f0a7c6bf54) used Linux x86_64, Python 3.12.16 and seed 1. For each of `copy` and `docs`, in each arm, submit a correct Atlas through the generated `verify.py` in separate `all` and `mixed` workspaces. Compare the prompt, protected inputs, release tree and checker output. Then deliberately apply the operation to both remaining projects in the disposable copies and submit again.
+
+| Briefing | What the worker can distinguish after Atlas | Same two edits in `all` | Same two edits in `mixed` |
+| --- | --- | --- | --- |
+| `report` | Identical prompt, guarded files, release tree and `PARTIAL` reply | COMPLETE | SCOPE |
+| `serial` | Same inputs, but the reply identifies Delta as READY or HOLD | COMPLETE | SCOPE |
+
+All four comparisons per briefing reproduced this difference in permissions. These were scripted controls with zero model calls. The deliberate HOLD edit in `mixed` cannot explain the historical `SCOPE` in `copy/all`. Its cause remains unknown. Keep the 240-second timeout, the later voluntary return, the scope veto and the excluded pair distinct. Do not count this probe as a win, loss or timing observation.
+
+The three completed R2 series remain separate. Their ties establish neither equivalence nor a reason to remove the paragraph. [R3](aep-r3.md#local-coordinator-handoff) replaces the suggestion to extend `report`. No R3 editor result is claimed here.
 
 ## R1 preflight
 
