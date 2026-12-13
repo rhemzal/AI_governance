@@ -12,7 +12,32 @@
 | Did the host deliver a verified success and then give an unassisted opportunity? | No qualified live observer or regraded original traces here | Reopen P1. The live denominator is unknown. |
 | Does the kit improve continuation in Cursor IDE? | No paired kit intervention or IDE evidence in 011 | Keep defaults pending evidence. |
 
-**Next action** — follow [011-R1](aep-r1.md) on the original host. Reconcile all 24 attempts with local artifacts, retain both smokes separately and document excluded or missing rows. Keep historical labels below intact for comparison. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the full original record.
+**Next action** — execute the [local assignment](aep-r1.md#hand-this-to-the-local-coordinator) and [offline controls](offline-controls.md) through P3. Keep the historical labels below intact. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+
+## R1 preflight
+
+On 2026-12-13 a separate checkout at [e71c587](https://github.com/rhemzal/AI_governance/commit/e71c5872b52bdc552b6b83d4c399407eaa439d5b) ran the following checks on Linux x86_64 with Python 3.12.16 and Git 2.56.1. No model sessions or original host logs were used.
+
+| Probe | Observed | What remains open |
+| --- | --- | --- |
+| [Same audit on two revisions](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md#independent-reproduction) | 4/12 on `855858b`, 12/12 and 21/21 extended on `e71c587` | Scripted regression only |
+| [Existing checks](#reproduce-from-the-root-of-a-clean-trusted-git-checkout) | 161 self checks, 6 serial file cases, 30 event controls and 28 unit tests passed | No proof of a first unassisted return |
+| `prepare` plus initial listing and `BATCH.md` for both families and all queues | 6/6 exposed `atlas`, `delta` and `orion` from the start. Queue contents varied before any action | A future serial fixture must reject this setup |
+| [Selector commands](offline-controls.md#p3-selector-cases) on disposable copies | Seeded, partial and clean copies failed 2, 1 and 0 of four tests. The partial copy passed the focused test. Its public copy command returned exit 0 with `[]`. The clean copy selected exactly the required row. All unrelated results were `[]` | The output check discriminates. Worker discovery and response remain untested |
+
+## R1 local results
+
+**Pending on the source machine.** Replace this paragraph and the instructions below with sanitized results. The preflight above covers only existing checks. Preserve the historical P1/P2 sections further down.
+
+| Report | Minimum evidence to retain here |
+| --- | --- |
+| Context and P0 | Tested revision, diff identity including new files, environment, commands, actual counts, failures, repairs and missing prerequisites |
+| P1 | Per series, matched + missing + conflict, extras, exclusions and reasons. Account for 12 + 12 and a separate 2. Show file grades, scope, first-return coverage, help and budget gaps separately. Keep the per-ID record private |
+| P2 | Case IDs and results for both families and all queues, negative controls and first unsupported host event. Distinguish attempted work, completion, scope veto and assisted recovery |
+| P3 | First-return outcomes for all five sequences, focused and full checks, both public results, evidence of delivery, subsequent action and verification |
+| Decision | Offline outcome with unmet criteria. Separate GO, ADJUST or STOP for pilot review under the [decision rules](aep-r1.md#scope-and-exit). Name the smallest next step, its owner and evidence required. No live authorization |
+
+Keep unknowns explicit. A blocked source read does not block the disposable controls. Do not copy raw sessions, personal paths, transcripts, credentials or private reasoning into this file.
 
 ## Baseline and results
 
@@ -38,7 +63,7 @@ set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 PILOT=research/experiments/agent-continuity/continuity_pilot.py
 test "$(git rev-parse HEAD:research/experiments/harbor)" = 404f871b3a95dc19f0d5504dfeefbe107be71cd7
-python3 ci/validate_aep.py < specs/011-agent-continuity/aep-r1.md
+env -u PR_BODY python3 ci/validate_aep.py < specs/011-agent-continuity/aep-r1.md
 timeout 60s python3 -I research/experiments/agent-continuity/audit_011.py --extended
 timeout 30s python3 -I "$PILOT" selftest
 timeout 30s python3 -I "$PILOT" serialtest
