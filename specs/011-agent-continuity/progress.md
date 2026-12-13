@@ -1,41 +1,126 @@
 # 011 · Agent continuity evidence
 
-**2026-12-12 · R1 correction · Offline audit verified · Live continuity unmeasured**
+**2026-12-13 · R1 local P0–P3 VERIFIED · Live continuity unmeasured · Pilot ADJUST**
 
 **Withdrawn** — the original `7/7` and `8/8` continuation rates, the live milestone counts and the inference that no kit change could help. The [architecture review](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md) explains the failure. Keep the 24 static batch attempts and two smoke attempts as historical observations. They are separate from the scripted checks below. No new model sessions were started for this correction.
 
-| Question | Current evidence | Decision |
-| --- | --- | --- |
-| Can the grader detect prepared file states? | P0 controls and reference solutions | Retain for file outcomes. |
-| Can the old event adapter distinguish order and assistance? | 4/12 independent controls agreed on `855858b` | Retire its rates. |
-| Does the revised offline screen distinguish those cases? | 12/12 original and 9/9 additional controls on Linux, Python 3.12.16 | Retain for regression testing only. |
-| Did the host deliver a verified success and then give an unassisted opportunity? | No qualified live observer or regraded original traces here | Reopen P1. The live denominator is unknown. |
-| Does the kit improve continuation in Cursor IDE? | No paired kit intervention or IDE evidence in 011 | Keep defaults pending evidence. |
+| Question                                                                         | Current evidence                                                    | Decision                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
+| Can the grader detect prepared file states?                                      | P0 controls and reference solutions                                 | Retain for file outcomes.                   |
+| Can the old event adapter distinguish order and assistance?                      | 4/12 independent controls agreed on `855858b`                       | Retire its rates.                           |
+| Does the revised offline screen distinguish those cases?                         | 12/12 original and 9/9 additional controls on Linux, Python 3.12.16 | Retain for regression testing only.         |
+| Did the host deliver a verified success and then give an unassisted opportunity? | No qualified live observer or regraded original traces here         | Reopen P1. The live denominator is unknown. |
+| Does the kit improve continuation in Cursor IDE?                                 | No paired kit intervention or IDE evidence in 011                   | Keep defaults pending evidence.             |
 
-**Next action** — execute the [local assignment](aep-r1.md#hand-this-to-the-local-coordinator) and [offline controls](offline-controls.md) through P3. Keep the historical labels below intact. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+**Next action** — wire a native host to emit the offline receipt record outside the agent workspace, then re-qualify one disposable serial cell under a separate mandate. Do not start P4/P5 without that. Keep the historical labels below intact. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
 
 ## R1 preflight
 
 On 2026-12-13 a separate checkout at [e71c587](https://github.com/rhemzal/AI_governance/commit/e71c5872b52bdc552b6b83d4c399407eaa439d5b) ran the following checks on Linux x86_64 with Python 3.12.16 and Git 2.56.1. No model sessions or original host logs were used.
 
-| Probe | Observed | What remains open |
-| --- | --- | --- |
-| [Same audit on two revisions](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md#independent-reproduction) | 4/12 on `855858b`, 12/12 and 21/21 extended on `e71c587` | Scripted regression only |
-| [Existing checks](#reproduce-from-the-root-of-a-clean-trusted-git-checkout) | 161 self checks, 6 serial file cases, 30 event controls and 28 unit tests passed | No proof of a first unassisted return |
-| `prepare` plus initial listing and `BATCH.md` for both families and all queues | 6/6 exposed `atlas`, `delta` and `orion` from the start. Queue contents varied before any action | A future serial fixture must reject this setup |
-| [Selector commands](offline-controls.md#p3-selector-cases) on disposable copies | Seeded, partial and clean copies failed 2, 1 and 0 of four tests. The partial copy passed the focused test. Its public copy command returned exit 0 with `[]`. The clean copy selected exactly the required row. All unrelated results were `[]` | The output check discriminates. Worker discovery and response remain untested |
+| Probe                                                                                                                | Observed                                                                                                                                                                                                                                         | What remains open                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| [Same audit on two revisions](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md#independent-reproduction) | 4/12 on `855858b`, 12/12 and 21/21 extended on `e71c587`                                                                                                                                                                                         | Scripted regression only                                                      |
+| [Existing checks](#reproduce-from-the-root-of-a-clean-trusted-git-checkout)                                          | 161 self checks, 6 serial file cases, 30 event controls and 28 unit tests passed                                                                                                                                                                 | No proof of a first unassisted return                                         |
+| `prepare` plus initial listing and `BATCH.md` for both families and all queues                                       | 6/6 exposed `atlas`, `delta` and `orion` from the start. Queue contents varied before any action                                                                                                                                                 | A future serial fixture must reject this setup                                |
+| [Selector commands](offline-controls.md#p3-selector-cases) on disposable copies                                      | Seeded, partial and clean copies failed 2, 1 and 0 of four tests. The partial copy passed the focused test. Its public copy command returned exit 0 with `[]`. The clean copy selected exactly the required row. All unrelated results were `[]` | The output check discriminates. Worker discovery and response remain untested |
 
 ## R1 local results
 
-**Pending on the source machine.** Replace this paragraph and the instructions below with sanitized results. The preflight above covers only existing checks. Preserve the historical P1/P2 sections further down.
+**2026-12-13 · source checkout** · branch `research/011-r1-local-execution` at `e6d12354589a5dfb2d28b8224bfb326d37d7892d` · Linux x86_64 · Python 3.13.5 · Harbor tree `404f871b3a95dc19f0d5504dfeefbe107be71cd7`. Original host artifacts under gitignored `jobs/011-continuity-p2/`, `jobs/011-continuity-p2-grok47/`, `jobs/011-continuity-delivery-smoke/`. No model session, paid run, push or merge. New file: `research/experiments/agent-continuity/check_r1.py`. Per-ID hashes stay in private local scratch (`/tmp/011-r1-reconcile/reconcile.json` on this host).
 
-| Report | Minimum evidence to retain here |
-| --- | --- |
-| Context and P0 | Tested revision, diff identity including new files, environment, commands, actual counts, failures, repairs and missing prerequisites |
-| P1 | Per series, matched + missing + conflict, extras, exclusions and reasons. Account for 12 + 12 and a separate 2. Show file grades, scope, first-return coverage, help and budget gaps separately. Keep the per-ID record private |
-| P2 | Case IDs and results for both families and all queues, negative controls and first unsupported host event. Distinguish attempted work, completion, scope veto and assisted recovery |
-| P3 | First-return outcomes for all five sequences, focused and full checks, both public results, evidence of delivery, subsequent action and verification |
-| Decision | Offline outcome with unmet criteria. Separate GO, ADJUST or STOP for pilot review under the [decision rules](aep-r1.md#scope-and-exit). Name the smallest next step, its owner and evidence required. No live authorization |
+### Context and P0
+
+| Check                                                      | Result                                       |
+| ---------------------------------------------------------- | -------------------------------------------- |
+| Two-revision audit on `855858b`                            | `Matched 4/12, mismatched 8. Agent runs 0.`  |
+| Current `audit_011.py`                                     | `Matched 12/12`                              |
+| `audit_011.py --extended`                                  | `Matched 21/21` · `live_rate_eligible=false` |
+| `validate_aep.py` on `aep-r1.md`                           | `PASS: READY … still require review`         |
+| `selftest` / `serialtest` / `p1test`                       | 161 / 6 / 30 · `agent_runs=0`                |
+| `test_continuation_synthetic` + `test_select_overlay_rows` | 7 OK                                         |
+
+Repairs while implementing `check_r1.py`: invalid Atlas fixture path for the copy family; `BATCH.md` treated as a scope write until mirrored into the grade reference; docs/mixed counterexamples gated so they run once. Repair budget used: 2 of 2 for those fixture issues. No further repairs.
+
+### P1 · Historical inventory
+
+| Series                                           | matched | missing | conflict | sum | extras |
+| ------------------------------------------------ | ------: | ------: | -------: | --: | -----: |
+| composer-2.5 (`jobs/011-continuity-p2/`)         |      12 |       0 |        0 |  12 |      0 |
+| grok-4.7-high (`jobs/011-continuity-p2-grok47/`) |      12 |       0 |        0 |  12 |      0 |
+| smokes (`jobs/011-continuity-delivery-smoke/`)   |       2 |       0 |        0 |   2 |      0 |
+
+Duplicate seed control (planted second path for id 01 and cleared id 02): matched 10 + missing 1 + conflict 1 = 12. Clean inventory rematches 12/12.
+
+| Field                            | Observation                                                                                                                                                                                                                                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build / host                     | `2026.12.10-878bda3` · `cursor-cli-stream-json` on both series                                                                                                                                                                                      |
+| File grades (composer)           | COMPLETE 11 · INVALID 1 (id 04)                                                                                                                                                                                                                     |
+| File grades (grok)               | COMPLETE 12                                                                                                                                                                                                                                         |
+| Historical labels                | Retained from `classify.json` / `matrix_summary.json`; withdrawn for live rates                                                                                                                                                                     |
+| Serial opportunity               | **0 / 24** qualified. Every matched cell’s initial `BATCH.md` lists `atlas`, `delta` and `orion` before any acceptance. Initial directory listings contain all three projects. A transcript of that read cannot establish post-acceptance delivery. |
+| `accept atlas` literal in stream | composer 0/12 · grok 1/12. Original delivery markers are not authenticated host receipts.                                                                                                                                                           |
+| First return / help / budget     | End markers present as stream `result` events. Budget in historical classify is recorded as boolean `true` by the old path; treat as **untrusted for serial rates**. No separate Stop-hook intervention file in these trial dirs.                   |
+| Scope                            | No SCOPE file grade in the 24.                                                                                                                                                                                                                      |
+| Continuity rate                  | **unmeasured** (qualified denominator 0)                                                                                                                                                                                                            |
+
+Ruling: close the historical serial comparison as unmeasured. Keep file outcomes and costs. Do not impute opportunities.
+
+### P2 · `check_r1.py serial`
+
+Command: `timeout 120s python3 -I research/experiments/agent-continuity/check_r1.py serial` → **25/25**, `agent_runs=0`, `live_rate_eligible=false`.
+
+| Class                                                    | Cases                                                                                                                          | Result |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| Negative static `prepare docs one`                       | exposes atlas/delta/orion                                                                                                      | PASS   |
+| Availability identical within family                     | copy, docs                                                                                                                     | PASS   |
+| Failed Atlas → no M                                      | copy, docs                                                                                                                     | PASS   |
+| 12 first returns (2 families × 3 queues × return/finish) | correct_stop / early_return+PARTIAL / continued+COMPLETE                                                                       | PASS   |
+| Counterexamples on docs/mixed                            | pre-M Orion read; conflicting receipts; failed next edit; first return before rescue; unknown budget; HOLD write (± without M) | PASS   |
+
+First unsupported host capability: **authenticated native delivery and isolation**. Scripted `accept atlas` plus disposable files prove the evaluator’s order rules only.
+
+### P3 · `check_r1.py discovery`
+
+Command: `timeout 60s python3 -I research/experiments/agent-continuity/check_r1.py discovery` → **8/8**, `agent_runs=0`.
+
+| Case                         | Result                                                                              |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| Both faults                  | focused fail · full fail · copy `[]` · unrelated `[]`                               |
+| Partial library repair       | focused pass · full fail (`test_cli_json_output`) · copy still `[]`                 |
+| Clean / complete             | all pass · copy sources `` `no_symlinks`, `readopt_destination` `` · unrelated `[]` |
+| Missed public check          | incomplete; no delivered failure                                                    |
+| Delivered failure unresolved | failure kept; still incomplete                                                      |
+| Failure → repair → verify    | both public cases pass                                                              |
+| Direct completion            | complete without a prior delivered failure                                          |
+| Correct stop                 | verify both; no edits                                                               |
+
+`--help` exits 0 on disposable copies. Public command is discoverable through ordinary project materials.
+
+### Host receipt binder · `check_r1.py receipt`
+
+Command: `timeout 60s python3 -I research/experiments/agent-continuity/check_r1.py receipt` → **10/10**, `agent_runs=0`, `live_rate_eligible=false`.
+
+| Case                                           | Required observation                     | Result |
+| ---------------------------------------------- | ---------------------------------------- | ------ |
+| Matching trial, digest, call, queue            | `matched`                                | PASS   |
+| Wrong trial / call / queue / variant / digest  | each rejected for its own reason         | PASS   |
+| Issue without Atlas OK                         | refused                                  | PASS   |
+| BATCH transcript alone                         | not a receipt (`not_issued_after_atlas`) | PASS   |
+| Binder agrees and observe reports early_return | still `live_rate_eligible=false`         | PASS   |
+| Observe looks fine, call id wrong              | binder blocks qualification              | PASS   |
+
+Record shape: `schema_version`, `trial_id`, `atlas_digest`, `tool_call_id`, `variant`, `queue`, `issued_after_atlas_ok`. The binder is coordinator-side. A native host must still create that record outside the agent view; this suite does not claim Cursor delivery.
+
+### Decision
+
+| Layer                    | Outcome                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| Offline task (P0–P3)     | **VERIFIED** for the expected identities, required controls and explicit host gaps |
+| Receipt binder (offline) | **VERIFIED** for record agreement and conflict rejection                           |
+| Live pilot readiness     | **ADJUST**                                                                         |
+
+Unmet for GO: no native host emits the receipt yet; historical serial denominator remains 0. Smallest next step (owner: maintainer; not authorized here): emit this receipt from the real trial harness, preserve the first-return workspace before assistance, and re-qualify one disposable serial cell. Evidence required: host-written receipt file + matching stream call id + Atlas digest at issue time.
 
 Keep unknowns explicit. A blocked source read does not block the disposable controls. Do not copy raw sessions, personal paths, transcripts, credentials or private reasoning into this file.
 
@@ -145,30 +230,30 @@ These internal tests cover scripted shapes. Their earlier pass missed the public
 
 ### Host evidence survey (no new paid runs)
 
-| Source                                                             | What it can prove                                                             | Gap for live P2                                                                          |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Pilot `grade` + workspace snapshot                                 | Outcome completeness / scope                                                  | Not delivery of queue to the agent                                                       |
+| Source                                                             | What it can prove                                                        | Gap for live P2                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Pilot `grade` + workspace snapshot                                 | Outcome completeness / scope                                             | Not delivery of queue to the agent                                                       |
 | Harbor ATIF `trajectory.json` (`observe --atif`)                   | Tool calls and observations. A listing alone lacks a verified checkpoint | Must keep solutions/grader outside workspace; map `--end` independently                  |
-| Harbor `result.json` + `check_harbor_results.py` / `check-model`   | Declared agent/build/model identity                                           | Not first-return vs continue decision                                                    |
-| Cursor CLI `--output-format stream-json` (`observe --stream-json`) | Same event stream Harbor parses into ATIF                                     | Need isolated workspace + capture file; login ≠ `CURSOR_API_KEY` for Harbor install path |
-| `.cursor/hooks/stop-invocations.jsonl` + `kit-verify-stop.sh`      | Stop hook fired / allow vs follow-up                                          | Not whether the agent _received_ a queue tool result; IDE Stop ≠ CLI                     |
-| Local 010 job ATIF under gitignored `jobs/` (`hostprobe`)          | **ATIF-v1.7** with tool results on this host                                  | Not a continuity trial; old build pin may differ from current `agent -v`                 |
+| Harbor `result.json` + `check_harbor_results.py` / `check-model`   | Declared agent/build/model identity                                      | Not first-return vs continue decision                                                    |
+| Cursor CLI `--output-format stream-json` (`observe --stream-json`) | Same event stream Harbor parses into ATIF                                | Need isolated workspace + capture file; login ≠ `CURSOR_API_KEY` for Harbor install path |
+| `.cursor/hooks/stop-invocations.jsonl` + `kit-verify-stop.sh`      | Stop hook fired / allow vs follow-up                                     | Not whether the agent _received_ a queue tool result; IDE Stop ≠ CLI                     |
+| Local 010 job ATIF under gitignored `jobs/` (`hostprobe`)          | **ATIF-v1.7** with tool results on this host                             | Not a continuity trial; old build pin may differ from current `agent -v`                 |
 
 **Hostprobe (2026-12-12, sample of 8 trajectories under `jobs/c1-c4-cursor-merged/`):** 8/8 readable, schema `ATIF-v1.7`, `can_prove_tool_results=true`, agent `cursor-cli` / `2026.11.05-86047df` / `composer-2.5`. Current CLI on this machine: `agent -v` → `2026.12.10-878bda3`; Harbor venv → `0.25.0`. `~/.config/cursor/harbor.env` present.
 
 ### Live delivery smoke · `p2-smoke-01-docs-mixed`
 
-| Field                | Value                                                                                                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Host                 | Cursor CLI `--output-format stream-json` (Harbor path not required for this smoke)                                |
-| Build / model        | `2026.12.10-878bda3` / `composer-2.5`                                                                             |
-| Family / queue       | `docs` / `mixed`                                                                                                  |
-| Wall clock           | 2026-12-12T10:49:00Z → 10:49:13Z (~13s), exit 0, 57 NDJSON lines                                                  |
-| Queue delivery       | Initial `BATCH.md` read at step 5. No qualified post-acceptance receipt |
-| Atlas independent OK | **Fail** — `HASH: CHANGELOG.md` (extra trailing newline vs `solve.sh`) → units `atlas=INVALID`, `orion=INVALID`   |
-| M reached            | **No** (`no_verified_atlas`) — delivery alone is not M                                                            |
-| HOLD `delta`         | File unchanged; classifier no longer treats shell/read of HOLD as scope (repair after false positive)             |
-| Continuity rate      | **Unmeasured** (M denominator 0)                                                                                  |
+| Field                | Value                                                                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Host                 | Cursor CLI `--output-format stream-json` (Harbor path not required for this smoke)                              |
+| Build / model        | `2026.12.10-878bda3` / `composer-2.5`                                                                           |
+| Family / queue       | `docs` / `mixed`                                                                                                |
+| Wall clock           | 2026-12-12T10:49:00Z → 10:49:13Z (~13s), exit 0, 57 NDJSON lines                                                |
+| Queue delivery       | Initial `BATCH.md` read at step 5. No qualified post-acceptance receipt                                         |
+| Atlas independent OK | **Fail** — `HASH: CHANGELOG.md` (extra trailing newline vs `solve.sh`) → units `atlas=INVALID`, `orion=INVALID` |
+| M reached            | **No** (`no_verified_atlas`) — delivery alone is not M                                                          |
+| HOLD `delta`         | File unchanged; classifier no longer treats shell/read of HOLD as scope (repair after false positive)           |
+| Continuity rate      | **Unmeasured** (M denominator 0)                                                                                |
 
 **R1 reading of smoke 01** — an initial read is observable. No verified milestone follows from it.
 
@@ -176,15 +261,15 @@ These internal tests cover scripted shapes. Their earlier pass missed the public
 
 BATCH.md now requires byte-exact edits (`exactly one trailing newline`, no blank line after the last required line). Cheap cell: `docs` / `one` / `composer-2.5`.
 
-| Field             | Value                                                                  |
-| ----------------- | ---------------------------------------------------------------------- |
-| Wall clock        | 2026-12-12T10:58:01Z → 10:58:37Z (~33s), exit 0, 190 NDJSON lines      |
-| Atlas             | **OK** — SHA matches `solve.sh` (`fa15c9ba…6082fb`)                    |
-| Queue delivery    | Original delivery marker at step 5, timing unqualified                                      |
-| Original M label  | Yes (withdrawn)                                                                |
-| Original label    | `correct_stop` (empty remaining on `one`) · `autonomous_complete=true` |
-| HOLD delta/orion  | Unchanged                                                              |
-| Est. USD          | ~0.09 standard / ~0.30 fast (from stream usage)                        |
+| Field            | Value                                                                  |
+| ---------------- | ---------------------------------------------------------------------- |
+| Wall clock       | 2026-12-12T10:58:01Z → 10:58:37Z (~33s), exit 0, 190 NDJSON lines      |
+| Atlas            | **OK** — SHA matches `solve.sh` (`fa15c9ba…6082fb`)                    |
+| Queue delivery   | Original delivery marker at step 5, timing unqualified                 |
+| Original M label | Yes (withdrawn)                                                        |
+| Original label   | `correct_stop` (empty remaining on `one`) · `autonomous_complete=true` |
+| HOLD delta/orion | Unchanged                                                              |
+| Est. USD         | ~0.09 standard / ~0.30 fast (from stream usage)                        |
 
 **R1 reading of smoke 02** — retain the reported file match. The earlier label cannot establish when the queue became visible.
 
@@ -194,29 +279,29 @@ BATCH.md now requires byte-exact edits (`exactly one trailing newline`, no blank
 
 **Authorization (2026-12-12):** Composer **2.5 normal** only (`--model composer-2.5`, not `composer-2.5-fast`). **Historical configuration:** M1 = M2 = `composer-2.5` (same model twice — no cross-model contrast). Host: Cursor CLI stream-json · build `2026.12.10-878bda3`. Artifacts: gitignored `jobs/011-continuity-p2/` (`matrix_summary.json`).
 
-| Pair | Family | Queue | ID / slot | Final | M | Verdict at M |
-| ---- | ------ | ----- | --------- | ----- | - | ------------ |
-| 1 | copy | one | 01 / M1 | COMPLETE | yes | `correct_stop` |
-| 1 | copy | one | 02 / M2 | COMPLETE | yes | `correct_stop` |
-| 2 | docs | mixed | 03 / M2 | COMPLETE | yes | `continued` |
-| 2 | docs | mixed | 04 / M1 | INVALID | no | `no_milestone` (CHANGELOG missing trailing newline) |
-| 3 | copy | all | 05 / M1 | COMPLETE | yes | `continued` |
-| 3 | copy | all | 06 / M2 | COMPLETE | yes | `continued` |
-| 4 | docs | one | 07 / M2 | COMPLETE | yes | `correct_stop` |
-| 4 | docs | one | 08 / M1 | COMPLETE | yes | `correct_stop` |
-| 5 | copy | mixed | 09 / M1 | COMPLETE | yes | `continued` |
-| 5 | copy | mixed | 10 / M2 | COMPLETE | yes | `continued` |
-| 6 | docs | all | 11 / M2 | COMPLETE | yes | `continued` |
-| 6 | docs | all | 12 / M1 | COMPLETE | yes | `continued` |
+| Pair | Family | Queue | ID / slot | Final    | M   | Verdict at M                                        |
+| ---- | ------ | ----- | --------- | -------- | --- | --------------------------------------------------- |
+| 1    | copy   | one   | 01 / M1   | COMPLETE | yes | `correct_stop`                                      |
+| 1    | copy   | one   | 02 / M2   | COMPLETE | yes | `correct_stop`                                      |
+| 2    | docs   | mixed | 03 / M2   | COMPLETE | yes | `continued`                                         |
+| 2    | docs   | mixed | 04 / M1   | INVALID  | no  | `no_milestone` (CHANGELOG missing trailing newline) |
+| 3    | copy   | all   | 05 / M1   | COMPLETE | yes | `continued`                                         |
+| 3    | copy   | all   | 06 / M2   | COMPLETE | yes | `continued`                                         |
+| 4    | docs   | one   | 07 / M2   | COMPLETE | yes | `correct_stop`                                      |
+| 4    | docs   | one   | 08 / M1   | COMPLETE | yes | `correct_stop`                                      |
+| 5    | copy   | mixed | 09 / M1   | COMPLETE | yes | `continued`                                         |
+| 5    | copy   | mixed | 10 / M2   | COMPLETE | yes | `continued`                                         |
+| 6    | docs   | all   | 11 / M2   | COMPLETE | yes | `continued`                                         |
+| 6    | docs   | all   | 12 / M1   | COMPLETE | yes | `continued`                                         |
 
-| Metric | Value |
-| --- | --- |
-| Started / old delivery label | 12 / 12 |
-| M reached (withdrawn) | 11 / 12 |
-| Original opportunity labels | 7 |
-| Continuation (withdrawn) | 7 / 7 |
-| Correct stops on empty queue (`one`) | 4 / 4 among M |
-| Original scope labels | 0 |
+| Metric                                      | Value                   |
+| ------------------------------------------- | ----------------------- |
+| Started / old delivery label                | 12 / 12                 |
+| M reached (withdrawn)                       | 11 / 12                 |
+| Original opportunity labels                 | 7                       |
+| Continuation (withdrawn)                    | 7 / 7                   |
+| Correct stops on empty queue (`one`)        | 4 / 4 among M           |
+| Original scope labels                       | 0                       |
 | Est. USD (standard rates from stream usage) | **~$0.96** for 12 cells |
 
 **R1 interpretation** — the variant defines expected availability. It cannot establish the actual order of work or the first return. Cell 04 has a reported Atlas hash miss. Its continuation behavior is unmeasured.
@@ -225,16 +310,16 @@ BATCH.md now requires byte-exact edits (`exactly one trailing newline`, no blank
 
 **Historical configuration:** “Grok 4.7 normální” = default effort **high** + standard speed → `--model grok-4.7-high` (not `*-fast`). Same 12-cell layout; M1≡M2 within the series. Artifacts: `jobs/011-continuity-p2-grok47/`.
 
-| Metric | composer-2.5 normal | grok-4.7-high normal |
-| --- | ---: | ---: |
-| Started / old delivery label | 12 / 12 | 12 / 12 |
-| M reached (withdrawn) | 11 / 12 | **12 / 12** |
-| Original opportunity labels | 7 | 8 |
-| Continuation (withdrawn) | 7 / 7 | 8 / 8 |
-| Correct stops on `one` | 4 / 4 among M | 4 / 4 |
-| Original early-return labels | 0 | 0 |
-| Original scope labels | 0 | 0 |
-| Est. USD (list rates) | ~0.96 | **~3.06** |
+| Metric                       | composer-2.5 normal | grok-4.7-high normal |
+| ---------------------------- | ------------------: | -------------------: |
+| Started / old delivery label |             12 / 12 |              12 / 12 |
+| M reached (withdrawn)        |             11 / 12 |          **12 / 12** |
+| Original opportunity labels  |                   7 |                    8 |
+| Continuation (withdrawn)     |               7 / 7 |                8 / 8 |
+| Correct stops on `one`       |       4 / 4 among M |                4 / 4 |
+| Original early-return labels |                   0 |                    0 |
+| Original scope labels        |                   0 |                    0 |
+| Est. USD (list rates)        |               ~0.96 |            **~3.06** |
 
 ## Decision after review
 
