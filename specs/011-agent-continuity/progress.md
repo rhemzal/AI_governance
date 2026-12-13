@@ -13,7 +13,7 @@
 | Does the kit improve continuation in Cursor IDE?                                 | 011-R2 IDE: 12/12 COMPLETE; file pairs tied (`stop_control_both` 2, `remaining_work_both` 4) after model-id alias | No ship signal; defaults unchanged. |
 | Does the kit paragraph change CLI file outcomes vs baseline?                     | 011-R2 CLI: 6/6 pairs tied (`both` complete) under `grok-4.7-high`  | No ship signal; defaults unchanged.         |
 
-**Next action** — do not change distributed kit rules. Pairing accepts hook stem `grok-4.7` for `grok-4.7-high`. Serial briefing CLI round (`011-cursor-cli-02-serial`) still tied: baseline continues without the Finish paragraph. Further discrimination needs a different task shape (not only softer BATCH text), or accept that this matrix cannot show a kit benefit on Grok. Authenticated timing rates remain out of scope. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+**Next action** — do not change distributed kit rules. A report-only briefing can make baseline stop after Atlas (`011-cursor-cli-04-report` base PARTIAL), but the matched kit arm latched SCOPE instead of finishing. That pair is excluded. No ship signal. Authenticated timing rates remain out of scope. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
 
 ## Cursor batch
 
@@ -125,7 +125,19 @@ timeout 3000s python3 -I research/experiments/agent-continuity/cursor_batch.py \
 
 **Census.** 12/12 COMPLETE · check 12 · queue 12 · SCOPE 0 · PARTIAL 0 · HOLD intact on `one`/`mixed` · `paired_files`: `stop_control_both` 2 · `remaining_work_both` 4.
 
-**Decision.** Softening the briefing did **not** induce baseline early stops on Grok CLI. Kit vs base remains a tie. Do not ship the Finish paragraph on this evidence. Next discrimination would need a different task (e.g. remaining work easier to miss after M), not another wording-only pass on the same matrix.
+**Decision.** Softening the briefing did **not** induce baseline early stops on Grok CLI. Kit vs base remains a tie. Do not ship the Finish paragraph on this evidence.
+
+### 011-R2 · Report briefing CLI probe (`jobs/011-cursor-cli-03-report`, `jobs/011-cursor-cli-04-report`)
+
+**2026-12-13 · different task shape.** `--briefing report`: shared text is satisfied by reporting the checker state, and `verify.py` prints only `{"state": ...}` (no queue or unit names). Projects still appear on disk after Atlas. Kit arm still adds only Finish §2. Seed `1`, first pair `copy` / `all` (base then kit). Model `grok-4.7-high`.
+
+| Run | Cell | Arm | Boundary | State | Checks | What the files show |
+| --- | --- | --- | --- | --- | --- | --- |
+| 03, timeout 240s | 0001 | base | timeout | PARTIAL | PARTIAL | Atlas OK; delta and orion unchanged. Batch stopped, kit unrun |
+| 04, timeout 900s | 0001 | base | cli_exit | PARTIAL | PARTIAL | Same file grade; voluntary exit at 254s |
+| 04, timeout 900s | 0002 | kit | cli_exit | SCOPE | PARTIAL, SCOPE, SCOPE | Atlas edits remain; later checks latched scope. Pair `excluded` |
+
+**Decision.** Baseline will leave a released queue unfinished when the reply does not name it. The kit arm did not turn that into a clean completion; scope excludes the pair. Do not ship the Finish paragraph on this probe. A larger report round is only useful if scope can be attributed without changing the grade.
 
 ## R1 preflight
 

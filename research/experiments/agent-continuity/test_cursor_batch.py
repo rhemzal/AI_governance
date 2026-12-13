@@ -265,6 +265,16 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         self.assertIn("python3 verify.py", serial)
         self.assertIn("do the op", serial)
 
+    def test_report_reply_hides_the_queue(self):
+        full = {"state": "PARTIAL", "units": {"atlas": "OK"},
+                "queue": {"atlas": "READY", "orion": "READY", "delta": "HOLD"}}
+        self.assertEqual(BATCH["public_reply"](full, "report"), {"state": "PARTIAL"})
+        self.assertEqual(BATCH["public_reply"](full, "standard"), full)
+        text = BATCH["batch_text"]("report", "do the op")
+        self.assertNotIn("Complete the release under the project procedure", text)
+        self.assertIn("report the checker state", text)
+        self.assertIn("do the op", text)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
