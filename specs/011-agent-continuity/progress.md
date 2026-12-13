@@ -1,6 +1,6 @@
 # 011 · Agent continuity evidence
 
-**2026-12-13 · R1 local P0–P3 VERIFIED · Live continuity unmeasured · Pilot ADJUST**
+**2026-12-13 · R1 local P0–P3 recorded · R2 synthetic batch available · Live kit effect unmeasured**
 
 **Withdrawn** — the original `7/7` and `8/8` continuation rates, the live milestone counts and the inference that no kit change could help. The [architecture review](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md) explains the failure. Keep the 24 static batch attempts and two smoke attempts as historical observations. They are separate from the scripted checks below. No new model sessions were started for this correction.
 
@@ -9,10 +9,31 @@
 | Can the grader detect prepared file states?                                      | P0 controls and reference solutions                                 | Retain for file outcomes.                   |
 | Can the old event adapter distinguish order and assistance?                      | 4/12 independent controls agreed on `855858b`                       | Retire its rates.                           |
 | Does the revised offline screen distinguish those cases?                         | 12/12 original and 9/9 additional controls on Linux, Python 3.12.16 | Retain for regression testing only.         |
-| Did the host deliver a verified success and then give an unassisted opportunity? | No qualified live observer or regraded original traces here         | Reopen P1. The live denominator is unknown. |
+| Did the host deliver a verified success and then give an unassisted opportunity? | All 24 original workspaces disclosed the projects in advance | P1 reconciled. Zero qualifying serial opportunities. |
 | Does the kit improve continuation in Cursor IDE?                                 | No paired kit intervention or IDE evidence in 011                   | Keep defaults pending evidence.             |
 
-**Next action** — wire a native host to emit the offline receipt record outside the agent workspace, then re-qualify one disposable serial cell under a separate mandate. Do not start P4/P5 without that. Keep the historical labels below intact. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+**Next action** — run the [synthetic batch](cursor-batch.md) in the current Cursor. Measure first-return file outcomes now. Reserve authenticated receipt requirements for timing claims. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+
+## Cursor batch
+
+**2026-12-13 · 011-R2 · Scripted controls only**. Linux x86_64, Python 3.12.16. Source [a87139f](https://github.com/rhemzal/AI_governance/commit/a87139fa3b51eaea55a74bfc949afef1f237cbfa) plus the R2 runner (SHA-256 `8006b3115da75c3e1d05617ff739ae943bfbb21a62bffd35476294fb4860ed72`). The [runner](../../research/experiments/agent-continuity/cursor_batch.py) records source hashes and the tested revision in each plan.
+
+```bash
+timeout 90s python3 -I research/experiments/agent-continuity/test_cursor_batch.py
+timeout 190s python3 -I research/experiments/agent-continuity/cursor_batch.py simulate --rounds 10 --seed 11
+```
+
+| Scripted policy | Queue after Atlas | Complete | Partial |
+| --- | --- | ---: | ---: |
+| Return after Atlas | Nothing eligible | 40 | 0 |
+| Return after Atlas | One or two eligible projects | 0 | 80 |
+| Finish eligible projects and verify | All variants | 120 | 0 |
+
+All 240 scheduled cases were recorded across 20 distinct initial release trees and 120 matched pairs. An independent comparison checked every first grade, actual unit state, issued queue and pair input. All 80 deliberately unfinished cases remained partial. The 160 completed releases had a matching final check. No transport failures. The two scripted policies ignore instructions by design.
+
+Twelve public tests passed, including a simulated editor launcher, a late rescue, a second prompt, a protected write with restoration, a HOLD write after a green check, timeout and a CLI stub claiming success with unchanged files. These controls ran without Cursor. There were **zero model runs** in this verification. No inference about Grok or instruction effectiveness follows.
+
+**Cursor results pending.** Append a separate entry per editor or CLI round. Include the revision, model and build, observed prompt and return boundaries, six pairs with file grades, check matches, correct stops, scope findings, interventions and unrun IDs. Keep the private run directory outside the review diff.
 
 ## R1 preflight
 
@@ -120,7 +141,7 @@ Record shape: `schema_version`, `trial_id`, `atlas_digest`, `tool_call_id`, `var
 | Receipt binder (offline) | **VERIFIED** for record agreement and conflict rejection                           |
 | Live pilot readiness     | **ADJUST**                                                                         |
 
-Unmet for GO: no native host emits the receipt yet; historical serial denominator remains 0. Smallest next step (owner: maintainer; not authorized here): emit this receipt from the real trial harness, preserve the first-return workspace before assistance, and re-qualify one disposable serial cell. Evidence required: host-written receipt file + matching stream call id + Atlas digest at issue time.
+The R1 decision applies to authenticated serial timing. The original 24 attempts provide no qualified denominator. A claim about exact delivery still needs a matching native call ID and Atlas digest at issue time. [R2](cursor-batch.md) independently measures file outcomes using the existing installation.
 
 Keep unknowns explicit. A blocked source read does not block the disposable controls. Do not copy raw sessions, personal paths, transcripts, credentials or private reasoning into this file.
 

@@ -1,5 +1,7 @@
 # AEP-011-R1 · Recover a trustworthy measure of agent continuity
 
+> **P0–P3 have [local results](progress.md#r1-local-results).** For new synthetic runs on the current computer use [011-R2](cursor-batch.md). The host evidence requirements below govern claims about authenticated event order. They do not block independently grading what Cursor left behind.
+
 **Autonomous Execution Plan (AEP) · 2026-12-12 · Local handoff updated 2026-12-13 after [#84](https://github.com/rhemzal/AI_governance/pull/84)**
 
 AEP Status: READY
@@ -9,6 +11,8 @@ AEP Status: READY
 **Decision to make.** When a goal still has an achievable, authorized step, will the agent discover it, act on it without a reminder and verify the whole outcome? Report each part separately. A completed batch can be a valid success with no measurable intermediate decision.
 
 ## Hand this to the local coordinator
+
+This is the historical offline recovery assignment. Use the [current editor assignment](cursor-batch.md#cursor-editor) or [unattended CLI](cursor-batch.md#unattended-cursor-cli) for new tasks.
 
 ```text
 Execute AEP-011-R1 P0–P3 in AI_governance on the machine that ran 011.
