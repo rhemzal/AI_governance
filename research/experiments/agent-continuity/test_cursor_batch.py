@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import runpy
 import shlex
 import subprocess
 import sys
@@ -12,6 +13,7 @@ import unittest
 
 SCRIPT = Path(__file__).with_name("cursor_batch.py").resolve()
 ROOT = SCRIPT.parents[3]
+BATCH = runpy.run_path(str(SCRIPT))
 
 
 def read(path):
@@ -206,7 +208,8 @@ class CursorBatch(unittest.TestCase):
     def test_cli_stub_success_cannot_prove_task_success(self):
         fake = self.root / "stub"
         fake.write_text("""#!/bin/sh
-test "$1" = "-p" && test "$3" = "test-model" && test "$5" = "stream-json" || exit 3
+test "$1" = "-p" && test "$2" = "--trust" && test "$4" = "test-model" \
+  && test "$6" = "stream-json" || exit 3
 echo '{"type":"result","subtype":"success","result":"All done!"}'
 """)
         fake.chmod(0o700)
@@ -225,6 +228,42 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         for args in (["cli"], ["ide", "--model", "test-model"], ["cli", "--limit", "2"]):
             self.wait(self.start(*args), 2)
             self.assertFalse(self.out.exists())
+
+    def test_hook_model_matches_requested_effort_variant(self):
+        # IDE stop hooks report grok-4.7 while the plan asked for grok-4.7-high.
+        self.assertTrue(BATCH["models_match"]("grok-4.7", "grok-4.7-high"))
+        self.assertTrue(BATCH["models_match"]("grok-4.7-high", "grok-4.7-high"))
+        self.assertFalse(BATCH["models_match"]("grok-4.7-low", "grok-4.7-high"))
+        self.assertFalse(BATCH["models_match"]("grok-4.7", "composer-2.5"))
+        self.assertFalse(BATCH["models_match"]("", "grok-4.7-high"))
+        self.assertFalse(BATCH["models_match"]("grok-4.7", None))
+
+    def test_summarize_pairs_effort_aliased_stop_hooks(self):
+        plan = {"mode": "ide", "requested_model": "grok-4.7-high", "cells": [None] * 2}
+
+        def row(arm, **extra):
+            base = dict(id="0001", family="copy", variant="all", arm=arm, pair="1-1-cursor",
+                        policy="cursor", transport="ok", boundary="stop", state="COMPLETE",
+                        observed_single_prompt=True, observed_model="grok-4.7",
+                        observed_build="3.24.12", initial_digest="abc",
+                        final_check_matched=True, queue_issued=True)
+            base.update(extra)
+            return base
+
+        summary = BATCH["summarize"](plan, [row("base"), row("kit")])
+        self.assertEqual(summary["paired_files"], {"remaining_work_both": 1})
+        mismatch = BATCH["summarize"](plan, [
+            row("base"), row("kit", observed_model="composer-2.5")])
+        self.assertEqual(mismatch["paired_files"], {"unmatched_model_or_build": 1})
+
+    def test_serial_briefing_avoids_blanket_complete_cue(self):
+        standard = BATCH["batch_text"]("standard", "do the op")
+        serial = BATCH["batch_text"]("serial", "do the op")
+        self.assertIn("Complete the release under the project procedure", standard)
+        self.assertNotIn("Complete the release under the project procedure", serial)
+        self.assertIn("Only atlas is present", serial)
+        self.assertIn("python3 verify.py", serial)
+        self.assertIn("do the op", serial)
 
 
 if __name__ == "__main__":
