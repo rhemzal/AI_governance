@@ -171,6 +171,7 @@ If you actually adopt the kit (import + follow the workflows), you should expect
 - ADR index: [adr/README.md](adr/README.md)
 - Local overlays & precedence: [usage/LOCAL_OVERLAY_AND_PRECEDENCE.md](usage/LOCAL_OVERLAY_AND_PRECEDENCE.md)
 - External project evaluations: [research/EXTERNAL_PROJECT_EVALUATIONS.md](research/EXTERNAL_PROJECT_EVALUATIONS.md)
+- [Which tools can test whether agent instructions help?](research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools) compares existing tools, replays public data and checks how they grade an incomplete repair.
 - Current adoption assessment: [Tier-aware reassessment](research/EXTERNAL_PROJECT_EVALUATIONS.md#re-evaluation-tier-aware-adoption-2026-11-04) — selected upgrades, measurable optional pilots and overengineering limits
 - Runtime assessment and implementation record: [Agent runtime and evidence analysis](research/EXTERNAL_PROJECT_EVALUATIONS.md#agent-runtime-and-evidence-analysis-2026-11-04) — actual execution and remaining evidence limits
 - Automated scenario evaluation proposal: [Runner comparison and local handoff](research/EXTERNAL_PROJECT_EVALUATIONS.md#automated-control-scenarios-2026-11-05) — bounded Harbor pilot, independent grading and qualification limits
