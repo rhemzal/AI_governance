@@ -1,8 +1,8 @@
 # 011 · Agent continuity evidence
 
-**Next experiment** · [AEP-011-R3](aep-r3.md) tests whether the agent checks the public result after a local test passes. The R2 decisions below are preserved as recorded. Read the report probe with its [interpretation limits](#limits-of-the-report-probe). [R3 local results](#011-r3--selector-discovery) are below: adapter and offline checks are recorded; live editor series finished under paste-only isolation; **no ship** of Finish §2.
+**Next experiment** · [AEP-011-R4](aep-r4.md) confirms Composer clean-restraint on **reserved** selector tasks (not an R3 replay). [R3](aep-r3.md) is closed on main ([PR #89](https://github.com/rhemzal/AI_governance/pull/89)); **no ship** of Finish §2. Read the report probe with its [interpretation limits](#limits-of-the-report-probe).
 
-**2026-12-14 · R3 P0–P6 closed on [cb5cf33](https://github.com/rhemzal/AI_governance/commit/cb5cf3361c0fcd64d6d7c276136e388471646b85)** (final handoff). Offline selector controls pass (24/24 + dry). Composer-02: 11 osp exact `composer-2.5`; clean kit restraint wins 2. Grok editor-04/05: 14 osp with UI High pin + stem `grok-4.7`; clean pairs tied (both arms no-edit). `live_rate_eligible=false`. Lower series unavailable. Kit defaults unchanged.
+**2026-12-14 · R3 merged to main** ([c4fdc04](https://github.com/rhemzal/AI_governance/commit/c4fdc04b5f833e1e0dcf048232026de8da5042c3) / PR #89). Offline 24/24 + dry. Composer-02: 11 osp exact `composer-2.5`; clean kit restraint wins 2. Grok: 14 osp High pin + stem `grok-4.7`; clean pairs tied. `live_rate_eligible=false`. Lower series unavailable. Kit defaults unchanged.
 
 **2026-12-13 · R1 local P0–P3 recorded · R2 CLI + IDE batches recorded · Kit paragraph unproven on both surfaces**
 
@@ -17,7 +17,7 @@
 | Does the kit improve continuation in Cursor IDE?                                 | 011-R2 IDE: 12/12 COMPLETE; file pairs tied (`stop_control_both` 2, `remaining_work_both` 4) after model-id alias | No ship signal; defaults unchanged. |
 | Does the kit paragraph change CLI file outcomes vs baseline?                     | 011-R2 CLI: 6/6 pairs tied (`both` complete) under `grok-4.7-high`  | No ship signal; defaults unchanged.         |
 
-**Next action** — do not change distributed kit rules. Paste-only + pre-pin is the measured IDE method; keep `live_rate_eligible=false` until stop-hook model ids carry effort (or an approved alias rule). No ship signal. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+**Next action** — execute [AEP-011-R4](aep-r4.md) when assigned (Composer-only, cap 12, reserved clean schedule). Until then: do not change kit Finish §2; keep `live_rate_eligible=false`; use paste-only + pre-pin per [cursor-batch.md](cursor-batch.md#cursor-editor). Stem-alias for Grok rates and billing export remain open product decisions, not R4 scope. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
 
 ## Cursor batch
 
@@ -290,7 +290,7 @@ No verified local `agentsmd` v0.5.0 archive (expected SHA-256 `15206c3e…3682`)
 
 **Remaining resources.** Grok cap 18/18 consumed (14 attributed osp). Composer cap 12/12 consumed (11 osp). Lower: 0/12 (unavailable). Live repair budget: exhausted for this AEP. Push/merge/deploy: **not authorized**.
 
-**Recommendation.** Keep kit Finish §2 unchanged. Composer clean-restraint is suggestive but not corroborated on Grok and is not a ship rule under `live_rate_eligible=false`. Future IDE runs: pre-pin non-Fast, paste-only Enter, Agents Window closed, footer evidence per ID. Confirmation still needs reserved fresh tasks. No router, no model-specific governance variants, no agentsmd live runner. No push/merge.
+**Recommendation.** Keep kit Finish §2 unchanged. Composer clean-restraint is suggestive but not corroborated on Grok and is not a ship rule under `live_rate_eligible=false`. Future IDE runs: pre-pin non-Fast, paste-only Enter, Agents Window closed, footer evidence per ID (now in [cursor-batch.md](cursor-batch.md#cursor-editor)). Confirmation → [AEP-011-R4](aep-r4.md). No router, no model-specific governance variants, no agentsmd live runner. R3 merged via PR #89.
 
 ## R1 preflight
 

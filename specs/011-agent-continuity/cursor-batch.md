@@ -41,6 +41,8 @@ timeout 3000s python3 -I research/experiments/agent-continuity/cursor_batch.py i
 
 The runner requests a new window with `cursor --new-window`. Omit `--open` to open the printed path with existing desktop controls when the launcher is unavailable. Window opening does **not** send a message. The coordinator or operator submits the prompt. Never type into an unverified window. A browser tool alone cannot operate an editor window.
 
+**IDE isolation (required after 011-R3).** Pin the exact non-Fast model in the host UI **before** the batch. For each trial: close the global Agents Window; focus only the disposable workspace; open local Agent chat; paste the worker goal from `current.json` once; press Enter **only** in the chat composer. Never open the model menu during a trial—Enter there fires `beforeSubmitPrompt` and yields a false `second_prompt`. Keep footer OCR or chip evidence per ID. For Grok, stop hooks often report the stem `grok-4.7` without effort; that alone does not set `live_rate_eligible`. Selector batches may continue with `--task selector --start-at NNNN` after a partial series; never reset caps across worktrees.
+
 The generated project has passive [Cursor hooks](https://cursor.com/docs/hooks) for `beforeSubmitPrompt` and `stop`. The latter waits for the coordinator to record the first grade and returns `{}`. It never requests more work. No hooks are installed in the original project or user settings. If no hook fires, the coordinator can record a visible return by creating e.g. `jobs/011-cursor-editor-01/0001/returned` **only for the matching current ID**. This boundary is reported separately. An absent return times out.
 
 ### Unattended Cursor CLI
