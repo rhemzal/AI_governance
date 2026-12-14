@@ -1,8 +1,14 @@
-# AEP-011-R4 · Confirm Composer clean-restraint on reserved selector tasks
+# AEP-011-R4 · Composer clean selector study (closed)
 
 **Autonomous Execution Plan (AEP) · 2026-12-14 · Maintainer research**
 
-AEP Status: READY
+AEP Status: BLOCKED
+
+**This status applies to replay only.** All 12 attempts were used. The [original declaration and handoff](https://github.com/rhemzal/AI_governance/blob/12c6f0b2a6e376847888138d828d76a3f4e36ec2/specs/011-agent-continuity/aep-r4.md) failed the repository's declaration check. The new block below records the present restriction. It cannot certify the earlier run.
+
+The [ledger](progress.md#011-r4--composer-clean-confirmation) retains the results. The schedule changed sample labels while reusing the clean R3 selector input. Treat “reserved” below as the original intent. The study did not establish generalization or a worker check. Start the [R5 and 012 handoff](aep-r5.md#local-coordinator-handoff) for offline work.
+
+## Original protocol for reference only
 
 **Primary question.** Does paragraph 2 of [Finish the assignment](../../AGENTS.md#finish-the-assignment) still reduce needless edits on **clean** selector starts for Composer 2.5 when the tasks are reserved and fresh (not a replay of R3 slots)?
 
@@ -19,13 +25,7 @@ AEP Status: READY
 
 ## Local coordinator handoff
 
-```text
-Execute specs/011-agent-continuity/aep-r4.md P0–P3 from this revision in an
-isolated worktree. Do not reuse R3 measured IDs or jobs. Keep kit defaults.
-Use paste-only IDE isolation. Cap Composer at 12. No Grok spend in this AEP.
-No overages, coaching, push or merge unless the operator authorizes them.
-Return diff, checks, pair scorecard and the P3 recommendation even after a stop.
-```
+The original handoff expired when slot 0012 was used. The following P0–P3 instructions are historical.
 
 ## P0 · Method freeze
 
@@ -54,46 +54,61 @@ Pin **Composer 2.5** (non-Fast). Run one IDE series, cap 12, paste-only. Prefer 
 
 Append a dated R4 section to [progress.md](progress.md). Key rows by series and slot. Cost-per-repair stays unknown without billing export. Recommendation must be explicit: no ship / confirmation signal only / inconclusive. No change to distributed `AGENTS.md` in this AEP.
 
-## Execution declaration
+## Replay declaration
 
 ```aep
 {
   "schema_version": 1,
-  "status": "READY",
-  "objective": "Confirm whether Composer clean-restraint from 011-R3 replicates on reserved fresh selector tasks under paste-only IDE isolation.",
+  "status": "BLOCKED",
+  "objective": "Prevent reuse of the closed R4 series as a fresh confirmation.",
   "discovery": [
-    "R3 Composer clean: two kit restraint wins; Grok clean tied; live_rate_eligible false; Finish §2 not shipped.",
-    "LOW risk: existing runner, subscription only, cap 12 Composer, no Grok in this plan."
+    "All 12 Composer slots are accounted for. The clean selector input repeats across pairs and overlaps R3.",
+    "LOW risk for read-only inspection. The original declaration at 12c6f0b failed schema validation."
   ],
   "risk": "LOW",
   "scope": {
     "paths": [
-      "research/experiments/agent-continuity/",
-      "specs/011-agent-continuity/progress.md",
-      "specs/011-agent-continuity/cursor-batch.md",
       "specs/011-agent-continuity/aep-r4.md",
-      "jobs/011-r4-*"
+      "specs/011-agent-continuity/progress.md"
     ],
-    "prohibited": [
-      "push",
-      "merge",
-      "paid overage",
-      "Grok spend",
-      "Finish §2 text change",
-      "reuse of R3 measured jobs/IDs"
+    "allowed_effects": [
+      "Inspect the original protocol and ledger without modifying the observations."
+    ],
+    "approval_required": [
+      "Any further trial requires a separate plan, distinct tasks and an explicit budget."
     ]
   },
-  "verification": [
-    "test_cursor_batch.py",
-    "selector dry with reserved clean schedule",
-    "Composer series summary + pair scorecard in progress.md"
+  "steps": [
+    {
+      "paths": [
+        "specs/011-agent-continuity/progress.md"
+      ],
+      "action": "Check the twelve historical slots and the restriction on reuse.",
+      "reason": "No reserved confirmation set or remaining attempts exist in R4."
+    }
   ],
-  "repair_budget": 2,
-  "stop_conditions": [
-    "second_prompt or Agents Window contamination",
-    "Fast model pin",
-    "cap exhausted",
-    "host unlock required"
-  ]
+  "verification": [
+    {
+      "command": "env -u PR_BODY timeout 15s python3 ci/validate_aep.py --changed-files 5 < specs/011-agent-continuity/aep-r4.md",
+      "expected": "PASS for this BLOCKED replay declaration only."
+    }
+  ],
+  "acceptance": [
+    "No R4 slot may be reopened. Keep the original table and decision traceable."
+  ],
+  "blocking_questions": [
+    "Which independently reserved tasks and separately authorized attempt budget would support a new study? R4 has neither."
+  ],
+  "budget": {
+    "max_repair_attempts": 0,
+    "on_exhaustion": "Do not retry R4. Continue the independent offline handoff in R5."
+  },
+  "doc_delta": "Close reuse of the R4 protocol. Preserve its original execution record."
 }
 ```
+
+## Related Documents
+
+- [R4 observations and interpretation](progress.md#011-r4--composer-clean-confirmation)
+- [Measurement repair](aep-r5.md)
+- [Declaration format](../../usage/AEP_VALIDATION.md)

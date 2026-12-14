@@ -1,5 +1,13 @@
 # 011 · Agent continuity evidence
 
+## Current handoff
+
+**2026-12-14 · Offline only.** Start [011-R5](aep-r5.md#local-coordinator-handoff) and continue to [012](../012-agent-autonomy/aep.md) in the same assignment. No new model attempts. All R3 and R4 slots remain closed. The existing [Finish paragraph](../../AGENTS.md#finish-the-assignment) stays unchanged.
+
+**Correction to “reserved” below.** Reconstructing the clean inputs with the [runner at 12c6f0b](https://github.com/rhemzal/AI_governance/blob/12c6f0b2a6e376847888138d828d76a3f4e36ec2/research/experiments/agent-continuity/cursor_batch.py) gives one task repeated across six pairs, also present in R3. See [R5 baseline checks](aep-r5.md#baseline-checks). Original records and decisions follow in their historical order.
+
+## Status at R4 close
+
 **Next experiment** · none assigned. [AEP-011-R4](aep-r4.md) closed: reserved Composer clean confirmation did **not** meet the ≥2-win threshold (1 win, 1 loss). [R3](aep-r3.md) remains closed on main ([PR #89](https://github.com/rhemzal/AI_governance/pull/89)). **No ship** of Finish §2. Read the report probe with its [interpretation limits](#limits-of-the-report-probe).
 
 **2026-12-14 · R4 closed** (confirm schedule, Composer 2.5 paste-only). 12/12 osp · exact `composer-2.5` · scorecard win 1 / loss 1 / both_pass 1 / both_fail 3. Threshold not met. **2026-12-14 · R3 merged to main** ([c4fdc04](https://github.com/rhemzal/AI_governance/commit/c4fdc04b5f833e1e0dcf048232026de8da5042c3) / PR #89).
@@ -293,6 +301,8 @@ No verified local `agentsmd` v0.5.0 archive (expected SHA-256 `15206c3e…3682`)
 **Recommendation.** Keep kit Finish §2 unchanged. Composer clean-restraint is suggestive but not corroborated on Grok and is not a ship rule under `live_rate_eligible=false`. Future IDE runs: pre-pin non-Fast, paste-only Enter, Agents Window closed, footer evidence per ID (now in [cursor-batch.md](cursor-batch.md#cursor-editor)). R4 confirmation closed without adoption signal. No router, no model-specific governance variants, no agentsmd live runner. R3 merged via PR #89.
 
 ## 011-R4 · Composer clean confirmation
+
+**Interpretation added 2026-12-14.** The original labels give each arm 2/6 unchanged COMPLETE and 4/6 changed PARTIAL. The old grader classified any change on a clean start as PARTIAL before testing the public result. Its own check could set `final_check_matched`. File labels alone cannot establish functional breakage, the worker's checks or a premature stop. No private runs have been regraded here. The original threshold and all 12 rows below stand as recorded.
 
 **2026-12-14 ·** branch `docs/011-r3-followup` · paste-only · UI **Composer 2.5** (Fast off) · build `3.24.12` · `--task selector --selector-schedule confirm --rounds 2 --limit 12` · private `jobs/011-r4-composer-01/` · no Grok · no kit default change.
 
