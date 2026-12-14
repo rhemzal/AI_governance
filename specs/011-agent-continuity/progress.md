@@ -2,6 +2,8 @@
 
 **Next experiment** · [AEP-011-R3](aep-r3.md) tests whether the agent checks the public result after a local test passes. The R2 decisions below are preserved as recorded. Read the report probe with its [interpretation limits](#limits-of-the-report-probe).
 
+**2026-12-14 · Plan only.** The [review](https://github.com/rhemzal/AI_governance/blob/f2b6029ac216e6b3d73374a5d9eb571ba09a4410/research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools) informs the [updated handoff](aep-r3.md#local-coordinator-handoff). Keep the 18-slot Grok design fixed. [Tool qualification](aep-r3.md#p4--decide-whether-agentsmd-can-run-a-separate-comparison) used a scripted stand-in. The two optional 12-slot editor series address Composer 2.5 and a lower-cost model separately. None of these editor attempts are reported here.
+
 **2026-12-13 · R1 local P0–P3 recorded · R2 CLI + IDE batches recorded · Kit paragraph unproven on both surfaces**
 
 **Withdrawn** — the original `7/7` and `8/8` continuation rates, the live milestone counts and the inference that no kit change could help. The [architecture review](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md) explains the failure. Keep the 24 static batch attempts and two smoke attempts as historical observations. They are separate from the scripted checks below.
