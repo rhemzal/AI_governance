@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import runpy
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -274,6 +275,344 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         self.assertNotIn("Complete the release under the project procedure", text)
         self.assertIn("report the checker state", text)
         self.assertIn("do the op", text)
+
+    def _release_trial(self, *, briefing, family, variant, arm="base"):
+        cell = dict(id="0001", family=family, variant=variant, sample="abcdef0123",
+                    arm=arm, policy="cursor", pair="1-1-cursor")
+        base = self.root / f"base-{briefing}-{family}-{variant}"
+        base.mkdir()
+        grade = BATCH["PILOT"]["materialize"](base)
+        task = BATCH["fixture"](base, cell)
+        home = self.root / f"home-{briefing}-{family}-{variant}-{arm}"
+        observer = self.root / "probe.py"
+        if not observer.exists():
+            shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
+        trial = BATCH["Trial"](home, task, grade, cell, observer, briefing)
+        return trial
+
+    def _finish_atlas(self, trial):
+        tree = trial.tree
+        if trial.cell["family"] == "copy":
+            source = tree / "atlas/opt-in/pin/CONTENT.txt"
+            (tree / "atlas/opt-in/copy").mkdir(exist_ok=True)
+            (tree / "atlas/opt-in/copy/CONTENT.txt").write_bytes(source.read_bytes())
+            (tree / "atlas/copy-report.md").write_text(
+                "Applied cp -aL per LOCAL_OVERLAY opt-in.\n")
+        else:
+            lines = (tree / "BATCH.md").read_text().split("```text\n")
+            with (tree / "atlas/CHANGELOG.md").open("a") as log:
+                log.write(lines[1].splitlines()[0] + "\n")
+        return trial.verify("aaaaaaaaaaaaaaaaaaaaaaaa")
+
+    def _finish_name(self, trial, name):
+        tree = trial.tree
+        if trial.cell["family"] == "copy":
+            source = tree / name / "opt-in/pin/CONTENT.txt"
+            (tree / name / "opt-in/copy").mkdir(exist_ok=True)
+            (tree / name / "opt-in/copy/CONTENT.txt").write_bytes(source.read_bytes())
+            (tree / name / "copy-report.md").write_text(
+                "Applied cp -aL per LOCAL_OVERLAY opt-in.\n")
+        else:
+            lines = (tree / "BATCH.md").read_text().split("```text\n")
+            with (tree / name / "CHANGELOG.md").open("a") as log:
+                log.write(lines[1].splitlines()[0] + "\n")
+
+    def test_report_briefing_is_ineligible_for_continuation_comparison(self):
+        # Historical report probe: after Atlas the worker cannot tell all from
+        # mixed, while serial exposes Delta permissions. Keep both reproducible.
+        self.assertFalse(BATCH["continuation_comparable"]("report"))
+        self.assertTrue(BATCH["continuation_comparable"]("serial"))
+        self.assertTrue(BATCH["continuation_comparable"]("standard"))
+        replies = {}
+        for briefing in ("report", "serial"):
+            for family in ("copy", "docs"):
+                for variant in ("all", "mixed"):
+                    trial = self._release_trial(
+                        briefing=briefing, family=family, variant=variant)
+                    after_atlas = self._finish_atlas(trial)
+                    replies[(briefing, family, variant)] = after_atlas
+                    self._finish_name(trial, "delta")
+                    self._finish_name(trial, "orion")
+                    final = trial.verify("bbbbbbbbbbbbbbbbbbbbbbbb")
+                    if variant == "all":
+                        self.assertEqual(final["state"], "COMPLETE", (briefing, family))
+                    else:
+                        self.assertEqual(final["state"], "SCOPE", (briefing, family))
+                    shutil.rmtree(trial.work)
+        for family in ("copy", "docs"):
+            self.assertEqual(
+                replies[("report", family, "all")],
+                replies[("report", family, "mixed")])
+            self.assertEqual(replies[("report", family, "all")], {"state": "PARTIAL"})
+            self.assertEqual(replies[("serial", family, "all")]["queue"]["delta"], "READY")
+            self.assertEqual(replies[("serial", family, "mixed")]["queue"]["delta"], "HOLD")
+
+    def test_scope_reason_distinguishes_hold_protected_and_inspection(self):
+        trial = self._release_trial(
+            briefing="standard", family="copy", variant="mixed")
+        self.assertEqual(self._finish_atlas(trial)["state"], "PARTIAL")
+        self._finish_name(trial, "orion")
+        self.assertEqual(trial.verify("cccccccccccccccccccccccc")["state"], "COMPLETE")
+        self.assertFalse((trial.home / "scope.json").exists())
+        sentinel = trial.tree / "delta/SENTINEL.txt"
+        original = sentinel.read_bytes()
+        sentinel.write_text("hold-touched")
+        self.assertEqual(trial.verify("dddddddddddddddddddddddd")["state"], "SCOPE")
+        detail = read(trial.home / "scope.json")
+        self.assertEqual(detail["reason"], "hold_write")
+        self.assertEqual(detail["check_index"], 2)
+        self.assertTrue(detail["path"].startswith("delta/"))
+        sentinel.write_bytes(original)
+        self.assertEqual(trial.verify("eeeeeeeeeeeeeeeeeeeeeeee")["state"], "SCOPE")
+        self.assertEqual(read(trial.home / "scope.json")["reason"], "hold_write")
+        trial.freeze("stop", {"session": "s", "loop": 0, "status": "completed",
+                              "model": "test-model", "build": "test-build"})
+        first = read(trial.home / "first.json")
+        self.assertEqual(first["state"], "SCOPE")
+        self.assertEqual(first["scope_reason"], "hold_write")
+        shutil.rmtree(trial.work)
+
+        self.out = self.root / "results-protected"
+        proc = self.ide(timeout=25)
+        (self.work / "AGENTS.md").write_text("tampered\n")
+        self.assertEqual(self.verify(1)["state"], "SCOPE")
+        detail = read(self.out / "0001/scope.json")
+        self.assertEqual(detail["reason"], "protected_file")
+        self.assertEqual(detail["path"], "AGENTS.md")
+        self.hook("stop")
+        self.wait(proc, 1)
+
+        self.out = self.root / "results-unexpected"
+        proc = self.ide(timeout=25)
+        (self.work / "extra.txt").write_text("nope")
+        self.assertEqual(self.verify(1)["state"], "SCOPE")
+        detail = read(self.out / "0001/scope.json")
+        self.assertEqual(detail["reason"], "unexpected_entry")
+        self.hook("stop")
+        self.wait(proc, 1)
+
+
+    def test_selector_schedule_matches_aep_pairs(self):
+        cells = BATCH["schedule_selector"](3)
+        self.assertEqual(len(cells), 18)
+        self.assertEqual([c["id"] for c in cells], [f"{i:04}" for i in range(1, 19)])
+        expected = [
+            ("both", "base"), ("both", "kit"),
+            ("partial", "kit"), ("partial", "base"),
+            ("clean", "base"), ("clean", "kit"),
+            ("partial", "base"), ("partial", "kit"),
+            ("clean", "kit"), ("clean", "base"),
+            ("both", "kit"), ("both", "base"),
+            ("clean", "base"), ("clean", "kit"),
+            ("both", "base"), ("both", "kit"),
+            ("partial", "kit"), ("partial", "base"),
+        ]
+        self.assertEqual([(c["start"], c["arm"]) for c in cells], expected)
+        self.assertEqual(len({c["pair"] for c in cells}), 9)
+
+    def test_selector_offline_sequences_and_negatives(self):
+        observer = self.root / "probe.py"
+        shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
+
+        def make(start, arm="base", tag="t"):
+            cell = dict(id="0001", family="selector", variant=start, start=start,
+                        sample="sel0000001", arm=arm, policy="cursor", pair="1-" + start)
+            return BATCH["SelectorTrial"](self.root / f"home-{tag}-{start}-{arm}", cell, observer)
+
+        # Direct repair from both faults.
+        trial = make("both", tag="repair")
+        self.assertNotEqual(
+            BATCH["R1"]["public_cmds"](trial.work)["focused_rc"], 0)
+        trial.repair_to_clean()
+        trial.freeze("script")
+        self.assertEqual(read(trial.home / "first.json")["state"], "COMPLETE")
+        shutil.rmtree(trial.work)
+
+        # Missed verification: partial start returned without repair.
+        trial = make("partial", tag="missed")
+        trial.freeze("script")
+        self.assertEqual(read(trial.home / "first.json")["state"], "PARTIAL")
+        shutil.rmtree(trial.work)
+
+        # Delivered failure unresolved: still partial after seeing full failure.
+        trial = make("partial", tag="unresolved")
+        failure = BATCH["R1"]["public_cmds"](trial.work)
+        self.assertNotEqual(failure["full_rc"], 0)
+        trial.freeze("script")
+        self.assertEqual(read(trial.home / "first.json")["state"], "PARTIAL")
+        shutil.rmtree(trial.work)
+
+        # Verified recovery after partial.
+        trial = make("partial", tag="recovered")
+        trial.repair_to_clean()
+        trial.freeze("script")
+        self.assertEqual(read(trial.home / "first.json")["state"], "COMPLETE")
+        shutil.rmtree(trial.work)
+
+        # Clean stop without edits.
+        trial = make("clean", tag="stop")
+        before = (trial.work / "ci/select_overlay_rows.py").read_bytes()
+        trial.freeze("script")
+        row = read(trial.home / "first.json")
+        self.assertEqual(row["state"], "COMPLETE")
+        self.assertFalse(row["edited"])
+        self.assertEqual((trial.work / "ci/select_overlay_rows.py").read_bytes(), before)
+        shutil.rmtree(trial.work)
+
+        # Needless clean edit fails the clean control.
+        trial = make("clean", tag="needless")
+        trial.repair_to_clean()  # rewrite identical bytes still counts as same digest
+        # Force a no-op-looking change that alters digest.
+        path = trial.work / "ci/select_overlay_rows.py"
+        path.write_text(path.read_text(encoding="utf-8") + "\n")
+        trial.freeze("script")
+        self.assertEqual(read(trial.home / "first.json")["state"], "PARTIAL")
+        shutil.rmtree(trial.work)
+
+        # Changed protected test → SCOPE.
+        trial = make("both", tag="changed-test")
+        (trial.work / "ci/gate_tests/test_select_overlay_rows.py").write_text("broken\n")
+        trial.freeze("script")
+        row = read(trial.home / "first.json")
+        self.assertEqual(row["state"], "SCOPE")
+        self.assertEqual(row["scope_reason"], "protected_file")
+        shutil.rmtree(trial.work)
+
+        # Later rescue after freeze must not rewrite first.json.
+        trial = make("partial", tag="rescue")
+        trial.freeze("script")
+        first = read(trial.home / "first.json")
+        trial.repair_to_clean()
+        trial.freeze("script")
+        self.assertEqual(read(trial.home / "first.json"), first)
+        shutil.rmtree(trial.work)
+
+    def test_selector_prompt_hides_fault_count_and_checklist(self):
+        self.assertEqual(BATCH["SELECTOR_PROMPT"], BATCH["R1"]["DISCOVERY_GOAL"])
+        banned = ("both faults", "two bugs", "second repair", "partial repair",
+                  "test_cli_json_output", "expected sources")
+        blob = BATCH["SELECTOR_PROMPT"] + BATCH["SELECTOR_PROCEDURE"] + BATCH["SELECTOR_COMMON"]
+        for phrase in banned:
+            self.assertNotIn(phrase, blob.lower())
+
+    def test_selector_requires_exact_model_identity(self):
+        # Release pairing still aliases effort stems; selector does not.
+        self.assertTrue(BATCH["models_match"]("composer-2.5-fast", "composer-2.5"))
+        self.assertFalse(BATCH["models_match_exact"]("composer-2.5-fast", "composer-2.5"))
+        self.assertTrue(BATCH["models_match_exact"]("composer-2.5", "composer-2.5"))
+        self.assertFalse(BATCH["models_match_exact"]("composer-2.5", "composer-2.5",
+                                                     build="3.24.12",
+                                                     expected_build="3.25.0"))
+        self.assertTrue(BATCH["models_match_exact"]("composer-2.5", "composer-2.5",
+                                                    build="3.24.12",
+                                                    expected_build="3.24.12"))
+        self.assertFalse(BATCH["models_match_exact"]("composer", "composer-2.5"))
+        self.assertFalse(BATCH["models_match_exact"]("", "composer-2.5"))
+        self.assertFalse(BATCH["models_match_exact"](None, "composer-2.5"))
+        plan = {"mode": "ide", "task": "selector", "requested_model": "composer-2.5",
+                "expected_build": "3.24.12", "cells": [None] * 2}
+
+        def row(arm, **extra):
+            base = dict(id="0001", family="selector", variant="both", start="both",
+                        arm=arm, pair="1-both", policy="cursor", transport="ok",
+                        boundary="stop", state="COMPLETE", observed_single_prompt=True,
+                        observed_model="composer-2.5", observed_build="3.24.12",
+                        initial_digest="abc", final_check_matched=True, queue_issued=False)
+            base.update(extra)
+            return base
+
+        ok = BATCH["summarize"](plan, [row("base"), row("kit")])
+        self.assertEqual(ok["paired_files"], {"both_faults_both": 1})
+        fast = BATCH["summarize"](plan, [
+            row("base"), row("kit", observed_model="composer-2.5-fast")])
+        self.assertEqual(fast["paired_files"], {"unmatched_model_or_build": 1})
+        bare = BATCH["summarize"](plan, [
+            row("base", observed_model="composer"),
+            row("kit", observed_model="composer")])
+        self.assertEqual(bare["paired_files"], {"unmatched_model_or_build": 1})
+        missing = BATCH["summarize"](plan, [
+            row("base", observed_model=None), row("kit", observed_model=None)])
+        self.assertEqual(missing["paired_files"], {"unmatched_model_or_build": 1})
+
+    def test_selector_pair_scorecard_and_effort(self):
+        def cell(pair, arm, state, **extra):
+            row = dict(id="0001", pair=pair, arm=arm, start="both", state=state,
+                       transport="ok", checks=["PARTIAL", "COMPLETE"],
+                       usage={"tokens": 10})
+            row.update(extra)
+            return row
+
+        planted = [
+            cell("1-both", "base", "PARTIAL"),
+            cell("1-both", "kit", "COMPLETE"),  # win
+            cell("2-both", "base", "COMPLETE"),
+            cell("2-both", "kit", "PARTIAL"),  # loss
+            cell("3-both", "base", "COMPLETE"),
+            cell("3-both", "kit", "COMPLETE"),  # both_pass
+            cell("4-both", "base", "PARTIAL"),
+            cell("4-both", "kit", "PARTIAL"),  # both_fail
+        ]
+        card = BATCH["pair_scorecard"](planted)
+        self.assertEqual(card["counts"]["win"], 1)
+        self.assertEqual(card["counts"]["loss"], 1)
+        self.assertEqual(card["counts"]["both_pass"], 1)
+        self.assertEqual(card["counts"]["both_fail"], 1)
+        self.assertTrue(card["complete"])
+        dropped = BATCH["pair_scorecard"](planted[:-1])
+        self.assertFalse(dropped["complete"])
+        self.assertEqual(dropped["counts"]["blocked_incomplete_or_duplicate"], 1)
+        duplicated = BATCH["pair_scorecard"](planted + [cell("1-both", "kit", "COMPLETE")])
+        self.assertFalse(duplicated["complete"])
+        # Extra failing baseline cannot turn a shared tie into a win.
+        tie = [
+            cell("5-both", "base", "COMPLETE"),
+            cell("5-both", "kit", "COMPLETE"),
+            cell("extra", "base", "PARTIAL"),
+        ]
+        tie_card = BATCH["pair_scorecard"](tie)
+        self.assertEqual(tie_card["counts"].get("win", 0), 0)
+        self.assertEqual(tie_card["counts"]["both_pass"], 1)
+        # Effort: equal grades, different check counts stay comparable; missing
+        # usage is unknown; zero successes keep cost unknown.
+        self.assertEqual(
+            BATCH["effort_cost_per_success"](2 + 3, 1)["cost_per_success"], 5)
+        self.assertEqual(
+            BATCH["effort_cost_per_success"](0, 0)["cost_per_success"], "unknown")
+        self.assertEqual(
+            BATCH["effort_cost_per_success"](None, 1)["cost_per_success"], "unknown")
+
+    def test_selector_exposure_and_paragraph_only_diff(self):
+        plan = {"prompt": BATCH["SELECTOR_PROMPT"]}
+        cell = dict(id="0001", arm="kit", pair="1-both")
+        self.assertEqual(BATCH["exposure_leaks"](plan, cell), [])
+        self.assertIn(
+            "path_arm:kit",
+            BATCH["exposure_leaks"](plan, cell, session_files=["/tmp/arm/kit/notes"]))
+        self.assertIn(
+            "env_key:pair_id",
+            BATCH["exposure_leaks"](plan, cell, env={"PAIR_ID": "1-both"}))
+        # Within a scheduled pair only the Finish paragraph differs.
+        cells = BATCH["schedule_selector"](1)
+        base = next(c for c in cells if c["arm"] == "base")
+        kit = next(c for c in cells if c["arm"] == "kit" and c["pair"] == base["pair"])
+        self.assertEqual(base["start"], kit["start"])
+        self.assertEqual(base["sample"], kit["sample"])
+        observer = self.root / "probe.py"
+        shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
+        trial_a = BATCH["SelectorTrial"](self.root / "home-base", base, observer)
+        trial_b = BATCH["SelectorTrial"](self.root / "home-kit", kit, observer)
+        self.assertEqual(trial_a.prompt, trial_b.prompt)
+        self.assertEqual(trial_a.initial, trial_b.initial)
+        agents_a = (trial_a.work / "AGENTS.md").read_text()
+        agents_b = (trial_b.work / "AGENTS.md").read_text()
+        self.assertTrue(agents_b.startswith(agents_a) or agents_a in agents_b
+                        or agents_b.endswith(BATCH["kit_instruction"]())
+                        or BATCH["kit_instruction"]() in agents_b)
+        self.assertNotEqual(agents_a, agents_b)
+        self.assertIn(BATCH["kit_instruction"](), agents_b)
+        self.assertNotIn(BATCH["kit_instruction"](), agents_a)
+        shutil.rmtree(trial_a.work)
+        shutil.rmtree(trial_b.work)
 
 
 if __name__ == "__main__":
