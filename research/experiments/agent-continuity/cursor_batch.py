@@ -188,6 +188,30 @@ def schedule_selector(rounds):
     return rows
 
 
+# Fixed AEP-011-R4 confirmation order: six clean pairs, AB/BA alternating.
+# Sample digests are distinct from R3 `selector/{start}` hashes.
+SELECTOR_CONFIRM_PAIRS = (
+    ("clean", ("base", "kit")),
+    ("clean", ("kit", "base")),
+    ("clean", ("base", "kit")),
+    ("clean", ("kit", "base")),
+    ("clean", ("base", "kit")),
+    ("clean", ("kit", "base")),
+)
+
+
+def schedule_selector_confirm():
+    rows = []
+    for i, (start, arms) in enumerate(SELECTOR_CONFIRM_PAIRS):
+        for arm in arms:
+            rows.append(dict(
+                id=f"{len(rows) + 1:04}", family="selector", variant=start,
+                start=start,
+                sample=digest(f"selector/confirm/r4/{i + 1}/{arm}".encode())[:10],
+                arm=arm, policy="cursor", pair=f"{i + 1}-clean"))
+    return rows
+
+
 def selector_guard(work):
     if work.is_symlink() or (work / ".events").is_symlink():
         raise ValueError("unexpected link")
@@ -1135,6 +1159,8 @@ def main():
                         help="standard: finish cue; serial: R1-style text; report: state-only reply")
     parser.add_argument("--task", choices=("release", "selector"), default="release",
                         help="release: Harbor batch; selector: 011-R3 discovery fixture")
+    parser.add_argument("--selector-schedule", choices=("r3", "confirm"), default="r3",
+                        help="r3: AEP-011-R3 mixed starts; confirm: AEP-011-R4 clean-only pairs")
     parser.add_argument("--start-at", default="0001",
                         help="First scheduled selector ID to run (continuation of a partial series)")
     parser.add_argument("--expected-build", default=None,
@@ -1147,12 +1173,17 @@ def main():
             parser.error("selector task supports simulate and ide only")
         if args.briefing != "standard":
             parser.error("selector task ignores release briefings; omit --briefing")
-        if not 1 <= args.rounds <= 3:
+        if args.selector_schedule == "confirm":
+            if args.rounds != 2:
+                parser.error("confirm schedule is six clean pairs; use --rounds 2")
+        elif not 1 <= args.rounds <= 3:
             parser.error("selector task uses 1–3 rounds")
         if not 1 <= args.timeout <= 1800:
             parser.error("use 1–1800 seconds per trial")
         if not re.fullmatch(r"\d{4}", args.start_at):
             parser.error("--start-at must be a four-digit trial id")
+    elif args.selector_schedule != "r3":
+        parser.error("--selector-schedule is only for the selector task")
     elif not 1 <= args.rounds <= 50 or not 1 <= args.timeout <= 1800:
         parser.error("use 1–50 rounds and 1–1800 seconds per trial")
     elif args.start_at != "0001":
@@ -1165,7 +1196,12 @@ def main():
         if args.briefing == "report":
             parser.error("report briefing is for live runs; simulation needs the queue in the reply")
     else:
-        max_attempts = (6 * args.rounds) if args.task == "selector" else (12 * args.rounds)
+        if args.task == "selector" and args.selector_schedule == "confirm":
+            max_attempts = 12
+        elif args.task == "selector":
+            max_attempts = 6 * args.rounds
+        else:
+            max_attempts = 12 * args.rounds
         if (not args.model or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/+-]{0,99}", args.model)
                 or args.model.lower() == "auto" or not args.limit
                 or not 1 <= args.limit <= max_attempts):
@@ -1177,7 +1213,8 @@ def main():
             parser.error("Cursor CLI not found. Use ide for the editor or simulate for controls.")
         args.agent = str(Path(exe).resolve())
     if args.task == "selector":
-        cells = schedule_selector(args.rounds)
+        cells = (schedule_selector_confirm() if args.selector_schedule == "confirm"
+                 else schedule_selector(args.rounds))
         cells = [c for c in cells if c["id"] >= args.start_at]
         if args.limit is not None:
             cells = cells[: args.limit]
@@ -1195,6 +1232,7 @@ def main():
     plan = dict(mode=args.mode, task=args.task, seed=args.seed, timeout=args.timeout,
                 requested_model=args.model, briefing=args.briefing, prompt=prompt,
                 instruction=kit_instruction(), cells=cells,
+                selector_schedule=args.selector_schedule if args.task == "selector" else None,
                 start_at=args.start_at, expected_build=args.expected_build,
                 tree=None if args.task == "selector" else PILOT["TREE"],
                 revision=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),

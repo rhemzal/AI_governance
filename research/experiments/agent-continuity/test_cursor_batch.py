@@ -410,6 +410,20 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         self.assertEqual([(c["start"], c["arm"]) for c in cells], expected)
         self.assertEqual(len({c["pair"] for c in cells}), 9)
 
+    def test_selector_confirm_schedule_is_clean_only_and_distinct(self):
+        cells = BATCH["schedule_selector_confirm"]()
+        self.assertEqual(len(cells), 12)
+        self.assertEqual([c["id"] for c in cells], [f"{i:04}" for i in range(1, 13)])
+        self.assertTrue(all(c["start"] == "clean" for c in cells))
+        orders = [(cells[i]["arm"], cells[i + 1]["arm"]) for i in range(0, 12, 2)]
+        self.assertEqual(orders, [
+            ("base", "kit"), ("kit", "base"), ("base", "kit"),
+            ("kit", "base"), ("base", "kit"), ("kit", "base"),
+        ])
+        self.assertEqual(len({c["pair"] for c in cells}), 6)
+        r3 = BATCH["schedule_selector"](3)
+        self.assertTrue({c["sample"] for c in cells}.isdisjoint({c["sample"] for c in r3}))
+
     def test_selector_offline_sequences_and_negatives(self):
         observer = self.root / "probe.py"
         shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
