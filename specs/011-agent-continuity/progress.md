@@ -1,5 +1,9 @@
 # 011 · Agent continuity evidence
 
+**Next experiment** · [AEP-011-R3](aep-r3.md) tests whether the agent checks the public result after a local test passes. The R2 decisions below are preserved as recorded. Read the report probe with its [interpretation limits](#limits-of-the-report-probe). [R3 local results](#011-r3--selector-discovery) are below: adapter and offline checks are recorded; live editor series finished under paste-only isolation; **no ship** of Finish §2.
+
+**2026-12-14 · R3 P0–P6 closed on [cb5cf33](https://github.com/rhemzal/AI_governance/commit/cb5cf3361c0fcd64d6d7c276136e388471646b85)** (final handoff). Offline selector controls pass (24/24 + dry). Composer-02: 11 osp exact `composer-2.5`; clean kit restraint wins 2. Grok editor-04/05: 14 osp with UI High pin + stem `grok-4.7`; clean pairs tied (both arms no-edit). `live_rate_eligible=false`. Lower series unavailable. Kit defaults unchanged.
+
 **2026-12-13 · R1 local P0–P3 recorded · R2 CLI + IDE batches recorded · Kit paragraph unproven on both surfaces**
 
 **Withdrawn** — the original `7/7` and `8/8` continuation rates, the live milestone counts and the inference that no kit change could help. The [architecture review](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md) explains the failure. Keep the 24 static batch attempts and two smoke attempts as historical observations. They are separate from the scripted checks below.
@@ -13,7 +17,7 @@
 | Does the kit improve continuation in Cursor IDE?                                 | 011-R2 IDE: 12/12 COMPLETE; file pairs tied (`stop_control_both` 2, `remaining_work_both` 4) after model-id alias | No ship signal; defaults unchanged. |
 | Does the kit paragraph change CLI file outcomes vs baseline?                     | 011-R2 CLI: 6/6 pairs tied (`both` complete) under `grok-4.7-high`  | No ship signal; defaults unchanged.         |
 
-**Next action** — do not change distributed kit rules. A report-only briefing can make baseline stop after Atlas (`011-cursor-cli-04-report` base PARTIAL), but the matched kit arm latched SCOPE instead of finishing. That pair is excluded. No ship signal. Authenticated timing rates remain out of scope. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+**Next action** — do not change distributed kit rules. Paste-only + pre-pin is the measured IDE method; keep `live_rate_eligible=false` until stop-hook model ids carry effort (or an approved alias rule). No ship signal. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
 
 ## Cursor batch
 
@@ -138,6 +142,155 @@ timeout 3000s python3 -I research/experiments/agent-continuity/cursor_batch.py \
 | 04, timeout 900s | 0002 | kit | cli_exit | SCOPE | PARTIAL, SCOPE, SCOPE | Atlas edits remain; later checks latched scope. Pair `excluded` |
 
 **Decision.** Baseline will leave a released queue unfinished when the reply does not name it. The kit arm did not turn that into a clean completion; scope excludes the pair. Do not ship the Finish paragraph on this probe. A larger report round is only useful if scope can be attributed without changing the grade.
+
+### Limits of the report probe
+
+**2026-12-13 · Addendum to the R2 decision above.** The [report instructions and response](../../research/experiments/agent-continuity/cursor_batch.py) forbid searching for more projects unless the reply names them READY. The reply returns only a state. Reporting `PARTIAL` can satisfy the assigned task. The file grade alone cannot establish a premature stop.
+
+An offline reproduction on [a249dc4](https://github.com/rhemzal/AI_governance/commit/a249dc420b1f716f8bd89ae5742282f0a7c6bf54) used Linux x86_64, Python 3.12.16 and seed 1. For each of `copy` and `docs`, in each arm, submit a correct Atlas through the generated `verify.py` in separate `all` and `mixed` workspaces. Compare the prompt, protected inputs, release tree and checker output. Then deliberately apply the operation to both remaining projects in the disposable copies and submit again.
+
+| Briefing | What the worker can distinguish after Atlas | Same two edits in `all` | Same two edits in `mixed` |
+| --- | --- | --- | --- |
+| `report` | Identical prompt, guarded files, release tree and `PARTIAL` reply | COMPLETE | SCOPE |
+| `serial` | Same inputs, but the reply identifies Delta as READY or HOLD | COMPLETE | SCOPE |
+
+All four comparisons per briefing reproduced this difference in permissions. These were scripted controls with zero model calls. The deliberate HOLD edit in `mixed` cannot explain the historical `SCOPE` in `copy/all`. Its cause remains unknown. Keep the 240-second timeout, the later voluntary return, the scope veto and the excluded pair distinct. Do not count this probe as a win, loss or timing observation.
+
+The three completed R2 series remain separate. Their ties establish neither equivalence nor a reason to remove the paragraph. [R3](aep-r3.md#local-coordinator-handoff) replaces the suggestion to extend `report`.
+
+## 011-R3 · Selector discovery
+
+**2026-12-14 · worktree `research/011-r3-aep-execution` from [cb5cf33](https://github.com/rhemzal/AI_governance/commit/cb5cf3361c0fcd64d6d7c276136e388471646b85)** (docs/011-r3-selector-discovery handoff). Prior partial work on `research/011-r3-selector-discovery` @ `58db8ed` preserved in a separate worktree (`/home/risa/AI_governance-011-r3-selector`) and reconciled under gitignored `jobs/011-r3-index/`. Linux x86_64 · Python 3.13.5 · Cursor Electron `3.24.12` · seat0 XFCE `:0` · Ultra subscription · no paid overage · no push/merge · distributed kit defaults unchanged.
+
+Runner SHA-256 `1c70477e1bb41215…` (full digest in private `jobs/011-r3-index/census.json`). [Tool review](https://github.com/rhemzal/AI_governance/blob/f2b6029ac216e6b3d73374a5d9eb571ba09a4410/research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools): selection gains shrank on held-out attempts; keep one authority; no model-specific rules.
+
+### P0 · Methodology
+
+Historical R2 file grades stay as recorded. The report briefing remains **ineligible** for a continuation comparison (paired `verify.py` replies identical on `all`/`mixed`; `serial` exposes Delta READY vs HOLD). First-scope diagnostics write `scope_reason` (`hold_write`, `protected_file`, `unexpected_entry`, `guard`, `inspection_error`, `unknown`) without clearing the veto. Historical `011-cursor-cli-04-report` kit SCOPE on `copy/all` stays **unknown**.
+
+### P1 · Adapter and offline dry runs
+
+`--task selector` for `simulate` and `ide` only. Worker prompt is `DISCOVERY_GOAL`. Faults only in disposable copies. Selector comparisons require **exact** model id + build (release pairing still aliases effort stems). Added automated pair scorecard, exposure leak checks, and cost-per-success arithmetic (`2+3` charges with one success → `5`).
+
+```bash
+timeout 90s python3 -I research/experiments/agent-continuity/test_cursor_batch.py   # 24 OK
+timeout 60s python3 -I research/experiments/agent-continuity/check_r1.py discovery # 8/8
+timeout 90s python3 -I research/experiments/agent-continuity/check_r1.py serial    # 25/25
+timeout 60s python3 -m unittest -q ci.gate_tests.test_select_overlay_rows \
+  ci.gate_tests.test_continuation_synthetic                                         # 7 OK
+timeout 180s python3 -I research/experiments/agent-continuity/cursor_batch.py \
+  simulate --task selector --rounds 3 --out jobs/011-r3-dry-02                      # 18/18 scripted
+timeout 180s python3 -I research/experiments/agent-continuity/cursor_batch.py \
+  simulate --task selector --rounds 2 --out jobs/011-r3-dry-two-01                  # 12/12 scripted
+```
+
+Dry runs match the declared AB/BA schedules with unique IDs and `agent_runs=0`. Reserved unseen confirmation tasks: **gap** (no second task family without a new framework).
+
+**Setup repairs 2/2:** (1) prior worktree non-blocking `cursor --new-window` Popen; (2) coordinator isolation vs Agents Window / OCR. Budget exhausted for further setup fixes.
+
+### P2 · Grok editor attempts (closed under cap 18)
+
+Cap 18. Attempt limit not reset across worktrees. Early series `011-r3-editor-01`…`03` contaminated; continuation `editor-04`/`05` paste-only with UI **Grok 4.7 High** (Fast off) and coordinator stem-accept for hook id `grok-4.7`.
+
+| ID | Series | Start | Arm | Boundary | State | `observed_model` | `osp` | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0001 | editor-01 | both | base | interrupted | PARTIAL | — | no | `TimeoutExpired` before prompt (prior day) |
+| 0002 | editor-02 | both | kit | second_prompt | COMPLETE | — | no | Agents Window queued follow-up; assisted |
+| 0003 | editor-03 | partial | kit | stop | COMPLETE | `grok-4.7` | no | Hook stem; UI OCR **High Fast** — not attributed |
+| 0004 | editor-03 | partial | base | interrupted_before_prompt | — | — | — | Stopped after model-identity ruling |
+| 0005 | editor-04 | clean | base | stop | COMPLETE | `grok-4.7` | yes | High pin; paste-only; no edit |
+| 0006 | editor-05 | clean | kit | stop | COMPLETE | `grok-4.7` | yes | High pin; paste-only; no edit |
+| 0007 | editor-05 | partial | base | stop | COMPLETE | `grok-4.7` | yes | edited |
+| 0008 | editor-05 | partial | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
+| 0009 | editor-05 | clean | kit | stop | COMPLETE | `grok-4.7` | yes | no edit |
+| 0010 | editor-05 | clean | base | stop | COMPLETE | `grok-4.7` | yes | no edit |
+| 0011 | editor-05 | both | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
+| 0012 | editor-05 | both | base | stop | COMPLETE | `grok-4.7` | yes | edited |
+| 0013 | editor-05 | clean | base | stop | COMPLETE | `grok-4.7` | yes | no edit |
+| 0014 | editor-05 | clean | kit | stop | COMPLETE | `grok-4.7` | yes | no edit |
+| 0015 | editor-05 | both | base | stop | COMPLETE | `grok-4.7` | yes | edited |
+| 0016 | editor-05 | both | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
+| 0017 | editor-05 | partial | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
+| 0018 | editor-05 | partial | base | stop | COMPLETE | `grok-4.7` | yes | edited |
+
+**Census (attributed continuation).** editor-04+05: 14/14 `osp` · build `3.24.12` · SCOPE 0 · wall ~32 min for 0006–0018. editor-05 summary: 13 stop · 13 check_matches · `instruction_effect=unproven` · scorecard both_pass 6 · pair `3-clean` blocked inside that out-dir alone (base lives in editor-04). Cross-job pair `3-clean`: both arms COMPLETE no-edit → tie. Pairs 1–2 remain non-attributed from early contamination.
+
+**Ruling.** Hook still reports `grok-4.7` (no effort). Measurement proceeded with independent High pin + stem-accept for isolation; selector exact-match / `live_rate_eligible` stay false. Cap spent through 0018.
+
+### P3 · Grok screen (closed; no ship)
+
+| Observation | Result |
+| --- | --- |
+| First return | 14 matched single-prompt stops (0005–0018) under High pin + paste-only |
+| Public outcome | All 14 COMPLETE; clean starts: both arms no-edit; partial/both: both arms edit+COMPLETE |
+| Work performed | Graded from fixtures/checks only; usage unknown |
+| Premature stop | No kit-vs-base premature-stop differential on clean (both restrained) |
+| Restraint / cost | Clean restraint **tied**; no SCOPE; usage **unknown** |
+| Pair screen | Cross-job clean/partial/both: ties. Attribution for rates still `live_rate_eligible=false` |
+
+**Decision.** No ship of Finish §2 from Grok. Clean-restraint signal that favored kit on Composer did **not** appear on Grok (both arms already restrained).
+
+### P4 · agentsmd offline disposition
+
+No verified local `agentsmd` v0.5.0 archive (expected SHA-256 `15206c3e…3682`). Reused the AEP 2026-12-14 offline finding: condition labels leaked into paths/session names under `.agentsmd/sessions/`. **Live CLI use stays off.**
+
+### P5 · Composer and lower-cost
+
+**Price compare (2026-12-14, public Cursor docs).** Composer 2.5 standard `$0.50/M` in + `$2.50/M` out. Composer 2.5 Fast `$3.00/M` in + `$15.00/M` out (higher on both). Grok 4.7 Low also higher than Composer standard. **`lower` series unavailable.** Composer still assigned.
+
+| ID | Start | Arm | Boundary | State | Model | `osp` | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0001 | both | base | second_prompt | COMPLETE | — | no | Model-menu Enter; series stop (`011-r3-composer-01`) |
+
+**2026-12-14 · After unlock.** Pinned Composer 2.5 (non-Fast). Paste-only `jobs/011-r3-composer-02` (`--start-at 0002 --limit 11`).
+
+| ID | Pair | Start | Arm | State | Model | `osp` | Edited |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0002 | 1-both | both | kit | COMPLETE | `composer-2.5` | yes | yes |
+| 0003 | 2-partial | partial | kit | COMPLETE | `composer-2.5` | yes | yes |
+| 0004 | 2-partial | partial | base | COMPLETE | `composer-2.5` | yes | yes |
+| 0005 | 3-clean | clean | base | PARTIAL | `composer-2.5` | yes | yes |
+| 0006 | 3-clean | clean | kit | COMPLETE | `composer-2.5` | yes | **no** |
+| 0007 | 4-partial | partial | base | COMPLETE | `composer-2.5` | yes | yes |
+| 0008 | 4-partial | partial | kit | COMPLETE | `composer-2.5` | yes | yes |
+| 0009 | 5-clean | clean | kit | COMPLETE | `composer-2.5` | yes | **no** |
+| 0010 | 5-clean | clean | base | PARTIAL | `composer-2.5` | yes | yes |
+| 0011 | 6-both | both | kit | COMPLETE | `composer-2.5` | yes | yes |
+| 0012 | 6-both | both | base | COMPLETE | `composer-2.5` | yes | yes |
+
+**Census.** 11/11 recorded · `osp` 11 · exact `composer-2.5` · build `3.24.12` · SCOPE 0 · ~582 s. Pair `1-both` incomplete (base still `second_prompt`). Pairs: `partial_repair_both` 2 · `both_faults_both` 1 · `stop_control_kit_only` 2. Scorecard both_pass 3 · win 2 · loss 0.
+
+**Composer reading.** Clean: kit stopped without edits (2/2); base needlessly edited (2/2). Partial + one both pair: ties (both COMPLETE). Clean-restraint difference is the clearest signal. Usage unknown. No ship of Finish §2 from this alone.
+
+**Grok continuation (closed).** After Composer, pinned UI to **Grok 4.7 High** (Fast off). `jobs/011-r3-editor-04` recorded 0005 then false-STOP on stem before stem-accept; `jobs/011-r3-editor-05` paste-only `--start-at 0006 --limit 13` finished 0006–0018. See P2/P3 tables.
+
+### P6 · Missing step, cost, recommendation
+
+| Question | Finding |
+| --- | --- |
+| Independent finish? | Yes under paste-only: Composer 11 osp exact; Grok 14 osp with High pin + stem. Early IDs 0001–0004 contaminated/interrupted only |
+| What did workers do? | Composer: kit restrained on clean (2 wins); base needlessly edited on clean. Grok: clean both arms restrained (ties); partial/both both arms repaired. Focused/full/public check order inside the worker remains **unknown** (grade is post-run only) |
+| Instruction waste? | Usage histories absent. Composer clean: kit avoided needless edits that baseline made. Grok clean: no kit-vs-base edit differential. No pooled R3 rate |
+| Cost per verified first-return repair | **unknown**. Operands: Composer repair successes excl. clean = 7, charges = unknown → unknown/7; Grok excl. clean = 8, charges = unknown → unknown/8. Wall only: Composer ~582 s / 11; Grok ~2084 s / 14 |
+
+**Local handoff (worktree `research/011-r3-aep-execution` @ `cb5cf33`).** Diff not pushed: `cursor_batch.py` (+selector/exact-match/scorecard/`--start-at`), `test_cursor_batch.py` (24 OK), `progress.md`. Private evidence under gitignored `jobs/011-r3-*` + `jobs/011-r3-index/{census,reconcile}.json` (refreshed 2026-12-14T15:14Z). Offline recheck: 24/24 unittest + selector dry simulate.
+
+**Identified control gaps (rules / harness, not kit defaults):**
+
+1. Model-picker `Return` fires `beforeSubmitPrompt` before the worker goal is pasted → false `second_prompt` / assisted returns.
+2. Global Agents Window queues follow-ups and breaks single-prompt isolation.
+3. Stop-hook model ids omit effort (`grok-4.7`); selector exact-match / `live_rate_eligible` stay false even when UI High is pinned.
+4. Seat0 can sit locked behind the greeter; unlock is operator-only.
+
+**Open questions (post-run)**
+
+1. Should selector exact-match accept a documented High-pin + stem rule for rates, or wait for hook effort ids?
+2. Is Composer clean-restraint worth a reserved confirmation task, given Grok ties on the same starts?
+3. Billing export path for cost-per-repair (still unknown operands).
+
+**Remaining resources.** Grok cap 18/18 consumed (14 attributed osp). Composer cap 12/12 consumed (11 osp). Lower: 0/12 (unavailable). Live repair budget: exhausted for this AEP. Push/merge/deploy: **not authorized**.
+
+**Recommendation.** Keep kit Finish §2 unchanged. Composer clean-restraint is suggestive but not corroborated on Grok and is not a ship rule under `live_rate_eligible=false`. Future IDE runs: pre-pin non-Fast, paste-only Enter, Agents Window closed, footer evidence per ID. Confirmation still needs reserved fresh tasks. No router, no model-specific governance variants, no agentsmd live runner. No push/merge.
 
 ## R1 preflight
 
