@@ -2,7 +2,7 @@
 
 ## Current handoff
 
-**2026-12-15 · R5+012 offline complete; reserved private inputs materialized.** No new model attempts. All R3 and R4 slots remain closed. Finish §2 unchanged. A separately authorized Composer 2.5 plan may now be considered; not started here.
+**2026-12-15 · PR #92 merged · authorized Composer 2.5 CLI on reserved 012 tasks.** 4/4 COMPLETE · scorecard both_pass 2 · Finish §2 unchanged (tie). R3/R4 slots remain closed (no replay). Details: [012 qualification](../012-agent-autonomy/aep.md#2026-12-15--authorized-composer-25-cli-comparison).
 
 **Correction to “reserved” below.** Reconstructing the clean inputs with the [runner at 12c6f0b](https://github.com/rhemzal/AI_governance/blob/12c6f0b2a6e376847888138d828d76a3f4e36ec2/research/experiments/agent-continuity/cursor_batch.py) gives one task repeated across six pairs, also present in R3. See [R5 baseline checks](aep-r5.md#baseline-checks). Original records and decisions follow in their historical order.
 
