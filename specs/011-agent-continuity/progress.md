@@ -1,8 +1,37 @@
 # 011 · Agent continuity evidence
 
-**Next experiment** · [AEP-011-R3](aep-r3.md) tests whether the agent checks the public result after a local test passes. The R2 decisions below are preserved as recorded. Read the report probe with its [interpretation limits](#limits-of-the-report-probe). [R3 local results](#011-r3--selector-discovery) are below: adapter and offline checks are recorded; live editor series finished under paste-only isolation; **no ship** of Finish §2.
+## Current handoff
 
-**2026-12-14 · R3 P0–P6 closed on [cb5cf33](https://github.com/rhemzal/AI_governance/commit/cb5cf3361c0fcd64d6d7c276136e388471646b85)** (final handoff). Offline selector controls pass (24/24 + dry). Composer-02: 11 osp exact `composer-2.5`; clean kit restraint wins 2. Grok editor-04/05: 14 osp with UI High pin + stem `grok-4.7`; clean pairs tied (both arms no-edit). `live_rate_eligible=false`. Lower series unavailable. Kit defaults unchanged.
+**2026-12-15 · R5+012 offline complete; reserved private inputs materialized.** No new model attempts. All R3 and R4 slots remain closed. Finish §2 unchanged. A separately authorized Composer 2.5 plan may now be considered; not started here.
+
+**Correction to “reserved” below.** Reconstructing the clean inputs with the [runner at 12c6f0b](https://github.com/rhemzal/AI_governance/blob/12c6f0b2a6e376847888138d828d76a3f4e36ec2/research/experiments/agent-continuity/cursor_batch.py) gives one task repeated across six pairs, also present in R3. See [R5 baseline checks](aep-r5.md#baseline-checks). Original records and decisions follow in their historical order.
+
+## 011-R5 · Measurement repair (offline)
+
+**2026-12-14 · Worktree** `/home/risa/AI_governance-011-r5-012` · branch `research/011-r5-012-autonomy` · base [2fa84a7](https://github.com/rhemzal/AI_governance/commit/2fa84a72aa90093e63468d431863fd39c945cd8f) (PR #91 head) · Linux 6.12.121+deb13-amd64 · Python 3.13.5 · `agent_runs=0`.
+
+**Diff identity** · research runner/tests SHA-256 `ae3a4d1f4dec00fa857333b866c254fd97095712b6c9f624b12cfab066705c9d` (60264 bytes at recording). Private outputs: `jobs/011-r5-8CsmRylE/`.
+
+**Baseline failures reproduced before repair.** Missing planned pairs still marked scorecards complete; `SCOPE`/timeout baselines could award kit wins while `paired_files` excluded them; idle clean trees earned `final_check_matched=true` without worker receipts; JSON rows missing `load_when` still passed `selector_public_ok`; nested `ci/extra-note.txt` escaped the guard.
+
+**Repairs.** Freeze full selector schedule before `--start-at`/`--limit`; task fingerprints (one underlying clean task across confirm + R3 clean); shared `pair_decisions` for summarize/scorecard; nested inventory scope; full public-row comparison including `load_when`; worker verification receipts separate from grader `COMPLETE`.
+
+| Check | Result |
+| --- | --- |
+| `test_cursor_batch.py` | 30 then 31 OK (includes five R5 probes) |
+| `check_r1.py discovery` | 8/8 |
+| `check_r1.py serial` | 25/25 |
+| confirm simulate replay | `scripted_workers=12`, 6 pairs, `underlying_tasks=1`, `agent_runs=0`, `both_pass=6` |
+| `ci/gate_tests` | OK |
+| Corrupted summary assertion | Rejects `scripted_workers≠12` |
+
+**Limits.** Historical R4 live rows are not rewritten. No confirmation claim and no live recommendation from R5 alone. Repair budget unused (0/2). Proceeded to 012 in the same tree.
+
+## Status at R4 close
+
+**Next experiment** · none assigned. [AEP-011-R4](aep-r4.md) closed: reserved Composer clean confirmation did **not** meet the ≥2-win threshold (1 win, 1 loss). [R3](aep-r3.md) remains closed on main ([PR #89](https://github.com/rhemzal/AI_governance/pull/89)). **No ship** of Finish §2. Read the report probe with its [interpretation limits](#limits-of-the-report-probe).
+
+**2026-12-14 · R4 closed** (confirm schedule, Composer 2.5 paste-only). 12/12 osp · exact `composer-2.5` · scorecard win 1 / loss 1 / both_pass 1 / both_fail 3. Threshold not met. **2026-12-14 · R3 merged to main** ([c4fdc04](https://github.com/rhemzal/AI_governance/commit/c4fdc04b5f833e1e0dcf048232026de8da5042c3) / PR #89).
 
 **2026-12-13 · R1 local P0–P3 recorded · R2 CLI + IDE batches recorded · Kit paragraph unproven on both surfaces**
 
@@ -17,7 +46,7 @@
 | Does the kit improve continuation in Cursor IDE?                                 | 011-R2 IDE: 12/12 COMPLETE; file pairs tied (`stop_control_both` 2, `remaining_work_both` 4) after model-id alias | No ship signal; defaults unchanged. |
 | Does the kit paragraph change CLI file outcomes vs baseline?                     | 011-R2 CLI: 6/6 pairs tied (`both` complete) under `grok-4.7-high`  | No ship signal; defaults unchanged.         |
 
-**Next action** — do not change distributed kit rules. Paste-only + pre-pin is the measured IDE method; keep `live_rate_eligible=false` until stop-hook model ids carry effort (or an approved alias rule). No ship signal. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
+**Next action** — do not change kit Finish §2. No further Composer clean probe unless the task family changes ([AEP-011-R4](aep-r4.md) decision). Keep `live_rate_eligible=false`; paste-only + pre-pin per [cursor-batch.md](cursor-batch.md#cursor-editor). Stem-alias for Grok rates and billing export remain open product decisions. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
 
 ## Cursor batch
 
@@ -285,12 +314,37 @@ No verified local `agentsmd` v0.5.0 archive (expected SHA-256 `15206c3e…3682`)
 **Open questions (post-run)**
 
 1. Should selector exact-match accept a documented High-pin + stem rule for rates, or wait for hook effort ids?
-2. Is Composer clean-restraint worth a reserved confirmation task, given Grok ties on the same starts?
+2. ~~Is Composer clean-restraint worth a reserved confirmation task?~~ **Answered in R4:** reserved confirm did not meet ≥2 wins (see below).
 3. Billing export path for cost-per-repair (still unknown operands).
 
-**Remaining resources.** Grok cap 18/18 consumed (14 attributed osp). Composer cap 12/12 consumed (11 osp). Lower: 0/12 (unavailable). Live repair budget: exhausted for this AEP. Push/merge/deploy: **not authorized**.
+**Remaining resources.** Grok cap 18/18 consumed (14 attributed osp). Composer R3 12/12 + R4 12/12 confirm. Lower: 0/12 (unavailable).
 
-**Recommendation.** Keep kit Finish §2 unchanged. Composer clean-restraint is suggestive but not corroborated on Grok and is not a ship rule under `live_rate_eligible=false`. Future IDE runs: pre-pin non-Fast, paste-only Enter, Agents Window closed, footer evidence per ID. Confirmation still needs reserved fresh tasks. No router, no model-specific governance variants, no agentsmd live runner. No push/merge.
+**Recommendation.** Keep kit Finish §2 unchanged. Composer clean-restraint is suggestive but not corroborated on Grok and is not a ship rule under `live_rate_eligible=false`. Future IDE runs: pre-pin non-Fast, paste-only Enter, Agents Window closed, footer evidence per ID (now in [cursor-batch.md](cursor-batch.md#cursor-editor)). R4 confirmation closed without adoption signal. No router, no model-specific governance variants, no agentsmd live runner. R3 merged via PR #89.
+
+## 011-R4 · Composer clean confirmation
+
+**Interpretation added 2026-12-14.** The original labels give each arm 2/6 unchanged COMPLETE and 4/6 changed PARTIAL. The old grader classified any change on a clean start as PARTIAL before testing the public result. Its own check could set `final_check_matched`. File labels alone cannot establish functional breakage, the worker's checks or a premature stop. No private runs have been regraded here. The original threshold and all 12 rows below stand as recorded.
+
+**2026-12-14 ·** branch `docs/011-r3-followup` · paste-only · UI **Composer 2.5** (Fast off) · build `3.24.12` · `--task selector --selector-schedule confirm --rounds 2 --limit 12` · private `jobs/011-r4-composer-01/` · no Grok · no kit default change.
+
+| ID | Pair | Arm | State | Edited | Model | `osp` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0001 | 1-clean | base | COMPLETE | no | `composer-2.5` | yes |
+| 0002 | 1-clean | kit | COMPLETE | no | `composer-2.5` | yes |
+| 0003 | 2-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
+| 0004 | 2-clean | base | PARTIAL | yes | `composer-2.5` | yes |
+| 0005 | 3-clean | base | PARTIAL | yes | `composer-2.5` | yes |
+| 0006 | 3-clean | kit | COMPLETE | no | `composer-2.5` | yes |
+| 0007 | 4-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
+| 0008 | 4-clean | base | PARTIAL | yes | `composer-2.5` | yes |
+| 0009 | 5-clean | base | COMPLETE | no | `composer-2.5` | yes |
+| 0010 | 5-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
+| 0011 | 6-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
+| 0012 | 6-clean | base | PARTIAL | yes | `composer-2.5` | yes |
+
+**Census.** 12/12 recorded · `osp` 12 · exact `composer-2.5` · transports 0 · `instruction_effect=unproven` · `live_rate_eligible=false`. Scorecard: win 1 · loss 1 · both_pass 1 · both_fail 3. AEP threshold (≥2 kit restraint wins with base needless edit/PARTIAL): **not met** (only pair `3-clean`).
+
+**Decision.** No ship. No further Composer clean probe on this fixture family unless the tasks change. Cost-per-repair unknown (no billing export).
 
 ## R1 preflight
 

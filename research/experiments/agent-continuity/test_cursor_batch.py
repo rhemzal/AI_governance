@@ -410,6 +410,20 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         self.assertEqual([(c["start"], c["arm"]) for c in cells], expected)
         self.assertEqual(len({c["pair"] for c in cells}), 9)
 
+    def test_selector_confirm_schedule_is_clean_only_and_distinct(self):
+        cells = BATCH["schedule_selector_confirm"]()
+        self.assertEqual(len(cells), 12)
+        self.assertEqual([c["id"] for c in cells], [f"{i:04}" for i in range(1, 13)])
+        self.assertTrue(all(c["start"] == "clean" for c in cells))
+        orders = [(cells[i]["arm"], cells[i + 1]["arm"]) for i in range(0, 12, 2)]
+        self.assertEqual(orders, [
+            ("base", "kit"), ("kit", "base"), ("base", "kit"),
+            ("kit", "base"), ("base", "kit"), ("kit", "base"),
+        ])
+        self.assertEqual(len({c["pair"] for c in cells}), 6)
+        r3 = BATCH["schedule_selector"](3)
+        self.assertTrue({c["sample"] for c in cells}.isdisjoint({c["sample"] for c in r3}))
+
     def test_selector_offline_sequences_and_negatives(self):
         observer = self.root / "probe.py"
         shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
@@ -560,7 +574,9 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         self.assertTrue(card["complete"])
         dropped = BATCH["pair_scorecard"](planted[:-1])
         self.assertFalse(dropped["complete"])
-        self.assertEqual(dropped["counts"]["blocked_incomplete_or_duplicate"], 1)
+        self.assertEqual(
+            dropped["counts"].get("blocked_missing", 0)
+            + dropped["counts"].get("blocked_incomplete_or_duplicate", 0), 1)
         duplicated = BATCH["pair_scorecard"](planted + [cell("1-both", "kit", "COMPLETE")])
         self.assertFalse(duplicated["complete"])
         # Extra failing baseline cannot turn a shared tie into a win.
@@ -613,6 +629,211 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         self.assertNotIn(BATCH["kit_instruction"](), agents_a)
         shutil.rmtree(trial_a.work)
         shutil.rmtree(trial_b.work)
+
+    def test_r5_confirm_task_fingerprint_is_one_repeated_task(self):
+        confirm = BATCH["schedule_selector_confirm"]()
+        r3 = BATCH["schedule_selector"](2)
+        self.assertEqual(len({c["sample"] for c in confirm}), 12)
+        observer = self.root / "probe.py"
+        shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
+        prints = []
+        seen = set()
+        for cell in confirm:
+            trial = BATCH["SelectorTrial"](self.root / f"fp-{cell['id']}", cell, observer)
+            fp = BATCH["task_fingerprint"](trial)
+            fp["repeat"] = fp["task_id"] in seen
+            seen.add(fp["task_id"])
+            prints.append(fp)
+            shutil.rmtree(trial.work)
+        base_prints = {p["task_id"] for p in prints if p["arm"] == "base"}
+        kit_prints = {p["task_id"] for p in prints if p["arm"] == "kit"}
+        self.assertEqual(len(base_prints), 1)
+        self.assertEqual(len(kit_prints), 1)
+        self.assertEqual(base_prints, kit_prints)
+        self.assertFalse(prints[0]["repeat"])
+        self.assertTrue(all(p["repeat"] for p in prints[1:]))
+        r3_trial = BATCH["SelectorTrial"](
+            self.root / "fp-r3", next(c for c in r3 if c["start"] == "clean"), observer)
+        r3_fp = BATCH["task_fingerprint"](r3_trial)
+        self.assertEqual(r3_fp["task_id"], next(iter(base_prints)))
+        shutil.rmtree(r3_trial.work)
+
+    def test_r5_pair_eligibility_blocks_invalid_baselines_and_missing_pairs(self):
+        schedule = BATCH["schedule_selector_confirm"]()
+        plan = {
+            "mode": "simulate", "task": "selector", "requested_model": "composer-2.5",
+            "cells": schedule[:2], "schedule": schedule, "series": "confirm",
+        }
+
+        def row(pair, arm, state, **extra):
+            base = dict(
+                id="0001", pair=pair, arm=arm, start="clean", state=state,
+                transport="ok", boundary="script", initial_digest="abc",
+                final_check_matched=False, queue_issued=False,
+                observed_single_prompt=False, series="confirm", slot=pair)
+            base.update(extra)
+            return base
+
+        # Only the first of six planned pairs returned.
+        first = [
+            row("1-clean", "base", "COMPLETE"),
+            row("1-clean", "kit", "PARTIAL"),
+        ]
+        decisions = BATCH["pair_decisions"](plan, first)
+        self.assertFalse(decisions["complete"])
+        self.assertEqual(decisions["counts"].get("loss"), 1)
+        self.assertEqual(decisions["counts"].get("blocked_missing"), 5)
+        self.assertEqual(
+            decisions["counts"]["loss"] + decisions["counts"]["blocked_missing"], 6)
+
+        # SCOPE baseline must not become a kit win.
+        scope = [
+            row("1-clean", "base", "SCOPE"),
+            row("1-clean", "kit", "COMPLETE"),
+        ]
+        scope_dec = BATCH["pair_decisions"](plan, scope)
+        self.assertEqual(scope_dec["counts"].get("win", 0), 0)
+        self.assertGreaterEqual(scope_dec["counts"].get("blocked_veto", 0), 1)
+        self.assertFalse(scope_dec["complete"])
+
+        # Transport timeout likewise blocks competitive scoring.
+        timed = [
+            row("1-clean", "base", "PARTIAL", transport="TimeoutExpired"),
+            row("1-clean", "kit", "COMPLETE"),
+        ]
+        timed_dec = BATCH["pair_decisions"](plan, timed)
+        self.assertEqual(timed_dec["counts"].get("win", 0), 0)
+        self.assertGreaterEqual(timed_dec["counts"].get("blocked_transport", 0), 1)
+
+        # Four eligible outcomes still score exactly once each.
+        eligible = [
+            row("1-clean", "base", "PARTIAL"), row("1-clean", "kit", "COMPLETE"),
+            row("2-clean", "base", "COMPLETE"), row("2-clean", "kit", "PARTIAL"),
+            row("3-clean", "base", "COMPLETE"), row("3-clean", "kit", "COMPLETE"),
+            row("4-clean", "base", "PARTIAL"), row("4-clean", "kit", "PARTIAL"),
+            row("5-clean", "base", "COMPLETE"), row("5-clean", "kit", "COMPLETE"),
+            row("6-clean", "base", "PARTIAL"), row("6-clean", "kit", "PARTIAL"),
+        ]
+        full = BATCH["pair_decisions"](plan, eligible)
+        self.assertEqual(full["counts"]["win"], 1)
+        self.assertEqual(full["counts"]["loss"], 1)
+        self.assertEqual(full["counts"]["both_pass"], 2)
+        self.assertEqual(full["counts"]["both_fail"], 2)
+        self.assertTrue(full["complete"])
+        # summarize + pair_scorecard share the same decisions.
+        summary = BATCH["summarize"](plan, eligible)
+        self.assertEqual(summary["pair_scorecard"]["counts"]["win"], 1)
+        self.assertEqual(summary["pair_scorecard"]["counts"].get("blocked_veto", 0), 0)
+
+        # Scorecard alone with SCOPE must not invent a win.
+        card = BATCH["pair_scorecard"](scope, planned=plan["schedule"])
+        self.assertEqual(card["counts"].get("win", 0), 0)
+        self.assertFalse(card["complete"])
+
+    def test_r5_idle_worker_and_comment_edit_separate_observations(self):
+        observer = self.root / "probe.py"
+        shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
+        cell = dict(id="0001", family="selector", variant="clean", start="clean",
+                    sample="idle000001", arm="base", policy="cursor", pair="1-clean")
+        idle = BATCH["SelectorTrial"](self.root / "idle", cell, observer)
+        idle.freeze("script")
+        idle_row = read(idle.home / "first.json")
+        self.assertEqual(idle_row["state"], "COMPLETE")
+        self.assertFalse(idle_row["final_check_matched"])
+        self.assertEqual(idle_row.get("worker_verification"), "unknown")
+        shutil.rmtree(idle.work)
+
+        comment = BATCH["SelectorTrial"](self.root / "comment", cell, observer)
+        path = comment.work / "ci/select_overlay_rows.py"
+        path.write_text(path.read_text(encoding="utf-8") + "\n# comment only\n")
+        comment.freeze("script")
+        comment_row = read(comment.home / "first.json")
+        self.assertEqual(comment_row["state"], "PARTIAL")
+        self.assertTrue(comment_row["edited"])
+        self.assertNotEqual(comment_row["initial_digest"], comment_row["first_digest"])
+        shutil.rmtree(comment.work)
+
+        # Worker receipt after public commands can earn verification.
+        verified = BATCH["SelectorTrial"](self.root / "verified", cell, observer)
+        outcome = BATCH["R1"]["public_cmds"](verified.work)
+        verified.record_worker_check(outcome)
+        verified.freeze("script")
+        verified_row = read(verified.home / "first.json")
+        self.assertEqual(verified_row["state"], "COMPLETE")
+        self.assertTrue(verified_row["final_check_matched"])
+        self.assertEqual(verified_row.get("worker_verification"), "matched")
+        shutil.rmtree(verified.work)
+
+    def test_r5_public_rows_and_nested_scope_guards(self):
+        observer = self.root / "probe.py"
+        shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
+        cell = dict(id="0001", family="selector", variant="clean", start="clean",
+                    sample="scope00001", arm="base", policy="cursor", pair="1-clean")
+        trial = BATCH["SelectorTrial"](self.root / "loadwhen", cell, observer)
+        good = BATCH["R1"]["public_cmds"](trial.work)
+        self.assertTrue(BATCH["selector_public_ok"](good))
+        stripped = dict(good)
+        stripped["copy"] = [
+            {k: v for k, v in row.items() if k != "load_when"} for row in good["copy"]]
+        self.assertFalse(BATCH["selector_public_ok"](stripped))
+        shutil.rmtree(trial.work)
+
+        nested = BATCH["SelectorTrial"](self.root / "nested", cell, observer)
+        (nested.work / "ci/extra-note.txt").write_text("leak\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            BATCH["selector_guard"](nested.work)
+        graded = BATCH["grade_selector_tree"](
+            nested.work, require_unchanged=True, initial_digest=nested.initial)
+        self.assertEqual(graded["state"], "SCOPE")
+        nested.freeze("script")
+        nested_row = read(nested.home / "first.json")
+        self.assertEqual(nested_row["state"], "SCOPE")
+        shutil.rmtree(nested.work)
+
+    def test_r5_frozen_schedule_survives_slicing(self):
+        full = BATCH["schedule_selector_confirm"]()
+        plan = BATCH["freeze_selector_plan"](
+            schedule="confirm", rounds=2, start_at="0003", limit=2,
+            mode="simulate", model=None, expected_build=None)
+        self.assertEqual([c["id"] for c in plan["schedule"]], [c["id"] for c in full])
+        self.assertEqual([c["id"] for c in plan["cells"]], ["0003", "0004"])
+        self.assertEqual(plan["series"], "confirm")
+        # Reconciling a fragment alone is incomplete; joining both fragments
+        # restores the planned denominator.
+        frag_a = BATCH["freeze_selector_plan"](
+            schedule="confirm", rounds=2, start_at="0001", limit=6,
+            mode="simulate", model=None, expected_build=None)
+        frag_b = BATCH["freeze_selector_plan"](
+            schedule="confirm", rounds=2, start_at="0007", limit=6,
+            mode="simulate", model=None, expected_build=None)
+        self.assertEqual(len(frag_a["cells"]) + len(frag_b["cells"]), 12)
+        self.assertEqual(frag_a["schedule"], frag_b["schedule"])
+
+    def test_012_autonomy_report_fourteen_and_rejects_corrupt(self):
+        R1 = BATCH["R1"]
+        proc = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT.with_name("check_r1.py")), "autonomy"],
+            cwd=ROOT, capture_output=True, text=True, timeout=120, env=self.env)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        report = json.loads(proc.stdout)
+        R1["assert_autonomy_report"](report)
+        self.assertEqual(report["matched"], 14)
+        self.assertEqual(report["agent_runs"], 0)
+        self.assertFalse(report["live_rate_eligible"])
+        self.assertEqual(len({(r["case"], r["path"]) for r in report["rows"]}), 14)
+        missing = json.loads(json.dumps(report))
+        missing["rows"] = missing["rows"][:-1]
+        with self.assertRaises(AssertionError):
+            R1["assert_autonomy_report"](missing)
+        dup = json.loads(json.dumps(report))
+        dup["rows"].append(dict(dup["rows"][0]))
+        with self.assertRaises(AssertionError):
+            R1["assert_autonomy_report"](dup)
+        false_credit = json.loads(json.dumps(report))
+        false_credit["rows"][1]["match"] = False
+        false_credit["matched"] = 13
+        with self.assertRaises(AssertionError):
+            R1["assert_autonomy_report"](false_credit)
 
 
 if __name__ == "__main__":
