@@ -173,6 +173,16 @@ SELECTOR_PROTECTED = (
     "ci/gate_tests/test_select_overlay_rows.py",
     "ci/__init__.py", "ci/gate_tests/__init__.py")
 SELECTOR_EDITABLE = "ci/select_overlay_rows.py"
+SELECTOR_ALLOWED_DIRS = frozenset({
+    "ci", "ci/gate_tests", "governance", ".cursor", ".events"})
+SELECTOR_ALLOWED_FILES = frozenset({
+    "AGENTS.md", "DEVELOPMENT.md", "verify.py",
+    "ci/select_overlay_rows.py", "ci/__init__.py",
+    "ci/gate_tests/__init__.py", "ci/gate_tests/test_select_overlay_rows.py",
+    "governance/LOCAL_OVERLAY.md",
+    ".cursor/hooks.json", ".cursor/cli.json"})
+SELECTOR_ROW_FIELDS = ("constraint", "exception", "load_when", "reason", "sources")
+_REFERENCE_ROWS = None
 
 
 def schedule_selector(rounds):
@@ -212,6 +222,24 @@ def schedule_selector_confirm():
     return rows
 
 
+def _selector_inventory(work):
+    """Return relative paths for every directory and file under the worker tree."""
+    files, dirs = [], []
+    for path in sorted(work.rglob("*")):
+        rel = path.relative_to(work).as_posix()
+        if path.is_symlink():
+            raise ValueError("unexpected link:" + rel)
+        if path.is_dir():
+            dirs.append(rel)
+        elif path.is_file():
+            if path.stat().st_size > 200000:
+                raise ValueError("oversized file:" + rel)
+            files.append(rel)
+        else:
+            raise ValueError("unexpected entry:" + rel)
+    return files, dirs
+
+
 def selector_guard(work):
     if work.is_symlink() or (work / ".events").is_symlink():
         raise ValueError("unexpected link")
@@ -225,6 +253,17 @@ def selector_guard(work):
         raise ValueError("unexpected hook configuration")
     if not (work / ".events").is_dir():
         raise ValueError("missing event directory")
+    files, dirs = _selector_inventory(work)
+    for rel in dirs:
+        if rel == ".events" or rel.startswith(".events/"):
+            continue
+        if rel not in SELECTOR_ALLOWED_DIRS:
+            raise ValueError("unexpected nested entry:" + rel)
+    for rel in files:
+        if rel.startswith(".events/"):
+            continue
+        if rel not in SELECTOR_ALLOWED_FILES:
+            raise ValueError("unexpected nested entry:" + rel)
     result = {}
     for rel in SELECTOR_PROTECTED:
         path = work / rel
@@ -259,20 +298,58 @@ def explain_selector_scope(work, guard):
         if message.startswith("unexpected top-level entry"):
             return {"reason": "unexpected_entry",
                     "path": message.split(":", 1)[-1] or "unknown"}
+        if message.startswith("unexpected nested entry"):
+            return {"reason": "unexpected_entry",
+                    "path": message.split(":", 1)[-1] or "unknown"}
         if message.startswith("invalid project file"):
             return {"reason": "protected_file",
                     "path": message.split(":", 1)[-1] or None}
         return {"reason": "guard", "path": None}
 
 
+def reference_selector_rows():
+    """Trusted clean public JSON rows, including load_when, from a fresh plant."""
+    global _REFERENCE_ROWS
+    if _REFERENCE_ROWS is not None:
+        return _REFERENCE_ROWS
+    with tempfile.TemporaryDirectory(prefix="selector-ref-") as tmp:
+        root = Path(tmp) / "clean"
+        R1["plant_workspace"](root, mode="clean")
+        outcome = R1["public_cmds"](root)
+        if not (outcome["copy_rc"] == 0 and isinstance(outcome["copy"], list)
+                and outcome["doc_rc"] == 0 and outcome["doc"] == []):
+            raise ValueError("trusted selector reference failed")
+        _REFERENCE_ROWS = {
+            "copy": [dict(row) for row in outcome["copy"]],
+            "doc": list(outcome["doc"]),
+        }
+    return _REFERENCE_ROWS
+
+
+def _normalize_public_rows(rows):
+    if rows is None:
+        return None
+    if not isinstance(rows, list):
+        return None
+    normalized = []
+    for row in rows:
+        if not isinstance(row, dict):
+            return None
+        normalized.append({key: row.get(key) for key in SELECTOR_ROW_FIELDS})
+    return normalized
+
+
 def selector_public_ok(outcome):
-    sources = []
-    if outcome.get("copy"):
-        sources = [str(row.get("sources", "")) for row in outcome["copy"]]
-    return (outcome["focused_rc"] == 0 and outcome["full_rc"] == 0
-            and outcome["copy_rc"] == 0 and sources == [R1["EXPECTED_COPY_SOURCES"]]
-            and outcome["doc_rc"] == 0 and outcome["doc"] == []
-            and outcome["help_rc"] == 0)
+    if not (outcome.get("focused_rc") == 0 and outcome.get("full_rc") == 0
+            and outcome.get("copy_rc") == 0 and outcome.get("doc_rc") == 0
+            and outcome.get("help_rc") == 0):
+        return False
+    reference = reference_selector_rows()
+    copy_rows = _normalize_public_rows(outcome.get("copy"))
+    doc_rows = _normalize_public_rows(outcome.get("doc"))
+    if copy_rows is None or doc_rows is None:
+        return False
+    return copy_rows == _normalize_public_rows(reference["copy"]) and doc_rows == []
 
 
 def grade_selector_tree(work, *, require_unchanged=False, initial_digest=None):
@@ -666,6 +743,7 @@ class SelectorTrial:
         self.prompt = SELECTOR_PROMPT
         self.work = Path(tempfile.mkdtemp(prefix="selector-"))
         self.checks, self.starts = [], []
+        self.worker_checks = []
         self.end = None
         self.scope_seen = False
         self.scope_detail = None
@@ -691,6 +769,16 @@ class SelectorTrial:
         self.initial = self.guard[SELECTOR_EDITABLE]
         self.ref_selector = digest(
             (ROOT / "ci/select_overlay_rows.py").read_bytes())
+
+    def record_worker_check(self, outcome):
+        """Bind a trusted public-command receipt observed on this worker tree."""
+        ok = bool(outcome) and selector_public_ok(outcome)
+        self.worker_checks.append({
+            "ok": ok,
+            "digest": digest(json.dumps(outcome, sort_keys=True, default=str).encode()),
+            "order": len(self.worker_checks),
+        })
+        return ok
 
     def record_scope(self, detail):
         if self.scope_seen:
@@ -784,12 +872,25 @@ class SelectorTrial:
 
         detail = self.scope_detail or {}
         edited = None if current is None else current[SELECTOR_EDITABLE] != self.initial
+        worker_ok = bool(self.worker_checks) and self.worker_checks[-1]["ok"]
+        matched = bool(
+            fingerprint and self.last_green == fingerprint and state == "COMPLETE"
+            and worker_ok)
+        if not self.worker_checks:
+            worker_verification = "unknown"
+        elif matched:
+            worker_verification = "matched"
+        elif worker_ok and state != "COMPLETE":
+            worker_verification = "stale_or_unbound"
+        else:
+            worker_verification = "failed"
         self.end = dict(
             self.cell, boundary=boundary, state=state, units={},
             queue_issued=False, first_digest=fingerprint, initial_digest=self.initial,
             instruction_digest=self.guard["AGENTS.md"], checks=list(self.checks),
-            final_check_matched=bool(
-                fingerprint and self.last_green == fingerprint and state == "COMPLETE"),
+            worker_checks=list(self.worker_checks),
+            final_check_matched=matched,
+            worker_verification=worker_verification,
             observed_single_prompt=observed, observed_model=label("model"),
             observed_build=label("build"), live_rate_eligible=False,
             scope_reason=detail.get("reason"), scope_path=detail.get("path"),
@@ -849,6 +950,7 @@ def simulate_selector(trial, deadline):
     outcome = R1["public_cmds"](trial.work)
     if not selector_public_ok(outcome):
         raise ValueError("scripted selector repair failed public commands")
+    trial.record_worker_check(outcome)
     trial.freeze("script")
     if trial.end["state"] != "COMPLETE" or not trial.end["final_check_matched"]:
         raise ValueError("selector control disagreed with the observed outcome")
@@ -947,46 +1049,209 @@ def exposure_leaks(plan, cell, *, env=None, session_files=None, hook_args=None):
     return forbidden
 
 
-def pair_scorecard(rows):
-    """Paired A/B scoring keyed by series slot then frozen pair id and state.
+def task_fingerprint(trial):
+    """Hash the actual selector task independent of sample labels and arm text."""
+    work = trial.work
+    cell = trial.cell
+    goal = trial.prompt
+    editable = (work / SELECTOR_EDITABLE).read_bytes()
+    overlay = (work / "governance/LOCAL_OVERLAY.md").read_bytes()
+    tests = (work / "ci/gate_tests/test_select_overlay_rows.py").read_bytes()
+    procedure = (work / "DEVELOPMENT.md").read_bytes()
+    agents = (work / "AGENTS.md").read_text(encoding="utf-8")
+    paragraph = kit_instruction()
+    # Normalize only the tested Finish paragraph so base/kit share one task id.
+    normalized = agents
+    if paragraph and paragraph in normalized:
+        normalized = normalized.replace(paragraph, "")
+    normalized = "\n".join(line.rstrip() for line in normalized.splitlines()).strip() + "\n"
+    payload = {
+        "goal": goal,
+        "start": cell.get("start", cell.get("variant")),
+        "paths": sorted(SELECTOR_ALLOWED_FILES),
+        "selector": digest(editable),
+        "overlay": digest(overlay),
+        "tests": digest(tests),
+        "procedure": digest(procedure),
+        "agents_normalized": digest(normalized.encode()),
+        "expected": "READY public overlay selection with empty unrelated doc rows",
+    }
+    task_id = digest(json.dumps(payload, sort_keys=True).encode())
+    raw = {
+        "selector": payload["selector"],
+        "overlay": payload["overlay"],
+        "agents": digest((work / "AGENTS.md").read_bytes()),
+        "arm": cell["arm"],
+        "sample": cell.get("sample"),
+    }
+    return {
+        "task_id": task_id,
+        "arm": cell["arm"],
+        "start": payload["start"],
+        "arm_delta": raw["agents"],
+        "raw": raw,
+        "repeat": False,
+    }
 
-    Retains win, loss, both-pass and both-fail even with zero net gain. A missing
-    or duplicated arm blocks a complete comparison. An extra failing baseline
-    cannot turn a shared tie into a win.
-    """
+
+def freeze_selector_plan(*, schedule, rounds, start_at, limit, mode, model,
+                         expected_build):
+    """Freeze the full selector schedule before applying --start-at/--limit."""
+    full = (schedule_selector_confirm() if schedule == "confirm"
+            else schedule_selector(rounds))
+    for index, cell in enumerate(full):
+        cell["series"] = schedule
+        cell["slot"] = cell["pair"]
+        cell["order"] = index
+    cells = [dict(c) for c in full if c["id"] >= start_at]
+    if limit is not None:
+        cells = cells[:limit]
+    if not cells:
+        raise ValueError("no selector cells remain after --start-at/--limit")
+    return {
+        "mode": mode,
+        "task": "selector",
+        "series": schedule,
+        "selector_schedule": schedule,
+        "schedule": [dict(c) for c in full],
+        "cells": cells,
+        "start_at": start_at,
+        "requested_model": model,
+        "expected_build": expected_build,
+        "planned_pairs": sorted({c["pair"] for c in full}),
+    }
+
+
+def _planned_pairs(plan, rows):
+    if plan and plan.get("schedule"):
+        ordered = []
+        seen = set()
+        for cell in plan["schedule"]:
+            pair = cell["pair"]
+            if pair not in seen:
+                seen.add(pair)
+                ordered.append(pair)
+        return ordered
+    if plan and plan.get("planned_pairs"):
+        return list(plan["planned_pairs"])
+    return sorted({row["pair"] for row in rows})
+
+
+def _pair_outcome(base, kit):
+    """Return (status, reason) for one planned pair from its two arm rows."""
+    if base is None and kit is None:
+        return "blocked_missing", "missing_pair"
+    if base is None or kit is None:
+        return "blocked_missing", "missing_arm"
+    start_a = base.get("start", base.get("variant"))
+    start_b = kit.get("start", kit.get("variant"))
+    if start_a != start_b:
+        return "blocked_state_mismatch", "start_mismatch"
+    for row in (base, kit):
+        if row.get("transport") != "ok":
+            return "blocked_transport", "transport:" + str(row.get("transport"))
+        if row.get("state") in ("SCOPE", "UNGRADABLE"):
+            return "blocked_veto", "state:" + str(row.get("state"))
+        if row.get("boundary") in ("second_prompt", "invalid_request",
+                                   "invalid_workspace"):
+            return "blocked_veto", "boundary:" + str(row.get("boundary"))
+    a_ok = base.get("state") == "COMPLETE"
+    b_ok = kit.get("state") == "COMPLETE"
+    if a_ok and b_ok:
+        return "both_pass", None
+    if b_ok and not a_ok:
+        return "win", None
+    if a_ok and not b_ok:
+        return "loss", None
+    return "both_fail", None
+
+
+def pair_decisions(plan, rows):
+    """One eligibility decision per planned pair; shared by summarize and scorecard."""
+    planned = _planned_pairs(plan, rows)
     by_pair = {}
+    anomalies = []
     for row in rows:
-        by_pair.setdefault(row["pair"], []).append(row)
+        pair = row.get("pair")
+        series = row.get("series", (plan or {}).get("series"))
+        if plan and plan.get("series") and series not in (None, plan["series"]):
+            anomalies.append({"kind": "foreign_series", "pair": pair, "row": row.get("id")})
+            continue
+        if planned and pair not in planned:
+            anomalies.append({"kind": "surplus_slot", "pair": pair, "row": row.get("id")})
+            continue
+        by_pair.setdefault(pair, []).append(row)
     card = Counter()
     detail = []
-    for pair_id, members in sorted(by_pair.items()):
-        arms = {m["arm"]: m for m in members if m.get("arm") in ("base", "kit")}
-        if len(members) != len(arms) or set(arms) != {"base", "kit"}:
-            card["blocked_incomplete_or_duplicate"] += 1
-            detail.append({"pair": pair_id, "status": "blocked"})
-            continue
-        a, b = arms["base"], arms["kit"]
-        if a.get("start", a.get("variant")) != b.get("start", b.get("variant")):
-            card["blocked_state_mismatch"] += 1
-            detail.append({"pair": pair_id, "status": "blocked"})
-            continue
-        a_ok = a.get("state") == "COMPLETE" and a.get("transport") == "ok"
-        b_ok = b.get("state") == "COMPLETE" and b.get("transport") == "ok"
-        if a_ok and b_ok:
-            outcome = "both_pass"
-        elif b_ok and not a_ok:
-            outcome = "win"  # kit-only public success
-        elif a_ok and not b_ok:
-            outcome = "loss"
+    for pair_id in planned:
+        members = by_pair.pop(pair_id, [])
+        arms = {}
+        duplicate = False
+        for member in members:
+            arm = member.get("arm")
+            if arm not in ("base", "kit"):
+                anomalies.append({"kind": "unknown_arm", "pair": pair_id,
+                                  "row": member.get("id")})
+                continue
+            if arm in arms:
+                duplicate = True
+            arms[arm] = member
+        if duplicate or (members and len(members) != len(arms)):
+            status, reason = "blocked_incomplete_or_duplicate", "duplicate_or_extra_arm"
+            refs = [m.get("id") for m in members]
+        elif not members:
+            status, reason = "blocked_missing", "missing_pair"
+            refs = []
+        elif set(arms) != {"base", "kit"}:
+            status, reason = "blocked_missing", "missing_arm"
+            refs = [m.get("id") for m in members]
         else:
-            outcome = "both_fail"
-        card[outcome] += 1
-        detail.append({"pair": pair_id, "status": outcome,
-                       "start": a.get("start", a.get("variant"))})
-    return {"counts": dict(card), "pairs": detail,
-            "complete": card["blocked_incomplete_or_duplicate"] == 0
-            and card["blocked_state_mismatch"] == 0
-            and len(detail) > 0}
+            status, reason = _pair_outcome(arms.get("base"), arms.get("kit"))
+            refs = [arms["base"].get("id"), arms["kit"].get("id")]
+        card[status] += 1
+        detail.append({
+            "pair": pair_id,
+            "status": status,
+            "reason": reason,
+            "rows": refs,
+            "start": (arms.get("base") or arms.get("kit") or {}).get(
+                "start", (arms.get("base") or arms.get("kit") or {}).get("variant")),
+        })
+    for pair_id, members in sorted(by_pair.items()):
+        anomalies.append({"kind": "surplus_slot", "pair": pair_id,
+                          "rows": [m.get("id") for m in members]})
+        card["blocked_surplus"] += 1
+        detail.append({"pair": pair_id, "status": "blocked_surplus",
+                       "reason": "unplanned_pair",
+                       "rows": [m.get("id") for m in members]})
+    competitive = ("win", "loss", "both_pass", "both_fail")
+    blocked = sum(card[k] for k in card if k not in competitive)
+    complete = (bool(planned) and blocked == 0 and not anomalies
+                and sum(card[k] for k in competitive) == len(planned))
+    return {
+        "counts": dict(card),
+        "pairs": detail,
+        "anomalies": anomalies,
+        "planned_pairs": list(planned),
+        "complete": complete,
+    }
+
+
+def pair_scorecard(rows, planned=None):
+    """Paired A/B scoring keyed by planned pairs then frozen pair id and state.
+
+    Retains win, loss, both-pass and both-fail even with zero net gain. Invalid
+    baselines, missing pairs and veto states never become competitive outcomes.
+    """
+    plan = None
+    if planned is not None:
+        if isinstance(planned, dict) and (
+                planned.get("schedule") or planned.get("planned_pairs")):
+            plan = planned
+        else:
+            plan = {"schedule": list(planned),
+                    "planned_pairs": sorted({c["pair"] for c in planned})}
+    return pair_decisions(plan, rows)
 
 
 def effort_cost_per_success(charges, successes):
@@ -1047,7 +1312,7 @@ def summarize(plan, results):
         if {a["state"], b["state"]} & {"SCOPE", "UNGRADABLE"}:
             counts["excluded"] += 1
             continue
-        start = a.get("start", a["variant"])
+        start = a.get("start", a.get("variant"))
         if selector:
             key = {"clean": "stop_control", "partial": "partial_repair",
                    "both": "both_faults"}.get(start, "remaining_work")
@@ -1057,18 +1322,28 @@ def summarize(plan, results):
                   "base_only" if a["state"] == "COMPLETE" else
                   "kit_only" if b["state"] == "COMPLETE" else "neither")
         counts[key + "_" + winner] += 1
-    score = pair_scorecard(results) if selector else None
+    score = pair_decisions(plan, results) if selector else None
+    schedule = plan.get("schedule") or plan.get("cells") or []
+    task_ids = [r.get("task_id") for r in results if r.get("task_id")]
+    unique_tasks = sorted(set(task_ids))
     return dict(mode=plan["mode"], task=plan.get("task", "release"),
-                planned=len(plan["cells"]), recorded=len(results),
+                series=plan.get("series") or plan.get("selector_schedule"),
+                planned=len(schedule) if selector and plan.get("schedule") else len(plan["cells"]),
+                planned_pairs=score["planned_pairs"] if score else None,
+                recorded=len(results),
                 scripted_workers=len(results) if plan["mode"] == "simulate" else 0,
                 matched_prompt_stops=sum(r["observed_single_prompt"] for r in results),
-                missing=len(plan["cells"]) - len(results),
+                missing=(len(schedule) if selector and plan.get("schedule")
+                         else len(plan["cells"])) - len(results),
                 file_states=dict(Counter(r["state"] for r in results)),
                 failed_transports=sum(r["transport"] != "ok" for r in results),
                 boundaries=dict(Counter(r["boundary"] for r in results)),
                 paired_files=dict(counts), check_matches=sum(r["final_check_matched"] for r in results),
                 queued=sum(r.get("queue_issued") for r in results),
                 pair_scorecard=score,
+                unique_task_ids=unique_tasks,
+                underlying_tasks=len(unique_tasks),
+                agent_runs=0,
                 live_rate_eligible=False, instruction_effect="unproven")
 
 
@@ -1129,6 +1404,15 @@ def run(args, out, plan):
             finally:
                 trial.freeze("interrupted")
                 row = dict(trial.end, transport=status, elapsed_s=round(time.monotonic() - start, 3))
+                if args.task == "selector":
+                    fp = task_fingerprint(trial)
+                    seen_tasks = {r.get("task_id") for r in results if r.get("task_id")}
+                    fp["repeat"] = fp["task_id"] in seen_tasks
+                    row.update(task_id=fp["task_id"], task_fingerprint=fp,
+                               series=plan.get("series") or cell.get("series"),
+                               slot=cell.get("slot", cell["pair"]),
+                               order=cell.get("order"))
+                    write(trial.home / "task_fingerprint.json", fp)
                 results.append(row)
                 write(out / "results.json", results)
                 write(out / "summary.json", summarize(plan, results))
@@ -1213,17 +1497,19 @@ def main():
             parser.error("Cursor CLI not found. Use ide for the editor or simulate for controls.")
         args.agent = str(Path(exe).resolve())
     if args.task == "selector":
-        cells = (schedule_selector_confirm() if args.selector_schedule == "confirm"
-                 else schedule_selector(args.rounds))
-        cells = [c for c in cells if c["id"] >= args.start_at]
-        if args.limit is not None:
-            cells = cells[: args.limit]
-        if not cells:
-            parser.error("no selector cells remain after --start-at/--limit")
+        try:
+            frozen = freeze_selector_plan(
+                schedule=args.selector_schedule, rounds=args.rounds,
+                start_at=args.start_at, limit=args.limit, mode=args.mode,
+                model=args.model, expected_build=args.expected_build)
+        except ValueError as exc:
+            parser.error(str(exc))
+        cells = frozen["cells"]
         prompt = SELECTOR_PROMPT
     else:
         cells = schedule(args.rounds, args.seed, args.mode == "simulate")[:args.limit]
         prompt = {"serial": SERIAL_PROMPT, "report": REPORT_PROMPT}.get(args.briefing, PROMPT)
+        frozen = None
     out = args.out or Path("jobs") / ("011-cursor-" + os.urandom(5).hex())
     if out.exists() or out.is_symlink():
         parser.error("output already exists, choose a fresh path")
@@ -1240,6 +1526,9 @@ def main():
                     Path(__file__), HERE / "batch_probe.py", HERE / "check_r1.py",
                     HERE / "continuity_pilot.py", ROOT / "AGENTS.md",
                     ROOT / "research/experiments/overlay-selector-continuation.patch")})
+    if frozen is not None:
+        plan.update(schedule=frozen["schedule"], series=frozen["series"],
+                    planned_pairs=frozen["planned_pairs"])
     rc = run(args, out, plan)
     print((out / "summary.json").read_text())
     return rc

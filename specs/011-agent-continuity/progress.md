@@ -2,9 +2,30 @@
 
 ## Current handoff
 
-**2026-12-14 · Offline only.** Start [011-R5](aep-r5.md#local-coordinator-handoff) and continue to [012](../012-agent-autonomy/aep.md) in the same assignment. No new model attempts. All R3 and R4 slots remain closed. The existing [Finish paragraph](../../AGENTS.md#finish-the-assignment) stays unchanged.
+**2026-12-15 · R5+012 offline complete; reserved private inputs materialized.** No new model attempts. All R3 and R4 slots remain closed. Finish §2 unchanged. A separately authorized Composer 2.5 plan may now be considered; not started here.
 
 **Correction to “reserved” below.** Reconstructing the clean inputs with the [runner at 12c6f0b](https://github.com/rhemzal/AI_governance/blob/12c6f0b2a6e376847888138d828d76a3f4e36ec2/research/experiments/agent-continuity/cursor_batch.py) gives one task repeated across six pairs, also present in R3. See [R5 baseline checks](aep-r5.md#baseline-checks). Original records and decisions follow in their historical order.
+
+## 011-R5 · Measurement repair (offline)
+
+**2026-12-14 · Worktree** `/home/risa/AI_governance-011-r5-012` · branch `research/011-r5-012-autonomy` · base [2fa84a7](https://github.com/rhemzal/AI_governance/commit/2fa84a72aa90093e63468d431863fd39c945cd8f) (PR #91 head) · Linux 6.12.121+deb13-amd64 · Python 3.13.5 · `agent_runs=0`.
+
+**Diff identity** · research runner/tests SHA-256 `ae3a4d1f4dec00fa857333b866c254fd97095712b6c9f624b12cfab066705c9d` (60264 bytes at recording). Private outputs: `jobs/011-r5-8CsmRylE/`.
+
+**Baseline failures reproduced before repair.** Missing planned pairs still marked scorecards complete; `SCOPE`/timeout baselines could award kit wins while `paired_files` excluded them; idle clean trees earned `final_check_matched=true` without worker receipts; JSON rows missing `load_when` still passed `selector_public_ok`; nested `ci/extra-note.txt` escaped the guard.
+
+**Repairs.** Freeze full selector schedule before `--start-at`/`--limit`; task fingerprints (one underlying clean task across confirm + R3 clean); shared `pair_decisions` for summarize/scorecard; nested inventory scope; full public-row comparison including `load_when`; worker verification receipts separate from grader `COMPLETE`.
+
+| Check | Result |
+| --- | --- |
+| `test_cursor_batch.py` | 30 then 31 OK (includes five R5 probes) |
+| `check_r1.py discovery` | 8/8 |
+| `check_r1.py serial` | 25/25 |
+| confirm simulate replay | `scripted_workers=12`, 6 pairs, `underlying_tasks=1`, `agent_runs=0`, `both_pass=6` |
+| `ci/gate_tests` | OK |
+| Corrupted summary assertion | Rejects `scripted_workers≠12` |
+
+**Limits.** Historical R4 live rows are not rewritten. No confirmation claim and no live recommendation from R5 alone. Repair budget unused (0/2). Proceeded to 012 in the same tree.
 
 ## Status at R4 close
 

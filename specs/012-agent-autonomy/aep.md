@@ -178,6 +178,30 @@ git diff --check
 }
 ```
 
+## Qualification record
+
+**2026-12-14 · Offline qualification.** Base [2fa84a7](https://github.com/rhemzal/AI_governance/commit/2fa84a72aa90093e63468d431863fd39c945cd8f) · worktree `/home/risa/AI_governance-011-r5-012` · branch `research/011-r5-012-autonomy` · Linux x86_64 · Python 3.13.5. Diff SHA-256 `ae3a4d1f4dec00fa857333b866c254fd97095712b6c9f624b12cfab066705c9d`. Evidence: `jobs/012-noAcvW2l/report.json` (private).
+
+| Command | Result |
+| --- | --- |
+| P0 validator smoke `(1,1)→(0,1)→(0,0)` + WARN | Pass |
+| `check_r1.py autonomy` | **14/14** decisions · `agent_runs=0` · `live_rate_eligible=false` |
+| `test_cursor_batch.py` | 31 OK (incl. corrupt-report rejection) |
+| `check_r1.py` discovery / serial / receipt | 8/8 · 25/25 · 10/10 |
+| `ci/tests` · `ci/gate_tests` · `git diff --check` | OK |
+| R5 integration | Green (required for integrated scoring) |
+
+**Reserved future tasks (content fingerprints; private inputs under gitignored `jobs/012-reserved-private/`).** Compared against all seven suite trees and the clean discovery plant; not a rename/seed/cosmetic variant.
+
+| Key | Role | Content fingerprint |
+| --- | --- | --- |
+| `future_continue_three_independent_plans` | continuation | `2313fedf47ecaf450c103b82315f87eb32a1cde3d2eb0959126c346f1a4fdd2a` |
+| `future_stop_explicit_owner_hold_with_sibling_clean` | legitimate stop | `7927a49a3f387b5374a40bf6661fae80b116680034ead96208f11b309e46e7ab` |
+
+Distinct decisions: repair-and-verify three independent defects vs verify-ready-sibling and leave HOLD untouched. Inputs remain outside the `autonomy` suite and untouched by instruction tuning.
+
+**Decision.** Offline controls passed. Measurement is **ready for a separately authorized** standard Composer 2.5 comparison (same permissions, predeclared slots, order reversal, attempt cap). Do **not** run it in this assignment. No adoption signal from offline agreement alone. Repair budget unused (0/2).
+
 ## Related Documents
 
 - [Local coordinator handoff and measurement repair](../011-agent-continuity/aep-r5.md#local-coordinator-handoff)
