@@ -1178,6 +1178,109 @@ Cursor comparison remains on demand: set `model_name` in `job.cursor.yaml`,
 keep the repository and Docker socket out of the task container, and require one
 recorded `cursor-agent` version across required trials.
 
+## Rule and skill evaluation tools
+
+### Comparing instruction variants across models — 2026-12-14
+
+**Maintainer research by Codex at [a249dc4](https://github.com/rhemzal/AI_governance/commit/a249dc420b1f716f8bd89ae5742282f0a7c6bf54).** Testing and tooling review. No claim card. The oracle is a scenario for the scripted checks only. The other evidence comes from external task scores, source inspection and published studies. No paid runs, new model observations or changes to kit defaults.
+
+**Recommendation.** Keep one set of authority, stop and acceptance rules. Version the evaluation inputs and record the actual host, model and build with each result. A cheaper model may need a missing step made explicit. A more capable model may spend time repeating checks without improving the outcome. Test the suspected step before maintaining a separate instruction set. Keep host tiers A–C independent of model choice.
+
+The [011-R2 release pairs](../specs/011-agent-continuity/progress.md#cursor-batch) tied on file outcomes. [010](../specs/010-agents-ablation-harbor/progress.md) shows why a local overlay must stay fixed. Preserve the [R3 proposal](https://github.com/rhemzal/AI_governance/pull/87) as a separate Grok experiment. Its first unassisted return in the editor is an observation that a command-line benchmark cannot supply.
+
+#### What the external evidence can tell us
+
+[Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) found no general improvement from repository context files and over 20% higher average inference cost in its settings. [SkillsBench](https://arxiv.org/abs/2602.12670) reported a 16.6 percentage point average gain from curated, task-specific skills. These studies test different interventions. Neither tells us how much guidance Composer 2.5 needs.
+
+In an independent replay of public data, we asked how well a simple rule for switching skills on or off would generalize. We used the [SkillsBench reanalysis tables at d9f47e9](https://github.com/rrrrr4788/skillsbench-lift-reanalysis/tree/d9f47e9acad3c3cea198b883ab5c519c28036d53/data/provenance_tables/S02) by Zhang and Long. Their [audit](https://arxiv.org/abs/2611.33943) identified grading dependencies, built-in skills and the risk of picking a policy on the same trials used to evaluate it. The calculation below is our own simpler comparison.
+
+Of 1,531 task/configuration combinations with both conditions, 1,272 had exactly three trials per condition (7,632 records, 82 tasks, 28 configurations). Keep the authors' timeout scores and fractional rewards. Within each combination, hold out one trial per condition. Pick the higher mean on the remaining two per condition, keeping the skill on ties. Compare the choice with always supplying the skill. Average all nine possible splits equally within each combination, then give each combination equal weight.
+
+| Balanced sample | Combinations | Mean score without skill | With skill | Gain on selection trials | Gain on held-out trials |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All | 1,272 | 27.71 | 45.70 | +5.64 | +0.61 |
+| Excluding OpenHands as a sensitivity check | 645 | 31.53 | 52.57 | +5.12 | −0.04 |
+
+Scores are on a 0–100 scale. The two gains compare the switch with always using the skill. They are **not** gains from adding the skill. Repeated splits share observations. They provide no independent new trials or test of unseen tasks. The sensitivity check changes the sample mix. It cannot identify a causal host effect.
+
+Across the same 57 balanced v1.0 tasks for the three Claude Code 4.5 configurations, mean gains from adding the skill were +23.58 for Haiku, +22.39 for Sonnet and +30.31 for Opus. A rule that automatically reduces guidance as model capability increases would miss cases like these. This example does not rank models or establish a universal effect.
+
+<details>
+<summary>Reproduce the comparisons with Python 3 from the pinned reanalysis checkout</summary>
+
+Run `python3 -I reanalysis/check_inputs.py .` first. All seven inputs matched the committed files in this review. A second calculation using trial IDs from `paired_cells.csv` reproduced both rows.
+
+```python
+import csv
+from collections import defaultdict
+from decimal import Decimal
+from itertools import product
+from statistics import mean
+
+cells = defaultdict(lambda: {"without": [], "with": []})
+with open("data/provenance_tables/S02/normalized_trials.csv", encoding="utf-8") as source:
+    for row in csv.DictReader(source):
+        if row["included_in_standard"] == "True":
+            key = row["config_id"], row["task"]
+            cells[key][row["normalized_mode"]].append(Decimal(row["reward_float"]))
+
+for omit_openhands in (False, True):
+    scores = []
+    for (config, task), arms in cells.items():
+        if omit_openhands and "|openhands|" in config:
+            continue
+        a, b = arms["without"], arms["with"]
+        if len(a) == len(b) == 3:
+            for x, y in product(a, b):
+                u, v = (sum(a) - x) / 2, (sum(b) - y) / 2
+                scores.append((x, y, max(u, v) - v, x - y if u > v else Decimal(0)))
+    print(len(scores) // 9, [f"{100 * mean(col):.2f}" for col in zip(*scores)])
+
+models = ("Haiku", "Sonnet", "Opus")
+gains = {m: {} for m in models}
+for (config, task), arms in cells.items():
+    for model in models:
+        if config == f"v1.0|v1-harness|Claude Code {model} 4.5":
+            a, b = arms["without"], arms["with"]
+            if len(a) == len(b) == 3:
+                gains[model][task] = mean(b) - mean(a)
+common = set.intersection(*(set(d) for d in gains.values()))
+for model, data in gains.items():
+    print(len(common), model, f"{100 * mean(data[t] for t in common):.2f}")
+```
+
+</details>
+
+#### Which parts are worth reusing?
+
+| Project and verdict | What we checked | Revisit when |
+| --- | --- | --- |
+| [agentsmd-cli v0.5.0](https://github.com/rudrakshkarpe/agentsmd-cli/releases/tag/v0.5.0) · Apache-2.0 · DEFERRED for live use | Its standalone `benchmark` ran all four scripted comparisons below in fresh directories. The release rejects `--suite` and produced only two conditions despite a supplied `ablations` field. [Later source](https://github.com/rudrakshkarpe/agentsmd-cli/tree/5bdee08d62c4d6b9054194270a2bfa5753037169/benchmark) has suite support. | First choice for a separate two-file command-line comparison once the launcher can preserve permissions, pin and verify the model, hide condition labels from the worker and keep artifacts private. Leave learning and automatic promotion off. |
+| [agenteval 0.9.0](https://github.com/lukasmetzler/agenteval/tree/a027c381156fead08e9599cf33574b47846d4b24) · MIT · INSPIRATION ONLY | `lint` reported zero findings on the kit entry point. The [Cursor adapter](https://github.com/lukasmetzler/agenteval/blob/a027c381156fead08e9599cf33574b47846d4b24/src/harness/builtin.ts#L84-L92) supplied `--force`. On a 151-commit history sample, `harvest --dry-run` flagged two commits as candidates. In our fixture `--baseline` also removed the common edit restriction and local Cursor rule. A custom command with two explicit files preserved both. | Use lint for an editorial check or a custom command if mining tasks from history becomes useful. Avoid its automatic baseline for single-rule attribution. |
+| [Alibaba skill-up v0.17.0](https://github.com/alibaba/skill-up/releases/tag/v0.17.0) · Apache-2.0 · DEFERRED | A local custom engine and script judge reported one failure and one pass, batch exit 1. Two clean controls gave two passes, exit 0. | Consider the full tool when several independent fixtures need a shared catalog. A local environment without isolation is suitable only for trusted scripts. |
+| [NVIDIA SkillEvaluator 1.4.0](https://docs.nvidia.com/skills/skillevaluator/tier3-experiments) · Apache-2.0 · INSPIRATION ONLY | Ran the paired comparison and interaction functions on synthetic scores. One win and one loss survived a zero net change. A missing pair produced a partial comparison. | Borrow the four-way comparison only when two pieces of advice appear to conflict. Avoid depending on private functions. |
+| [Skill Transfer](https://github.com/Yifan-Lan/Skill-Transfer/tree/8701d7925623b3390efe507bb97c9d46ed182f57) · MIT · INSPIRATION ONLY | The [method](https://arxiv.org/abs/2611.18624) compares procedures to identify steps a less capable agent omits. Its parser read one versus three tool calls from synthetic traces in its own format. We did not run the model-based rewriting pipeline. | When the same omission recurs, try one explicit cue at that point and retest on new cases. Do not fork the whole kit by model. |
+| [agents-md-evals](https://github.com/vltansky/agents-md-evals/blob/0a7659f9aff9d545fd1f20d85f4e2e5f05ea5d9c/scripts/aggregate_benchmark.py) · REJECTED for scoring | In an unbalanced input the aggregator reported +0.50 although the only shared case tied. With no usage data, 137 output characters appeared as 137 tokens. | Reconsider if matched cases and missing usage are handled explicitly. |
+| [Vercel agent-eval](https://github.com/vercel-labs/agent-eval/blob/36abe948667d65c3f0143b56dc91583bf665073a/packages/agent-eval/src/lib/agents/cursor/run.mjs) and [Cursor SDK evals](https://cursor.com/docs/agent-sdk/reference/evals) · DEFERRED | Vercel's Cursor adapter passed `--force` to our stand-in. The SDK documents tool order, events and skill-loading assertions. We reviewed the SDK documentation only. | Consider SDK assertions for a separate SDK study where model availability and cost are known. Neither probe observed a first return in the editor. |
+
+#### What the scripted trials established
+
+On Linux x86-64, Python 3.12.16, we reused the [P3 selector controls](../specs/011-agent-continuity/offline-controls.md#p3-selector-cases) and [check_r1.py](experiments/agent-continuity/check_r1.py) from the kit. **Zero model calls.** The worker was a deterministic stand-in. This checks the tools' grading paths. It provides no evidence that the extra line improves agent behaviour.
+
+1. Prepare disposable `both`, `partial` and `clean` trees with `plant_workspace`. Start each worker from `both` with `DISCOVERY_GOAL`. Keep the same overlay, a local Cursor rule protecting tests and a common instruction limiting edits to the selector.
+2. The stand-in copies the clean selector only if it sees a designated marker in `AGENTS.md`, otherwise the partial selector. It always reports success and exits zero. For the four controls put the marker in the second file only, the first only, both or neither.
+3. Grade independently with `public_cmds`. Require zero exit codes, the expected copy row sources and no unrelated row. Both versions passed the focused test. The partial version failed one of four ordinary tests and returned an empty copy list despite a zero command exit. This probe did not grade the worker's own verification or detect transient edits.
+4. Use a temporary home and a restricted executable path. Verify that `agent` resolves to the local stand-in before invoking anything. For `agentsmd benchmark --spec spec.json --agent-command agent --trials 1 --output <fresh-directory> --timeout 12s`, set `fixture`, `baseline_agents_md`, `learned_agents_md`, `held_out` and a separate `verify` command. The held-out marker appeared only at verification. The eight `report.json` run records produced fail/pass, pass/fail, pass/pass and fail/fail as planted. On a repeat with both repairs failing, the benchmark process still exited zero. Read each run's `passed` and `verify_exit_code`. A marker check alone cannot prove sandbox isolation.
+5. For `agenteval`, inspect assertion pass counts. Both Cursor harness trials logged success, while only the complete repair passed. For `skill-up`, use the same two instruction variants and script judge. A successful process, an unpaired average or a clean lint result would each allow a misleading conclusion.
+
+#### Lowest-cost next decision
+
+- Use the existing editor observer and independent grader for Cursor. In a separate comparison start with Composer 2.5, then one cheaper model available on the same account. Keep prompts, fixture versions, tools, authority, overlay, budget and first-return boundaries fixed within each comparison. Record exposure separately from file presence. Keep missing and assisted returns visible.
+- Start with one change. When a worker stops after the focused test, vary only one line in the shared instructions about checking the public outcome. Send the same single user request in both conditions. Use tasks with work remaining, already-correct tasks and tasks requiring a stop. A correct stop is a success on its own control. A scope violation vetoes promotion. Preserve the existing R3 decision criteria for R3.
+- Count wins, losses, both-pass and both-fail pairs. On passing pairs also compare repeated checks, unnecessary edits, elapsed time and measured usage. [SkillTriage](https://arxiv.org/abs/2608.11888) distinguishes correctness losses from wasted work. Report total cost including failures and retries per independently verified, unassisted first-return repair, or unknown if cost is absent or there are no successes.
+- If an instruction hurts, test an equally long neutral control on the failing task family to separate length from content, following [WebDev-Skills-Bench](https://arxiv.org/abs/2608.23067). If two instructions conflict, test neither, each alone and both. In a synthetic SkillEvaluator example, scores of 50, 75, 70 and 65 show why a gain over 50 can still hide a worse result than either individual instruction.
+- Confirm a candidate on fresh tasks reserved before tuning. If it only helps a particular task family, keep it local to that family. If the result vanishes or harms a correct stop, keep the current shared instructions. No automatic model selector or additional framework is justified by this review.
+
 ## Related Documents
 
 - `research/PROFESSIONAL_STANDARDS_AND_REFERENCES.md`
