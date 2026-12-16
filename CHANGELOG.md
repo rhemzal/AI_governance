@@ -4,6 +4,12 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Signing docs hygiene (2026-12-16)
+
+- [Docs] Remove host-local signing-key identity details from
+  `RELEASE_READINESS.md` (distributed in `standard`). Neutrality gate now
+  flags `.local` emails and 16-hex GPG long key IDs in selected snapshots.
+
 ## v1.0.1-manifest — 2026-12-16
 
 Stable follow-up cut of manifest contract `1.0` (signed annotated tag required

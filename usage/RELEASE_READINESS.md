@@ -48,24 +48,24 @@ Do not re-sign or move that tag.
 Preconditions retained from the `v1.0.0-manifest` sequence above. Additional cut steps:
 
 1. [x] Merge public-neutrality and license-upgrade work into the working branch
-     (`fix/stop-agent-lock-skip-unverified`, including PR #99).
+       (`fix/stop-agent-lock-skip-unverified`, including PR #99).
 2. [x] Move `CHANGELOG.md` **Unreleased** entries into dated `v1.0.1-manifest`.
 3. [x] Update `VERSIONING.md` / README for the follow-up cut; keep manifest
-     schema `version: "1.0"`; leave `v1.0.0-manifest` untouched.
+       schema `version: "1.0"`; leave `v1.0.0-manifest` untouched.
 4. [ ] Merge the working branch to `main` (or tag the agreed release revision).
 5. [ ] Create **signed** annotated tag `v1.0.1-manifest` (`git tag -s`); verify
-     with `git tag -v v1.0.1-manifest`.
+       with `git tag -v v1.0.1-manifest`.
 6. [ ] Publish the non-draft, non-prerelease GitHub Release for `v1.0.1-manifest`.
 7. [ ] Record Wave 8 / release evidence in the upstream audit ledger.
 
 **Selected snapshot sizes at the prepared tip (approx.):** `minimal` 16;
 `standard` 138; `standard`+`architecture` 173; `full` 338.
 
-**Signing blocker (2026-12-16):** this host’s only secret GPG key is
-`NVRM Image Signing Lab <lab@nvrm.local>` (`CB1DF3284D4F78D1`). That key must
-**not** sign the public kit. Provide a maintainer signing key for
-`rhemzal` / the release identity (GPG uploaded to GitHub, or SSH signing key),
-then complete steps 4–7.
+**Signing blocker (2026-12-16):** the release host had only a local lab signing
+key, not a maintainer key for the public kit identity. Do not publish key
+uids, fingerprints, or private material in kit docs. Keep private keys and
+passphrases off GitHub; upload only the public key (or register an SSH signing
+key) for the release identity, then complete steps 4–7.
 
 ## Explicitly deferred past 1.0
 

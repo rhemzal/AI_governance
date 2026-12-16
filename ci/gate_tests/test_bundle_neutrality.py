@@ -103,6 +103,25 @@ class ScanTextTests(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertEqual(findings[0].kind, "denylist_token")
 
+    def test_local_email_and_gpg_key_id_are_findings(self):
+        # Split literals so this test file itself does not trip the live scan.
+        email = scan_text(
+            "docs/note.md",
+            "Contact lab@" "example.local for signing.\n",
+        )
+        self.assertTrue(any(f.kind == "local_email" for f in email))
+        key_id = scan_text(
+            "docs/note.md",
+            "Use key (`" "ABCDEF0123456789" "`) for the annotated tag.\n",
+        )
+        self.assertTrue(any(f.kind == "gpg_key_id" for f in key_id))
+        self.assertFalse(
+            scan_text(
+                "docs/note.md",
+                "Pin commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`.\n",
+            )
+        )
+
 
 class SelectionTests(unittest.TestCase):
     def test_excluded_maintainer_ledgers_are_absent_from_standard(self):

@@ -8,3 +8,4 @@ nvrm-ptzsim
 ipcsim
 MechWeave
 dutpilot
+nvrm.local

@@ -59,6 +59,14 @@ HOME_PATH_RE = re.compile(
     r"(?<![\w.~$-])(?:/(?:home|Users)/|[a-z]:[\\/]+Users[\\/]+)[^\s/\\]+",
     re.IGNORECASE,
 )
+# Lab / RFC 6762 .local addresses and 16-hex GPG long key IDs in quotes/parens.
+LOCAL_EMAIL_RE = re.compile(
+    r"(?<![\w.+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.local\b",
+    re.IGNORECASE,
+)
+GPG_KEY_ID_RE = re.compile(
+    r"(?:`|\()([0-9a-fA-F]{16})(?:`|\))",
+)
 DENYLIST_PATH = Path(__file__).with_name("bundle_neutrality_denylist.txt")
 
 
@@ -99,6 +107,10 @@ def scan_text(
                 findings.append(Finding(rel, lineno, kind))
         if HOME_PATH_RE.search(normalized):
             findings.append(Finding(rel, lineno, "absolute_home_path"))
+        if LOCAL_EMAIL_RE.search(normalized):
+            findings.append(Finding(rel, lineno, "local_email"))
+        if GPG_KEY_ID_RE.search(line):
+            findings.append(Finding(rel, lineno, "gpg_key_id"))
         if any(token.casefold() in normalized for token in denylist):
             findings.append(Finding(rel, lineno, "denylist_token"))
     return findings
