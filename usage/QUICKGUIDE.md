@@ -136,7 +136,7 @@ Use before picking hexagonal vs layered vs event-driven vs hybrid, or before arc
 
 Use quarterly, before a release tag, or after `[Import bundle change]` / governance-impacting edits.
 
-For **release** or **quarterly** scope on this kit repo, run **Full audit waves** (0–8) in `usage/AUDIT_PLAYBOOK.md`; track status in `usage/AUDIT_REPORT.md` and backlog in `usage/FIX_PLAN.md`.
+For **release** or **quarterly** scope on this kit repo, run **Full audit waves** (0–8) in `usage/AUDIT_PLAYBOOK.md`; track status in the upstream-only ledgers `usage/AUDIT_REPORT.md` and `usage/FIX_PLAN.md` (excluded from import bundles — see [MAINTAINER_LEDGERS.md](./MAINTAINER_LEDGERS.md)). Adopters record their own audit/fix notes outside the vendor snapshot.
 
 Paste this prompt (or use AI-Assisted Audit Prompt in `usage/AUDIT_PLAYBOOK.md`):
 
@@ -158,11 +158,13 @@ Constraints:
 - Drift scenarios: 1 for scoped; 3 for release/quarterly.
 
 Deliverables:
-- Update or create `usage/AUDIT_REPORT.md` (include wave status table for release/quarterly)
-- Update `usage/FIX_PLAN.md` (wave backlog + fixes ordered by severity)
+- On the kit upstream checkout: update `usage/AUDIT_REPORT.md` and `usage/FIX_PLAN.md`
+  (wave status / backlog). Those files are excluded from import bundles
+  ([MAINTAINER_LEDGERS.md](./MAINTAINER_LEDGERS.md)).
+- On an adopter repo: write the same deliverables under a host-owned path.
 ```
 
-For audit Recipe G, import the `standard` bundle first so the Doc Hygiene Checklist (development guide) is available; complete it as part of Step 1 evidence.
+For audit Recipe G on this kit, use a full kit checkout (not only a vendor snapshot) so maintainer ledgers and the Doc Hygiene Checklist are available; complete the checklist as part of Step 1 evidence.
 
 ### Recipe H — Debugging (Triage First)
 

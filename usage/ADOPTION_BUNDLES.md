@@ -26,6 +26,7 @@ No bundle, including `full`, includes `.github/skills/`, the pinned work procedu
 
 Smallest useful set for “try it this week”:
 
+- License files (`LICENSE`, `LICENSE-CODE`) required for redistribution
 - Agent projections (`AGENTS.md`, `.github/copilot-instructions.md`)
 - Core rules, high-risk enforcement, adaptive governance (G0–G4), and daily enforcement
 - AEP validation spec (`usage/AEP_VALIDATION.md`)
@@ -45,8 +46,14 @@ the affected step; do not skip the gate or mix revisions.
 Everything in **minimal**, plus:
 
 - Kit-root meta docs: `VERSIONING.md`, `DEVELOPMENT.md`, `CHANGELOG.md` (the manifest is already in minimal). Keep these inside the kit root; they describe the kit, not the host project.
-- Full `constitution/`, `ci/`, `adr/`, `usage/` (incl. `usage/AI_PRODUCTIVITY_CALIBRATION.md`, `usage/templates/`)
+- Full `constitution/`, `ci/`, `adr/`, and `usage/` except maintainer ledgers (incl. `usage/AI_PRODUCTIVITY_CALIBRATION.md`, `usage/templates/`, `usage/MAINTAINER_LEDGERS.md`)
 - Local overlay template and calibration summary template (`governance/LOCAL_OVERLAY_TEMPLATE.md`, `governance/AI_CALIBRATION_SUMMARY.template.md`)
+
+**Excluded from every import** (see `kit-manifest.yml` `exclude`): `usage/AUDIT_REPORT.md`,
+`usage/FIX_PLAN.md`, and the maintainer denylist `ci/bundle_neutrality_denylist.txt` stay
+upstream-only. CI runs `ci/check_bundle_neutrality.py` over the resolved `standard` tree so
+sibling-org repo links, absolute home paths, and denylisted lab identifiers cannot ship in
+the selected snapshot.
 
 **This is the recommended default** for repos where AI agents do regular multi-file work.
 

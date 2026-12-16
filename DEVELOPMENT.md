@@ -15,8 +15,9 @@ See `ci/DOC_GATES.md` for gate principles, `usage/ENFORCEMENT_MATRIX.md` for wha
 | Checklist item                               | Kit CI (`doc-hygiene`)                                                               | Manual / other CI                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------- |
 | 1. Manifest paths and selected import safety | Yes (upstream catalog + bundle regression fixtures)                                  | Adopters compare only their declared selection |
+| 1b. Bundle public neutrality                 | Yes (`ci/check_bundle_neutrality.py` on resolved `standard`)                         | —                                              |
 | 2. Hub links                                 | Yes (lychee)                                                                         | —                                              |
-| 3. Bundled cross-refs                        | Yes (inline shell)                                                                   | —                                              |
+| 3. Bundled cross-refs                        | Yes (inline shell; respects `exclude`)                                               | —                                              |
 | 4. Provenance                                | Yes                                                                                  | —                                              |
 | 5. Terminology                               | —                                                                                    | Review                                         |
 | 6. Related Documents                         | —                                                                                    | Review                                         |

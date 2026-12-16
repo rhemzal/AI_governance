@@ -1,0 +1,10 @@
+# Tokens that must not appear in selected import-bundle text files.
+# One token per line; '#' starts a comment. Case-insensitive match.
+# This file is excluded from import bundles; kit CI loads it locally.
+igpu01
+slm01
+dev8x
+nvrm-ptzsim
+ipcsim
+MechWeave
+dutpilot

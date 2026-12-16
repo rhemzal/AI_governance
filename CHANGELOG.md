@@ -11,6 +11,15 @@ This project follows a lightweight changelog intended for governance-kit consume
   patterns and “named downstream adopter” wording already used in
   `RELEASE_READINESS.md`. Touches playbook, adoption guides, ADR-0013/0017,
   audit/fix records, and research case notes.
+- [Governance-impacting] `LICENSE` and `LICENSE-CODE` are selected in `minimal`
+  (and therefore every baseline). Maintainer ledgers `usage/AUDIT_REPORT.md` and
+  `usage/FIX_PLAN.md` are excluded from all import bundles; see
+  `usage/MAINTAINER_LEDGERS.md`.
+- [CI] Add `ci/check_bundle_neutrality.py` and gate regressions; `doc-hygiene`
+  scans the resolved `standard` tree for sibling-org repo links, absolute home
+  paths, denylisted lab tokens, and missing license files.
+- [Docs] Next stable release must use a signed annotated tag; `v1.0.0-manifest`
+  remains unsigned (recorded in `RELEASE_READINESS.md`).
 
 ### Continuity evidence (2026-12-12)
 
@@ -96,7 +105,7 @@ This experimental release consolidates changes since `v0.2.0` and retains manife
 ### Cursor continuation after a milestone (2026-11-27)
 
 - [Experimental] The optional Cursor rule now compares each milestone with the requested outcome and directs the agent to investigate and execute a missing supporting step within the host mandate. The installation check reports rule file presence and points to Cursor for its effective mode.
-- [Research] Added a [scoped audit](usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) and a [reproducible Grok trial](tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone). Offline controls distinguish partial and complete repairs. A same-model proxy run on 2026-11-27 passed all six repair copies under the frozen checks and left the plan-only copy unedited. Both rule texts finished the fixture, so the candidate is not cleared for an adopter. An IDE window that loads the rule itself, and the original unfinished session, remain unrecorded.
+- [Research] Added a [scoped audit](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) and a [reproducible Grok trial](tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone). Offline controls distinguish partial and complete repairs. A same-model proxy run on 2026-11-27 passed all six repair copies under the frozen checks and left the plan-only copy unedited. Both rule texts finished the fixture, so the candidate is not cleared for an adopter. An IDE window that loads the rule itself, and the original unfinished session, remain unrecorded.
 
 ### Opt-in docs (2026-11-06)
 

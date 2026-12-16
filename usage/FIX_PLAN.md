@@ -2,6 +2,13 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Active backlog — 2026-12-16 (public neutrality)
+
+| ID   | Item                              | Notes                                                                                                      |
+| ---- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| N-01 | Signed stable tags                | Checklist updated; `v1.0.0-manifest` remains unsigned pending an explicit release decision.                |
+| N-02 | Private-repo API probe (optional) | Current gate uses sibling-org + denylist heuristics only; live GitHub visibility checks stay out of scope. |
+
 ## Active backlog — 2026-12-02
 
 **Baseline:** `768e2028eaabf943cb6b68e077d891db16f90332` (merged PR #34).

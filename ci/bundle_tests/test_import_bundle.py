@@ -534,9 +534,13 @@ class RealManifestTests(unittest.TestCase):
                 bundle.verify_copy(destination, files, excludes)
                 for name in ["AGENTS.md", ".github/copilot-instructions.md", "CHANGELOG.md", "DEVELOPMENT.md", "VERSIONING.md"]:
                     self.assertEqual((project / name).read_text(), "HOST: " + name)
-                for required in ["kit-manifest.yml", "architecture/ARCHITECTURE_DECISION_FRAMEWORK.md", "architecture/TERMINOLOGY_GLOSSARY.md",
+                for required in ["kit-manifest.yml", "LICENSE", "LICENSE-CODE",
+                                 "architecture/ARCHITECTURE_DECISION_FRAMEWORK.md", "architecture/TERMINOLOGY_GLOSSARY.md",
                                  "usage/AI_ENGINEERING_METHODS.md", "usage/ENGINEERING_METHODS_ADOPTION.md"]:
                     self.assertIn(required, files)
+                self.assertNotIn("usage/AUDIT_REPORT.md", files)
+                self.assertNotIn("usage/FIX_PLAN.md", files)
+                self.assertNotIn("ci/bundle_neutrality_denylist.txt", files)
                 if "architecture" not in selected and "full" not in selected:
                     self.assertNotIn("architecture/README.md", files)
                 if selected[0] == "minimal":
