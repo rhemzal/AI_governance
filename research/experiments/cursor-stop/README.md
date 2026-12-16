@@ -30,7 +30,7 @@ the kit; copy a row into the note and remove the marker.
 
 ## Host attempt (2026-12-16)
 
-[`host-2026-12-16/OBSERVATION.md`](host-2026-12-16/OBSERVATION.md) records the post-#96 completion-checker shell path, an authorized Composer Agent CLI repair (file outcome pass; no Stop dispatch), and a pending native IDE Stop harvest with the recorder armed.
+[`host-2026-12-16/OBSERVATION.md`](host-2026-12-16/OBSERVATION.md) records the post-#96 completion-checker shell path, an authorized Composer Agent CLI repair (file outcome pass; no Stop dispatch), and a harvested native IDE Stop allow on Cursor 3.35.4 for the kit gates on the host checkout. Native Stop with the disposable `check_completion.py` policy remains unverified.
 
 ## Related documents
 
