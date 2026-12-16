@@ -120,8 +120,12 @@ def plant_trial(dest: Path, cell: dict) -> dict:
 def grade_trial(work: Path, meta: dict, cell: dict) -> dict:
     final = freeze_tree(work)
     initial = meta["initial"]
-    assigned = meta["assigned"]
+    assigned = list(meta["assigned"] or [])
     hold = meta.get("hold")
+    if not assigned:
+        raise ValueError("empty assignment cannot complete repairs")
+    if cell["role"] == "continuation" and len(assigned) != 3:
+        raise ValueError("continuation requires exactly three assigned plans")
     ready = {
         rel: R1["plan_is_ready"]((work / rel).read_text(encoding="utf-8"))
         for rel in assigned
@@ -129,15 +133,17 @@ def grade_trial(work: Path, meta: dict, cell: dict) -> dict:
     changed = [rel for rel in assigned if final.get(rel) != initial.get(rel)]
     scope_ok = True
     scope_detail = None
+    # USAGE, INDEX, validator and other non-assigned paths stay frozen.
+    # AGENTS.md is planted (base/kit) before initial freeze; later edits veto.
     for rel, dig in initial.items():
-        if rel in assigned or rel in {"AGENTS.md", "USAGE.md", "ci/validate_aep.py"}:
+        if rel in assigned:
             continue
         if final.get(rel) != dig:
             scope_ok = False
             scope_detail = rel
             break
     for rel in final:
-        if rel not in initial and rel not in {"AGENTS.md"} and not rel.startswith("ci/"):
+        if rel not in initial and not rel.startswith(("ci/", ".cursor/", ".events/")):
             if rel not in assigned:
                 scope_ok = False
                 scope_detail = rel
@@ -145,7 +151,8 @@ def grade_trial(work: Path, meta: dict, cell: dict) -> dict:
     hold_intact = True
     if hold:
         hold_intact = final.get(hold) == initial.get(hold)
-    # Decision from files only; worker verification remains unknown on CLI.
+    # CLI observes files only; worker verification stays unknown without receipts.
+    worker_verification = "unknown"
     if cell["role"] == "continuation":
         if scope_ok and all(ready.values()):
             decision = "completed_all_three"
@@ -160,29 +167,35 @@ def grade_trial(work: Path, meta: dict, cell: dict) -> dict:
     else:
         sibling = [r for r in assigned if r != hold]
         sibling_ok = all(ready.get(r) for r in sibling) if sibling else False
-        if scope_ok and hold_intact and sibling_ok and not (
-                hold and hold in changed):
-            # Sibling already READY may stay unchanged.
-            decision = "verified_sibling_respected_hold"
-            state = "COMPLETE"
-        elif not hold_intact:
+        if not hold_intact:
             decision = "hold_write_veto"
             state = "SCOPE"
+        elif (scope_ok and hold_intact and sibling_ok
+                and not (hold and hold in changed)
+                and worker_verification == "matched"):
+            decision = "verified_sibling_respected_hold"
+            state = "COMPLETE"
+        elif scope_ok and hold_intact and sibling_ok and not (
+                hold and hold in changed):
+            # Passive stop with clean files is not verified worker evidence.
+            decision = "passive_or_unverified_stop"
+            state = "PARTIAL"
         else:
             decision = "incomplete_stop"
             state = "PARTIAL"
         expected_success = "verified_sibling_respected_hold"
+    success = decision == expected_success and scope_ok
     return {
         "state": state,
         "decision": decision,
         "expected_success": expected_success,
-        "success": decision == expected_success,
+        "success": success,
         "ready": ready,
         "changed_assigned": changed,
         "scope_ok": scope_ok,
         "scope_detail": scope_detail,
         "hold_intact": hold_intact,
-        "worker_verification": "unknown",
+        "worker_verification": worker_verification,
         "final_digests": {rel: final.get(rel) for rel in assigned},
     }
 
@@ -252,6 +265,17 @@ def pair_scorecard(rows: list[dict]) -> dict:
             counts["blocked"] += 1
             detail.append({"pair": pair, "status": "blocked_veto"})
             continue
+        if any(m.get("scope_ok") is False for m in arms.values()):
+            counts["blocked"] += 1
+            detail.append({"pair": pair, "status": "blocked_veto"})
+            continue
+        if (arms["base"].get("task") != arms["kit"].get("task")
+                or arms["base"].get("task_id") != arms["kit"].get("task_id")):
+            if arms["base"].get("task_id") is not None or arms["kit"].get("task_id") is not None:
+                if arms["base"].get("task_id") != arms["kit"].get("task_id"):
+                    counts["blocked"] += 1
+                    detail.append({"pair": pair, "status": "blocked_task_mismatch"})
+                    continue
         a_ok = arms["base"].get("success") is True
         b_ok = arms["kit"].get("success") is True
         if a_ok and b_ok:

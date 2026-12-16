@@ -188,6 +188,37 @@ Append one dated result here with revision, diff identity, environment, commands
 }
 ```
 
+## Result · 2026-12-15 · worktree `research/012-r1-013-completion`
+
+| Field | Value |
+| --- | --- |
+| Base revision | `9f540d160cabb506b567ed13e810dd56c9cd109b` (PR #95 head) |
+| Environment | Linux 6.12.121+deb13-amd64, Python 3.13.5 |
+| Private output | `jobs/012-r1-rgpFezS9/` |
+| Diff identity | branch `research/012-r1-013-completion` vs `9f540d1` (evaluators, seeded batch tests, 013 checker) |
+
+**Baseline (P0).** `audit_012.py` exit 1: **5 passed / 12 failed** (17 tests). Recorded in `before.log`.
+
+**After repair (P3).**
+
+| Check | Count |
+| --- | ---: |
+| `audit_012.py` | **17/17** |
+| `check_r1.py autonomy` | **14/14**, `agent_runs=0` |
+| `check_r1.py discovery` | **8/8** |
+| `check_r1.py serial` | **25/25** |
+| `check_r1.py receipt` | **10/10** |
+| `test_cursor_batch.py` | **31/31**, then **34/34** after seeded R1 controls |
+| selector simulate confirm | 12 scripted slots, 6 pairs, 1 underlying task, 0 model attempts |
+| `ci/tests` + `ci/gate_tests` | pass |
+| `git diff --check` | clean |
+
+**What changed.** First-return freeze and inline event evidence in `grade_autonomy` / `assert_autonomy_report`. Selector pair eligibility shares one decision (transport, model/build, `task_id`, scope). Worker receipts bind to editable input digest (stale after post-check edit). CLI grader rejects empty assignment, treats USAGE/INDEX edits as scope veto, refuses verified stop without worker evidence, and blocks pair wins on `scope_ok=false`.
+
+**Seeded batch controls (2026-12-16).** Added beside `test_cursor_batch.py`: Fast/standard model block, `task_id` mismatch, `scope_ok` veto (with benign win control); stale receipt after last edit vs bound receipt and idle unknown verification; first-return assistance / unobserved return / premature `beta.md` eligibility with inline evidence. Logs: `batch-r1-seeded.log`, `audit-r1-seeded.log`.
+
+**Remaining gaps.** No live model rerun. Native IDE delivery and exact unaided worker verification on a real Cursor session remain unverified. Historical Composer CLI attempt counts were not replayed (authorized: zero live trials). Continue to [013](../013-task-completion/aep.md).
+
 ## Related Documents
 
 - [Independent audit](../../research/experiments/agent-continuity/audit_012.py)

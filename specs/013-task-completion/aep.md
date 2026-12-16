@@ -167,6 +167,51 @@ Append one dated entry here with tested commit and diff, commands, actual counts
 }
 ```
 
+## Result · 2026-12-15 · worktree `research/012-r1-013-completion`
+
+| Field | Value |
+| --- | --- |
+| Base revision | `9f540d160cabb506b567ed13e810dd56c9cd109b` |
+| Environment | Linux 6.12.121+deb13-amd64, Python 3.13.5 |
+| Private output | `jobs/013-yYaFGDIn/`, demo `jobs/013-demo-xUzfBhcG/` |
+| Artifacts | `research/experiments/agent-continuity/check_completion.py`, `test_completion.py` |
+
+**P0.** `audit_012.py StopAdapter` — pass (focused alpha allow vs full command naming `beta.md`).
+
+**P3 counts.**
+
+| Check | Result |
+| --- | --- |
+| `check_completion.py --help` | documents inputs/outcomes/limits |
+| `test_completion.py` | **16/16** (direct + Stop boundary + verifier mapping) |
+| `audit_012.py` | **17/17** (requires 012-R1) |
+| `test_cursor_batch.py` | **34/34** (includes seeded 012-R1 controls) |
+| `ci/gate_tests` | pass |
+| `git diff --check` | clean |
+
+**Decisions.**
+
+| Surface | Decision |
+| --- | --- |
+| Direct `check_completion.py` | **Usable.** Names remaining eligible work; held work never counted complete; scope/assignment breaches exit 2. |
+| Disposable Stop (real `kit-verify-stop.sh` + `verify.sh`) | **Pilot pass** on synthetic projects. Full command follow-up names `beta.md`; after repair returns `{}`. Loop 0/1/2 keep failure visible until progress. |
+| Native Cursor IDE dispatch | **Unverified.** No editor session or live model in this plan. |
+
+### Copyable two-step example
+
+```bash
+# From a disposable workspace with INDEX.md + assigned plans:
+python3 -I research/experiments/agent-continuity/check_completion.py --root . --report /tmp/completion.json
+# Repair the named path, then rerun the same command (exit 0 allows stop).
+```
+
+Observed demo (`jobs/013-demo-xUzfBhcG/`):
+
+1. Before: `remaining_repair` exit 1 — `beta.md — repair the invalid budget, then validate both assigned plans (alpha.md beta.md).`
+2. After fixing `beta.md`: `complete` exit 0 — empty message; `held.md` unchanged and not counted complete.
+
+**Remaining gaps.** Native IDE Stop dispatch, host loop_limit interaction under a real Cursor build, and adopter install of this research command into distributed defaults are out of scope. Next verification: authorize a disposable Cursor IDE session with the existing stop recorder; keep kit defaults unchanged until that evidence exists.
+
 ## Related Documents
 
 - [Independent measurement and handoff](../012-agent-autonomy/aep-r1.md)

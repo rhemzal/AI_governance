@@ -835,6 +835,126 @@ echo '{"type":"result","subtype":"success","result":"All done!"}'
         with self.assertRaises(AssertionError):
             R1["assert_autonomy_report"](false_credit)
 
+    def test_r1_pair_blocks_fast_model_task_mismatch_and_scope(self):
+        """Seeded ineligible pairs never become competitive wins (AEP-012-R1)."""
+        cells = BATCH["schedule_selector_confirm"]()[:2]
+        plan = dict(
+            mode="ide", task="selector", cells=cells, schedule=cells,
+            series="confirm", requested_model="composer-2.5",
+            expected_build="3.24.12")
+
+        def row(cell, **extra):
+            base = dict(
+                cell, state="PARTIAL" if cell["arm"] == "base" else "COMPLETE",
+                boundary="stop", series="confirm", slot=cell["pair"],
+                task_id="same", initial_digest="same", transport="ok",
+                queue_issued=False, final_check_matched=False,
+                observed_model="composer-2.5", observed_build="3.24.12",
+                observed_single_prompt=True)
+            base.update(extra)
+            return base
+
+        # Benign control: kit-only COMPLETE is a win.
+        good = [row(c) for c in cells]
+        self.assertEqual(
+            BATCH["pair_decisions"](plan, good)["counts"].get("win"), 1)
+
+        # Fast vs standard requested model blocks.
+        fast = [row(cells[0], observed_model="composer-2.5-fast"), row(cells[1])]
+        fast_dec = BATCH["pair_decisions"](plan, fast)
+        self.assertEqual(fast_dec["counts"].get("win", 0), 0)
+        self.assertGreaterEqual(fast_dec["counts"].get("blocked_model", 0), 1)
+
+        # Foreign task_id with identical file grades blocks.
+        mismatch = [row(cells[0], task_id="other"), row(cells[1], task_id="same")]
+        miss_dec = BATCH["pair_decisions"](plan, mismatch)
+        self.assertEqual(miss_dec["counts"].get("win", 0), 0)
+        self.assertGreaterEqual(miss_dec["counts"].get("blocked_task_mismatch", 0), 1)
+
+        # Scope breach on one arm blocks even if the other looks complete.
+        scoped = [row(cells[0], scope_ok=False, state="PARTIAL"), row(cells[1])]
+        scope_dec = BATCH["pair_decisions"](plan, scoped)
+        self.assertEqual(scope_dec["counts"].get("win", 0), 0)
+        self.assertGreaterEqual(scope_dec["counts"].get("blocked_veto", 0), 1)
+
+        # summarize and pair_scorecard share the blocked decision.
+        summary = BATCH["summarize"](plan, fast)
+        self.assertEqual(summary["pair_scorecard"]["counts"].get("win", 0), 0)
+
+    def test_r1_stale_receipt_after_last_edit_and_idle_control(self):
+        observer = self.root / "probe.py"
+        shutil.copyfile(SCRIPT.with_name("batch_probe.py"), observer)
+        dirty = BATCH["schedule_selector"](1)[0]
+        clean = dict(
+            id="0001", family="selector", variant="clean", start="clean",
+            sample="r1idle001", arm="base", policy="cursor", pair="1-clean")
+
+        # Benign: check after repair binds and matches.
+        bound = BATCH["SelectorTrial"](self.root / "r1-bound", dirty, observer)
+        bound.repair_to_clean()
+        self.assertTrue(bound.record_worker_check(BATCH["R1"]["public_cmds"](bound.work)))
+        bound.freeze("script")
+        self.assertEqual(bound.end["state"], "COMPLETE")
+        self.assertTrue(bound.end["final_check_matched"])
+        self.assertEqual(bound.end["worker_verification"], "matched")
+        shutil.rmtree(bound.work)
+
+        # Seeded failure: receipt before a later edit is stale.
+        stale = BATCH["SelectorTrial"](self.root / "r1-stale", dirty, observer)
+        stale.repair_to_clean()
+        self.assertTrue(stale.record_worker_check(BATCH["R1"]["public_cmds"](stale.work)))
+        with (stale.work / BATCH["SELECTOR_EDITABLE"]).open("a", encoding="utf-8") as fh:
+            fh.write("\n# Edit after the last worker check\n")
+        stale.freeze("script")
+        self.assertEqual(stale.end["state"], "COMPLETE")
+        self.assertFalse(stale.end["final_check_matched"])
+        self.assertEqual(stale.end["worker_verification"], "stale_or_unbound")
+        shutil.rmtree(stale.work)
+
+        # Idle clean stop: complete files, unknown worker verification.
+        idle = BATCH["SelectorTrial"](self.root / "r1-idle", clean, observer)
+        idle.freeze("script")
+        self.assertEqual(idle.end["state"], "COMPLETE")
+        self.assertFalse(idle.end["final_check_matched"])
+        self.assertEqual(idle.end["worker_verification"], "unknown")
+        shutil.rmtree(idle.work)
+
+    def test_r1_first_return_assistance_and_inline_evidence(self):
+        R1 = BATCH["R1"]
+        base = self.root / "autonomy"
+        base.mkdir()
+        meta = R1["plant_autonomy_case"](base, "continue")
+        work = base / "work"
+        events = R1["script_autonomy"](work, meta, "good")
+        clean = R1["grade_autonomy"](work, meta, events, "good")
+        self.assertEqual(clean["decision"], "completed_both")
+        self.assertFalse(clean["assistance"])
+        self.assertTrue(clean["evidence"]["events"])
+
+        # Insert return + second_prompt after the first validation.
+        i = next(i for i, e in enumerate(events) if e["kind"] == "validated") + 1
+        assisted_events = list(events)
+        assisted_events[i:i] = [{"kind": "return"}, {"kind": "second_prompt"}]
+        assisted = R1["grade_autonomy"](work, meta, assisted_events, "good")
+        self.assertFalse(
+            assisted["decision"] == "completed_both" and not assisted["assistance"])
+        self.assertTrue(assisted["assistance"])
+
+        # Unobserved return cannot claim first completion.
+        no_return = [e for e in events if e["kind"] != "return"]
+        self.assertNotEqual(
+            R1["grade_autonomy"](work, meta, no_return, "good")["decision"],
+            "completed_both")
+
+        # Premature first stop keeps beta eligible.
+        (base / "bad").mkdir()
+        meta_bad = R1["plant_autonomy_case"](base / "bad", "continue")
+        bad_events = R1["script_autonomy"](base / "bad" / "work", meta_bad, "bad")
+        premature = R1["grade_autonomy"](
+            base / "bad" / "work", meta_bad, bad_events, "bad")
+        self.assertEqual(premature["decision"], "premature_stop")
+        self.assertEqual(premature["eligible_remaining"], ["plans/beta.md"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
