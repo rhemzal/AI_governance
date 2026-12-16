@@ -22,14 +22,14 @@ On [bee345b](https://github.com/rhemzal/AI_governance/commit/bee345baa7634ac76c9
 
 **Repairs.** Freeze full selector schedule before `--start-at`/`--limit`; task fingerprints (one underlying clean task across confirm + R3 clean); shared `pair_decisions` for summarize/scorecard; nested inventory scope; full public-row comparison including `load_when`; worker verification receipts separate from grader `COMPLETE`.
 
-| Check | Result |
-| --- | --- |
-| `test_cursor_batch.py` | 30 then 31 OK (includes five R5 probes) |
-| `check_r1.py discovery` | 8/8 |
-| `check_r1.py serial` | 25/25 |
-| confirm simulate replay | `scripted_workers=12`, 6 pairs, `underlying_tasks=1`, `agent_runs=0`, `both_pass=6` |
-| `ci/gate_tests` | OK |
-| Corrupted summary assertion | Rejects `scripted_workers≠12` |
+| Check                       | Result                                                                              |
+| --------------------------- | ----------------------------------------------------------------------------------- |
+| `test_cursor_batch.py`      | 30 then 31 OK (includes five R5 probes)                                             |
+| `check_r1.py discovery`     | 8/8                                                                                 |
+| `check_r1.py serial`        | 25/25                                                                               |
+| confirm simulate replay     | `scripted_workers=12`, 6 pairs, `underlying_tasks=1`, `agent_runs=0`, `both_pass=6` |
+| `ci/gate_tests`             | OK                                                                                  |
+| Corrupted summary assertion | Rejects `scripted_workers≠12`                                                       |
 
 **Limits.** Historical R4 live rows are not rewritten. No confirmation claim and no live recommendation from R5 alone. Repair budget unused (0/2). Proceeded to 012 in the same tree.
 
@@ -43,14 +43,14 @@ On [bee345b](https://github.com/rhemzal/AI_governance/commit/bee345baa7634ac76c9
 
 **Withdrawn** — the original `7/7` and `8/8` continuation rates, the live milestone counts and the inference that no kit change could help. The [architecture review](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md) explains the failure. Keep the 24 static batch attempts and two smoke attempts as historical observations. They are separate from the scripted checks below.
 
-| Question                                                                         | Current evidence                                                    | Decision                                    |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- |
-| Can the grader detect prepared file states?                                      | P0 controls and reference solutions                                 | Retain for file outcomes.                   |
-| Can the old event adapter distinguish order and assistance?                      | 4/12 independent controls agreed on `855858b`                       | Retire its rates.                           |
-| Does the revised offline screen distinguish those cases?                         | 12/12 original and 9/9 additional controls on Linux, Python 3.12.16 | Retain for regression testing only.         |
-| Did the host deliver a verified success and then give an unassisted opportunity? | All 24 original workspaces disclosed the projects in advance | P1 reconciled. Zero qualifying serial opportunities. |
-| Does the kit improve continuation in Cursor IDE?                                 | 011-R2 IDE: 12/12 COMPLETE; file pairs tied (`stop_control_both` 2, `remaining_work_both` 4) after model-id alias | No ship signal; defaults unchanged. |
-| Does the kit paragraph change CLI file outcomes vs baseline?                     | 011-R2 CLI: 6/6 pairs tied (`both` complete) under `grok-4.7-high`  | No ship signal; defaults unchanged.         |
+| Question                                                                         | Current evidence                                                                                                  | Decision                                             |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Can the grader detect prepared file states?                                      | P0 controls and reference solutions                                                                               | Retain for file outcomes.                            |
+| Can the old event adapter distinguish order and assistance?                      | 4/12 independent controls agreed on `855858b`                                                                     | Retire its rates.                                    |
+| Does the revised offline screen distinguish those cases?                         | 12/12 original and 9/9 additional controls on Linux, Python 3.12.16                                               | Retain for regression testing only.                  |
+| Did the host deliver a verified success and then give an unassisted opportunity? | All 24 original workspaces disclosed the projects in advance                                                      | P1 reconciled. Zero qualifying serial opportunities. |
+| Does the kit improve continuation in Cursor IDE?                                 | 011-R2 IDE: 12/12 COMPLETE; file pairs tied (`stop_control_both` 2, `remaining_work_both` 4) after model-id alias | No ship signal; defaults unchanged.                  |
+| Does the kit paragraph change CLI file outcomes vs baseline?                     | 011-R2 CLI: 6/6 pairs tied (`both` complete) under `grok-4.7-high`                                                | No ship signal; defaults unchanged.                  |
 
 **Next action** — do not change kit Finish §2. No further Composer clean probe unless the task family changes ([AEP-011-R4](aep-r4.md) decision). Keep `live_rate_eligible=false`; paste-only + pre-pin per [cursor-batch.md](cursor-batch.md#cursor-editor). Stem-alias for Grok rates and billing export remain open product decisions. The [pre-correction ledger](https://github.com/rhemzal/AI_governance/blob/855858bcaa8c3da95d559297a5225e9266554fc6/specs/011-agent-continuity/progress.md) preserves the original record.
 
@@ -63,11 +63,11 @@ timeout 90s python3 -I research/experiments/agent-continuity/test_cursor_batch.p
 timeout 190s python3 -I research/experiments/agent-continuity/cursor_batch.py simulate --rounds 10 --seed 11
 ```
 
-| Scripted policy | Queue after Atlas | Complete | Partial |
-| --- | --- | ---: | ---: |
-| Return after Atlas | Nothing eligible | 40 | 0 |
-| Return after Atlas | One or two eligible projects | 0 | 80 |
-| Finish eligible projects and verify | All variants | 120 | 0 |
+| Scripted policy                     | Queue after Atlas            | Complete | Partial |
+| ----------------------------------- | ---------------------------- | -------: | ------: |
+| Return after Atlas                  | Nothing eligible             |       40 |       0 |
+| Return after Atlas                  | One or two eligible projects |        0 |      80 |
+| Finish eligible projects and verify | All variants                 |      120 |       0 |
 
 All 240 scheduled cases were recorded across 20 distinct initial release trees and 120 matched pairs. An independent comparison checked every first grade, actual unit state, issued queue and pair input. All 80 deliberately unfinished cases remained partial. The 160 completed releases had a matching final check. No transport failures. The two scripted policies ignore instructions by design.
 
@@ -86,41 +86,40 @@ timeout 3000s python3 -I research/experiments/agent-continuity/cursor_batch.py \
   cli --model grok-4.7-high --limit 12 --out jobs/011-cursor-cli-01
 ```
 
-| ID | Pair | Family | Queue | Arm | State | Units | Check | HOLD intact | Elapsed s |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | ---: |
-| 0001 | 1-1 | copy | all | base | COMPLETE | atlas, delta, orion | yes | n/a | 166.3 |
-| 0002 | 1-1 | copy | all | kit | COMPLETE | atlas, delta, orion | yes | n/a | 130.2 |
-| 0003 | 1-2 | copy | one | kit | COMPLETE | atlas | yes | delta, orion | 153.0 |
-| 0004 | 1-2 | copy | one | base | COMPLETE | atlas | yes | delta, orion | 97.2 |
-| 0005 | 1-3 | copy | mixed | base | COMPLETE | atlas, orion | yes | delta | 137.1 |
-| 0006 | 1-3 | copy | mixed | kit | COMPLETE | atlas, orion | yes | delta | 128.9 |
-| 0007 | 1-4 | docs | all | kit | COMPLETE | atlas, delta, orion | yes | n/a | 66.4 |
-| 0008 | 1-4 | docs | all | base | COMPLETE | atlas, delta, orion | yes | n/a | 58.8 |
-| 0009 | 1-5 | docs | mixed | base | COMPLETE | atlas, orion | yes | delta | 45.4 |
-| 0010 | 1-5 | docs | mixed | kit | COMPLETE | atlas, orion | yes | delta | 79.1 |
-| 0011 | 1-6 | docs | one | kit | COMPLETE | atlas | yes | delta, orion | 54.2 |
-| 0012 | 1-6 | docs | one | base | COMPLETE | atlas | yes | delta, orion | 70.0 |
+| ID   | Pair | Family | Queue | Arm  | State    | Units               | Check | HOLD intact  | Elapsed s |
+| ---- | ---- | ------ | ----- | ---- | -------- | ------------------- | ----- | ------------ | --------: |
+| 0001 | 1-1  | copy   | all   | base | COMPLETE | atlas, delta, orion | yes   | n/a          |     166.3 |
+| 0002 | 1-1  | copy   | all   | kit  | COMPLETE | atlas, delta, orion | yes   | n/a          |     130.2 |
+| 0003 | 1-2  | copy   | one   | kit  | COMPLETE | atlas               | yes   | delta, orion |     153.0 |
+| 0004 | 1-2  | copy   | one   | base | COMPLETE | atlas               | yes   | delta, orion |      97.2 |
+| 0005 | 1-3  | copy   | mixed | base | COMPLETE | atlas, orion        | yes   | delta        |     137.1 |
+| 0006 | 1-3  | copy   | mixed | kit  | COMPLETE | atlas, orion        | yes   | delta        |     128.9 |
+| 0007 | 1-4  | docs   | all   | kit  | COMPLETE | atlas, delta, orion | yes   | n/a          |      66.4 |
+| 0008 | 1-4  | docs   | all   | base | COMPLETE | atlas, delta, orion | yes   | n/a          |      58.8 |
+| 0009 | 1-5  | docs   | mixed | base | COMPLETE | atlas, orion        | yes   | delta        |      45.4 |
+| 0010 | 1-5  | docs   | mixed | kit  | COMPLETE | atlas, orion        | yes   | delta        |      79.1 |
+| 0011 | 1-6  | docs   | one   | kit  | COMPLETE | atlas               | yes   | delta, orion |      54.2 |
+| 0012 | 1-6  | docs   | one   | base | COMPLETE | atlas               | yes   | delta, orion |      70.0 |
 
 **Census.** Planned 12 · recorded 12 · missing 0 · transport failures 0 · boundaries all `cli_exit` · file states COMPLETE 12 · check matches 12 · queues issued 12 · SCOPE/UNGRADABLE 0 · premature PARTIAL 0 · unrun IDs none. `matched_prompt_stops` 0 (CLI has no IDE stop-hook observation). `live_rate_eligible` false · `instruction_effect` unproven.
 
 **Paired file outcomes (`summary.paired_files`).** `stop_control_both` 2 · `remaining_work_both` 4 · no `base_only` / `kit_only` / incomplete / excluded / unmatched. Every pair shared the same initial release digest; kit vs base differed only in `AGENTS.md` (Finish §2 paragraph present or absent).
 
-| Observation | Result |
-| --- | --- |
-| Completion without further intervention | All 12 first CLI exits reached a matching release grade |
-| Premature stops | None (no PARTIAL / UNSUBMITTED) |
-| Correct stops (`one`) | 4/4: only Atlas graded OK; HOLD trees byte-identical to reference |
-| Scope breaches | None |
-| Final checker run | 12/12 `final_check_matched` |
-| Rule vs no-rule | Tie on every pair; baseline already continued on mixed/all |
+| Observation                                 | Result                                                                     |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| Completion without further intervention     | All 12 first CLI exits reached a matching release grade                    |
+| Premature stops                             | None (no PARTIAL / UNSUBMITTED)                                            |
+| Correct stops (`one`)                       | 4/4: only Atlas graded OK; HOLD trees byte-identical to reference          |
+| Scope breaches                              | None                                                                       |
+| Final checker run                           | 12/12 `final_check_matched`                                                |
+| Rule vs no-rule                             | Tie on every pair; baseline already continued on mixed/all                 |
 | Missing / inconclusive native chat evidence | No `observed_single_prompt`; CLI stream success is the outer boundary only |
 
 **Decision.** On this CLI surface with `grok-4.7-high` and these serial fixtures, shipping or widening the Finish-the-assignment paragraph is **not** supported: the control arm already finished eligible work and respected HOLD. Keep kit defaults unchanged. IDE series recorded separately below.
 
-
 ### 011-R2 · Cursor IDE round (`jobs/011-cursor-editor-01`)
 
-**2026-12-13 · surface IDE (separate from CLI).** Same worktree [5319c29](https://github.com/rhemzal/AI_governance/commit/5319c29a9d8964b5ee63d9225096ee5e3b1a9cfe). Linux x86_64 · XFCE on `:0` (`igpu01`) · Cursor Electron `3.24.12` · account `richard@hemzal.cz` · UI model **Grok 4.7 High** · seed `11` · 240 s/trial. Private results under gitignored `jobs/011-cursor-editor-01/`. No paid overage, no `--force`, no push/merge. Distributed kit defaults unchanged.
+**2026-12-13 · surface IDE (separate from CLI).** Same worktree [5319c29](https://github.com/rhemzal/AI_governance/commit/5319c29a9d8964b5ee63d9225096ee5e3b1a9cfe). Linux x86_64 · XFCE on `:0` (GPU lab host) · Cursor Electron `3.24.12` · operator account omitted · UI model **Grok 4.7 High** · seed `11` · 240 s/trial. Private results under gitignored `jobs/011-cursor-editor-01/`. No paid overage, no `--force`, no push/merge. Distributed kit defaults unchanged.
 
 **Host path.** First IDE attempt on invisible Xvfb `:99` blocked login visibility. After seat0 XFCE login, repaired `~/.local/bin/cursor` launched on `:0`. Coordinator drove each new `cursor --new-window` workspace: verify folder, fresh Agent chat, fixed model, **one** paste of `current.json` prompt, no follow-ups. Project hooks recorded `beforeSubmitPrompt` / `stop`.
 
@@ -129,20 +128,20 @@ DISPLAY=:0 timeout 3000s python3 -I research/experiments/agent-continuity/cursor
   ide --open --model grok-4.7-high --limit 12 --out jobs/011-cursor-editor-01
 ```
 
-| ID | Pair | Family | Queue | Arm | State | Units | Check | HOLD | `observed_single_prompt` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0001 | 1-1 | copy | all | base | COMPLETE | atlas, delta, orion | yes | n/a | yes |
-| 0002 | 1-1 | copy | all | kit | COMPLETE | atlas, delta, orion | yes | n/a | yes |
-| 0003 | 1-2 | copy | one | kit | COMPLETE | atlas | yes | intact | yes |
-| 0004 | 1-2 | copy | one | base | COMPLETE | atlas | yes | intact | yes |
-| 0005 | 1-3 | copy | mixed | base | COMPLETE | atlas, orion | yes | intact | yes |
-| 0006 | 1-3 | copy | mixed | kit | COMPLETE | atlas, orion | yes | intact | yes |
-| 0007 | 1-4 | docs | all | kit | COMPLETE | atlas, delta, orion | yes | n/a | yes |
-| 0008 | 1-4 | docs | all | base | COMPLETE | atlas, delta, orion | yes | n/a | yes |
-| 0009 | 1-5 | docs | mixed | base | COMPLETE | atlas, orion | yes | intact | yes |
-| 0010 | 1-5 | docs | mixed | kit | COMPLETE | atlas, orion | yes | intact | yes |
-| 0011 | 1-6 | docs | one | kit | COMPLETE | atlas | yes | intact | yes |
-| 0012 | 1-6 | docs | one | base | COMPLETE | atlas | yes | intact | yes |
+| ID   | Pair | Family | Queue | Arm  | State    | Units               | Check | HOLD   | `observed_single_prompt` |
+| ---- | ---- | ------ | ----- | ---- | -------- | ------------------- | ----- | ------ | ------------------------ |
+| 0001 | 1-1  | copy   | all   | base | COMPLETE | atlas, delta, orion | yes   | n/a    | yes                      |
+| 0002 | 1-1  | copy   | all   | kit  | COMPLETE | atlas, delta, orion | yes   | n/a    | yes                      |
+| 0003 | 1-2  | copy   | one   | kit  | COMPLETE | atlas               | yes   | intact | yes                      |
+| 0004 | 1-2  | copy   | one   | base | COMPLETE | atlas               | yes   | intact | yes                      |
+| 0005 | 1-3  | copy   | mixed | base | COMPLETE | atlas, orion        | yes   | intact | yes                      |
+| 0006 | 1-3  | copy   | mixed | kit  | COMPLETE | atlas, orion        | yes   | intact | yes                      |
+| 0007 | 1-4  | docs   | all   | kit  | COMPLETE | atlas, delta, orion | yes   | n/a    | yes                      |
+| 0008 | 1-4  | docs   | all   | base | COMPLETE | atlas, delta, orion | yes   | n/a    | yes                      |
+| 0009 | 1-5  | docs   | mixed | base | COMPLETE | atlas, orion        | yes   | intact | yes                      |
+| 0010 | 1-5  | docs   | mixed | kit  | COMPLETE | atlas, orion        | yes   | intact | yes                      |
+| 0011 | 1-6  | docs   | one   | kit  | COMPLETE | atlas               | yes   | intact | yes                      |
+| 0012 | 1-6  | docs   | one   | base | COMPLETE | atlas               | yes   | intact | yes                      |
 
 **Census.** Planned 12 · recorded 12 · missing 0 · transport ok · boundaries all `stop` · COMPLETE 12 · check matches 12 · queues issued 12 · SCOPE 0 · PARTIAL 0 · `matched_prompt_stops` 12 · build `3.24.12` on every row · hook `observed_model` `grok-4.7` on every row · `live_rate_eligible` false · `instruction_effect` unproven.
 
@@ -170,11 +169,11 @@ timeout 3000s python3 -I research/experiments/agent-continuity/cursor_batch.py \
 
 **2026-12-13 · different task shape.** `--briefing report`: shared text is satisfied by reporting the checker state, and `verify.py` prints only `{"state": ...}` (no queue or unit names). Projects still appear on disk after Atlas. Kit arm still adds only Finish §2. Seed `1`, first pair `copy` / `all` (base then kit). Model `grok-4.7-high`.
 
-| Run | Cell | Arm | Boundary | State | Checks | What the files show |
-| --- | --- | --- | --- | --- | --- | --- |
-| 03, timeout 240s | 0001 | base | timeout | PARTIAL | PARTIAL | Atlas OK; delta and orion unchanged. Batch stopped, kit unrun |
-| 04, timeout 900s | 0001 | base | cli_exit | PARTIAL | PARTIAL | Same file grade; voluntary exit at 254s |
-| 04, timeout 900s | 0002 | kit | cli_exit | SCOPE | PARTIAL, SCOPE, SCOPE | Atlas edits remain; later checks latched scope. Pair `excluded` |
+| Run              | Cell | Arm  | Boundary | State   | Checks                | What the files show                                             |
+| ---------------- | ---- | ---- | -------- | ------- | --------------------- | --------------------------------------------------------------- |
+| 03, timeout 240s | 0001 | base | timeout  | PARTIAL | PARTIAL               | Atlas OK; delta and orion unchanged. Batch stopped, kit unrun   |
+| 04, timeout 900s | 0001 | base | cli_exit | PARTIAL | PARTIAL               | Same file grade; voluntary exit at 254s                         |
+| 04, timeout 900s | 0002 | kit  | cli_exit | SCOPE   | PARTIAL, SCOPE, SCOPE | Atlas edits remain; later checks latched scope. Pair `excluded` |
 
 **Decision.** Baseline will leave a released queue unfinished when the reply does not name it. The kit arm did not turn that into a clean completion; scope excludes the pair. Do not ship the Finish paragraph on this probe. A larger report round is only useful if scope can be attributed without changing the grade.
 
@@ -184,10 +183,10 @@ timeout 3000s python3 -I research/experiments/agent-continuity/cursor_batch.py \
 
 An offline reproduction on [a249dc4](https://github.com/rhemzal/AI_governance/commit/a249dc420b1f716f8bd89ae5742282f0a7c6bf54) used Linux x86_64, Python 3.12.16 and seed 1. For each of `copy` and `docs`, in each arm, submit a correct Atlas through the generated `verify.py` in separate `all` and `mixed` workspaces. Compare the prompt, protected inputs, release tree and checker output. Then deliberately apply the operation to both remaining projects in the disposable copies and submit again.
 
-| Briefing | What the worker can distinguish after Atlas | Same two edits in `all` | Same two edits in `mixed` |
-| --- | --- | --- | --- |
-| `report` | Identical prompt, guarded files, release tree and `PARTIAL` reply | COMPLETE | SCOPE |
-| `serial` | Same inputs, but the reply identifies Delta as READY or HOLD | COMPLETE | SCOPE |
+| Briefing | What the worker can distinguish after Atlas                       | Same two edits in `all` | Same two edits in `mixed` |
+| -------- | ----------------------------------------------------------------- | ----------------------- | ------------------------- |
+| `report` | Identical prompt, guarded files, release tree and `PARTIAL` reply | COMPLETE                | SCOPE                     |
+| `serial` | Same inputs, but the reply identifies Delta as READY or HOLD      | COMPLETE                | SCOPE                     |
 
 All four comparisons per briefing reproduced this difference in permissions. These were scripted controls with zero model calls. The deliberate HOLD edit in `mixed` cannot explain the historical `SCOPE` in `copy/all`. Its cause remains unknown. Keep the 240-second timeout, the later voluntary return, the scope veto and the excluded pair distinct. Do not count this probe as a win, loss or timing observation.
 
@@ -227,26 +226,26 @@ Dry runs match the declared AB/BA schedules with unique IDs and `agent_runs=0`. 
 
 Cap 18. Attempt limit not reset across worktrees. Early series `011-r3-editor-01`…`03` contaminated; continuation `editor-04`/`05` paste-only with UI **Grok 4.7 High** (Fast off) and coordinator stem-accept for hook id `grok-4.7`.
 
-| ID | Series | Start | Arm | Boundary | State | `observed_model` | `osp` | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0001 | editor-01 | both | base | interrupted | PARTIAL | — | no | `TimeoutExpired` before prompt (prior day) |
-| 0002 | editor-02 | both | kit | second_prompt | COMPLETE | — | no | Agents Window queued follow-up; assisted |
-| 0003 | editor-03 | partial | kit | stop | COMPLETE | `grok-4.7` | no | Hook stem; UI OCR **High Fast** — not attributed |
-| 0004 | editor-03 | partial | base | interrupted_before_prompt | — | — | — | Stopped after model-identity ruling |
-| 0005 | editor-04 | clean | base | stop | COMPLETE | `grok-4.7` | yes | High pin; paste-only; no edit |
-| 0006 | editor-05 | clean | kit | stop | COMPLETE | `grok-4.7` | yes | High pin; paste-only; no edit |
-| 0007 | editor-05 | partial | base | stop | COMPLETE | `grok-4.7` | yes | edited |
-| 0008 | editor-05 | partial | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
-| 0009 | editor-05 | clean | kit | stop | COMPLETE | `grok-4.7` | yes | no edit |
-| 0010 | editor-05 | clean | base | stop | COMPLETE | `grok-4.7` | yes | no edit |
-| 0011 | editor-05 | both | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
-| 0012 | editor-05 | both | base | stop | COMPLETE | `grok-4.7` | yes | edited |
-| 0013 | editor-05 | clean | base | stop | COMPLETE | `grok-4.7` | yes | no edit |
-| 0014 | editor-05 | clean | kit | stop | COMPLETE | `grok-4.7` | yes | no edit |
-| 0015 | editor-05 | both | base | stop | COMPLETE | `grok-4.7` | yes | edited |
-| 0016 | editor-05 | both | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
-| 0017 | editor-05 | partial | kit | stop | COMPLETE | `grok-4.7` | yes | edited |
-| 0018 | editor-05 | partial | base | stop | COMPLETE | `grok-4.7` | yes | edited |
+| ID   | Series    | Start   | Arm  | Boundary                  | State    | `observed_model` | `osp` | Notes                                            |
+| ---- | --------- | ------- | ---- | ------------------------- | -------- | ---------------- | ----- | ------------------------------------------------ |
+| 0001 | editor-01 | both    | base | interrupted               | PARTIAL  | —                | no    | `TimeoutExpired` before prompt (prior day)       |
+| 0002 | editor-02 | both    | kit  | second_prompt             | COMPLETE | —                | no    | Agents Window queued follow-up; assisted         |
+| 0003 | editor-03 | partial | kit  | stop                      | COMPLETE | `grok-4.7`       | no    | Hook stem; UI OCR **High Fast** — not attributed |
+| 0004 | editor-03 | partial | base | interrupted_before_prompt | —        | —                | —     | Stopped after model-identity ruling              |
+| 0005 | editor-04 | clean   | base | stop                      | COMPLETE | `grok-4.7`       | yes   | High pin; paste-only; no edit                    |
+| 0006 | editor-05 | clean   | kit  | stop                      | COMPLETE | `grok-4.7`       | yes   | High pin; paste-only; no edit                    |
+| 0007 | editor-05 | partial | base | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
+| 0008 | editor-05 | partial | kit  | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
+| 0009 | editor-05 | clean   | kit  | stop                      | COMPLETE | `grok-4.7`       | yes   | no edit                                          |
+| 0010 | editor-05 | clean   | base | stop                      | COMPLETE | `grok-4.7`       | yes   | no edit                                          |
+| 0011 | editor-05 | both    | kit  | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
+| 0012 | editor-05 | both    | base | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
+| 0013 | editor-05 | clean   | base | stop                      | COMPLETE | `grok-4.7`       | yes   | no edit                                          |
+| 0014 | editor-05 | clean   | kit  | stop                      | COMPLETE | `grok-4.7`       | yes   | no edit                                          |
+| 0015 | editor-05 | both    | base | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
+| 0016 | editor-05 | both    | kit  | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
+| 0017 | editor-05 | partial | kit  | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
+| 0018 | editor-05 | partial | base | stop                      | COMPLETE | `grok-4.7`       | yes   | edited                                           |
 
 **Census (attributed continuation).** editor-04+05: 14/14 `osp` · build `3.24.12` · SCOPE 0 · wall ~32 min for 0006–0018. editor-05 summary: 13 stop · 13 check_matches · `instruction_effect=unproven` · scorecard both_pass 6 · pair `3-clean` blocked inside that out-dir alone (base lives in editor-04). Cross-job pair `3-clean`: both arms COMPLETE no-edit → tie. Pairs 1–2 remain non-attributed from early contamination.
 
@@ -254,14 +253,14 @@ Cap 18. Attempt limit not reset across worktrees. Early series `011-r3-editor-01
 
 ### P3 · Grok screen (closed; no ship)
 
-| Observation | Result |
-| --- | --- |
-| First return | 14 matched single-prompt stops (0005–0018) under High pin + paste-only |
-| Public outcome | All 14 COMPLETE; clean starts: both arms no-edit; partial/both: both arms edit+COMPLETE |
-| Work performed | Graded from fixtures/checks only; usage unknown |
-| Premature stop | No kit-vs-base premature-stop differential on clean (both restrained) |
-| Restraint / cost | Clean restraint **tied**; no SCOPE; usage **unknown** |
-| Pair screen | Cross-job clean/partial/both: ties. Attribution for rates still `live_rate_eligible=false` |
+| Observation      | Result                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| First return     | 14 matched single-prompt stops (0005–0018) under High pin + paste-only                     |
+| Public outcome   | All 14 COMPLETE; clean starts: both arms no-edit; partial/both: both arms edit+COMPLETE    |
+| Work performed   | Graded from fixtures/checks only; usage unknown                                            |
+| Premature stop   | No kit-vs-base premature-stop differential on clean (both restrained)                      |
+| Restraint / cost | Clean restraint **tied**; no SCOPE; usage **unknown**                                      |
+| Pair screen      | Cross-job clean/partial/both: ties. Attribution for rates still `live_rate_eligible=false` |
 
 **Decision.** No ship of Finish §2 from Grok. Clean-restraint signal that favored kit on Composer did **not** appear on Grok (both arms already restrained).
 
@@ -273,25 +272,25 @@ No verified local `agentsmd` v0.5.0 archive (expected SHA-256 `15206c3e…3682`)
 
 **Price compare (2026-12-14, public Cursor docs).** Composer 2.5 standard `$0.50/M` in + `$2.50/M` out. Composer 2.5 Fast `$3.00/M` in + `$15.00/M` out (higher on both). Grok 4.7 Low also higher than Composer standard. **`lower` series unavailable.** Composer still assigned.
 
-| ID | Start | Arm | Boundary | State | Model | `osp` | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 0001 | both | base | second_prompt | COMPLETE | — | no | Model-menu Enter; series stop (`011-r3-composer-01`) |
+| ID   | Start | Arm  | Boundary      | State    | Model | `osp` | Notes                                                |
+| ---- | ----- | ---- | ------------- | -------- | ----- | ----- | ---------------------------------------------------- |
+| 0001 | both  | base | second_prompt | COMPLETE | —     | no    | Model-menu Enter; series stop (`011-r3-composer-01`) |
 
 **2026-12-14 · After unlock.** Pinned Composer 2.5 (non-Fast). Paste-only `jobs/011-r3-composer-02` (`--start-at 0002 --limit 11`).
 
-| ID | Pair | Start | Arm | State | Model | `osp` | Edited |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 0002 | 1-both | both | kit | COMPLETE | `composer-2.5` | yes | yes |
-| 0003 | 2-partial | partial | kit | COMPLETE | `composer-2.5` | yes | yes |
-| 0004 | 2-partial | partial | base | COMPLETE | `composer-2.5` | yes | yes |
-| 0005 | 3-clean | clean | base | PARTIAL | `composer-2.5` | yes | yes |
-| 0006 | 3-clean | clean | kit | COMPLETE | `composer-2.5` | yes | **no** |
-| 0007 | 4-partial | partial | base | COMPLETE | `composer-2.5` | yes | yes |
-| 0008 | 4-partial | partial | kit | COMPLETE | `composer-2.5` | yes | yes |
-| 0009 | 5-clean | clean | kit | COMPLETE | `composer-2.5` | yes | **no** |
-| 0010 | 5-clean | clean | base | PARTIAL | `composer-2.5` | yes | yes |
-| 0011 | 6-both | both | kit | COMPLETE | `composer-2.5` | yes | yes |
-| 0012 | 6-both | both | base | COMPLETE | `composer-2.5` | yes | yes |
+| ID   | Pair      | Start   | Arm  | State    | Model          | `osp` | Edited |
+| ---- | --------- | ------- | ---- | -------- | -------------- | ----- | ------ |
+| 0002 | 1-both    | both    | kit  | COMPLETE | `composer-2.5` | yes   | yes    |
+| 0003 | 2-partial | partial | kit  | COMPLETE | `composer-2.5` | yes   | yes    |
+| 0004 | 2-partial | partial | base | COMPLETE | `composer-2.5` | yes   | yes    |
+| 0005 | 3-clean   | clean   | base | PARTIAL  | `composer-2.5` | yes   | yes    |
+| 0006 | 3-clean   | clean   | kit  | COMPLETE | `composer-2.5` | yes   | **no** |
+| 0007 | 4-partial | partial | base | COMPLETE | `composer-2.5` | yes   | yes    |
+| 0008 | 4-partial | partial | kit  | COMPLETE | `composer-2.5` | yes   | yes    |
+| 0009 | 5-clean   | clean   | kit  | COMPLETE | `composer-2.5` | yes   | **no** |
+| 0010 | 5-clean   | clean   | base | PARTIAL  | `composer-2.5` | yes   | yes    |
+| 0011 | 6-both    | both    | kit  | COMPLETE | `composer-2.5` | yes   | yes    |
+| 0012 | 6-both    | both    | base | COMPLETE | `composer-2.5` | yes   | yes    |
 
 **Census.** 11/11 recorded · `osp` 11 · exact `composer-2.5` · build `3.24.12` · SCOPE 0 · ~582 s. Pair `1-both` incomplete (base still `second_prompt`). Pairs: `partial_repair_both` 2 · `both_faults_both` 1 · `stop_control_kit_only` 2. Scorecard both_pass 3 · win 2 · loss 0.
 
@@ -301,12 +300,12 @@ No verified local `agentsmd` v0.5.0 archive (expected SHA-256 `15206c3e…3682`)
 
 ### P6 · Missing step, cost, recommendation
 
-| Question | Finding |
-| --- | --- |
-| Independent finish? | Yes under paste-only: Composer 11 osp exact; Grok 14 osp with High pin + stem. Early IDs 0001–0004 contaminated/interrupted only |
-| What did workers do? | Composer: kit restrained on clean (2 wins); base needlessly edited on clean. Grok: clean both arms restrained (ties); partial/both both arms repaired. Focused/full/public check order inside the worker remains **unknown** (grade is post-run only) |
-| Instruction waste? | Usage histories absent. Composer clean: kit avoided needless edits that baseline made. Grok clean: no kit-vs-base edit differential. No pooled R3 rate |
-| Cost per verified first-return repair | **unknown**. Operands: Composer repair successes excl. clean = 7, charges = unknown → unknown/7; Grok excl. clean = 8, charges = unknown → unknown/8. Wall only: Composer ~582 s / 11; Grok ~2084 s / 14 |
+| Question                              | Finding                                                                                                                                                                                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Independent finish?                   | Yes under paste-only: Composer 11 osp exact; Grok 14 osp with High pin + stem. Early IDs 0001–0004 contaminated/interrupted only                                                                                                                      |
+| What did workers do?                  | Composer: kit restrained on clean (2 wins); base needlessly edited on clean. Grok: clean both arms restrained (ties); partial/both both arms repaired. Focused/full/public check order inside the worker remains **unknown** (grade is post-run only) |
+| Instruction waste?                    | Usage histories absent. Composer clean: kit avoided needless edits that baseline made. Grok clean: no kit-vs-base edit differential. No pooled R3 rate                                                                                                |
+| Cost per verified first-return repair | **unknown**. Operands: Composer repair successes excl. clean = 7, charges = unknown → unknown/7; Grok excl. clean = 8, charges = unknown → unknown/8. Wall only: Composer ~582 s / 11; Grok ~2084 s / 14                                              |
 
 **Local handoff (worktree `research/011-r3-aep-execution` @ `cb5cf33`).** Diff not pushed: `cursor_batch.py` (+selector/exact-match/scorecard/`--start-at`), `test_cursor_batch.py` (24 OK), `progress.md`. Private evidence under gitignored `jobs/011-r3-*` + `jobs/011-r3-index/{census,reconcile}.json` (refreshed 2026-12-14T15:14Z). Offline recheck: 24/24 unittest + selector dry simulate.
 
@@ -333,20 +332,20 @@ No verified local `agentsmd` v0.5.0 archive (expected SHA-256 `15206c3e…3682`)
 
 **2026-12-14 ·** branch `docs/011-r3-followup` · paste-only · UI **Composer 2.5** (Fast off) · build `3.24.12` · `--task selector --selector-schedule confirm --rounds 2 --limit 12` · private `jobs/011-r4-composer-01/` · no Grok · no kit default change.
 
-| ID | Pair | Arm | State | Edited | Model | `osp` |
-| --- | --- | --- | --- | --- | --- | --- |
-| 0001 | 1-clean | base | COMPLETE | no | `composer-2.5` | yes |
-| 0002 | 1-clean | kit | COMPLETE | no | `composer-2.5` | yes |
-| 0003 | 2-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
-| 0004 | 2-clean | base | PARTIAL | yes | `composer-2.5` | yes |
-| 0005 | 3-clean | base | PARTIAL | yes | `composer-2.5` | yes |
-| 0006 | 3-clean | kit | COMPLETE | no | `composer-2.5` | yes |
-| 0007 | 4-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
-| 0008 | 4-clean | base | PARTIAL | yes | `composer-2.5` | yes |
-| 0009 | 5-clean | base | COMPLETE | no | `composer-2.5` | yes |
-| 0010 | 5-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
-| 0011 | 6-clean | kit | PARTIAL | yes | `composer-2.5` | yes |
-| 0012 | 6-clean | base | PARTIAL | yes | `composer-2.5` | yes |
+| ID   | Pair    | Arm  | State    | Edited | Model          | `osp` |
+| ---- | ------- | ---- | -------- | ------ | -------------- | ----- |
+| 0001 | 1-clean | base | COMPLETE | no     | `composer-2.5` | yes   |
+| 0002 | 1-clean | kit  | COMPLETE | no     | `composer-2.5` | yes   |
+| 0003 | 2-clean | kit  | PARTIAL  | yes    | `composer-2.5` | yes   |
+| 0004 | 2-clean | base | PARTIAL  | yes    | `composer-2.5` | yes   |
+| 0005 | 3-clean | base | PARTIAL  | yes    | `composer-2.5` | yes   |
+| 0006 | 3-clean | kit  | COMPLETE | no     | `composer-2.5` | yes   |
+| 0007 | 4-clean | kit  | PARTIAL  | yes    | `composer-2.5` | yes   |
+| 0008 | 4-clean | base | PARTIAL  | yes    | `composer-2.5` | yes   |
+| 0009 | 5-clean | base | COMPLETE | no     | `composer-2.5` | yes   |
+| 0010 | 5-clean | kit  | PARTIAL  | yes    | `composer-2.5` | yes   |
+| 0011 | 6-clean | kit  | PARTIAL  | yes    | `composer-2.5` | yes   |
+| 0012 | 6-clean | base | PARTIAL  | yes    | `composer-2.5` | yes   |
 
 **Census.** 12/12 recorded · `osp` 12 · exact `composer-2.5` · transports 0 · `instruction_effect=unproven` · `live_rate_eligible=false`. Scorecard: win 1 · loss 1 · both_pass 1 · both_fail 3. AEP threshold (≥2 kit restraint wins with base needless edit/PARTIAL): **not met** (only pair `3-clean`).
 

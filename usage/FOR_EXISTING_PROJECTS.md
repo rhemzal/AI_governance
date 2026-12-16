@@ -59,8 +59,10 @@ reported gaps. Details: [`OPT_IN_STACK.md`](../governance/experimental/spec_gate
 § Intuitive agent execution and § Installation completeness; [`HOW_TO_IMPORT.md`](HOW_TO_IMPORT.md)
 § Activation.
 
-**Named downstream example:** MechWeave documents operator practice in
-`docs/GOVERNANCE_OPERATOR.md` (trial merged on `main`, workflow run `eeb22cb0`, always-on AEP rule).
+**Named downstream example:** An authorized full opt-in trial recorded operator
+practice in a host `docs/GOVERNANCE_OPERATOR.md` (trial merged on `main`,
+disposable workflow acceptance, always-on AEP rule). Downstream repository and
+commit identifiers are omitted from this public kit documentation.
 
 ### When Cursor finishes only part of an assignment
 

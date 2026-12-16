@@ -4,6 +4,14 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+### Public kit neutrality (2026-12-16)
+
+- [Docs] Remove private downstream repository names, clone URLs, and lab host
+  identifiers from adopter-facing and audit documentation. Prefer capability
+  patterns and “named downstream adopter” wording already used in
+  `RELEASE_READINESS.md`. Touches playbook, adoption guides, ADR-0013/0017,
+  audit/fix records, and research case notes.
+
 ### Continuity evidence (2026-12-12)
 
 - [Docs] Withdraw the 011 live continuation rates. The agent evaluation guide now
@@ -158,7 +166,7 @@ This experimental release consolidates changes since `v0.2.0` and retains manife
 - [Experimental] Add `governance/experimental/spec_gates/install-opt-in-stack.sh`, `OPT_IN_STACK.md`, and adopter policy/acceptance templates driven by **`ADOPTER_VERIFY_COMMAND`** (no project-specific policy baked in).
 - [Experimental] Add `check-opt-in-stack.sh` and `templates/autonomous-aep-execution.mdc.template`; document intuitive inline AEP execution (alwaysApply Cursor rule vs optional `/governed-work`) and installation-gap symptoms in `OPT_IN_STACK.md` and `usage/HOW_TO_IMPORT.md`.
 - [Fix] Stack installer copies the AEP rule template when absent and runs the completeness check after verify.
-- [Docs] `FOR_EXISTING_PROJECTS.md` § Intuitive agent execution; `EXTERNAL_PROJECT_EVALUATIONS.md` downstream UX note (MechWeave operator guide).
+- [Docs] `FOR_EXISTING_PROJECTS.md` § Intuitive agent execution; `EXTERNAL_PROJECT_EVALUATIONS.md` downstream UX note (authorized dogfood operator guide).
 - [Docs] `usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md` and `usage/templates/AGENTS_GOVERNANCE_OPT_IN_BLOCK.md` for ordered full opt-in adoption (humans + agents).
 - [Governance] ADR-0017 records the experimental opt-in stack installer template.
 - [Verification] `ci/gate_tests/test_install_opt_in_stack.py` checks installer bash syntax and policy shape.

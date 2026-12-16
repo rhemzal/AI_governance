@@ -8,8 +8,9 @@ Accepted — 2026-11-04.
 
 ## Context
 
-Named downstream trials (for example MechWeave on branch `trial/governance-full-opt-in`)
-need a repeatable way to deploy **all** opt-in layers: kit readopt, Superpowers +
+Named downstream trials (for example an authorized checkout on a
+`trial/governance-full-opt-in` branch) need a repeatable way to deploy **all**
+opt-in layers: kit readopt, Superpowers +
 governed-work, Spec Kit preset/workflow with post-implement acceptance, experimental
 spec-gates, Cursor Stop hook, and a local Spec Kit CLI venv.
 

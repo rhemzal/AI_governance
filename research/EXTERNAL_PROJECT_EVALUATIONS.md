@@ -263,8 +263,9 @@ and are separate from Governance Level and CI Maturity.
 
 The kit now has post-implement shell acceptance, a native execution report,
 spec-gates 0.5.1, and a parameterized installer. Its downstream record reports
-MechWeave adoption and workflow `eeb22cb0`; this assessment did not independently
-rerun that checkout. Native Cursor Stop dispatch and net productivity benefit
+an authorized full opt-in adoption and a disposable workflow acceptance run;
+this assessment did not independently rerun that checkout. Downstream repository
+identifiers are omitted. Native Cursor Stop dispatch and net productivity benefit
 remain unproved. B6–B8's equal acceptance results do not justify another generic
 calculator trial. They also do not prove that the tools cannot help other tasks.
 
@@ -884,27 +885,28 @@ each implementation commit.
 
 Tracks proposals from PR #49 (`research/kit-capability-audit-20261103`) against this tree.
 
-| Audit item                                                          | Status                                                                     | Evidence                                                                                                                                                  |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R1 — refuse stale upgrade staging                                   | Implemented on `main` (`52f9c26`)                                          | `test_work_procedures.test_upgrade_refuses_a_stale_staging_directory`                                                                                     |
-| R2 — preset copy failure leaves registry consistent                 | Implemented on `main` (`52f9c26`)                                          | preset failure controls in `test_work_procedures`                                                                                                         |
-| Connect execution to completion (Spec Kit shell after `implement`)  | Implemented                                                                | `.specify/workflows/ai-governance/workflow.yml`, `test_workflow_acceptance`                                                                               |
-| Connect results to tested state (`AI RUN EVIDENCE` from native run) | Implemented                                                                | `ci/run_task_acceptance_check.sh`, `usage/AI_RUN_EVIDENCE.md`                                                                                             |
-| Kit maintenance default acceptance command                          | Implemented                                                                | `ci/kit_maintenance_acceptance_cmd.sh`                                                                                                                    |
-| Refuse no-op acceptance commands                                    | Implemented                                                                | runner guard + `test_runner_refuses_a_no_op_acceptance_command`                                                                                           |
-| Evidence validator missing-artifact advisories                      | Implemented                                                                | `validate_test_evidence.py`, `test_hand_written_report_is_verified_without_a_runner`                                                                      |
-| Superpowers `task-done` disposable limits                           | Implemented                                                                | `test_superpowers_task_done.py`                                                                                                                           |
-| Spec-gates Git environment + pin v0.5.1                             | Implemented; re-project via `install-and-project.sh` (release zip + holds) | `test_spec_gates_git_environment.py`, `.specify/gates/.upgrade-holds`, projected runtime at 0.5.1                                                         |
-| Qualify native host Stop / named downstream trial                   | Partial — named checkout active; Stop dispatch still unobserved            | MechWeave `main`: ADR 0023, PR #1 stack merge, workflow `eeb22cb0`; `docs/GOVERNANCE_OPERATOR.md`; always-on `.cursor/rules/autonomous-aep-execution.mdc` |
-| Operator UX — inline AEP without `/governed-work`                   | Documented + template                                                      | `OPT_IN_STACK.md`, `check-opt-in-stack.sh`, `FOR_EXISTING_PROJECTS.md` § Intuitive agent execution (`6ca1c0f`)                                            |
-| Productivity / benefit trial                                        | Not claimed                                                                | B6–B8 records show matched acceptance, not a gain                                                                                                         |
+| Audit item                                                          | Status                                                                     | Evidence                                                                                                                                                                   |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1 — refuse stale upgrade staging                                   | Implemented on `main` (`52f9c26`)                                          | `test_work_procedures.test_upgrade_refuses_a_stale_staging_directory`                                                                                                      |
+| R2 — preset copy failure leaves registry consistent                 | Implemented on `main` (`52f9c26`)                                          | preset failure controls in `test_work_procedures`                                                                                                                          |
+| Connect execution to completion (Spec Kit shell after `implement`)  | Implemented                                                                | `.specify/workflows/ai-governance/workflow.yml`, `test_workflow_acceptance`                                                                                                |
+| Connect results to tested state (`AI RUN EVIDENCE` from native run) | Implemented                                                                | `ci/run_task_acceptance_check.sh`, `usage/AI_RUN_EVIDENCE.md`                                                                                                              |
+| Kit maintenance default acceptance command                          | Implemented                                                                | `ci/kit_maintenance_acceptance_cmd.sh`                                                                                                                                     |
+| Refuse no-op acceptance commands                                    | Implemented                                                                | runner guard + `test_runner_refuses_a_no_op_acceptance_command`                                                                                                            |
+| Evidence validator missing-artifact advisories                      | Implemented                                                                | `validate_test_evidence.py`, `test_hand_written_report_is_verified_without_a_runner`                                                                                       |
+| Superpowers `task-done` disposable limits                           | Implemented                                                                | `test_superpowers_task_done.py`                                                                                                                                            |
+| Spec-gates Git environment + pin v0.5.1                             | Implemented; re-project via `install-and-project.sh` (release zip + holds) | `test_spec_gates_git_environment.py`, `.specify/gates/.upgrade-holds`, projected runtime at 0.5.1                                                                          |
+| Qualify native host Stop / named downstream trial                   | Partial — named checkout active; Stop dispatch still unobserved            | Authorized dogfood on `main`: host ADR, stack merge, disposable workflow acceptance; `docs/GOVERNANCE_OPERATOR.md`; always-on `.cursor/rules/autonomous-aep-execution.mdc` |
+| Operator UX — inline AEP without `/governed-work`                   | Documented + template                                                      | `OPT_IN_STACK.md`, `check-opt-in-stack.sh`, `FOR_EXISTING_PROJECTS.md` § Intuitive agent execution (`6ca1c0f`)                                                             |
+| Productivity / benefit trial                                        | Not claimed                                                                | B6–B8 records show matched acceptance, not a gain                                                                                                                          |
 
 ### Downstream operator UX (2026-11-04)
 
-MechWeave completed an authorized full opt-in trial on `main` (kit pin readopt through
-**32e601e**, later kit docs at **6ca1c0f**). Disposable workflow run **`eeb22cb0`**
-completed specify→verify-acceptance. Operators reported that requiring **`/governed-work`**
-felt like a second startup ritual despite an existing autonomous mandate in host `AGENTS.md`.
+An authorized full opt-in trial completed on `main` (kit pin readopt through
+**32e601e**, later kit docs at **6ca1c0f**). A disposable workflow acceptance run
+completed specify→verify-acceptance. Downstream repository identifiers are omitted.
+Operators reported that requiring **`/governed-work`** felt like a second startup ritual
+despite an existing autonomous mandate in host `AGENTS.md`.
 
 **Recorded fix:** always-on Cursor project rule
 (`.cursor/rules/autonomous-aep-execution.mdc`, `alwaysApply: true`) plus host mandate text;
@@ -914,11 +916,11 @@ close native Stop observation or productivity claims.
 
 ### Agent host boundary (2026-11-05, advisory)
 
-On the same named checkout, optional **Project Chrono** installation populated a large
-**gitignored** `.tools/` tree via project install scripts and agent shell actions. Tier C
-gates remained green for **git boundary** checks; they did **not** prevent host file effects
-or commits that bypassed in-session workflow acceptance. Maintainer record (no downstream
-repo changes required):
+On the same named checkout, an optional third-party runtime install (e.g. Project Chrono)
+populated a large **gitignored** `.tools/` tree via project install scripts and agent shell
+actions. Tier C gates remained green for **git boundary** checks; they did **not** prevent
+host file effects or commits that bypassed in-session workflow acceptance. Maintainer
+record (no downstream repo changes required):
 [POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md](./POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md).
 
 ## Automated control scenarios (2026-11-05)

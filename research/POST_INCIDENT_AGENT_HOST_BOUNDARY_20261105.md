@@ -1,9 +1,9 @@
 # Post-incident notes: agent host boundary vs tier C gates (2026-11-05)
 
 _Provenance: AI_governance kit maintainer record. Case study: authorized downstream dogfood
-(MechWeave) on a headless dev host; optional Project Chrono install under a repo-local
-`.tools/` tree. **No operational changes** to the downstream repository are implied by this
-document._
+on a headless dev host; optional third-party runtime install (e.g. Project Chrono) under a
+repo-local `.tools/` tree. Downstream repository identifiers are omitted. **No operational
+changes** to the downstream repository are implied by this document._
 
 ## Summary verdict
 
@@ -17,14 +17,14 @@ files and policy wiring look complete**, not that the agent runtime is contained
 
 ## Observed gap (what happened)
 
-| Event class | Kit / gate visibility | Why gates did not block |
-| --- | --- | --- |
-| `curl \| tar` + conda env under `.tools/` (~GB scale) | Ignored paths; not staged for commit | Pre-commit and projected verify target **git boundary**, not disk use or ignored trees |
-| `pip install` into conda env (deps for probe scripts) | Outside git | No kit hook on agent shell mid-session |
-| Commits on default branch with inline AEP | Pre-commit may pass | **`block_main_commits`: false** in typical adopter policy; **`verify-acceptance`** binds to **Spec Kit workflow**, not every agent commit |
-| Always-on autonomous AEP rule | By design | Reduces `/governed-work` friction; increases risk of **skipping** workflow-shaped acceptance |
-| PyPI package also named `pychrono` | Product code may detect `wrong_package` | Not a kit gate; **`pip install pychrono`** into project `.venv` is still an agent shell action |
-| Vendor kit pin older than operator's separate kit clone | Overlay cites pin SHA | **`check-opt-in-stack` in vendor** missing until readopt; running check from **`KIT_SOURCE`** elsewhere reports OK while **vendor** is stale |
+| Event class                                             | Kit / gate visibility                   | Why gates did not block                                                                                                                      |
+| ------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `curl \| tar` + conda env under `.tools/` (~GB scale)   | Ignored paths; not staged for commit    | Pre-commit and projected verify target **git boundary**, not disk use or ignored trees                                                       |
+| `pip install` into conda env (deps for probe scripts)   | Outside git                             | No kit hook on agent shell mid-session                                                                                                       |
+| Commits on default branch with inline AEP               | Pre-commit may pass                     | **`block_main_commits`: false** in typical adopter policy; **`verify-acceptance`** binds to **Spec Kit workflow**, not every agent commit    |
+| Always-on autonomous AEP rule                           | By design                               | Reduces `/governed-work` friction; increases risk of **skipping** workflow-shaped acceptance                                                 |
+| PyPI package also named `pychrono`                      | Product code may detect `wrong_package` | Not a kit gate; **`pip install pychrono`** into project `.venv` is still an agent shell action                                               |
+| Vendor kit pin older than operator's separate kit clone | Overlay cites pin SHA                   | **`check-opt-in-stack` in vendor** missing until readopt; running check from **`KIT_SOURCE`** elsewhere reports OK while **vendor** is stale |
 
 Native **Cursor Stop** on the kit host dispatched once on 2026-11-05
 (`decision` allow, verifier exit 0; see
@@ -63,7 +63,7 @@ incident matches that limit.
 - [ADOPTION_SCOPE_AND_HOSTS.md](../usage/ADOPTION_SCOPE_AND_HOSTS.md) — tier C limits
 - [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md) — completeness vs containment
 - [LOCAL_OVERLAY_TEMPLATE.md](../governance/LOCAL_OVERLAY_TEMPLATE.md) — host write boundary
-- [EXTERNAL_PROJECT_EVALUATIONS.md](./EXTERNAL_PROJECT_EVALUATIONS.md) — MechWeave downstream record
+- [EXTERNAL_PROJECT_EVALUATIONS.md](./EXTERNAL_PROJECT_EVALUATIONS.md) — named downstream dogfood record
 
 ## Status
 
