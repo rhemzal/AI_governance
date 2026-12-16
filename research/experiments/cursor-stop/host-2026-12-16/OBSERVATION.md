@@ -45,14 +45,20 @@ completion checker works end-to-end on a live model repair.
 
 | Piece | Value |
 | --- | --- |
-| Worktree recorder | `.cursor/hooks/record-stop-invocations` armed on the implementation worktree |
-| Kit agent boundary before arming | `verify.sh --boundary agent` exit 0 (`verify-agent.json`) |
-| Expected stimulus | End of the Cursor IDE agent turn that armed the recorder |
-| Result at write time | **Pending harvest** — no `stop-invocations.jsonl` yet in the worktree |
+| Open Cursor workspace (host) | `/home/risa/AI_governance` (not the implementation worktree) |
+| Worktree arming | `.cursor/hooks/record-stop-invocations` on `AI_governance-012-r1-013` produced **no** JSONL — Stop did not target that tree |
+| Main checkout recorder | Marker already present; live log `.cursor/hooks/stop-invocations.jsonl` |
+| Kit agent boundary | `verify.sh --boundary agent` exit 0 (`verify-agent.json`) |
+| Harvested native row | `2026-12-16T07:26:04Z`, source `cursor`, Cursor `3.35.4`, `loop_state` `count:0`, `decision` `allow`, `verify_rc` 0, `detail` `pass` (`main-checkout-last-stop.json`) |
+| Post-arming research-session turns | No additional JSONL row after the worktree arming / merge turns — this Composer session did not append to the host log |
 
-Append the harvested JSONL row and Cursor server version here once the IDE Stop
-fires. Remove the marker after copying the row. Do not treat a direct script call
-as that row.
+The harvested row proves this host still **dispatches** native Cursor Stop for the
+installed kit verifier (allow path), on Cursor server **3.35.4**. It does **not**
+exercise the disposable `check_completion.py` policy: that requires the disposable
+trial directory to be the open Cursor workspace. Shell adapter evidence above remains
+the completion-checker Stop path.
+
+Worktree marker removed after harvest. Leave the main-checkout marker to the operator.
 
 ## Decisions
 
@@ -60,4 +66,5 @@ as that row.
 | --- | --- |
 | Direct / shell Stop + `check_completion.py` | **Pass** (follow-up then allow; hold respected) |
 | Live Composer CLI repair | **Pass** for file outcome; **no** Stop hook dispatch |
-| Native Cursor IDE Stop dispatch | **Pending** (recorder armed; harvest after IDE end-of-turn) |
+| Native Cursor IDE Stop (kit gates on host checkout) | **Pass** — allow row on Cursor 3.35.4 (`2026-12-16T07:26:04Z`) |
+| Native IDE Stop with `check_completion.py` policy | **Unverified** — needs disposable trial opened as the Cursor workspace |
