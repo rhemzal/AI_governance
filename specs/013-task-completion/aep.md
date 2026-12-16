@@ -210,6 +210,8 @@ Observed demo (`jobs/013-demo-xUzfBhcG/`):
 1. Before: `remaining_repair` exit 1 — `beta.md — repair the invalid budget, then validate both assigned plans (alpha.md beta.md).`
 2. After fixing `beta.md`: `complete` exit 0 — empty message; `held.md` unchanged and not counted complete.
 
+**Authorized 2026-12-16.** Operator authorized push/merge and a live IDE trial.
+
 **Remaining gaps.** Native IDE Stop dispatch, host loop_limit interaction under a real Cursor build, and adopter install of this research command into distributed defaults are out of scope. Next verification: authorize a disposable Cursor IDE session with the existing stop recorder; keep kit defaults unchanged until that evidence exists.
 
 ## Related Documents
