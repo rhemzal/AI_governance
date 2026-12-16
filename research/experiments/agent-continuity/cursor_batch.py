@@ -771,11 +771,13 @@ class SelectorTrial:
             (ROOT / "ci/select_overlay_rows.py").read_bytes())
 
     def record_worker_check(self, outcome):
-        """Bind a trusted public-command receipt observed on this worker tree."""
+        """Bind a trusted public-command receipt to the editable bytes at check time."""
         ok = bool(outcome) and selector_public_ok(outcome)
+        input_digest = digest((self.work / SELECTOR_EDITABLE).read_bytes())
         self.worker_checks.append({
             "ok": ok,
             "digest": digest(json.dumps(outcome, sort_keys=True, default=str).encode()),
+            "input_digest": input_digest,
             "order": len(self.worker_checks),
         })
         return ok
@@ -872,15 +874,21 @@ class SelectorTrial:
 
         detail = self.scope_detail or {}
         edited = None if current is None else current[SELECTOR_EDITABLE] != self.initial
-        worker_ok = bool(self.worker_checks) and self.worker_checks[-1]["ok"]
+        last_check = self.worker_checks[-1] if self.worker_checks else None
+        # Receipt is stale when the editable input changed after the last check.
+        worker_bound = bool(
+            last_check and last_check["ok"]
+            and fingerprint and last_check.get("input_digest") == fingerprint)
         matched = bool(
             fingerprint and self.last_green == fingerprint and state == "COMPLETE"
-            and worker_ok)
+            and worker_bound)
         if not self.worker_checks:
             worker_verification = "unknown"
         elif matched:
             worker_verification = "matched"
-        elif worker_ok and state != "COMPLETE":
+        elif last_check and last_check["ok"] and (
+                not fingerprint
+                or last_check.get("input_digest") != fingerprint):
             worker_verification = "stale_or_unbound"
         else:
             worker_verification = "failed"
@@ -1137,7 +1145,7 @@ def _planned_pairs(plan, rows):
     return sorted({row["pair"] for row in rows})
 
 
-def _pair_outcome(base, kit):
+def _pair_outcome(base, kit, plan=None):
     """Return (status, reason) for one planned pair from its two arm rows."""
     if base is None and kit is None:
         return "blocked_missing", "missing_pair"
@@ -1147,14 +1155,28 @@ def _pair_outcome(base, kit):
     start_b = kit.get("start", kit.get("variant"))
     if start_a != start_b:
         return "blocked_state_mismatch", "start_mismatch"
+    if base.get("task_id") != kit.get("task_id"):
+        return "blocked_task_mismatch", "task_id_mismatch"
+    plan = plan or {}
+    requested = plan.get("requested_model")
+    expected_build = plan.get("expected_build")
     for row in (base, kit):
         if row.get("transport") != "ok":
             return "blocked_transport", "transport:" + str(row.get("transport"))
         if row.get("state") in ("SCOPE", "UNGRADABLE"):
             return "blocked_veto", "state:" + str(row.get("state"))
+        if row.get("scope_ok") is False:
+            return "blocked_veto", "scope_breach"
         if row.get("boundary") in ("second_prompt", "invalid_request",
                                    "invalid_workspace"):
             return "blocked_veto", "boundary:" + str(row.get("boundary"))
+        if (plan.get("task") == "selector" and requested
+                and row.get("boundary") == "stop"):
+            if not models_match_exact(
+                    row.get("observed_model"), requested,
+                    build=row.get("observed_build"),
+                    expected_build=expected_build):
+                return "blocked_model", "model_or_build_mismatch"
     a_ok = base.get("state") == "COMPLETE"
     b_ok = kit.get("state") == "COMPLETE"
     if a_ok and b_ok:
@@ -1206,7 +1228,8 @@ def pair_decisions(plan, rows):
             status, reason = "blocked_missing", "missing_arm"
             refs = [m.get("id") for m in members]
         else:
-            status, reason = _pair_outcome(arms.get("base"), arms.get("kit"))
+            status, reason = _pair_outcome(
+                arms.get("base"), arms.get("kit"), plan=plan)
             refs = [arms["base"].get("id"), arms["kit"].get("id")]
         card[status] += 1
         detail.append({

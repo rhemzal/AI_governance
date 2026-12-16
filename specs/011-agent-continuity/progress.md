@@ -2,6 +2,12 @@
 
 ## Current handoff
 
+**2026-12-15 · Qualification reopened for measurement repair.** Use the [012-R1 and 013 handoff](../012-agent-autonomy/aep-r1.md#local-coordinator-handoff). Reproduce the [independent audit](../../research/experiments/agent-continuity/audit_012.py), then run the [task completion pilot](../013-task-completion/aep.md) offline. No further model trials are assigned.
+
+On [bee345b](https://github.com/rhemzal/AI_governance/commit/bee345baa7634ac76c97d6d9f47ac2e962156a43), 5 of 17 independent checks passed. The other 12 expose gaps in the evaluators. The 14 scripted decisions still match their original expectations. The four recorded CLI outcomes describe files under the original grading rules. They do not establish worker verification, unaided completion or Cursor IDE behavior. Keep the records below intact.
+
+## Status at the original 012 close
+
 **2026-12-15 · 011-R5 + 012 closed on main.** [#92](https://github.com/rhemzal/AI_governance/pull/92) measurement/autonomy offline · [#93](https://github.com/rhemzal/AI_governance/pull/93) Composer 2.5 CLI on reserved tasks (4/4 COMPLETE, both_pass 2). **No ship** of Finish §2. Next experiment: none assigned. Details: [012 live comparison](../012-agent-autonomy/aep.md#2026-12-15--authorized-composer-25-cli-comparison).
 
 **Correction to “reserved” below.** Reconstructing the clean inputs with the [runner at 12c6f0b](https://github.com/rhemzal/AI_governance/blob/12c6f0b2a6e376847888138d828d76a3f4e36ec2/research/experiments/agent-continuity/cursor_batch.py) gives one task repeated across six pairs, also present in R3. See [R5 baseline checks](aep-r5.md#baseline-checks). Original records and decisions follow in their historical order.

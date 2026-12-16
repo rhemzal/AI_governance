@@ -4,6 +4,8 @@
 
 AEP Status: READY
 
+**2026-12-15 · Historical assignment.** The original execution is closed. Use the [012-R1 and 013 handoff](aep-r1.md#local-coordinator-handoff) for new work. The original READY declaration and attempt history below confer no new run budget.
+
 **One assignment, seven decisions, zero model attempts.** Follow the [combined handoff](../011-agent-continuity/aep-r5.md#local-coordinator-handoff). Use the existing [offline checks](../../research/experiments/agent-continuity/check_r1.py), [batch tests](../../research/experiments/agent-continuity/test_cursor_batch.py) and [repository validator](../../ci/validate_aep.py). No additional harness, service, editor automation, routing or model-specific prompt.
 
 **Useful result.** A repeatable test can catch an agent that verifies the first file and silently abandons the second. It must also reward a justified stop and preserve the ability to finish independent work. Scripts qualify the test. They cannot establish how Composer or any other model behaves.
@@ -179,6 +181,8 @@ git diff --check
 ```
 
 ## Qualification record
+
+**Review added after PR #94.** The [independent audit](aep-r1.md#baseline-and-decision) reopened measurement qualification. Its 12 failing assertions concern the graders. The original 14/14 result and four CLI file grades below are retained. The CLI comparison did not observe self-verification or IDE dispatch. A ready sibling beside a held plan could receive the same file grade without any worker action. No private session was regraded.
 
 **2026-12-14 · Offline qualification.** Base [2fa84a7](https://github.com/rhemzal/AI_governance/commit/2fa84a72aa90093e63468d431863fd39c945cd8f) · worktree `/home/risa/AI_governance-011-r5-012` · branch `research/011-r5-012-autonomy` · Linux x86_64 · Python 3.13.5. Diff SHA-256 `ae3a4d1f4dec00fa857333b866c254fd97095712b6c9f624b12cfab066705c9d`. Evidence: `jobs/012-noAcvW2l/report.json` (private).
 
