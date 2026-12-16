@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-Stable manifest `1.0` is published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The release followed the completed tagged adopter cycle and post-adopter audit on experimental `v0.3.3`, and promotes the existing manifest contract without changing its structure, bundle names, or selected paths. A downstream copy adopter has since verified the stable tag's `standard` + `architecture` snapshot (170 files); see the [upstream audit report](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md) ([MAINTAINER_LEDGERS.md](./MAINTAINER_LEDGERS.md)). Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). The signed follow-up cut is **`v1.0.1-manifest`** (same manifest schema `1.0`; public-neutral selected content). See **v1.0.1-manifest cut** below. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -33,18 +33,39 @@ Stable manifest `1.0` is published at [`v1.0.0-manifest`](https://github.com/rhe
 
 - [x] The downstream copy adopter pinned `v1.0.0-manifest` at `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`, manifest `1.0`, and bundles `standard` + `architecture`. A read-only selected-source comparison verified all 170 files. The downstream project and commit identifiers are intentionally omitted; details and verification boundaries are recorded in the [upstream audit report](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md).
 
-## Signing (required for the next stable release)
+## Signing (required for stable tags after `v1.0.0-manifest`)
 
 Annotated stable tags **must** carry a cryptographic signature (GPG or Sigstore)
 before the matching GitHub Release is published. Verify with `git tag -v <tag>`
-or the equivalent Sigstore policy check and record the method in the Wave 8
-audit entry.
+or the equivalent Sigstore policy check and record the method with the release.
 
-**Current gap:** `v1.0.0-manifest` is an annotated tag **without** a signature
-(`git tag -v v1.0.0-manifest` → `error: no signature found`). Do not treat that
-tag as a model for future stable cuts. Re-signing an already-published tag
-requires an explicit maintainer release decision (new tag or documented
-exception); this checklist does not authorize rewriting published history.
+**Historical:** `v1.0.0-manifest` is an annotated tag **without** a signature
+(`git tag -v v1.0.0-manifest` → `error: no signature found`). Leave it unchanged.
+Do not re-sign or move that tag.
+
+## v1.0.1-manifest cut (prepared 2026-12-16)
+
+Preconditions retained from the `v1.0.0-manifest` sequence above. Additional cut steps:
+
+1. [x] Merge public-neutrality and license-upgrade work into the working branch
+     (`fix/stop-agent-lock-skip-unverified`, including PR #99).
+2. [x] Move `CHANGELOG.md` **Unreleased** entries into dated `v1.0.1-manifest`.
+3. [x] Update `VERSIONING.md` / README for the follow-up cut; keep manifest
+     schema `version: "1.0"`; leave `v1.0.0-manifest` untouched.
+4. [ ] Merge the working branch to `main` (or tag the agreed release revision).
+5. [ ] Create **signed** annotated tag `v1.0.1-manifest` (`git tag -s`); verify
+     with `git tag -v v1.0.1-manifest`.
+6. [ ] Publish the non-draft, non-prerelease GitHub Release for `v1.0.1-manifest`.
+7. [ ] Record Wave 8 / release evidence in the upstream audit ledger.
+
+**Selected snapshot sizes at the prepared tip (approx.):** `minimal` 16;
+`standard` 138; `standard`+`architecture` 173; `full` 338.
+
+**Signing blocker (2026-12-16):** this host’s only secret GPG key is
+`NVRM Image Signing Lab <lab@nvrm.local>` (`CB1DF3284D4F78D1`). That key must
+**not** sign the public kit. Provide a maintainer signing key for
+`rhemzal` / the release identity (GPG uploaded to GitHub, or SSH signing key),
+then complete steps 4–7.
 
 ## Explicitly deferred past 1.0
 
@@ -55,7 +76,7 @@ exception); this checklist does not authorize rewriting published history.
 | Boundary gate in kit repo                                   | N/A                                                                                                                                          |
 | Full AEP semantic CI parser                                 | **Deferred**; structural JSON validation + independent review                                                                                |
 | Compliance certification                                    | Out of scope                                                                                                                                 |
-| Re-sign published `v1.0.0-manifest`                         | **Deferred** pending maintainer release decision; future stable tags must be signed at cut time                                              |
+| Re-sign published `v1.0.0-manifest`                         | **Deferred** — leave historical unsigned tag unchanged; new cuts use signed tags                                                             |
 
 ## Related Documents
 

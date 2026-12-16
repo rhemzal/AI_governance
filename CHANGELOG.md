@@ -4,7 +4,15 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-### Public kit neutrality (2026-12-16)
+## v1.0.1-manifest — 2026-12-16
+
+Stable follow-up cut of manifest contract `1.0` (signed annotated tag required
+before GitHub Release). Bundle names and the manifest schema version are
+unchanged. Selected content adds kit licenses, excludes maintainer ledgers, and
+tightens public-neutrality checks. Historical `v1.0.0-manifest` remains
+published and **unsigned**; do not rewrite it.
+
+### Public kit neutrality
 
 - [Docs] Remove private downstream repository names, clone URLs, and lab host
   identifiers from adopter-facing and audit documentation. Prefer capability
@@ -22,8 +30,8 @@ This project follows a lightweight changelog intended for governance-kit consume
 - [CI] Check all nine selections using the importer's snapshot. Flag
   unreviewed GitHub repository targets, absolute home paths, configured
   identifiers and missing license files. Diagnostics omit matched values.
-- [Docs] Next stable release must use a signed annotated tag; `v1.0.0-manifest`
-  remains unsigned (recorded in `RELEASE_READINESS.md`).
+- [Fix] Treat agent gate lock-skip as UNVERIFIED on Stop (do not treat a deferred
+  lock as verified completion).
 
 ### Continuity evidence (2026-12-12)
 
