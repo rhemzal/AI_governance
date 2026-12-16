@@ -6,6 +6,7 @@ One canary runs the pinned yq release, and one runs the pinned lychee release
 offline. Offline lychee does not resolve remote URLs.
 """
 
+import fnmatch
 import os
 from pathlib import Path
 import re
@@ -354,10 +355,14 @@ class DocHygieneBlocks(unittest.TestCase):
         result = shell(ANTI_FRAGMENTATION, self.root, env)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_acceptance_runner_sources_trigger_doc_hygiene(self):
-        for path in ("ci/run_task_acceptance_check.sh", "ci/uncommitted_diff_identity.py"):
+    def test_acceptance_runner_and_import_sources_trigger_doc_hygiene(self):
+        trigger = WORKFLOW.split("  workflow_dispatch:", 1)[0].split("  pull_request:", 1)[1]
+        patterns = re.findall(r'(?m)^      - "([^"]+)"$', trigger)
+        for path in ("ci/run_task_acceptance_check.sh", "ci/uncommitted_diff_identity.py",
+                     "ci/bundle_neutrality_denylist.txt", "LICENSE", "LICENSE-CODE",
+                     "research/experiments/example/trace.jsonl", "architecture/rag/data.txt"):
             with self.subTest(path=path):
-                self.assertIn(f'      - "{path}"', WORKFLOW)
+                self.assertTrue(any(fnmatch.fnmatchcase(path, p) for p in patterns))
 
     def test_pull_request_template_exposes_machine_checked_d5_evidence_fields(self):
         self.assertIn("### D5 New documentation review", PR_TEMPLATE)

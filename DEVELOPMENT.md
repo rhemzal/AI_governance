@@ -15,7 +15,7 @@ See `ci/DOC_GATES.md` for gate principles, `usage/ENFORCEMENT_MATRIX.md` for wha
 | Checklist item                               | Kit CI (`doc-hygiene`)                                                               | Manual / other CI                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------- |
 | 1. Manifest paths and selected import safety | Yes (upstream catalog + bundle regression fixtures)                                  | Adopters compare only their declared selection |
-| 1b. Bundle public neutrality                 | Yes (`ci/check_bundle_neutrality.py` on resolved `standard`)                         | —                                              |
+| 1b. Bundle public neutrality                 | Yes (all nine selections, with an explicit `full` scan)                               | —                                              |
 | 2. Hub links                                 | Yes (lychee)                                                                         | —                                              |
 | 3. Bundled cross-refs                        | Yes (inline shell; respects `exclude`)                                               | —                                              |
 | 4. Provenance                                | Yes                                                                                  | —                                              |
@@ -85,6 +85,23 @@ The runner reports the exit code of the selected command. A final successful
 command after a semicolon can mask an earlier failure.
 
 These fixtures execute the published inline blocks, compare starter/reference parity, and exercise disposable repositories including a shallow PR merge. Filesystem permission cases require an unprivileged POSIX runner (the kit CI runner); they are explicitly skipped under root, which bypasses `chmod`. A separate injected scanner-error case runs under either identity. Kit `doc-hygiene` runs this suite without adding a product boundary gate. The same suite checks `ci/claim_cards.json` (ADR-0014) and executes DOC DELTA and governance-waiver checks against empty and populated fixtures. DOC DELTA defaults to advisory (warn/pass); `DOC_DELTA_MODE=required` fails without evidence, while governance waivers remain advisory. The acceptance-runner source and its diff-identity helper are included in the `doc-hygiene` path filters. The claim-card checker does not grade whether a thesis is true. An integrated card must name a `def test_` line that unittest discovery collects and that asserts a runtime value. A literal, or a name assigned from a literal in that straight-line block, does not count. The checker does not run that test. The same suite plants failures for the doc-hygiene root-file, Provenance header, new-doc link and D5 review evidence, bundled cross-ref, and manifest path steps. Stub fixtures supply yq's path list. One canary runs the yq release named in the workflow against this repo. One runs the named lychee release offline against the hub files. Offline mode does not prove remote URLs. The suite also calls the experimental Cursor stop script with a fake verifier. That is the script contract, not a native host dispatch. It also shows that a numbered ADR whose body is only TODO still satisfies the presence check, and that hand-written test evidence can assess as VERIFIED without a runner while emitting ADVISORY stderr for missing artifact paths. A READY plan with no method field still passes schema version 1. Hand-written finding reports with no new identity pass the comparator without a scanner. A constitution file that no card names does not fail the claim-card checker. A passing doc-hygiene root-file step does not close an open finding. The recorded native stop log is empty. As of 2026-11-03, B6–B8 trial records exist under `research/benchmark_trials/`; B5 still has no record. The provable-enforcement fragment is not wired into kit gates. On kit pull requests, a `constitution/` change fails `doc-hygiene` unless `ci/claim_cards.json` is added or modified and still present. A typo needs that touch. Adopters do not run this coupling. ADR-0014 records the closure criterion and the accepted limits.
+
+### Review the copy-import surface
+
+Run the bundle suite below in the upstream checkout. It checks all nine
+baseline and add-on combinations using the same snapshot bytes as the
+importer. For a single selection run
+`python3 -m ci.check_bundle_neutrality --source . --manifest-json /tmp/ai-governance-manifest.json --bundles standard,research`.
+All selected files must be readable UTF-8. A finding gives the location and
+category. Inspect it locally and keep matched data out of public logs.
+
+Review new GitHub targets before adding a lowercase owner/repository pair to
+`REVIEWED_REPOS` in `ci/check_bundle_neutrality.py`. Confirm that the intended
+project is publicly readable. Recheck visibility at release time. The gate
+does no network lookup. It covers common GitHub, SSH, API and raw links.
+Other hosts, disguised references and unknown identifiers need manual review.
+The upstream denylist is **public**, even though copies exclude it. Only use
+markers safe to publish. Never submit sensitive identifiers to the repository.
 
 Import-tool or bundle changes also require the separate bundle suite (Python 3.9+, Git, yq v4.44.3). Run in a tracked checkout; include newly added source files in the Git index before testing directory expansion:
 

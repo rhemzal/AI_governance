@@ -9,17 +9,16 @@ on:
     paths:
       - "**.md"
       - "kit-manifest.yml"
-      - "ci/import_bundle.py"
-      - "ci/check_bundle_neutrality.py"
-      - "ci/bundle_tests/**"
-      - "ci/gate_tests/**"
-      - "ci/validate_test_evidence.py"
-      - "ci/validate_claim_cards.py"
-      - "ci/run_task_acceptance_check.sh"
-      - "ci/uncommitted_diff_identity.py"
-      - "ci/claim_cards.json"
-      - "ci/ratchet_findings.py"
-      - "ci/ratchet_tests/**"
+      - "LICENSE"
+      - "LICENSE-CODE"
+      - "ci/**"
+      - "adr/**"
+      - "architecture/**"
+      - "constitution/**"
+      - "interface/**"
+      - "notes/**"
+      - "research/**"
+      - "usage/**"
       - ".github/**"
       - "governance/**"
   workflow_dispatch:
@@ -60,14 +59,14 @@ jobs:
           yq -o=json '.' kit-manifest.yml > "$RUNNER_TEMP/kit-manifest.json"
           KIT_MANIFEST_JSON="$RUNNER_TEMP/kit-manifest.json" timeout 60s python3 -m unittest discover -s ci/bundle_tests -v
 
-      - name: Bundle public neutrality (licenses, private-link heuristics, excludes)
+      - name: Bundle public neutrality (complete selection)
         run: |
           set -euo pipefail
           yq -o=json '.' kit-manifest.yml > "$RUNNER_TEMP/kit-manifest.json"
           timeout 60s python3 -m ci.check_bundle_neutrality \
             --manifest-json "$RUNNER_TEMP/kit-manifest.json" \
             --source . \
-            --bundles standard
+            --bundles full
 
       - name: Reference boundary, ADR and test evidence regressions
         run: timeout 60s python3 -m unittest discover -s ci/gate_tests -v
@@ -138,7 +137,7 @@ jobs:
             local ref="$1"
             case "$ref" in
               usage/AUDIT_REPORT.md|usage/"$fix_ledger_base"|ci/bundle_neutrality_denylist.txt) return 0 ;;
-              notes/local/*|governance/LOCAL_OVERLAY.md|governance/experimental/spec_gates/*|.git|/*) return 0 ;;
+              research/experiments/cursor-stop/host-*/*|notes/local/*|governance/LOCAL_OVERLAY.md|governance/experimental/spec_gates/*|.git|/*) return 0 ;;
             esac
             return 1
           }

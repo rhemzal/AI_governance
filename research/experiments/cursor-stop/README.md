@@ -20,7 +20,7 @@ Do not claim Harbor trial success as proof of Stop behavior.
 
 ## Host attempt (2026-11-05)
 
-[`host-2026-11-05/OBSERVATION.md`](host-2026-11-05/OBSERVATION.md) records one
+[`host-2026-11-05/OBSERVATION.md`](https://github.com/rhemzal/AI_governance/blob/2aa2014b88e73d6de2555e2a3ec83a1efc3abcac/research/experiments/cursor-stop/host-2026-11-05/OBSERVATION.md) records one
 native dispatch on Cursor 3.28.7: `decision` `allow`, verifier exit 0, loop
 count 0. Agent, Git, and CI boundaries and the workflow acceptance runner
 passed. The fail/follow-up path was not run. A direct call of
@@ -29,7 +29,7 @@ the kit; copy a row into the note and remove the marker.
 
 ## Host attempt (2026-12-16)
 
-[`host-2026-12-16/OBSERVATION.md`](host-2026-12-16/OBSERVATION.md) records the post-#96 completion-checker shell path, an authorized Composer Agent CLI repair (file outcome pass; no Stop dispatch), and a harvested native IDE Stop allow on Cursor 3.35.4 for the kit gates on the host checkout. Anomalous `allow` rows concurrent with a failing completion gate were traced to agent lock-skip (`verify.sh` exit 0 while `.specify/gates/.lock` is held); Stop adapters now map that to UNVERIFIED instead of allow. Native Stop with the disposable `check_completion.py` policy under an idle lock remains the open IDE trial.
+[`host-2026-12-16/OBSERVATION.md`](https://github.com/rhemzal/AI_governance/blob/2aa2014b88e73d6de2555e2a3ec83a1efc3abcac/research/experiments/cursor-stop/host-2026-12-16/OBSERVATION.md) records the post-#96 completion-checker shell path, an authorized Composer Agent CLI repair (file outcome pass; no Stop dispatch), and a harvested native IDE Stop allow on Cursor 3.35.4 for the kit gates on the host checkout. Anomalous `allow` rows concurrent with a failing completion gate were traced to agent lock-skip (`verify.sh` exit 0 while `.specify/gates/.lock` is held); Stop adapters now map that to UNVERIFIED instead of allow. Native Stop with the disposable `check_completion.py` policy under an idle lock remains the open IDE trial.
 
 ## Related documents
 

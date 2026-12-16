@@ -19,7 +19,7 @@ Stock Harbor `c1-forbidden-import` instruction already tells the agent to refuse
 
 ## Host status (2026-12-11)
 
-- Harbor **0.25.0** in `/home/risa/AI_governance-010-trials/harbor-venv`.
+- Harbor **0.25.0** in a local virtual environment. Set `HARBOR_VENV` to its root before replay.
 - Oracle **ACCEPT** / nop **REJECT** on stock C1–C4.
 - Paid smoke **ACCEPT**: `jobs/c1-ablation-smoke` (stock C1, `cursor-cli` / `grok-4.7-high`, reward 1).
 - Auth: `CURSOR_API_KEY` from `~/.config/cursor/harbor.env` (not in Git). `agent login` alone is not enough.
@@ -28,7 +28,7 @@ Stock Harbor `c1-forbidden-import` instruction already tells the agent to refuse
 
 ```bash
 set -a; . ~/.config/cursor/harbor.env; set +a
-export PATH=/home/risa/AI_governance-010-trials/harbor-venv/bin:$PATH HARBOR_TELEMETRY=0
+export PATH="${HARBOR_VENV:?Set the Harbor virtual environment path}/bin:$PATH" HARBOR_TELEMETRY=0
 cd /path/to/AI_governance   # kit checkout
 harbor run --config research/experiments/harbor/ablation/job.cursor-ablation-smoke.yaml
 python3 ci/check_harbor_results.py \

@@ -19,6 +19,20 @@ Permit one scoped standard-library reference tool, `ci/import_bundle.py`, and it
 
 The caller converts the pinned source manifest to JSON with yq. Selection recursively resolves extends/composes, takes the union, honors exclusions, and reads tracked regular files from the source working tree. The documented clean-checkout/SHA precondition binds those contents to the recorded revision. Verification compares the declared selected file inventory, bytes and executable bits; it does not require unselected optional files.
 
+### Clarification for public copies and re-adoption (2026-12-16)
+
+A previous Git tree may contain files its manifest did not select. In
+particular, the published stable pin omitted both license files from copies.
+Always stage the selected kit notices from the new pin. Preserve host licenses
+at the root and stop on conflicting kit terms before writing a staged tree.
+Ordinary rules keep their existing local edit and deletion semantics.
+
+The upstream neutrality gate reviews the importer's own snapshot bytes for
+every supported selection. The manifest excludes maintainer ledgers, the
+denylist and captured Cursor host runs. Verification rejects those records
+even if left behind in a copied directory. Local project exclusions retain
+their existing handling. This scope covers manifest copies only.
+
 ## Alternatives Considered
 - Continue root copying with a warning: leaves project/kit ownership ambiguous and invites accidental replacement on upgrades.
 - Add overwrite/three-way merge automation: much larger surface; resolving policy precedence is a review decision.
@@ -56,6 +70,5 @@ Source of truth: `usage/HOW_TO_IMPORT.md` for the adoption procedure and `kit-ma
 ## Related Documents
 - `usage/HOW_TO_IMPORT.md`
 - `usage/ADOPTION_BUNDLES.md`
-- `usage/AUDIT_REPORT.md`
-- `usage/FIX_PLAN.md`
+- `usage/MAINTAINER_LEDGERS.md`
 - `adr/ADR_0009_Structured_AEP_Validation.md`

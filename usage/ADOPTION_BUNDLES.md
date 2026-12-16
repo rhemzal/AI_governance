@@ -49,11 +49,16 @@ Everything in **minimal**, plus:
 - Full `constitution/`, `ci/`, `adr/`, and `usage/` except maintainer ledgers (incl. `usage/AI_PRODUCTIVITY_CALIBRATION.md`, `usage/templates/`, `usage/MAINTAINER_LEDGERS.md`)
 - Local overlay template and calibration summary template (`governance/LOCAL_OVERLAY_TEMPLATE.md`, `governance/AI_CALIBRATION_SUMMARY.template.md`)
 
-**Excluded from every import** (see `kit-manifest.yml` `exclude`): `usage/AUDIT_REPORT.md`,
-`usage/FIX_PLAN.md`, and the maintainer denylist `ci/bundle_neutrality_denylist.txt` stay
-upstream-only. CI runs `ci/check_bundle_neutrality.py` over the resolved `standard` tree so
-sibling-org repo links, absolute home paths, and denylisted lab identifiers cannot ship in
-the selected snapshot.
+**Upstream only in manifest copies.** The two records listed in
+`usage/MAINTAINER_LEDGERS.md`, the maintainer denylist and captured Cursor
+host runs stay outside every selection. See `kit-manifest.yml` for the
+exclusions. A fork, Git submodule or source archive still contains upstream
+material.
+
+The upstream checks scan every supported selection for unreviewed GitHub
+repository links, home paths, configured markers and missing license files.
+They use a reviewed list offline. A pass cannot establish current visibility
+or detect every internal identifier. See `DEVELOPMENT.md` for review steps.
 
 **This is the recommended default** for repos where AI agents do regular multi-file work.
 
@@ -74,7 +79,7 @@ Does **not** replace ADRs. Use it to inform ADRs written in your repo.
 
 Add when you want playbook research and external evaluation notes:
 
-- `research/` (non-normative; does not override `constitution/` or `ci/`)
+- `research/` contains advisory material and reproducible experiments. The Cursor Stop guide links to the original host captures at a fixed upstream revision.
 
 Skip this bundle if you only want operational governance, not research context.
 

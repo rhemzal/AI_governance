@@ -32,6 +32,10 @@ Then:
 3. Merge a short host entry into each IDE/agent instruction file you actually use (see Other agents below).
 4. Day-to-day: daily enforcement prompt. High-risk: full enforcement + compliance report; an ADR only when Architecture Selection and Gate A3 require one.
 
+Keep both notices in the kit directory alongside the provenance banners.
+`LICENSE` covers documentation and other non-code material (CC BY 4.0).
+`LICENSE-CODE` covers code (MIT). The project keeps its own license at its root.
+
 ### Other agents
 
 Cursor and VS Code + GitHub Copilot have documented routes. For any other AI agent or harness: keep host `AGENTS.md` as policy, merge a short pointer into that harness's native instruction file, and stay on **tier A** until a fresh session proves discovery. Do not install tier B/C by guessing skill or Stop paths. Detail: `usage/ADOPTION_SCOPE_AND_HOSTS.md` § Other agents.
