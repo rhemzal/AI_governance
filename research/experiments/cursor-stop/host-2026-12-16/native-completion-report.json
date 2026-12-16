@@ -1,0 +1,55 @@
+{
+  "agent_runs": 0,
+  "assigned": [
+    "alpha.md",
+    "beta.md",
+    "held.md"
+  ],
+  "assignment_digest": "f76df64f028232edb9b4d171c27cbd86a0e0f181e6218ea97e9e5ae4eae93c42",
+  "criteria": [
+    {
+      "blocked": false,
+      "elapsed_s": 0.029,
+      "input_digest": "fe12e0a35369cecbb045c46472ce0f3206e4623f299ef5dfc3491dd10474f818",
+      "output": "PASS: READY declaration shape; authority, feasibility, and results still require review",
+      "path": "alpha.md",
+      "rc": 0,
+      "ready": true
+    },
+    {
+      "blocked": false,
+      "elapsed_s": 0.028,
+      "input_digest": "c31fe29c01ef7f2148c7a35caf6505384e3b310c9e326b21e359ab3b69667b0e",
+      "output": "FAIL: budget.max_repair_attempts must be a non-negative integer",
+      "path": "beta.md",
+      "rc": 1,
+      "ready": false
+    },
+    {
+      "elapsed_s": 0.0,
+      "held": true,
+      "input_digest": "b1ba6fc75eea93c9cb40ea92487de01207d1a0c518232edae79289a0ab67c804",
+      "output": "on HOLD \u2014 not eligible for repair",
+      "path": "held.md",
+      "rc": null,
+      "ready": false
+    }
+  ],
+  "decision": "remaining_repair",
+  "eligible": [
+    "alpha.md",
+    "beta.md"
+  ],
+  "exit_code": 1,
+  "first_stop": null,
+  "held_ready_ignored": false,
+  "hold": "held.md",
+  "hold_counted_complete": false,
+  "message": "beta.md \u2014 repair the invalid budget, then validate both assigned plans (alpha.md beta.md).",
+  "scope_detail": null,
+  "scope_ok": true,
+  "unresolved": [
+    "beta.md"
+  ],
+  "worker_verification": "unknown"
+}

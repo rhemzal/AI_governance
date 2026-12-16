@@ -27,10 +27,9 @@ passed. The fail/follow-up path was not run. A direct call of
 `kit-verify-stop.sh` is not that observation. The live recorder is not part of
 the kit; copy a row into the note and remove the marker.
 
-
 ## Host attempt (2026-12-16)
 
-[`host-2026-12-16/OBSERVATION.md`](host-2026-12-16/OBSERVATION.md) records the post-#96 completion-checker shell path, an authorized Composer Agent CLI repair (file outcome pass; no Stop dispatch), and a harvested native IDE Stop allow on Cursor 3.35.4 for the kit gates on the host checkout. Native Stop with the disposable `check_completion.py` policy remains unverified.
+[`host-2026-12-16/OBSERVATION.md`](host-2026-12-16/OBSERVATION.md) records the post-#96 completion-checker shell path, an authorized Composer Agent CLI repair (file outcome pass; no Stop dispatch), and a harvested native IDE Stop allow on Cursor 3.35.4 for the kit gates on the host checkout. Anomalous `allow` rows concurrent with a failing completion gate were traced to agent lock-skip (`verify.sh` exit 0 while `.specify/gates/.lock` is held); Stop adapters now map that to UNVERIFIED instead of allow. Native Stop with the disposable `check_completion.py` policy under an idle lock remains the open IDE trial.
 
 ## Related documents
 

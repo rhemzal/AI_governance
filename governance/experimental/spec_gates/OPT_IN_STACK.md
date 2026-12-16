@@ -120,8 +120,12 @@ declares a `stop` step — not that Cursor has ever **dispatched** it during a r
 **Recorder (recommended for one trial):** create an empty file
 `.cursor/hooks/record-stop-invocations`. When the hook runs, the Stop script appends one JSON
 object per invocation to `.cursor/hooks/stop-invocations.jsonl` (see
-`.cursor/hooks/kit-verify-stop.sh`). Remove the marker when done; keep the log out of version
-control or copy a row into an internal note. The kit may gitignore the live `jsonl` when present.
+`.cursor/hooks/kit-verify-stop.sh`). Rows may include `lock_skipped` and `policy_sha256`.
+If `verify.sh` skipped gates because another agent-boundary run held
+`.specify/gates/.lock`, the adapter asks for an UNVERIFIED report once instead of
+allowing — do not treat `allow`/`pass` as proof when `lock_skipped` is true.
+Remove the marker when done; keep the log out of version control or copy a row into an
+internal note. The kit may gitignore the live `jsonl` when present.
 
 Use the **Cursor IDE** workspace for this check — that is where Stop hooks are expected to fire
 at end-of-turn. Host behavior varies by Cursor build; see scaffold and examples in
@@ -146,8 +150,10 @@ Bash must also be available on `PATH`.
 For one trial, record the current log line count, create the empty marker
 `.github/hooks/record-stop-invocations`, then complete a normal task in a fresh VS Code
 Copilot **agent** session. Confirm both a new minimal record and the corresponding hook
-execution in the Copilot Hooks output. The recorder writes only timestamp, source,
-decision, and verifier status; it does not record prompts or session identifiers. Remove
+execution in the Copilot Hooks output. The recorder writes timestamp, source,
+decision, verifier status, and optional `lock_skipped` / `policy_sha256`; it does not
+record prompts or session identifiers. An agent lock-skip (verify exit 0 while gates
+were deferred) becomes a block + UNVERIFIED reason, not an allow. Remove
 the marker when finished. Keep the ignored JSONL log out of version control; the checker
 only reports that a log is present and still asks the operator to correlate it with a
 fresh session and host version.
@@ -188,7 +194,7 @@ to `.cursor/rules/autonomous-aep-execution.mdc` when that file does not exist. T
 [candidate template](./templates/autonomous-aep-execution.mdc.template) stays available
 for an explicit trial and is not installed by default. Customize ledger paths and ADR
 references for your project, then add one sentence in `AGENTS.md` that natural-language
-AEP requests are sufficient (see mechweave dogfood). An existing rule is kept on reinstall.
+AEP requests are sufficient (see authorized dogfood trials). An existing rule is kept on reinstall.
 
 Reload the Cursor workspace after adding or changing rules.
 

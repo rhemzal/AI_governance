@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the Tier C verifier from a GitHub Copilot agentStop hook."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ from datetime import datetime, timezone
 VERIFY_TIMEOUT_SECONDS = 140
 REASON_LIMIT = 6000
 VERIFIER = Path(".specify/gates/verify.sh")
+LOCK_SKIP_MARKER = "skipped: the gate run of pid"
 
 
 def _text(value):
@@ -20,6 +22,20 @@ def _text(value):
     if isinstance(value, bytes):
         return value.decode("utf-8", errors="replace")
     return str(value)
+
+
+def agent_lock_skipped(output):
+    return LOCK_SKIP_MARKER in _text(output)
+
+
+def policy_sha256(project_root):
+    path = project_root / ".specify/gates/policy.json"
+    if not path.is_file():
+        return None
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
 
 
 def run_verifier(project_root, timeout_seconds=VERIFY_TIMEOUT_SECONDS):
@@ -56,6 +72,15 @@ def run_verifier(project_root, timeout_seconds=VERIFY_TIMEOUT_SECONDS):
 def decision_for(status, return_code, output, stop_hook_active):
     if stop_hook_active:
         return {}
+    # verify.sh exits 0 at agent when another run holds the gate lock; that is
+    # not a green evaluation — ask for an UNVERIFIED report instead of allow.
+    if status == "completed" and return_code == 0 and agent_lock_skipped(output):
+        detail = "agent gate lock held (deferred)"
+        reason = (
+            f"Quality gate did not run ({detail}). Report this work as UNVERIFIED. "
+            "Do not claim it is verified, and do not change the gate so this stop can succeed."
+        )
+        return {"decision": "block", "reason": reason[-REASON_LIMIT:], "lock_skipped": True}
     if status == "completed" and return_code == 0:
         return {}
     if status == "completed" and return_code == 2:
@@ -81,10 +106,15 @@ def decision_for(status, return_code, output, stop_hook_active):
 
 
 def emit(payload):
-    sys.stdout.write(json.dumps(payload, ensure_ascii=True) + "\n")
+    # Host contract: only decision/reason (or {}) on stdout.
+    if not payload:
+        sys.stdout.write("{}\n")
+        return
+    out = {k: v for k, v in payload.items() if k in ("decision", "reason")}
+    sys.stdout.write(json.dumps(out, ensure_ascii=True) + "\n")
 
 
-def record_invocation(project_root, decision, status, return_code):
+def record_invocation(project_root, decision, status, return_code, output=""):
     marker = project_root / ".github/hooks/record-stop-invocations"
     if not marker.is_file():
         return
@@ -96,11 +126,13 @@ def record_invocation(project_root, decision, status, return_code):
         "decision": "block" if decision.get("decision") == "block" else "allow",
         "verify_status": status,
         "verify_rc": return_code,
+        "lock_skipped": bool(decision.get("lock_skipped")) or agent_lock_skipped(output),
+        "policy_sha256": policy_sha256(project_root),
     }
     try:
         descriptor = os.open(log, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o600)
-        with os.fdopen(descriptor, "a", encoding="utf-8") as output:
-            output.write(json.dumps(record, ensure_ascii=True) + "\n")
+        with os.fdopen(descriptor, "a", encoding="utf-8") as output_fh:
+            output_fh.write(json.dumps(record, ensure_ascii=True) + "\n")
     except OSError as error:
         print(f"gates: could not write the optional dispatch recorder: {error}", file=sys.stderr)
 
@@ -135,7 +167,7 @@ def main():
     decision = decision_for(status, return_code, output, stop_hook_active=False)
     if decision.get("decision") == "block":
         print(decision["reason"], file=sys.stderr)
-    record_invocation(project_root, decision, status, return_code)
+    record_invocation(project_root, decision, status, return_code, output)
     emit(decision)
     return 0
 

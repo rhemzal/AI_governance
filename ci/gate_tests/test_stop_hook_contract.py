@@ -8,6 +8,7 @@ real verify.sh is not executed.
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -68,6 +69,48 @@ class StopHookContract(unittest.TestCase):
         self.verify(0)
         result = self.run_stop('{"loop_count": 0}')
         self.assertEqual(self.payload(result), {})
+
+    def test_agent_lock_skip_exit_zero_asks_unverified_once(self):
+        """Agent lock-skip exits 0 by design; Stop must not treat that as pass.
+
+        Concurrent verify.sh --boundary agent runs print
+        'skipped: the gate run of pid …' and exit 0 so Stop does not wait.
+        Mapping that to allow falsely clears completion gates.
+        """
+        path = self.root / ".specify/gates/verify.sh"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "#!/bin/sh\n"
+            "printf '%s\\n' "
+            "'gates: skipped: the gate run of pid 9 (agent) is in progress; "
+            "deferred: assigned-plans, parity'\n"
+            "exit 0\n"
+        )
+        path.chmod(0o755)
+        (self.root / ".specify/gates/policy.json").write_text(
+            '{"hooks":{"verify-quality":{"gates":{}}}}\n', encoding="utf-8"
+        )
+        marker = self.root / ".cursor/hooks/record-stop-invocations"
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("", encoding="utf-8")
+
+        first = self.run_stop('{"loop_count": 0}')
+        notice = self.payload(first)["followup_message"]
+        self.assertIn("UNVERIFIED", notice)
+        self.assertRegex(notice, re.compile(r"lock|deferred|in progress", re.I))
+        self.assertIn("asking for an unverified report", first.stderr)
+
+        log = self.root / ".cursor/hooks/stop-invocations.jsonl"
+        self.assertTrue(log.is_file(), "recorder marker should produce a JSONL row")
+        row = json.loads(log.read_text(encoding="utf-8").strip().splitlines()[-1])
+        self.assertEqual(row["decision"], "followup")
+        self.assertTrue(row.get("lock_skipped"))
+        self.assertEqual(row.get("detail"), "lock-skipped")
+        self.assertRegex(row.get("policy_sha256") or "", r"^[0-9a-f]{64}$")
+
+        again = self.run_stop('{"loop_count": 1}')
+        self.assertEqual(self.payload(again), {})
+        self.assertIn("allowing stop after the unverified notice", again.stderr)
 
     def test_followup_keeps_only_the_tail(self):
         path = self.root / ".specify/gates/verify.sh"
