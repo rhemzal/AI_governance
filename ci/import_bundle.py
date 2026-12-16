@@ -18,6 +18,17 @@ import sys
 import tempfile
 
 
+KIT_LICENSES = ("LICENSE", "LICENSE-CODE")
+# Unlike host-local exclusions, maintainer records must never be in a copy,
+# including one upgraded in place or checked with a regressed manifest.
+UPSTREAM_ONLY = (
+    "usage/AUDIT_REPORT.md",
+    "usage/FIX_PLAN.md",
+    "ci/bundle_neutrality_denylist.txt",
+    "research/experiments/cursor-stop/host-*/**",
+)
+
+
 class BundleError(ValueError):
     """Invalid selection, unsafe path, or incomplete snapshot."""
 
@@ -120,6 +131,8 @@ def snapshot(source, manifest, selected):
     result = {}
     for name in sorted(names):
         relative_path(name)
+        if excluded(name, UPSTREAM_ONLY):
+            raise BundleError(f"Upstream-only path selected: {name}")
         mode, stage = inventory[name]
         if mode not in ("100644", "100755") or stage != "0":
             raise BundleError(f"Not a regular, merged tracked file: {name}")
@@ -127,7 +140,10 @@ def snapshot(source, manifest, selected):
         no_symlinks(path)
         if not path.is_file():
             raise BundleError(f"Missing selected source file: {name}")
-        result[name] = (path.read_bytes(), int(mode[-3:], 8))
+        content = path.read_bytes()
+        if name in KIT_LICENSES and not content.strip():
+            raise BundleError(f"Empty kit license: {name}")
+        result[name] = (content, int(mode[-3:], 8))
     return result, excludes
 
 
@@ -140,6 +156,8 @@ def verify_copy(destination, files, excludes):
     for path in destination.rglob("*"):
         name = path.relative_to(destination).as_posix()
         no_symlinks(path)
+        if excluded(name, UPSTREAM_ONLY):
+            raise BundleError(f"Upstream-only path in imported copy: {name}")
         if path.is_file() and not excluded(name, excludes):
             actual.add(name)
     missing, extra = files.keys() - actual, actual - files.keys()
@@ -154,6 +172,7 @@ def verify_copy(destination, files, excludes):
 
 
 HOST_OWNED = (
+    *KIT_LICENSES,
     "AGENTS.md",
     ".github/copilot-instructions.md",
     "CHANGELOG.md",
@@ -257,6 +276,14 @@ def merge_readopt(project_root, new_files, previous=None):
     for name, (new_content, mode) in sorted(new_files.items()):
         adopted = _adopted_record(project_root, name)
         in_previous = name in previous
+        if name in KIT_LICENSES:
+            # Older pins tracked these files without selecting them. Their
+            # absence says nothing about a local deletion. Never merge terms.
+            if adopted is not None and adopted[0] not in (new_content, previous.get(name)):
+                raise BundleError(f"Review modified kit license before re-adoption: {name}")
+            merged[name] = (new_content, mode)
+            lines.append(f"- staged kit license from selected pin: {name}")
+            continue
         if adopted is None:
             if has_snapshot and previous_resolved and in_previous:
                 lines.append(f"- kept deletion: {name}")

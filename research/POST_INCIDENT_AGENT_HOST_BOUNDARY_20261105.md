@@ -28,7 +28,7 @@ files and policy wiring look complete**, not that the agent runtime is contained
 
 Native **Cursor Stop** on the kit host dispatched once on 2026-11-05
 (`decision` allow, verifier exit 0; see
-[cursor-stop/host-2026-11-05](./experiments/cursor-stop/host-2026-11-05/OBSERVATION.md)).
+[cursor-stop/host-2026-11-05](https://github.com/rhemzal/AI_governance/blob/2aa2014b88e73d6de2555e2a3ec83a1efc3abcac/research/experiments/cursor-stop/host-2026-11-05/OBSERVATION.md)).
 That allow does not block a mid-session shell or a gitignored download. This
 incident matches that limit.
 

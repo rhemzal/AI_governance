@@ -15,9 +15,13 @@ This project follows a lightweight changelog intended for governance-kit consume
   (and therefore every baseline). Maintainer ledgers `usage/AUDIT_REPORT.md` and
   `usage/FIX_PLAN.md` are excluded from all import bundles; see
   `usage/MAINTAINER_LEDGERS.md`.
-- [CI] Add `ci/check_bundle_neutrality.py` and gate regressions; `doc-hygiene`
-  scans the resolved `standard` tree for sibling-org repo links, absolute home
-  paths, denylisted lab tokens, and missing license files.
+- [Import bundle change] Keep captured Cursor host runs upstream and link
+  to the pinned observations. Reject leftover upstream-only records on check.
+  Re-adoption stages both kit licenses even when an older manifest omitted
+  them. Conflicting kit terms require review. Root licenses remain host-owned.
+- [CI] Check all nine selections using the importer's snapshot. Flag
+  unreviewed GitHub repository targets, absolute home paths, configured
+  identifiers and missing license files. Diagnostics omit matched values.
 - [Docs] Next stable release must use a signed annotated tag; `v1.0.0-manifest`
   remains unsigned (recorded in `RELEASE_READINESS.md`).
 

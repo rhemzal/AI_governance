@@ -1,10 +1,7 @@
-"""Scan selected import-bundle files for public-neutrality hazards.
+"""Review the actual files selected by the kit importer, offline.
 
-Checks resolved bundle trees (not the whole maintainer checkout) for:
-- sibling GitHub repos under the kit org other than AI_governance
-- absolute home-directory paths
-- configured denylist tokens (lab hosts / internal project names)
-- missing LICENSE / LICENSE-CODE on minimal and standard baselines
+New GitHub repository targets require review. Check home paths, configured
+identifiers and license presence without echoing matched data to CI logs.
 
 Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 Python standard library only.
@@ -15,60 +12,64 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote
 
-from ci.import_bundle import BundleError, excluded, resolve_paths
+from ci.import_bundle import BundleError, KIT_LICENSES, snapshot
 
-KIT_ORG = "rhemzal"
-KIT_REPO = "AI_governance"
-
-ORG_REPO_RE = re.compile(
-    rf"(?i)(?:https?://)?(?:www\.)?github\.com/{KIT_ORG}/([A-Za-z0-9_.-]+)"
+# Reviewed against GitHub's public repository metadata on 2026-12-16.
+# Approve specific owner/repository pairs, never an entire owner or domain.
+REVIEWED_REPOS = frozenset({
+    "bmad-code-org/bmad-method",
+    "buildermethods/agent-os",
+    "chitti-learns-ai/verif-kit",
+    "contains-studio/agents",
+    "fission-ai/openspec",
+    "github/spec-kit",
+    "google/elephant-goldfish-model",
+    "google/eng-practices",
+    "gsd-build/get-shit-done",
+    "harbor-framework/harbor",
+    "hindermath/spec-kit-preset-architecture-governance",
+    "hindermath/spec-kit-preset-autonomous-run-governance",
+    "intellectronica/ruler",
+    "lycheeverse/lychee",
+    "microsoft/agent-governance-toolkit",
+    "mikefarah/yq",
+    "obra/superpowers",
+    "open-gsd/gsd-core",
+    "paladini/specgov",
+    "pdewost/coding-constitution",
+    "promptfoo/promptfoo",
+    "rhemzal/ai_governance",
+    "ruvnet/ruflo",
+    "schwichtgit/spec-gates",
+    "sverweij/dependency-cruiser",
+    "ukgovernmentbeis/inspect_ai",
+})
+GITHUB_RE = re.compile(
+    r"(?<![\w.-])(?:(?:www\.)?github\.com[:/]|api\.github\.com/repos/|"
+    r"(?:raw\.githubusercontent|codeload\.github)\.com/)"
+    r"([a-z0-9_.-]+/[a-z0-9_.-]+)", re.IGNORECASE
 )
-HOME_PATH_RE = re.compile(r"(?i)(?:^|[\s`\"'(=])(/(?:home|Users)/[^\s`\"')]+)")
-
-TEXT_SUFFIXES = {
-    ".md",
-    ".txt",
-    ".yml",
-    ".yaml",
-    ".json",
-    ".py",
-    ".sh",
-    ".toml",
-    ".cfg",
-    ".ini",
-    ".template",
-    ".mdc",
-}
-TEXT_NAMES = {"LICENSE", "LICENSE-CODE", "AGENTS.md", "Makefile"}
-
-# Meta paths define the gate; their fixtures and token lists must not fail it.
-SKIP_CONTENT_SCAN = frozenset(
-    {
-        "ci/check_bundle_neutrality.py",
-        "ci/bundle_neutrality_denylist.txt",
-        "ci/gate_tests/test_bundle_neutrality.py",
-    }
+HOME_PATH_RE = re.compile(
+    r"(?<![\w.~$-])(?:/(?:home|Users)/|[a-z]:[\\/]+Users[\\/]+)[^\s/\\]+",
+    re.IGNORECASE,
 )
-
 DENYLIST_PATH = Path(__file__).with_name("bundle_neutrality_denylist.txt")
 
 
 def load_denylist(path: Path = DENYLIST_PATH) -> tuple[str, ...]:
     if not path.is_file():
-        return ()
-    tokens: list[str] = []
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.split("#", 1)[0].strip()
-        if line:
-            tokens.append(line)
-    return tuple(tokens)
-
-
-DEFAULT_DENYLIST = load_denylist()
+        raise BundleError("Run the neutrality gate from the upstream kit with its denylist")
+    tokens = tuple(token for raw in path.read_text(encoding="utf-8").splitlines()
+                   if (token := raw.split("#", 1)[0].strip()))
+    if not tokens:
+        raise BundleError("Empty upstream neutrality denylist")
+    return tokens
 
 
 @dataclass(frozen=True)
@@ -76,101 +77,60 @@ class Finding:
     path: str
     line: int
     kind: str
-    detail: str
 
 
 def selected_paths(source: Path, manifest: dict, selected: set[str]) -> set[str]:
-    """Return tracked relative paths that an import of ``selected`` would copy."""
-    import subprocess
-
-    source = Path(source)
-    paths, excludes = resolve_paths(manifest, selected)
-    raw = subprocess.run(
-        ["git", "-C", str(source), "ls-files", "-z"],
-        check=True,
-        capture_output=True,
-        timeout=15,
-    ).stdout
-    inventory = {name for name in raw.decode("utf-8").split("\0") if name}
-    names: set[str] = set()
-    for entry in sorted(paths):
-        if entry.endswith("/"):
-            candidates = {p for p in inventory if p.startswith(entry)}
-        else:
-            candidates = {entry} & inventory
-        if not candidates:
-            raise BundleError(f"Selected path has no tracked source content: {entry}")
-        names.update(p for p in candidates if not excluded(p, excludes))
-    return names
+    files, _ = snapshot(source, manifest, selected)
+    return set(files)
 
 
 def scan_text(
-    rel: str,
-    text: str,
-    *,
-    denylist: tuple[str, ...] = DEFAULT_DENYLIST,
+    rel: str, text: str, *, denylist: tuple[str, ...] | None = None,
 ) -> list[Finding]:
+    if denylist is None:
+        denylist = load_denylist()
     findings: list[Finding] = []
     for lineno, line in enumerate(text.splitlines(), start=1):
-        for match in ORG_REPO_RE.finditer(line):
-            repo = match.group(1)
-            if repo.casefold() != KIT_REPO.casefold():
-                findings.append(
-                    Finding(
-                        rel,
-                        lineno,
-                        "non_kit_org_repo",
-                        f"{KIT_ORG}/{repo}",
-                    )
-                )
-        for match in HOME_PATH_RE.finditer(line):
-            findings.append(
-                Finding(rel, lineno, "absolute_home_path", match.group(1))
-            )
-        lower = line.casefold()
-        for token in denylist:
-            if token.casefold() in lower:
-                findings.append(
-                    Finding(rel, lineno, "denylist_token", token)
-                )
+        normalized = unquote(line).casefold()
+        for match in GITHUB_RE.finditer(normalized):
+            repo = match.group(1).rstrip(".").removesuffix(".git")
+            if repo not in REVIEWED_REPOS:
+                kind = "non_kit_org_repo" if repo.startswith("rhemzal/") else "unreviewed_github_repo"
+                findings.append(Finding(rel, lineno, kind))
+        if HOME_PATH_RE.search(normalized):
+            findings.append(Finding(rel, lineno, "absolute_home_path"))
+        if any(token.casefold() in normalized for token in denylist):
+            findings.append(Finding(rel, lineno, "denylist_token"))
     return findings
 
 
-def _is_text(path: str) -> bool:
-    name = Path(path).name
-    if name in TEXT_NAMES or name.startswith("LICENSE"):
-        return True
-    return Path(path).suffix.casefold() in TEXT_SUFFIXES
+def verify_files(
+    files: dict[str, tuple[bytes, int]], *, denylist: tuple[str, ...] | None = None,
+) -> list[Finding]:
+    """Inspect the exact bytes the importer will write, regardless of suffix."""
+    if denylist is None:
+        denylist = load_denylist()
+    findings = [Finding(name, 0, "missing_license") for name in KIT_LICENSES if name not in files]
+    for rel, (content, _mode) in files.items():
+        path_issues = scan_text("<redacted path>", rel, denylist=denylist)
+        findings.extend(path_issues)
+        label = "<redacted path>" if path_issues else rel
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            findings.append(Finding(label, 0, "invalid_utf8"))
+            continue
+        if "\0" in text:
+            findings.append(Finding(label, 0, "binary_content"))
+        findings.extend(scan_text(label, text, denylist=denylist))
+    return findings
 
 
 def verify_selection(
-    source: Path,
-    manifest: dict,
-    selected: set[str],
-    *,
-    denylist: tuple[str, ...] = DEFAULT_DENYLIST,
+    source: Path, manifest: dict, selected: set[str], *, denylist: tuple[str, ...] | None = None,
 ) -> list[Finding]:
-    source = Path(source)
-    names = selected_paths(source, manifest, selected)
-    findings: list[Finding] = []
-    baselines = selected & {"minimal", "standard", "full"}
-    if baselines:
-        for required in ("LICENSE", "LICENSE-CODE"):
-            if required not in names:
-                findings.append(
-                    Finding(
-                        required,
-                        0,
-                        "missing_license",
-                        f"{required} missing from {sorted(selected)} selection",
-                    )
-                )
-    for rel in sorted(names):
-        if rel in SKIP_CONTENT_SCAN or not _is_text(rel):
-            continue
-        text = (source / rel).read_text(encoding="utf-8", errors="replace")
-        findings.extend(scan_text(rel, text, denylist=denylist))
-    return findings
+    files, _ = snapshot(source, manifest, selected)
+    return verify_files(files, denylist=denylist)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -195,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     selected = {b.strip() for b in args.bundles.split(",") if b.strip()}
     try:
         findings = verify_selection(Path(args.source), manifest, selected)
-    except BundleError as exc:
+    except (BundleError, OSError, subprocess.SubprocessError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
     if not findings:
@@ -203,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     for finding in findings:
         where = finding.path if finding.line == 0 else f"{finding.path}:{finding.line}"
-        print(f"FAIL: {where}: {finding.kind}: {finding.detail}")
+        print(f"FAIL: {where}: {finding.kind}")
     return 1
 
 

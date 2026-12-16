@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 
+from ci.check_bundle_neutrality import verify_files
 
 REPO = Path(__file__).resolve().parents[2]
 TOOL = REPO / "ci/import_bundle.py"
@@ -77,6 +78,65 @@ class ImportSafetyTests(unittest.TestCase):
         for name in sentinels:
             self.assertEqual((self.project / name).read_text(), "HOST: " + name)
         self.assertEqual(self.cli("--check").returncode, 0)
+
+    def test_readopt_adds_licenses_present_upstream_but_not_in_previous_selection(self):
+        names = ("LICENSE", "LICENSE-CODE")
+        for name in names:
+            self.write(name, "kit " + name)
+        git(self.source, "add", *names)
+        git(self.source, "-c", "user.email=test@example.com", "-c", "user.name=test",
+            "commit", "-qm", "pin before license selection")
+        previous = git(self.source, "rev-parse", "HEAD").strip()
+        self.assertEqual(self.cli().returncode, 0)
+        active = self.destination
+        self.manifest["bundles"]["minimal"]["paths"].extend(names)
+        self.destination = self.project
+        result = self.cli("--readopt", "--previous", previous)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.destination = active.with_name("AI_governance.next")
+        for name in names:
+            self.assertFalse((active / name).exists())
+            self.assertEqual((self.destination / name).read_bytes(), (self.source / name).read_bytes())
+        self.assertEqual(self.cli("--check").returncode, 0)
+
+    def test_readopt_keeps_host_licenses_separate_and_refuses_a_local_kit_conflict(self):
+        self.destination = self.project
+        for name in ("LICENSE", "LICENSE-CODE"):
+            self.write(name, "kit terms")
+            (self.project / name).write_text("host terms")
+            self.manifest["bundles"]["minimal"]["paths"].append(name)
+        git(self.source, "add", "LICENSE", "LICENSE-CODE")
+        result = self.cli("--readopt")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        active = self.project / "vendor/AI_governance"
+        for name in ("LICENSE", "LICENSE-CODE"):
+            self.assertEqual((self.project / name).read_text(), "host terms")
+            self.assertEqual((active / name).read_text(), "kit terms")
+        (self.project / "vendor/AI_governance.readopt-report.md").unlink()
+        (active / "LICENSE").write_text("unreviewed license")
+        result = self.cli("--readopt")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("LICENSE", result.stderr)
+        self.assertEqual((active / "LICENSE").read_text(), "unreviewed license")
+        self.assertFalse(active.with_name("AI_governance.next").exists())
+
+    def test_check_rejects_upstream_only_residue_without_rejecting_local_notes(self):
+        forbidden = ("usage/AUDIT_REPORT.md", "usage/FIX_PLAN.md", "ci/bundle_neutrality_denylist.txt",
+                     "research/experiments/cursor-stop/host-2099-01-01/trace.jsonl")
+        self.manifest["exclude"].extend(forbidden)
+        self.assertEqual(self.cli().returncode, 0)
+        local = self.destination / "notes/local/guide.md"
+        local.parent.mkdir(parents=True)
+        local.write_text("local notes")
+        self.assertEqual(self.cli("--check").returncode, 0)
+        for name in forbidden:
+            with self.subTest(name=name):
+                path = self.destination / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("upstream record")
+                self.assertEqual(self.cli("--check").returncode, 1)
+                self.assertEqual(path.read_text(), "upstream record")
+                path.unlink()
 
     def test_existing_empty_destination_is_refused(self):
         self.destination.mkdir(parents=True)
@@ -519,7 +579,8 @@ class RealManifestTests(unittest.TestCase):
 
     def test_all_supported_selections_are_complete_and_preserve_existing_host(self):
         selections = [("minimal",), ("standard",), ("minimal", "architecture"),
-                      ("minimal", "research"), ("standard", "architecture"),
+                      ("minimal", "research"), ("minimal", "architecture", "research"),
+                      ("standard", "architecture"),
                       ("standard", "research"), ("standard", "architecture", "research"), ("full",)]
         for selected in selections:
             with self.subTest(selected=selected), tempfile.TemporaryDirectory() as temp:
@@ -529,6 +590,7 @@ class RealManifestTests(unittest.TestCase):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text("HOST: " + name)
                 files, excludes = bundle.snapshot(REPO, self.manifest, selected)
+                self.assertEqual(verify_files(files), [])
                 destination = project / "vendor/AI_governance"
                 bundle.import_copy(REPO, destination, files, excludes)
                 bundle.verify_copy(destination, files, excludes)
@@ -538,6 +600,9 @@ class RealManifestTests(unittest.TestCase):
                                  "architecture/ARCHITECTURE_DECISION_FRAMEWORK.md", "architecture/TERMINOLOGY_GLOSSARY.md",
                                  "usage/AI_ENGINEERING_METHODS.md", "usage/ENGINEERING_METHODS_ADOPTION.md"]:
                     self.assertIn(required, files)
+                for license_name in ("LICENSE", "LICENSE-CODE"):
+                    self.assertEqual((destination / license_name).read_bytes(), (REPO / license_name).read_bytes())
+                self.assertFalse(any(destination.glob("research/experiments/cursor-stop/host-*/*")))
                 self.assertNotIn("usage/AUDIT_REPORT.md", files)
                 self.assertNotIn("usage/FIX_PLAN.md", files)
                 self.assertNotIn("ci/bundle_neutrality_denylist.txt", files)
