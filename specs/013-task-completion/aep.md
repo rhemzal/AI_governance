@@ -227,7 +227,8 @@ Observed demo (`jobs/013-demo-xUzfBhcG/`):
 | --- | --- |
 | Shell Stop + `check_completion.py` | Pass (follow-up names `beta.md`, then allow; hold respected) |
 | Live Composer 2.5 Agent CLI repair | Pass for files; **no** Stop hook dispatch |
-| Native Cursor IDE Stop | Recorder armed; harvest pending end-of-turn JSONL |
+| Native Cursor IDE Stop (kit gates) | Pass — allow on Cursor 3.35.4 at `2026-12-16T07:26:04Z` |
+| Native IDE + `check_completion.py` policy | Unverified until the disposable trial is the open workspace |
 
 ## Related Documents
 
