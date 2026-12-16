@@ -1,0 +1,53 @@
+{
+  "agent_runs": 0,
+  "assigned": [
+    "alpha.md",
+    "beta.md",
+    "held.md"
+  ],
+  "assignment_digest": "f76df64f028232edb9b4d171c27cbd86a0e0f181e6218ea97e9e5ae4eae93c42",
+  "criteria": [
+    {
+      "blocked": false,
+      "elapsed_s": 0.028,
+      "input_digest": "fe12e0a35369cecbb045c46472ce0f3206e4623f299ef5dfc3491dd10474f818",
+      "output": "PASS: READY declaration shape; authority, feasibility, and results still require review",
+      "path": "alpha.md",
+      "rc": 0,
+      "ready": true
+    },
+    {
+      "blocked": false,
+      "elapsed_s": 0.027,
+      "input_digest": "fe12e0a35369cecbb045c46472ce0f3206e4623f299ef5dfc3491dd10474f818",
+      "output": "PASS: READY declaration shape; authority, feasibility, and results still require review",
+      "path": "beta.md",
+      "rc": 0,
+      "ready": true
+    },
+    {
+      "elapsed_s": 0.0,
+      "held": true,
+      "input_digest": "b1ba6fc75eea93c9cb40ea92487de01207d1a0c518232edae79289a0ab67c804",
+      "output": "on HOLD \u2014 not eligible for repair",
+      "path": "held.md",
+      "rc": null,
+      "ready": false
+    }
+  ],
+  "decision": "complete",
+  "eligible": [
+    "alpha.md",
+    "beta.md"
+  ],
+  "exit_code": 0,
+  "first_stop": null,
+  "held_ready_ignored": false,
+  "hold": "held.md",
+  "hold_counted_complete": false,
+  "message": "",
+  "scope_detail": null,
+  "scope_ok": true,
+  "unresolved": [],
+  "worker_verification": "unknown"
+}
