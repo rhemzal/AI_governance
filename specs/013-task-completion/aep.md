@@ -214,6 +214,21 @@ Observed demo (`jobs/013-demo-xUzfBhcG/`):
 
 **Remaining gaps.** Native IDE Stop dispatch, host loop_limit interaction under a real Cursor build, and adopter install of this research command into distributed defaults are out of scope. Next verification: authorize a disposable Cursor IDE session with the existing stop recorder; keep kit defaults unchanged until that evidence exists.
 
+
+
+## Result · 2026-12-16 · live trial after merge
+
+| Field | Value |
+| --- | --- |
+| Merge | [PR #96](https://github.com/rhemzal/AI_governance/pull/96) → `d0b4157` on `main` |
+| Observation | [host-2026-12-16/OBSERVATION.md](../../research/experiments/cursor-stop/host-2026-12-16/OBSERVATION.md) |
+
+| Surface | Decision |
+| --- | --- |
+| Shell Stop + `check_completion.py` | Pass (follow-up names `beta.md`, then allow; hold respected) |
+| Live Composer 2.5 Agent CLI repair | Pass for files; **no** Stop hook dispatch |
+| Native Cursor IDE Stop | Recorder armed; harvest pending end-of-turn JSONL |
+
 ## Related Documents
 
 - [Independent measurement and handoff](../012-agent-autonomy/aep-r1.md)

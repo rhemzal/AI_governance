@@ -1,0 +1,1 @@
+{"followup_message": "gates: boundary=agent failed=1 warnings=0\n  [fail] assigned-plans -- beta.md \u2014 repair the invalid budget, then validate both assigned plans (alpha.md beta.md).\n\nQuality gate failed at the agent boundary. Fix the issues above before stopping."}
