@@ -61,11 +61,11 @@ Preconditions retained from the `v1.0.0-manifest` sequence above. Additional cut
 **Selected snapshot sizes at the prepared tip (approx.):** `minimal` 16;
 `standard` 138; `standard`+`architecture` 173; `full` 338.
 
-**Signing blocker (2026-12-16):** the release host had only a local lab signing
-key, not a maintainer key for the public kit identity. Do not publish key
-uids, fingerprints, or private material in kit docs. Keep private keys and
-passphrases off GitHub; upload only the public key (or register an SSH signing
-key) for the release identity, then complete steps 4–7.
+**Signing status (2026-12-20):** a maintainer public key for the kit release
+identity is registered on GitHub. Keep the private key and passphrase off the
+release host except for the signed-tag step. Do not publish key uids,
+fingerprints, or private material in kit docs. Complete steps 4–7 only after
+the working branch is merged; do not treat this prepared cut as published.
 
 ## Explicitly deferred past 1.0
 

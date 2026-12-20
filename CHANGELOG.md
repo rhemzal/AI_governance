@@ -4,12 +4,6 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-### Signing docs hygiene (2026-12-16)
-
-- [Docs] Remove host-local signing-key identity details from
-  `RELEASE_READINESS.md` (distributed in `standard`). Neutrality gate now
-  flags `.local` emails and 16-hex GPG long key IDs in selected snapshots.
-
 ## v1.0.1-manifest — 2026-12-16
 
 Stable follow-up cut of manifest contract `1.0` (signed annotated tag required
@@ -36,6 +30,9 @@ published and **unsigned**; do not rewrite it.
 - [CI] Check all nine selections using the importer's snapshot. Flag
   unreviewed GitHub repository targets, absolute home paths, configured
   identifiers and missing license files. Diagnostics omit matched values.
+- [Docs] Remove host-local signing-key identity details from
+  `RELEASE_READINESS.md` (distributed in `standard`). Neutrality gate now
+  flags `.local` emails and 16-hex GPG long key IDs in selected snapshots.
 - [Fix] Treat agent gate lock-skip as UNVERIFIED on Stop (do not treat a deferred
   lock as verified completion).
 
