@@ -7,7 +7,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 | ID   | Item                              | Notes                                                                                                      |
 | ---- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | N-01 | Signed stable tags                | `v1.0.1-manifest` is the signed published pin. Historical `v1.0.0-manifest` remains unsigned and unchanged. |
-| N-02 | Private-repo API probe (optional) | Current gate uses sibling-org + denylist heuristics only; live GitHub visibility checks stay out of scope. |
+| N-02 | Private-repo API probe (optional) | Current gate flags unreviewed GitHub targets, sibling-org repositories, home paths, denylist tokens, `.local` emails and 16-hex GPG long key IDs. Live GitHub visibility checks stay out of the gate; maintainers recheck allowlisted repositories at release time. |
 
 ## Active backlog — 2026-12-02
 

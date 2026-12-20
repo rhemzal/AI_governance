@@ -112,13 +112,31 @@ class ScanTextTests(unittest.TestCase):
         self.assertTrue(any(f.kind == "local_email" for f in email))
         key_id = scan_text(
             "docs/note.md",
-            "Use key (`" "ABCDEF0123456789" "`) for the annotated tag.\n",
+            "Use key (`" "ABCDEF" "0123456789" "`) for the annotated tag.\n",
         )
         self.assertTrue(any(f.kind == "gpg_key_id" for f in key_id))
         self.assertFalse(
             scan_text(
                 "docs/note.md",
                 "Pin commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`.\n",
+            )
+        )
+
+    def test_unquoted_and_prefixed_gpg_key_ids_are_findings(self):
+        # Split literals so this test file itself does not trip the live scan.
+        key = "ABCDEF" "0123456789"
+        for line in (
+            f"Use key {key} for the annotated tag.\n",
+            f"Use key 0x{key} for the annotated tag.\n",
+            f"Use key `0x{key}` for the annotated tag.\n",
+        ):
+            with self.subTest(form=line.replace(key, "<id>")):
+                findings = scan_text("docs/note.md", line)
+                self.assertTrue(any(f.kind == "gpg_key_id" for f in findings))
+        self.assertFalse(
+            scan_text(
+                "docs/note.md",
+                "Pin commit ce6abbaca58df9fa5a63291865a2e701acf3e2a7 without quotes.\n",
             )
         )
 

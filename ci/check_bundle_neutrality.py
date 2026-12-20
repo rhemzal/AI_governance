@@ -59,13 +59,15 @@ HOME_PATH_RE = re.compile(
     r"(?<![\w.~$-])(?:/(?:home|Users)/|[a-z]:[\\/]+Users[\\/]+)[^\s/\\]+",
     re.IGNORECASE,
 )
-# Lab / RFC 6762 .local addresses and 16-hex GPG long key IDs in quotes/parens.
+# Lab / RFC 6762 .local addresses and 16-hex GPG long key IDs.
+# Match quoted, parenthesized, unquoted and 0x-prefixed forms. Hex
+# boundaries keep 40-character Git commit SHAs from matching.
 LOCAL_EMAIL_RE = re.compile(
     r"(?<![\w.+-])[a-z0-9._%+-]+@[a-z0-9.-]+\.local\b",
     re.IGNORECASE,
 )
 GPG_KEY_ID_RE = re.compile(
-    r"(?:`|\()([0-9a-fA-F]{16})(?:`|\))",
+    r"(?<![0-9A-Fa-f])(?:0x)?[0-9A-Fa-f]{16}(?![0-9A-Fa-f])",
 )
 DENYLIST_PATH = Path(__file__).with_name("bundle_neutrality_denylist.txt")
 

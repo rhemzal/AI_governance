@@ -99,7 +99,9 @@ Review new GitHub targets before adding a lowercase owner/repository pair to
 `REVIEWED_REPOS` in `ci/check_bundle_neutrality.py`. Confirm that the intended
 project is publicly readable. Recheck visibility at release time. The gate
 does no network lookup. It covers common GitHub, SSH, API and raw links.
-Other hosts, disguised references and unknown identifiers need manual review.
+It also flags `.local` emails and 16-hex GPG long key IDs, including unquoted
+and `0x`-prefixed forms. Other hosts, disguised references and unknown
+identifiers need manual review.
 The upstream denylist is **public**, even though copies exclude it. Only use
 markers safe to publish. Never submit sensitive identifiers to the repository.
 

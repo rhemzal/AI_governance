@@ -4,6 +4,9 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [CI] Flag unquoted and `0x`-prefixed 16-hex GPG long key IDs in selected
+  snapshots. Keep 40-character Git commit SHAs allowed.
+
 ## v1.0.1-manifest — 2026-12-21
 
 Stable follow-up cut of manifest contract `1.0`, published as signed tag
