@@ -4,7 +4,7 @@ This repository is a reusable governance kit for **AI-assisted software developm
 
 Normative sources live in `constitution/` and `ci/`. Advisory reasoning notes live in `architecture/rag/`.
 
-**Version note:** The latest published stable source tag is still `v1.0.0-manifest` (manifest `1.0`, unsigned) at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` ([GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest)). A signed follow-up cut `v1.0.1-manifest` is prepared (public-neutral import scope); it is not the published pin until the signed tag and GitHub Release exist. Historical `v1.0.0-manifest` is not rewritten. See [release readiness](usage/RELEASE_READINESS.md) and [versioning](VERSIONING.md). Pin a published tag or commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
+**Version note:** The latest published stable source tag is `v1.0.1-manifest` (manifest `1.0`, signed) at commit `bca99da0ee8b33d6b3c75b353beead84637d78eb` ([GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)). Historical `v1.0.0-manifest` remains published and unsigned; do not rewrite it. See [release readiness](usage/RELEASE_READINESS.md) and [versioning](VERSIONING.md). Pin a published tag or commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
 
 ## I am…
 

@@ -6,7 +6,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 | ID   | Item                              | Notes                                                                                                      |
 | ---- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| N-01 | Signed stable tags                | Checklist updated; `v1.0.0-manifest` remains unsigned pending an explicit release decision.                |
+| N-01 | Signed stable tags                | `v1.0.1-manifest` is the signed published pin. Historical `v1.0.0-manifest` remains unsigned and unchanged. |
 | N-02 | Private-repo API probe (optional) | Current gate uses sibling-org + denylist heuristics only; live GitHub visibility checks stay out of scope. |
 
 ## Active backlog — 2026-12-02
@@ -15,7 +15,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **Report:** [AUDIT_REPORT.md](AUDIT_REPORT.md), latest focused adoption/enforceability audit dated 2026-12-02; the 2026-11-30 release audit and September findings remain historical baseline evidence.
 
-**Release state (2026-12-04):** Stable manifest `1.0` was published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`. The exact-tag Wave 8 audit is complete; Waves 0–7 and the tagged adopter precondition are recorded in the preceding `v0.3.3` post-adopter audit. The downstream stable-tag copy adoption is now verified for 170 `standard` + `architecture` files; see `usage/AUDIT_REPORT.md`.
+**Release state (2026-12-21):** Signed stable follow-up [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest) is published at commit `bca99da0ee8b33d6b3c75b353beead84637d78eb`. Historical [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) remains at `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`, unsigned. The exact-tag Wave 8 audit for `v1.0.1-manifest` is recorded in `usage/AUDIT_REPORT.md`. Downstream copy adoption of `v1.0.0-manifest` remains verified for 170 `standard` + `architecture` files; a `v1.0.1-manifest` adopter cycle is not claimed.
 
 **State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the A-09 residual is implemented and regression-verified. A-18 was resolved in the 2026-11-30 audit. A-20–A-53 have recorded repairs and verification in `AUDIT_REPORT.md`; the complete repo-local gate suite passes. The tagged `v0.3.3` downstream adopter cycle subsequently completed, and the 2026-12-02 post-adopter audit resolved A-54 with no open High finding. Earlier VS Code and scratch-import checks remain distinct and do not claim native adopter skill or hook activation. Stable manifest `1.0`, Wave 8 closure, and the stable-tag downstream copy verification are recorded in `AUDIT_REPORT.md`.
 
@@ -148,7 +148,7 @@ Preserved as recorded. “All waves complete” and “PASS” below refer to th
 | 5    | Enforceability & dogfooding  | **Done** — matrix kit exceptions; AEP doc-only escape                                  |
 | 6    | Theory & architecture corpus | **Done** — theory notes in AUDIT_REPORT                                                |
 | 7    | Red-team retest              | **Done**                                                                               |
-| 8    | Release closure              | **Done** — stable tag `v1.0.0-manifest`, exact-tag audit, and GitHub Release published |
+| 8    | Release closure              | **Done** — signed stable tag `v1.0.1-manifest`, exact-tag audit, and GitHub Release published; historical `v1.0.0-manifest` unchanged |
 
 ### Remaining maintainer actions (post-wave)
 

@@ -2,6 +2,33 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Signed stable manifest 1.0.1 release closure — 2026-12-21
+
+**Scope:** Wave 8 release closure against the exact signed tag `v1.0.1-manifest`, following `usage/RELEASE_READINESS.md`. Waves 0–7 remain covered by the preceding post-adopter audit on `v0.3.3` and the `v1.0.0-manifest` Wave 8 closeout; this pass did not repeat the full theory-corpus review.
+
+**Audit basis:** Signed annotated tag `v1.0.1-manifest` (tag object `a29cda2893f359089afc22fcf135cfd8a221f401`) resolves to commit `bca99da0ee8b33d6b3c75b353beead84637d78eb`. The tag tree matches the tested `main` tree at that commit. `git tag -v v1.0.1-manifest` reported a good maintainer signature. GitHub tag verification reported `verified: true`. The published [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest) is non-draft, non-prerelease, and marked latest. Historical `v1.0.0-manifest` remains at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` and unsigned.
+
+**Outcome:** The signed follow-up stable cut was published without changing the manifest schema version or bundle names. Wave 8 checks passed, and no new open High finding was identified. A downstream adoption cycle on this signed tag is not claimed.
+
+| Wave 8 criterion        | Evidence                                                                                                                                                                              | Result                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Audit clean             | Preceding audits recorded no open High finding. Focused drift-detection controls passed on the tagged tree.                                                                            | Met for this release closure; scope distinction retained |
+| Changelog section cut   | `CHANGELOG.md` has a dated `v1.0.1-manifest` section. This closeout updates current `main` from prepared wording to the published release state. The immutable tag is not rewritten. | Met                                                      |
+| Version mapping updated | Current `VERSIONING.md` maps `v1.0.1-manifest` to manifest `1.0` as the signed published pin and identifies `main` as stable development.                                            | Met                                                      |
+
+**Exact-tag verification:**
+
+- `timeout 60s python3 -m unittest discover -s ci/tests -q` — 18 tests passed.
+- `timeout 120s python3 -m unittest discover -s ci/gate_tests -q` — 270 tests passed.
+- `KIT_MANIFEST_JSON=… timeout 60s python3 -m unittest discover -s ci/bundle_tests -q` — 39 tests passed; the two `FAIL: disk full` lines are expected negative-path fixture output.
+- Parsed `v1.0.0-manifest:kit-manifest.yml` and `v1.0.1-manifest:kit-manifest.yml`: both `version: "1.0"`; bundle names unchanged.
+- Selected snapshot sizes: `minimal` 16; `standard` 139; `standard`+`architecture` 174; `full` 339.
+- `python3 -m ci.check_bundle_neutrality --bundles full` — PASS.
+- Four focused drift controls passed: bundle missing/changed/extra/symlink detection; malformed AEP example rejection; invalid/missing gate-source detection; and deleted numbered-ADR detection.
+- GitHub `doc-hygiene` run [50692092251](https://github.com/rhemzal/AI_governance/actions/runs/50692092251) passed on the same tree as the tag.
+
+**Limitations:** Waves 0–7 were not repeated at this tag. External hub URL health and native adopter IDE skill/hook activation were not retested. The immutable tag preserves its pre-publication candidate-status documentation; current `main` records the published state without retagging. A first gate-suite run in a `/tmp` worktree failed two local `git clone --local` fixtures with a cross-device link error; the same suite passed on the matching checkout of the tagged tree.
+
 ## Stable-tag adopter follow-up — 2026-12-04
 
 **Scope:** Verify the post-release downstream copy adoption of stable manifest `1.0`; this is follow-up evidence, not a change to the already-published release.
