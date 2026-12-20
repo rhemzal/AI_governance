@@ -31,10 +31,12 @@ class StopHookContract(unittest.TestCase):
         path.write_text(f"#!/bin/sh\nprintf '%s\\n' 'verifier-said'\nexit {code}\n")
         path.chmod(0o755)
 
-    def run_stop(self, stdin="{}"):
+    def run_stop(self, stdin="{}", extra_env=None):
         env = os.environ.copy()
         env["CURSOR_PROJECT_DIR"] = str(self.root)
         env.pop("CLAUDE_PROJECT_DIR", None)
+        if extra_env:
+            env.update(extra_env)
         return subprocess.run(
             ["bash", str(STOP)],
             input=stdin,
@@ -94,7 +96,7 @@ class StopHookContract(unittest.TestCase):
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text("", encoding="utf-8")
 
-        first = self.run_stop('{"loop_count": 0}')
+        first = self.run_stop('{"loop_count": 0}', extra_env={"KIT_STOP_LOCK_WAIT_S": "1"})
         notice = self.payload(first)["followup_message"]
         self.assertIn("UNVERIFIED", notice)
         self.assertRegex(notice, re.compile(r"lock|deferred|in progress", re.I))
@@ -108,9 +110,41 @@ class StopHookContract(unittest.TestCase):
         self.assertEqual(row.get("detail"), "lock-skipped")
         self.assertRegex(row.get("policy_sha256") or "", r"^[0-9a-f]{64}$")
 
-        again = self.run_stop('{"loop_count": 1}')
+        again = self.run_stop('{"loop_count": 1}', extra_env={"KIT_STOP_LOCK_WAIT_S": "1"})
         self.assertEqual(self.payload(again), {})
         self.assertIn("allowing stop after the unverified notice", again.stderr)
+
+    def test_agent_lock_skip_waits_then_evaluates_when_the_holder_finishes(self):
+        """A concurrent Stop must wait for the other gate run and then evaluate.
+
+        Immediate lock-skip is not a completed check. After the holder exits,
+        Stop has to run verify.sh for real instead of reporting deferred.
+        """
+        path = self.root / ".specify/gates/verify.sh"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        counter = self.root / "verify-calls"
+        path.write_text(
+            "#!/bin/sh\n"
+            f"n=0\n"
+            f"if [ -f '{counter}' ]; then n=$(cat '{counter}'); fi\n"
+            "n=$((n + 1))\n"
+            f"printf '%s\\n' \"$n\" > '{counter}'\n"
+            "if [ \"$n\" -eq 1 ]; then\n"
+            "  printf '%s\\n' "
+            "'gates: skipped: the gate run of pid 9 (agent) is in progress; "
+            "deferred: assigned-plans, parity'\n"
+            "  exit 0\n"
+            "fi\n"
+            "printf '%s\\n' 'evaluated-after-wait'\n"
+            "exit 0\n"
+        )
+        path.chmod(0o755)
+
+        result = self.run_stop('{"loop_count": 0}', extra_env={"KIT_STOP_LOCK_WAIT_S": "2"})
+        self.assertEqual(self.payload(result), {})
+        self.assertEqual(counter.read_text(encoding="utf-8").strip(), "2")
+        self.assertNotIn("UNVERIFIED", result.stdout)
+        self.assertNotIn("asking for an unverified report", result.stderr)
 
     def test_followup_keeps_only_the_tail(self):
         path = self.root / ".specify/gates/verify.sh"

@@ -72,7 +72,12 @@ class VscodeStopHookContract(unittest.TestCase):
             '{"hooks":{"verify-quality":{"gates":{}}}}\n', encoding="utf-8"
         )
 
-        payload = self.decision(self.run_hook('{"stop_hook_active": false}'))
+        payload = self.decision(
+            self.run_hook(
+                '{"stop_hook_active": false}',
+                extra_env={"KIT_STOP_LOCK_WAIT_S": "1"},
+            )
+        )
         self.assertEqual(payload["decision"], "block")
         self.assertIn("UNVERIFIED", payload["reason"])
         self.assertRegex(payload["reason"], r"lock|deferred|in progress", re.I)
@@ -83,6 +88,32 @@ class VscodeStopHookContract(unittest.TestCase):
         self.assertEqual(record["decision"], "block")
         self.assertTrue(record.get("lock_skipped"))
         self.assertRegex(record.get("policy_sha256") or "", r"^[0-9a-f]{64}$")
+
+    def test_agent_lock_skip_waits_then_evaluates_when_the_holder_finishes(self):
+        counter = self.root / "verify-calls"
+        self.write_verifier(
+            "n=0\n"
+            f"if [ -f '{counter}' ]; then n=$(cat '{counter}'); fi\n"
+            "n=$((n + 1))\n"
+            f"printf '%s\\n' \"$n\" > '{counter}'\n"
+            "if [ \"$n\" -eq 1 ]; then\n"
+            "  printf '%s\\n' "
+            "'gates: skipped: the gate run of pid 9 (agent) is in progress; "
+            "deferred: assigned-plans, parity'\n"
+            "  exit 0\n"
+            "fi\n"
+            "printf '%s\\n' 'evaluated-after-wait'\n"
+            "exit 0"
+        )
+
+        payload = self.decision(
+            self.run_hook(
+                '{"stop_hook_active": false}',
+                extra_env={"KIT_STOP_LOCK_WAIT_S": "2"},
+            )
+        )
+        self.assertEqual(payload, {})
+        self.assertEqual(counter.read_text(encoding="utf-8").strip(), "2")
 
     def test_gate_failure_blocks_with_bounded_tail(self):
         self.write_verifier(

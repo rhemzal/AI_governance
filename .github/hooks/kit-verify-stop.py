@@ -7,10 +7,12 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 
 
 VERIFY_TIMEOUT_SECONDS = 140
+LOCK_WAIT_SECONDS = 140
 REASON_LIMIT = 6000
 VERIFIER = Path(".specify/gates/verify.sh")
 LOCK_SKIP_MARKER = "skipped: the gate run of pid"
@@ -26,6 +28,15 @@ def _text(value):
 
 def agent_lock_skipped(output):
     return LOCK_SKIP_MARKER in _text(output)
+
+
+def lock_wait_seconds():
+    raw = os.environ.get("KIT_STOP_LOCK_WAIT_S", str(LOCK_WAIT_SECONDS))
+    try:
+        value = int(raw)
+    except ValueError:
+        return LOCK_WAIT_SECONDS
+    return value if value >= 0 else LOCK_WAIT_SECONDS
 
 
 def policy_sha256(project_root):
@@ -66,14 +77,44 @@ def run_verifier(project_root, timeout_seconds=VERIFY_TIMEOUT_SECONDS):
     except OSError as error:
         return "unavailable", None, str(error)
 
-    return "completed", result.returncode, result.stdout
+    status, code, output = "completed", result.returncode, result.stdout
+    waited = 0
+    limit = lock_wait_seconds()
+    while (
+        status == "completed"
+        and code == 0
+        and agent_lock_skipped(output)
+        and waited < limit
+    ):
+        time.sleep(1)
+        waited += 1
+        try:
+            result = subprocess.run(
+                ["bash", str(verifier), "--boundary", "agent"],
+                cwd=project_root,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=timeout_seconds,
+                env=env,
+                check=False,
+            )
+        except subprocess.TimeoutExpired as error:
+            return "timeout", None, _text(error.stdout) + _text(error.stderr)
+        except OSError as error:
+            return "unavailable", None, str(error)
+        status, code, output = "completed", result.returncode, result.stdout
+    return status, code, output
 
 
 def decision_for(status, return_code, output, stop_hook_active):
     if stop_hook_active:
         return {}
-    # verify.sh exits 0 at agent when another run holds the gate lock; that is
-    # not a green evaluation — ask for an UNVERIFIED report instead of allow.
+    # verify.sh exits 0 at agent when another run holds the gate lock.
+    # run_verifier waits and retries; a remaining skip is not a green evaluation.
     if status == "completed" and return_code == 0 and agent_lock_skipped(output):
         detail = "agent gate lock held (deferred)"
         reason = (
