@@ -33,6 +33,7 @@ published and **unsigned**; do not rewrite it.
 - [Docs] Remove host-local signing-key identity details from
   `RELEASE_READINESS.md` (distributed in `standard`). Neutrality gate now
   flags `.local` emails and 16-hex GPG long key IDs in selected snapshots.
+- [Docs] Link `usage/MAINTAINER_LEDGERS.md` from the README maintainer hub.
 - [Fix] Treat agent gate lock-skip as UNVERIFIED on Stop (do not treat a deferred
   lock as verified completion).
 
