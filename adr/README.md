@@ -35,6 +35,7 @@ This folder contains Architecture Decision Records (ADRs) that define and evolve
 - [ADR_0019_VS_Code_Copilot_Stop_Adapter.md](ADR_0019_VS_Code_Copilot_Stop_Adapter.md) — accepted
 - [ADR_0020_Local_Oracle_Relations.md](ADR_0020_Local_Oracle_Relations.md) — proposed
 - [ADR_0021_Governance_Gate_Threshold_Semantics.md](ADR_0021_Governance_Gate_Threshold_Semantics.md) — accepted
+- [ADR_0022_Stop_Waits_For_Concurrent_Agent_Gate.md](ADR_0022_Stop_Waits_For_Concurrent_Agent_Gate.md) — accepted
 
 ## Status Convention (Recommended)
 
