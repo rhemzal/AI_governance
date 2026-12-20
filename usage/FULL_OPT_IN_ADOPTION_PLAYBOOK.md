@@ -109,11 +109,15 @@ that file presence is sufficient. Reload the relevant IDE after changes.
 
 ### Downstream examples (dogfood)
 
-| Repository                                        | Notes                                              |
-| ------------------------------------------------- | -------------------------------------------------- |
-| [mechweave](https://github.com/rhemzal/mechweave) | Full trial ADR 0023, `docs/GOVERNANCE_OPERATOR.md` |
-| nvrm-ptzsim                                       | .NET `make test` acceptance                        |
-| ipcsim                                            | Readopt from 873df7e; `make check-go` acceptance   |
+These are **capability patterns**, not named private projects. Omit downstream
+repository and commit identifiers from public kit documentation
+([RELEASE_READINESS.md](./RELEASE_READINESS.md)).
+
+| Host pattern                    | Notes                                                              |
+| ------------------------------- | ------------------------------------------------------------------ |
+| Authorized full opt-in trial    | Host ADR + operator guide; always-on AEP rule; workflow acceptance |
+| .NET product with `make test`   | `ADOPTER_VERIFY_COMMAND` maps to the project's native suite        |
+| Go product with `make check-go` | Readopt from a prior kit pin; acceptance via project make target   |
 
 ---
 

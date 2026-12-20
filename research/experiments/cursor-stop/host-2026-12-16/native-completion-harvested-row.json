@@ -1,0 +1,9 @@
+{
+  "ts": "2026-12-16T08:52:40Z",
+  "source": "cursor",
+  "cursor_version": "3.35.4",
+  "loop_state": "count:0",
+  "decision": "allow",
+  "verify_rc": 0,
+  "detail": "pass"
+}

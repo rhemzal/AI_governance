@@ -11,7 +11,7 @@ Do not import everything by default. Use `kit-manifest.yml` at the kit root to s
 | Bundle         | When to use                                                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `minimal`      | Fastest useful adoption: agent projections, core rules, daily enforcement, quick recipes, ADR template.                                        |
-| `standard`     | Recommended baseline: `minimal` plus full `constitution/`, `ci/`, `adr/`, `usage/`, and the local overlay template.                            |
+| `standard`     | Recommended baseline: `minimal` plus `constitution/`, `ci/`, `adr/`, `usage/` and the overlay template, subject to exclusions.                            |
 | `architecture` | Architecture selection and advisory RAG notes (decision framework, style matrix, taxonomy, data modeling, terminology, `architecture/rag/`).   |
 | `research`     | Advisory research and external playbook references (`research/`).                                                                              |
 | `full`         | Complete copy import (Option A below): composes `standard` + `architecture` + `research`, plus `interface/`, `notes/`, and full `governance/`. |
@@ -178,6 +178,12 @@ python3 "$KIT_SOURCE/ci/import_bundle.py" \
 ```
 
 Use the same selection for copy and check. Change `--bundle standard` to `--bundle minimal` for the small baseline, or append `--bundle architecture` / `--bundle research` as declared. `--bundle full` is used alone. The helper reads **Git-tracked working-tree files** from the source; the clean-revision check above binds them to the recorded SHA. Untracked files are never imported. The JSON input must be converted from that checkout's manifest; the helper does not fetch or infer an upstream revision.
+
+In manifest copies, `--check` also rejects leftover maintainer ledgers, the
+maintainer denylist and captured Cursor host runs. It leaves local exclusions
+such as `notes/local/` alone. Compare a staged upgrade with the pinned source
+only when you expect a pristine copy. A retained local rule produces an
+intentional difference.
 
 A successful check means selected file inventory, contents and executable bits match that source (executable-bit comparison is omitted on Windows). It does not validate the semantic quality of the source rules, activate CI, establish adoption precedence, or prove host instructions were merged correctly. Review those separately. No imported code or instructions are executed by the helper.
 
@@ -439,9 +445,16 @@ They are not a result from a named downstream repository.
 
 A project that already imported this kit is not a fresh directory. Do not point the first-import destination at the project root, and do not remove `vendor/AI_governance` so the first-import command will run again. Local edits inside that snapshot, host `AGENTS.md`, and `governance/LOCAL_OVERLAY.md` stay where they are.
 
-Re-adoption reads those previous rules and writes a joined snapshot. It does not replace the active tree. A file that differs from the new kit is kept when the previous imported revision is unknown or when both sides changed. The kept bytes stay in the snapshot, and `vendor/AI_governance.readopt-report.md` includes the upstream text for that file. A file that matches the previous revision and differs only in the new kit is updated. A file that was removed from the active snapshot stays removed when that previous revision still contains it. Without the previous revision, the report names every selected file the active snapshot no longer has, and the new snapshot contains the kit copy. Host instruction files are listed in the report and are not edited.
+**Kit licenses.** Root `LICENSE` and `LICENSE-CODE` belong to the host. A
+re-adoption stages the kit's selected license files from the new pin. This
+also applies when an older release tracked them without including them in the
+bundle. If an active kit license differs from both the new pin and any
+verified previous version, the importer stops before writing. Review that
+change separately. The active tree stays untouched.
 
-An older root-layout import, with `constitution/AI_RULES.md` and no `vendor/AI_governance` directory, keeps its root files in place. A selected file that still exists at the project root is joined into the snapshot, except the host paths `AGENTS.md`, `CHANGELOG.md`, `DEVELOPMENT.md`, `VERSIONING.md`, `.github/copilot-instructions.md`, and `governance/LOCAL_OVERLAY.md`. Those stay at the root. The snapshot gets the kit copy, and the report says to merge that copy by hand. A selected file that is not at the project root is not treated as a deletion: the snapshot receives the kit copy. The report lists root files under the selected directories that are outside the new selection. A file that was only in the old snapshot stays there until a person switches trees; it is named in the report and is not copied into the new snapshot. `--readopt` does not accept `--check`. The check compares a directory with the kit source, so a kept local rule would look like a bad copy.
+**Local rules.** Re-adoption reads those previous rules and writes a joined snapshot. It does not replace the active tree. A file that differs from the new kit is kept when the previous imported revision is unknown or when both sides changed. The kept bytes stay in the snapshot, and `vendor/AI_governance.readopt-report.md` includes the upstream text for that file. A file that matches the previous revision and differs only in the new kit is updated. A rule that was removed from the active snapshot stays removed when that previous revision still contains it. Without the previous revision, the report names every selected file the active snapshot no longer has, and the new snapshot contains the kit copy. Host instruction files are listed in the report and are not edited.
+
+An older root-layout import, with `constitution/AI_RULES.md` and no `vendor/AI_governance` directory, keeps its root files in place. A selected file that still exists at the project root is joined into the snapshot, except the host paths `AGENTS.md`, `CHANGELOG.md`, `DEVELOPMENT.md`, `VERSIONING.md`, `.github/copilot-instructions.md`, and `governance/LOCAL_OVERLAY.md`. Those stay at the root. The separate license handling above also applies to a root-layout migration. The snapshot gets the kit copy, and the report says to merge that copy by hand. A selected file that is not at the project root is not treated as a deletion: the snapshot receives the kit copy. The report lists root files under the selected directories that are outside the new selection. A file that was only in the old snapshot stays there until a person switches trees; it is named in the report and is not copied into the new snapshot. `--readopt` does not accept `--check`. The check compares a directory with the kit source, so a kept local rule would look like a bad copy.
 
 ```bash
 set -euo pipefail

@@ -14,7 +14,7 @@ This page answers: **where does only the agnostic kit belong**, **where may full
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Full opt-in needs explicit authorization and a chosen working mode (acceptance command, ADR, mandate) | **Yes** — not a default import.                                                                                                                                 |
 | Many repos should stay on the **bundle-only, project-agnostic** baseline                              | **Yes** — `minimal` / `standard` snapshot + host `AGENTS.md` + overlay is the default path ([Adoption bundles](./ADOPTION_BUNDLES.md)).                         |
-| Full opt-in is tied to **one named machine** (for example slm01)                                      | **No** — eligibility is **repository + operator authorization + host capabilities**, not a hostname allowlist. A recorded dogfood host is evidence, not policy. |
+| Full opt-in is tied to **one named machine** (for example a lab hostname)                             | **No** — eligibility is **repository + operator authorization + host capabilities**, not a hostname allowlist. A recorded dogfood host is evidence, not policy. |
 | “Basic kit” means zero Cursor or agent tooling                                                        | **No** — optional **procedure pin** (Superpowers + `governed-work`) is still agnostic relative to spec-gates; see tier table below.                             |
 
 Agents **must not** run `install-opt-in-stack.sh`, wire Stop hooks, or treat disposable fixture runs as downstream adoption without matching authorization in this document.
@@ -108,7 +108,7 @@ Claiming downstream adoption in research or CHANGELOG requires the **named check
 
 ## Host and environment (machines)
 
-Policy is **capability-based**, not “only slm01”.
+Policy is **capability-based**, not “only one lab hostname”.
 
 ### Tier C host should have
 
@@ -127,11 +127,11 @@ There is no `vendor/AI_governance/` here. Maintainers may run **`install-opt-in-
 
 These are **documented trials**, not an exclusive allowlist:
 
-| Host role                               | Example use                                                                             |
-| --------------------------------------- | --------------------------------------------------------------------------------------- |
-| Operator dev workstation                | Interactive Cursor, full stack install, workflow runs                                   |
-| Headless dev server (e.g. team `slm01`) | SSH install, acceptance via `make test` / `make check-go`, push from authorized mandate |
-| Laptop / igpu01                         | Kit development, CI parity tests — tier C only when mandate covers that repo            |
+| Host role                | Example use                                                                             |
+| ------------------------ | --------------------------------------------------------------------------------------- |
+| Operator dev workstation | Interactive Cursor, full stack install, workflow runs                                   |
+| Headless dev server      | SSH install, acceptance via `make test` / `make check-go`, push from authorized mandate |
+| Laptop / GPU lab host    | Kit development, CI parity tests — tier C only when mandate covers that repo            |
 
 If tier C fails on a host (missing uv, or no matching IDE session for the documented Stop proof), fix prerequisites or **defer** that integration claim — do not downgrade authorization rules.
 

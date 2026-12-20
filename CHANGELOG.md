@@ -4,6 +4,39 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+## v1.0.1-manifest — 2026-12-16
+
+Stable follow-up cut of manifest contract `1.0` (signed annotated tag required
+before GitHub Release). Bundle names and the manifest schema version are
+unchanged. Selected content adds kit licenses, excludes maintainer ledgers, and
+tightens public-neutrality checks. Historical `v1.0.0-manifest` remains
+published and **unsigned**; do not rewrite it.
+
+### Public kit neutrality
+
+- [Docs] Remove private downstream repository names, clone URLs, and lab host
+  identifiers from adopter-facing and audit documentation. Prefer capability
+  patterns and “named downstream adopter” wording already used in
+  `RELEASE_READINESS.md`. Touches playbook, adoption guides, ADR-0013/0017,
+  audit/fix records, and research case notes.
+- [Governance-impacting] `LICENSE` and `LICENSE-CODE` are selected in `minimal`
+  (and therefore every baseline). Maintainer ledgers `usage/AUDIT_REPORT.md` and
+  `usage/FIX_PLAN.md` are excluded from all import bundles; see
+  `usage/MAINTAINER_LEDGERS.md`.
+- [Import bundle change] Keep captured Cursor host runs upstream and link
+  to the pinned observations. Reject leftover upstream-only records on check.
+  Re-adoption stages both kit licenses even when an older manifest omitted
+  them. Conflicting kit terms require review. Root licenses remain host-owned.
+- [CI] Check all nine selections using the importer's snapshot. Flag
+  unreviewed GitHub repository targets, absolute home paths, configured
+  identifiers and missing license files. Diagnostics omit matched values.
+- [Docs] Remove host-local signing-key identity details from
+  `RELEASE_READINESS.md` (distributed in `standard`). Neutrality gate now
+  flags `.local` emails and 16-hex GPG long key IDs in selected snapshots.
+- [Docs] Link `usage/MAINTAINER_LEDGERS.md` from the README maintainer hub.
+- [Fix] Treat agent gate lock-skip as UNVERIFIED on Stop (do not treat a deferred
+  lock as verified completion).
+
 ### Continuity evidence (2026-12-12)
 
 - [Docs] Withdraw the 011 live continuation rates. The agent evaluation guide now
@@ -88,7 +121,7 @@ This experimental release consolidates changes since `v0.2.0` and retains manife
 ### Cursor continuation after a milestone (2026-11-27)
 
 - [Experimental] The optional Cursor rule now compares each milestone with the requested outcome and directs the agent to investigate and execute a missing supporting step within the host mandate. The installation check reports rule file presence and points to Cursor for its effective mode.
-- [Research] Added a [scoped audit](usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) and a [reproducible Grok trial](tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone). Offline controls distinguish partial and complete repairs. A same-model proxy run on 2026-11-27 passed all six repair copies under the frozen checks and left the plan-only copy unedited. Both rule texts finished the fixture, so the candidate is not cleared for an adopter. An IDE window that loads the rule itself, and the original unfinished session, remain unrecorded.
+- [Research] Added a [scoped audit](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) and a [reproducible Grok trial](tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone). Offline controls distinguish partial and complete repairs. A same-model proxy run on 2026-11-27 passed all six repair copies under the frozen checks and left the plan-only copy unedited. Both rule texts finished the fixture, so the candidate is not cleared for an adopter. An IDE window that loads the rule itself, and the original unfinished session, remain unrecorded.
 
 ### Opt-in docs (2026-11-06)
 
@@ -158,7 +191,7 @@ This experimental release consolidates changes since `v0.2.0` and retains manife
 - [Experimental] Add `governance/experimental/spec_gates/install-opt-in-stack.sh`, `OPT_IN_STACK.md`, and adopter policy/acceptance templates driven by **`ADOPTER_VERIFY_COMMAND`** (no project-specific policy baked in).
 - [Experimental] Add `check-opt-in-stack.sh` and `templates/autonomous-aep-execution.mdc.template`; document intuitive inline AEP execution (alwaysApply Cursor rule vs optional `/governed-work`) and installation-gap symptoms in `OPT_IN_STACK.md` and `usage/HOW_TO_IMPORT.md`.
 - [Fix] Stack installer copies the AEP rule template when absent and runs the completeness check after verify.
-- [Docs] `FOR_EXISTING_PROJECTS.md` § Intuitive agent execution; `EXTERNAL_PROJECT_EVALUATIONS.md` downstream UX note (MechWeave operator guide).
+- [Docs] `FOR_EXISTING_PROJECTS.md` § Intuitive agent execution; `EXTERNAL_PROJECT_EVALUATIONS.md` downstream UX note (authorized dogfood operator guide).
 - [Docs] `usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md` and `usage/templates/AGENTS_GOVERNANCE_OPT_IN_BLOCK.md` for ordered full opt-in adoption (humans + agents).
 - [Governance] ADR-0017 records the experimental opt-in stack installer template.
 - [Verification] `ci/gate_tests/test_install_opt_in_stack.py` checks installer bash syntax and policy shape.

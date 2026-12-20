@@ -2,6 +2,13 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Active backlog — 2026-12-16 (public neutrality)
+
+| ID   | Item                              | Notes                                                                                                      |
+| ---- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| N-01 | Signed stable tags                | Checklist updated; `v1.0.0-manifest` remains unsigned pending an explicit release decision.                |
+| N-02 | Private-repo API probe (optional) | Current gate uses sibling-org + denylist heuristics only; live GitHub visibility checks stay out of scope. |
+
 ## Active backlog — 2026-12-02
 
 **Baseline:** `768e2028eaabf943cb6b68e077d891db16f90332` (merged PR #34).
@@ -12,7 +19,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 **State:** A-01/A-02 are merged in PR #36. A-03/A-04/A-05/A-07 are implemented and regression-verified in PR #37 (effective on merge). A-06 advisory-evidence repair is regression-verified with the claim-card registry. A-08–A-17 have recorded repairs; the A-09 residual is implemented and regression-verified. A-18 was resolved in the 2026-11-30 audit. A-20–A-53 have recorded repairs and verification in `AUDIT_REPORT.md`; the complete repo-local gate suite passes. The tagged `v0.3.3` downstream adopter cycle subsequently completed, and the 2026-12-02 post-adopter audit resolved A-54 with no open High finding. Earlier VS Code and scratch-import checks remain distinct and do not claim native adopter skill or hook activation. Stable manifest `1.0`, Wave 8 closure, and the stable-tag downstream copy verification are recorded in `AUDIT_REPORT.md`.
 
-**Adoption verification (2026-12-01):** In a fresh VS Code Copilot chat, a natural-language AEP request routed to and loaded `governed-work`; a separate documentation-only task correctly did not invoke it. A standard `v0.3.1` bundle import and `--check` passed in a disposable project (133 files; host sentinels unchanged). The manifest JSON was prepared with PyYAML because `yq` was unavailable, so the documented `yq` conversion was not exercised. In the separate local `qual/igpu01-amd-media-20261101` checkout, the declared `minimal` bundle's 14 manifest paths matched the working tree and index. That inventory check does not establish source-byte provenance: the declared source SHA `4ce30effc5b7baecb2ce492666f5c0a857bc0a51` is absent from that checkout's Git object database, and `HEAD` still records the earlier `vendor/AI_governance` gitlink. These checks do not constitute tagged bundle adoption in the active `dev8x` checkout. Cursor, a new lab run, commit, and push were not part of this verification.
+**Adoption verification (2026-12-01):** In a fresh VS Code Copilot chat, a natural-language AEP request routed to and loaded `governed-work`; a separate documentation-only task correctly did not invoke it. A standard `v0.3.1` bundle import and `--check` passed in a disposable project (133 files; host sentinels unchanged). The manifest JSON was prepared with PyYAML because `yq` was unavailable, so the documented `yq` conversion was not exercised. In a separate local lab checkout, the declared `minimal` bundle's 14 manifest paths matched the working tree and index. That inventory check does not establish source-byte provenance: the declared source SHA `4ce30effc5b7baecb2ce492666f5c0a857bc0a51` is absent from that checkout's Git object database, and `HEAD` still records the earlier `vendor/AI_governance` gitlink. These checks do not constitute tagged bundle adoption in the then-active scratch checkout. Cursor, a new lab run, commit, and push were not part of this verification.
 
 Prioritize safe adoption and truthful verification before adding enforcement. Fix existing checks with small negative fixtures; do not introduce a general script pack, agent orchestrator, mandatory extra reviewers, or broad new process. Existing tests passing is compatible with uncovered defects.
 
@@ -105,12 +112,12 @@ For A-20–A-22, the documentation scenarios and controls are recorded in `usage
 
 ### Retest and closure
 
-| Checkpoint             | Required evidence                                                                                                                        | Current state                                                                                                                                                                                                                                                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Finding remediated     | Implemented repair; original failing scenario now behaves correctly; unaffected control still works                                      | A-01–A-17 and A-23–A-42 have recorded repairs in the current worktree; A-20–A-22 documentation scenarios and local suites are recorded in `AUDIT_REPORT.md`. The 2026-12-01 gate suite passed 241 tests. Earlier `dev8x` scratch checks remain distinct from the completed `v0.3.3` and stable-tag adopter cycles recorded in `AUDIT_REPORT.md`. |
-| Wave 7 closure         | At least three distinct drift scenarios recorded; no open High finding                                                                   | Four current scenarios detected; no open High; see the 2026-11-30 audit report                                                                                                                                                                                                                                                   |
-| Clean release audit    | Material findings repaired or explicitly dispositioned with rationale; applicable wave exit criteria rechecked against an exact revision | Waves 0–7 recorded; A-18 resolved; working-tree audit is not a released-tree attestation                                                                                                                                                                                                                                         |
-| Stable bundle contract | Stable manifest `1.0` is published; release mapping and checklist are satisfied; a downstream adoption cycle provides follow-up evidence       | Stable-tag copy adoption is complete: the selected `standard` + `architecture` snapshot from `v1.0.0-manifest` passed the 170-file read-only comparison. Scope and limitations are recorded in `AUDIT_REPORT.md`.                                                                                             |
+| Checkpoint             | Required evidence                                                                                                                        | Current state                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Finding remediated     | Implemented repair; original failing scenario now behaves correctly; unaffected control still works                                      | A-01–A-17 and A-23–A-42 have recorded repairs in the current worktree; A-20–A-22 documentation scenarios and local suites are recorded in `AUDIT_REPORT.md`. The 2026-12-01 gate suite passed 241 tests. Earlier scratch-import checks remain distinct from the completed `v0.3.3` and stable-tag adopter cycles recorded in `AUDIT_REPORT.md`. |
+| Wave 7 closure         | At least three distinct drift scenarios recorded; no open High finding                                                                   | Four current scenarios detected; no open High; see the 2026-11-30 audit report                                                                                                                                                                                                                                                                  |
+| Clean release audit    | Material findings repaired or explicitly dispositioned with rationale; applicable wave exit criteria rechecked against an exact revision | Waves 0–7 recorded; A-18 resolved; working-tree audit is not a released-tree attestation                                                                                                                                                                                                                                                        |
+| Stable bundle contract | Stable manifest `1.0` is published; release mapping and checklist are satisfied; a downstream adoption cycle provides follow-up evidence | Stable-tag copy adoption is complete: the selected `standard` + `architecture` snapshot from `v1.0.0-manifest` passed the 170-file read-only comparison. Scope and limitations are recorded in `AUDIT_REPORT.md`.                                                                                                                               |
 
 Record the new SHA and environment beside retest results; retain original failure evidence. A passing doc-hygiene job or merge of this audit PR closes no finding by itself. This plan waives none.
 
@@ -131,23 +138,23 @@ Preserved as recorded. “All waves complete” and “PASS” below refer to th
 
 ### Wave status
 
-| Wave | Theme                        | Status                                                                         |
-| ---- | ---------------------------- | ------------------------------------------------------------------------------ |
-| 0    | Baseline & scavenger         | **Done**                                                                       |
-| 1    | Level taxonomy (G vs CM)     | **Done** — ADR-0007, glossary, ADAPTIVE_GOVERNANCE                             |
-| 2    | Gate × maturity alignment    | **Done** — `ENFORCEMENT_MATRIX`, `ci/*.md`                                     |
-| 3    | Bundle & import graph        | **Done** — minimal manifest + bundle-aware agents                              |
-| 4    | Agent projections parity     | **Done** — Overlay in COMPLIANCE; Copilot → AGENTS triage                      |
-| 5    | Enforceability & dogfooding  | **Done** — matrix kit exceptions; AEP doc-only escape                          |
-| 6    | Theory & architecture corpus | **Done** — theory notes in AUDIT_REPORT                                        |
-| 7    | Red-team retest              | **Done**                                                                       |
+| Wave | Theme                        | Status                                                                                 |
+| ---- | ---------------------------- | -------------------------------------------------------------------------------------- |
+| 0    | Baseline & scavenger         | **Done**                                                                               |
+| 1    | Level taxonomy (G vs CM)     | **Done** — ADR-0007, glossary, ADAPTIVE_GOVERNANCE                                     |
+| 2    | Gate × maturity alignment    | **Done** — `ENFORCEMENT_MATRIX`, `ci/*.md`                                             |
+| 3    | Bundle & import graph        | **Done** — minimal manifest + bundle-aware agents                                      |
+| 4    | Agent projections parity     | **Done** — Overlay in COMPLIANCE; Copilot → AGENTS triage                              |
+| 5    | Enforceability & dogfooding  | **Done** — matrix kit exceptions; AEP doc-only escape                                  |
+| 6    | Theory & architecture corpus | **Done** — theory notes in AUDIT_REPORT                                                |
+| 7    | Red-team retest              | **Done**                                                                               |
 | 8    | Release closure              | **Done** — stable tag `v1.0.0-manifest`, exact-tag audit, and GitHub Release published |
 
 ### Remaining maintainer actions (post-wave)
 
-| Action                   | Owner      | Notes                                                            |
-| ------------------------ | ---------- | ---------------------------------------------------------------- |
-| Offline-first RAG depth  | Optional   | Low-priority theory bridge per AUDIT_REPORT Wave 6               |
+| Action                  | Owner    | Notes                                              |
+| ----------------------- | -------- | -------------------------------------------------- |
+| Offline-first RAG depth | Optional | Low-priority theory bridge per AUDIT_REPORT Wave 6 |
 
 ---
 

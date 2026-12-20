@@ -27,6 +27,10 @@ exclude:
   - notes/local/**
   - governance/LOCAL_OVERLAY.md
   - governance/experimental/spec_gates/**
+  - usage/AUDIT_REPORT.md
+  - usage/FIX_PLAN.md
+  - ci/bundle_neutrality_denylist.txt
+  - research/experiments/cursor-stop/host-*/**
   - .git/
 
 bundles:
@@ -34,6 +38,8 @@ bundles:
     purpose: Smallest useful adoption for an existing repo.
     paths:
       - kit-manifest.yml
+      - LICENSE
+      - LICENSE-CODE
       - AGENTS.md
       - .github/copilot-instructions.md
       - constitution/AI_RULES.md

@@ -10,7 +10,7 @@ Proposed
 
 Agent-operated debugging depends on trustworthy test instruments. An exit code can hide
 empty selection or skipped behavior; a terminated parent can leave a nested process alive.
-The preceding NVRM audit used isolated simulated-runner probes to expose these possibilities.
+A preceding host-project audit used isolated simulated-runner probes to expose these possibilities.
 Those probes were not live lab or native CTest validation. Project changes still need
 controls at their real native-result and supervision boundaries.
 

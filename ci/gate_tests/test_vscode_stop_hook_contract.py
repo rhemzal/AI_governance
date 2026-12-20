@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -56,6 +57,32 @@ class VscodeStopHookContract(unittest.TestCase):
         result = self.run_hook('{"stop_hook_active": false}')
 
         self.assertEqual(self.decision(result), {})
+
+    def test_agent_lock_skip_exit_zero_blocks_as_unverified(self):
+        self.write_verifier(
+            "printf '%s\\n' "
+            "'gates: skipped: the gate run of pid 9 (agent) is in progress; "
+            "deferred: assigned-plans, parity'\n"
+            "exit 0"
+        )
+        hooks = self.root / ".github/hooks"
+        hooks.mkdir(parents=True)
+        (hooks / "record-stop-invocations").touch()
+        (self.root / ".specify/gates/policy.json").write_text(
+            '{"hooks":{"verify-quality":{"gates":{}}}}\n', encoding="utf-8"
+        )
+
+        payload = self.decision(self.run_hook('{"stop_hook_active": false}'))
+        self.assertEqual(payload["decision"], "block")
+        self.assertIn("UNVERIFIED", payload["reason"])
+        self.assertRegex(payload["reason"], r"lock|deferred|in progress", re.I)
+
+        record = json.loads(
+            (hooks / "stop-invocations.jsonl").read_text(encoding="utf-8").splitlines()[0]
+        )
+        self.assertEqual(record["decision"], "block")
+        self.assertTrue(record.get("lock_skipped"))
+        self.assertRegex(record.get("policy_sha256") or "", r"^[0-9a-f]{64}$")
 
     def test_gate_failure_blocks_with_bounded_tail(self):
         self.write_verifier(

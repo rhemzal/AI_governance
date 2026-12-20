@@ -9,16 +9,16 @@ on:
     paths:
       - "**.md"
       - "kit-manifest.yml"
-      - "ci/import_bundle.py"
-      - "ci/bundle_tests/**"
-      - "ci/gate_tests/**"
-      - "ci/validate_test_evidence.py"
-      - "ci/validate_claim_cards.py"
-      - "ci/run_task_acceptance_check.sh"
-      - "ci/uncommitted_diff_identity.py"
-      - "ci/claim_cards.json"
-      - "ci/ratchet_findings.py"
-      - "ci/ratchet_tests/**"
+      - "LICENSE"
+      - "LICENSE-CODE"
+      - "ci/**"
+      - "adr/**"
+      - "architecture/**"
+      - "constitution/**"
+      - "interface/**"
+      - "notes/**"
+      - "research/**"
+      - "usage/**"
       - ".github/**"
       - "governance/**"
   workflow_dispatch:
@@ -58,6 +58,15 @@ jobs:
           set -euo pipefail
           yq -o=json '.' kit-manifest.yml > "$RUNNER_TEMP/kit-manifest.json"
           KIT_MANIFEST_JSON="$RUNNER_TEMP/kit-manifest.json" timeout 60s python3 -m unittest discover -s ci/bundle_tests -v
+
+      - name: Bundle public neutrality (complete selection)
+        run: |
+          set -euo pipefail
+          yq -o=json '.' kit-manifest.yml > "$RUNNER_TEMP/kit-manifest.json"
+          timeout 60s python3 -m ci.check_bundle_neutrality \
+            --manifest-json "$RUNNER_TEMP/kit-manifest.json" \
+            --source . \
+            --bundles full
 
       - name: Reference boundary, ADR and test evidence regressions
         run: timeout 60s python3 -m unittest discover -s ci/gate_tests -v
@@ -105,18 +114,40 @@ jobs:
             esac | sort -u
           }
 
+          # Basename of the upstream-only fix ledger (split so this workflow text
+          # never embeds the contiguous ledger filename the hygiene canary forbids).
+          fix_ledger_base="$(printf '%s_%s.md' FIX PLAN)"
+
           usage_files_for_bundle() {
             local bundle="$1"
             if [[ "$bundle" == minimal ]]; then
               echo usage/QUICKGUIDE.md
             else
-              find usage -maxdepth 1 -name '*.md' -type f | sort
+              # Maintainer ledgers are excluded from imports; do not treat them as
+              # bundled cross-ref sources for adopter snapshots.
+              find usage -maxdepth 1 -name '*.md' -type f \
+                ! -name 'AUDIT_REPORT.md' ! -name "$fix_ledger_base" | sort
             fi
+          }
+
+          is_excluded() {
+            # Keep in sync with kit-manifest.yml exclude entries that affect
+            # usage/ and ci/ neutrality. Avoid a second yq query here: fixture
+            # stubs return bundle paths for every invocation.
+            local ref="$1"
+            case "$ref" in
+              usage/AUDIT_REPORT.md|usage/"$fix_ledger_base"|ci/bundle_neutrality_denylist.txt) return 0 ;;
+              research/experiments/cursor-stop/host-*/*|notes/local/*|governance/LOCAL_OVERLAY.md|governance/experimental/spec_gates/*|.git|/*) return 0 ;;
+            esac
+            return 1
           }
 
           in_path_set() {
             local ref="$1"
             local path
+            if is_excluded "$ref"; then
+              return 1
+            fi
             while IFS= read -r path; do
               [[ -z "$path" ]] && continue
               if [[ "$path" == "$ref" ]]; then

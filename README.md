@@ -4,11 +4,11 @@ This repository is a reusable governance kit for **AI-assisted software developm
 
 Normative sources live in `constitution/` and `ci/`. Advisory reasoning notes live in `architecture/rag/`.
 
-**Version note:** The latest published source tag is stable `v1.0.0-manifest` (manifest `1.0`), released at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` ([GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest)). This non-breaking promotion preserves the existing manifest structure, bundle names, and paths. A downstream copy adopter has now verified the stable tag's `standard` + `architecture` snapshot (170 files); see [the audit record](usage/AUDIT_REPORT.md). Historical `v1.0.0` predates the bundle manifest. See [release readiness](usage/RELEASE_READINESS.md) and [versioning](VERSIONING.md) for the release state. Pin a published tag or commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
+**Version note:** The latest published stable source tag is still `v1.0.0-manifest` (manifest `1.0`, unsigned) at commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` ([GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest)). A signed follow-up cut `v1.0.1-manifest` is prepared (public-neutral import scope); it is not the published pin until the signed tag and GitHub Release exist. Historical `v1.0.0-manifest` is not rewritten. See [release readiness](usage/RELEASE_READINESS.md) and [versioning](VERSIONING.md). Pin a published tag or commit SHA. If you import from a branch ahead of the latest tag, read `CHANGELOG.md` **Unreleased** and `VERSIONING.md`.
 
 ## I am…
 
-- **Kit maintainer** — [DEVELOPMENT.md](DEVELOPMENT.md), [Audit playbook](usage/AUDIT_PLAYBOOK.md), kit CI workflows (`.github/workflows/`), [Release readiness](usage/RELEASE_READINESS.md)
+- **Kit maintainer** — [DEVELOPMENT.md](DEVELOPMENT.md), [Audit playbook](usage/AUDIT_PLAYBOOK.md), [Maintainer ledgers](usage/MAINTAINER_LEDGERS.md), kit CI workflows (`.github/workflows/`), [Release readiness](usage/RELEASE_READINESS.md)
 - **Adopter** — [Adoption bundles](usage/ADOPTION_BUNDLES.md), [Enforcement contract](usage/ADOPTION_ENFORCEMENT_CONTRACT.md), [How to import](usage/HOW_TO_IMPORT.md), [**Scope & hosts (adoption tiers)**](usage/ADOPTION_SCOPE_AND_HOSTS.md), [**Full opt-in playbook**](usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md) (humans + agents), [Existing project](usage/FOR_EXISTING_PROJECTS.md), [QUICKGUIDE](usage/QUICKGUIDE.md) Recipes D/E
 - **AI agent** — [AGENTS.md](AGENTS.md), [QUICKGUIDE](usage/QUICKGUIDE.md) Recipes A/B, [Enforcement matrix](usage/ENFORCEMENT_MATRIX.md)
 

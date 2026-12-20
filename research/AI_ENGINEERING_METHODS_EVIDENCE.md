@@ -87,7 +87,8 @@ The second wave therefore distinguishes:
 5. **Effectiveness:** pilot evidence determines keep/change/remove, not mere file presence.
 
 This PR implements upstream support. It does not update downstream pins, install their
-scanners, validate their runtime behavior, or measure a productivity gain in NVRM or dutpilot.
+scanners, validate their runtime behavior, or measure a productivity gain in a
+named downstream host project.
 
 ## Re-evaluation
 

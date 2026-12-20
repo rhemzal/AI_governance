@@ -16,6 +16,10 @@
 # stop_hook_active is honored only as a Claude-compatible loop guard.
 # A missing verifier or an exit other than 0 or 2 asks once (loop_count 0)
 # for an UNVERIFIED report. A later loop_count allows the stop.
+# verify.sh also exits 0 at agent when another run holds .specify/gates/.lock
+# ("skipped: the gate run of pid …"). That is not a green gate: treat it as
+# unavailable (UNVERIFIED once) so completion / quality checks are not falsely
+# allowed. Optional recorder rows may include lock_skipped and policy_sha256.
 set -euo pipefail
 
 INPUT="$(cat 2>/dev/null || true)"
@@ -57,13 +61,21 @@ else:
     print("count:%s" % count)
 ' 2>/dev/null || printf '%s\n' "count:0")"
 
+policy_sha256() {
+  local policy="$PROJECT_ROOT/.specify/gates/policy.json"
+  [[ -f "$policy" ]] || { printf ''; return 0; }
+  python3 -c 'import hashlib, pathlib, sys; p=pathlib.Path(sys.argv[1]); print(hashlib.sha256(p.read_bytes()).hexdigest())' \
+    "$policy" 2>/dev/null || printf ''
+}
+
 record() {
   local decision="$1" verify_rc="$2" detail="$3"
   local marker="$PROJECT_ROOT/.cursor/hooks/record-stop-invocations"
   [[ -f "$marker" ]] || return 0
   DECISION="$decision" VERIFY_RC="$verify_rc" DETAIL="$detail" \
     LOOP_STATE="$loop_state" CURSOR_VERSION="${CURSOR_VERSION:-}" \
-    PROJECT_ROOT="$PROJECT_ROOT" python3 -c '
+    PROJECT_ROOT="$PROJECT_ROOT" LOCK_SKIPPED="${LOCK_SKIPPED:-0}" \
+    POLICY_SHA256="$(policy_sha256)" python3 -c '
 import json, os
 from datetime import datetime, timezone
 path = os.path.join(os.environ["PROJECT_ROOT"], ".cursor", "hooks", "stop-invocations.jsonl")
@@ -75,6 +87,8 @@ row = {
     "decision": os.environ.get("DECISION"),
     "verify_rc": int(os.environ.get("VERIFY_RC") or "0"),
     "detail": os.environ.get("DETAIL") or "",
+    "lock_skipped": os.environ.get("LOCK_SKIPPED") == "1",
+    "policy_sha256": os.environ.get("POLICY_SHA256") or None,
 }
 with open(path, "a", encoding="utf-8") as fh:
     fh.write(json.dumps(row, ensure_ascii=True) + "\n")
@@ -130,8 +144,19 @@ OUTPUT="$(
 RC=$?
 set -e
 
+# verify.sh exits 0 at agent when another run holds .specify/gates/.lock so Stop
+# does not wait. That is not a green gate — treat it as unavailable once.
+LOCK_SKIPPED=0
+if printf '%s' "$OUTPUT" | grep -q 'skipped: the gate run of pid'; then
+  LOCK_SKIPPED=1
+fi
+
 case "$RC" in
   0)
+    if [[ "$LOCK_SKIPPED" == "1" ]]; then
+      printf 'gates: agent gate lock held; deferred gates were not evaluated.\n%s\n' "$OUTPUT" >&2
+      ask_unverified "agent gate lock held (deferred)" 0 "lock-skipped"
+    fi
     finish allow 0 "pass" ""
     ;;
   2)
