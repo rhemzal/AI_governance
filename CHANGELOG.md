@@ -4,13 +4,14 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-## v1.0.1-manifest — 2026-12-16
+## v1.0.1-manifest — 2026-12-21
 
-Stable follow-up cut of manifest contract `1.0` (signed annotated tag required
-before GitHub Release). Bundle names and the manifest schema version are
-unchanged. Selected content adds kit licenses, excludes maintainer ledgers, and
-tightens public-neutrality checks. Historical `v1.0.0-manifest` remains
-published and **unsigned**; do not rewrite it.
+Stable follow-up cut of manifest contract `1.0`, published as signed tag
+`v1.0.1-manifest` at commit `bca99da0ee8b33d6b3c75b353beead84637d78eb`.
+Bundle names and the manifest schema version are unchanged. Selected content
+adds kit licenses, excludes maintainer ledgers, and tightens public-neutrality
+checks. Historical `v1.0.0-manifest` remains published and **unsigned**; do
+not rewrite it.
 
 ### Public kit neutrality
 
@@ -35,8 +36,9 @@ published and **unsigned**; do not rewrite it.
   flags `.local` emails and 16-hex GPG long key IDs in selected snapshots.
 - [Docs] Link `usage/MAINTAINER_LEDGERS.md` from the README maintainer hub.
 - [Docs] Record that the `v1.0.1-manifest` content is on `main` and refresh
-  the prepared snapshot sizes in `usage/RELEASE_READINESS.md`. The signed
-  tag and GitHub Release remain unpublished.
+  the snapshot sizes in `usage/RELEASE_READINESS.md`. The signed tag and
+  GitHub Release are published; current `main` records that state without
+  rewriting the tag.
 - [Fix] Treat agent gate lock-skip as UNVERIFIED on Stop (do not treat a deferred
   lock as verified completion).
 - [Fix] Cursor and VS Code Stop adapters wait for a concurrent agent gate

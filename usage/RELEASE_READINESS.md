@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). The signed follow-up cut is **`v1.0.1-manifest`** (same manifest schema `1.0`; public-neutral selected content). See **v1.0.1-manifest cut** below. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). The current signed stable pin is [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest) (same manifest schema `1.0`; public-neutral selected content). See **v1.0.1-manifest cut** below. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -43,7 +43,7 @@ or the equivalent Sigstore policy check and record the method with the release.
 (`git tag -v v1.0.0-manifest` → `error: no signature found`). Leave it unchanged.
 Do not re-sign or move that tag.
 
-## v1.0.1-manifest cut (prepared 2026-12-16)
+## v1.0.1-manifest cut (published 2026-12-21)
 
 Preconditions retained from the `v1.0.0-manifest` sequence above. Additional cut steps:
 
@@ -54,19 +54,21 @@ Preconditions retained from the `v1.0.0-manifest` sequence above. Additional cut
        schema `version: "1.0"`; leave `v1.0.0-manifest` untouched.
 4. [x] Merge the release revision to `main` (PR #100 and PR #101), then land
        the pre-tag changelog and readiness tidy on `main`.
-5. [ ] Create **signed** annotated tag `v1.0.1-manifest` (`git tag -s`); verify
-       with `git tag -v v1.0.1-manifest`.
-6. [ ] Publish the non-draft, non-prerelease GitHub Release for `v1.0.1-manifest`.
-7. [ ] Record Wave 8 / release evidence in the upstream audit ledger.
+5. [x] Create **signed** annotated tag `v1.0.1-manifest` (`git tag -s`) at
+       commit `bca99da0ee8b33d6b3c75b353beead84637d78eb`; verify with
+       `git tag -v v1.0.1-manifest`.
+6. [x] Publish the non-draft, non-prerelease
+       [GitHub Release for `v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest).
+7. [x] Record Wave 8 / release evidence in the upstream audit ledger.
 
-**Selected snapshot sizes at the prepared tip (approx.):** `minimal` 16;
+**Selected snapshot sizes at the published tip:** `minimal` 16;
 `standard` 139; `standard`+`architecture` 174; `full` 339.
 
-**Signing status (2026-12-21):** a maintainer public key for the kit release
-identity is registered on GitHub. Use the private key and passphrase only for
-the signed-tag step. Do not publish key uids, fingerprints, or private material
-in kit docs. After this tidy is on `main`, complete steps 5–7; do not treat
-this prepared cut as published.
+**Signing status (2026-12-21):** `v1.0.1-manifest` is a signed annotated tag.
+`git tag -v v1.0.1-manifest` reported a good maintainer signature, and GitHub
+reported the tag verification as valid. Do not publish key uids, fingerprints,
+or private material in kit docs. Historical `v1.0.0-manifest` remains unsigned
+and unchanged.
 
 ## Explicitly deferred past 1.0
 
