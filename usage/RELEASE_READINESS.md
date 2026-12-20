@@ -52,20 +52,21 @@ Preconditions retained from the `v1.0.0-manifest` sequence above. Additional cut
 2. [x] Move `CHANGELOG.md` **Unreleased** entries into dated `v1.0.1-manifest`.
 3. [x] Update `VERSIONING.md` / README for the follow-up cut; keep manifest
        schema `version: "1.0"`; leave `v1.0.0-manifest` untouched.
-4. [ ] Merge the working branch to `main` (or tag the agreed release revision).
+4. [x] Merge the release revision to `main` (PR #100 and PR #101), then land
+       the pre-tag changelog and readiness tidy on `main`.
 5. [ ] Create **signed** annotated tag `v1.0.1-manifest` (`git tag -s`); verify
        with `git tag -v v1.0.1-manifest`.
 6. [ ] Publish the non-draft, non-prerelease GitHub Release for `v1.0.1-manifest`.
 7. [ ] Record Wave 8 / release evidence in the upstream audit ledger.
 
 **Selected snapshot sizes at the prepared tip (approx.):** `minimal` 16;
-`standard` 138; `standard`+`architecture` 173; `full` 338.
+`standard` 139; `standard`+`architecture` 174; `full` 339.
 
-**Signing status (2026-12-20):** a maintainer public key for the kit release
-identity is registered on GitHub. Keep the private key and passphrase off the
-release host except for the signed-tag step. Do not publish key uids,
-fingerprints, or private material in kit docs. Complete steps 4–7 only after
-the working branch is merged; do not treat this prepared cut as published.
+**Signing status (2026-12-21):** a maintainer public key for the kit release
+identity is registered on GitHub. Use the private key and passphrase only for
+the signed-tag step. Do not publish key uids, fingerprints, or private material
+in kit docs. After this tidy is on `main`, complete steps 5–7; do not treat
+this prepared cut as published.
 
 ## Explicitly deferred past 1.0
 

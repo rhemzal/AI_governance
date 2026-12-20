@@ -4,13 +4,6 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-### Stop lock wait (2026-12-20)
-
-- [Fix] Cursor and VS Code Stop adapters wait for a concurrent agent gate
-  run and re-evaluate instead of treating an immediate lock-skip as the
-  final result. A skip that remains after the wait is still UNVERIFIED.
-  Decision: `adr/ADR_0022_Stop_Waits_For_Concurrent_Agent_Gate.md`.
-
 ## v1.0.1-manifest — 2026-12-16
 
 Stable follow-up cut of manifest contract `1.0` (signed annotated tag required
@@ -41,8 +34,15 @@ published and **unsigned**; do not rewrite it.
   `RELEASE_READINESS.md` (distributed in `standard`). Neutrality gate now
   flags `.local` emails and 16-hex GPG long key IDs in selected snapshots.
 - [Docs] Link `usage/MAINTAINER_LEDGERS.md` from the README maintainer hub.
+- [Docs] Record that the `v1.0.1-manifest` content is on `main` and refresh
+  the prepared snapshot sizes in `usage/RELEASE_READINESS.md`. The signed
+  tag and GitHub Release remain unpublished.
 - [Fix] Treat agent gate lock-skip as UNVERIFIED on Stop (do not treat a deferred
   lock as verified completion).
+- [Fix] Cursor and VS Code Stop adapters wait for a concurrent agent gate
+  run and re-evaluate instead of treating an immediate lock-skip as the
+  final result. A skip that remains after the wait is still UNVERIFIED.
+  Decision: `adr/ADR_0022_Stop_Waits_For_Concurrent_Agent_Gate.md`.
 
 ### Continuity evidence (2026-12-12)
 
