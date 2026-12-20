@@ -4,7 +4,7 @@
     "stop": [
       {
         "command": ".cursor/hooks/kit-verify-stop.sh",
-        "timeout": 150,
+        "timeout": 300,
         "loop_limit": 2
       }
     ]

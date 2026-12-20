@@ -17,7 +17,9 @@
 # A missing verifier or an exit other than 0 or 2 asks once (loop_count 0)
 # for an UNVERIFIED report. A later loop_count allows the stop.
 # verify.sh also exits 0 at agent when another run holds .specify/gates/.lock
-# ("skipped: the gate run of pid …"). That is not a green gate: treat it as
+# ("skipped: the gate run of pid …"). That is not a green gate. Wait up to
+# KIT_STOP_LOCK_WAIT_S seconds (default 140) and re-run so a concurrent Cursor
+# / Claude Stop can finish evaluating. If the skip remains, treat it as
 # unavailable (UNVERIFIED once) so completion / quality checks are not falsely
 # allowed. Optional recorder rows may include lock_skipped and policy_sha256.
 set -euo pipefail
@@ -135,19 +137,38 @@ if [[ ! -x "$VERIFY" ]]; then
   ask_unverified "verify.sh missing" 0 "missing-verify"
 fi
 
-set +e
-OUTPUT="$(
-  cd "$PROJECT_ROOT"
-  unset CLAUDE_PROJECT_DIR CURSOR_PROJECT_DIR
-  "$VERIFY" --boundary agent 2>&1
-)"
-RC=$?
-set -e
+run_agent_verify() {
+  set +e
+  OUTPUT="$(
+    cd "$PROJECT_ROOT"
+    unset CLAUDE_PROJECT_DIR CURSOR_PROJECT_DIR
+    "$VERIFY" --boundary agent 2>&1
+  )"
+  RC=$?
+  set -e
+}
 
-# verify.sh exits 0 at agent when another run holds .specify/gates/.lock so Stop
-# does not wait. That is not a green gate — treat it as unavailable once.
+lock_skipped_output() {
+  printf '%s' "$OUTPUT" | grep -q 'skipped: the gate run of pid'
+}
+
+run_agent_verify
+
+# A concurrent Stop in the same tree can make verify.sh skip. Wait for the
+# holder and evaluate for real; a remaining skip is still not a pass.
+wait_s="${KIT_STOP_LOCK_WAIT_S:-140}"
+if [[ ! "$wait_s" =~ ^[0-9]+$ ]]; then
+  wait_s=140
+fi
+waited=0
+while [[ "$RC" == "0" ]] && lock_skipped_output && [[ "$waited" -lt "$wait_s" ]]; do
+  sleep 1
+  waited=$((waited + 1))
+  run_agent_verify
+done
+
 LOCK_SKIPPED=0
-if printf '%s' "$OUTPUT" | grep -q 'skipped: the gate run of pid'; then
+if [[ "$RC" == "0" ]] && lock_skipped_output; then
   LOCK_SKIPPED=1
 fi
 

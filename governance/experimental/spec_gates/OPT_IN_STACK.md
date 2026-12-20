@@ -153,7 +153,8 @@ Copilot **agent** session. Confirm both a new minimal record and the correspondi
 execution in the Copilot Hooks output. The recorder writes timestamp, source,
 decision, verifier status, and optional `lock_skipped` / `policy_sha256`; it does not
 record prompts or session identifiers. An agent lock-skip (verify exit 0 while gates
-were deferred) becomes a block + UNVERIFIED reason, not an allow. Remove
+were deferred) is retried after waiting for the holder; a skip that remains becomes
+a block + UNVERIFIED reason, not an allow. Remove
 the marker when finished. Keep the ignored JSONL log out of version control; the checker
 only reports that a log is present and still asks the operator to correlate it with a
 fresh session and host version.
