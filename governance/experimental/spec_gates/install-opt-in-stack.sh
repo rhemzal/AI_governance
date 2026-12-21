@@ -424,6 +424,7 @@ install_procedures_and_ci() {
     chmod +x "$ROOT/.cursor/hooks/kit-verify-stop.sh"
   fi
   python3 "$SCRIPT_DIR/install-vscode-adapter.py" --source "$KIT_SOURCE" --root "$ROOT"
+  python3 -I -B "$SCRIPT_DIR/ide_profile.py" --install-task
   python3 - <<'PY'
 import json
 from pathlib import Path
@@ -504,6 +505,8 @@ for arg in "$@"; do
   esac
 done
 
+# This guard must precede prerequisites, mandate prompts, and all host writes.
+python3 -I -B "$SCRIPT_DIR/preserve_host_stack.py" check-snapshot
 if [[ "$MODE" == stack || "$MODE" == full ]]; then
   check_prereqs 1
 else
@@ -528,6 +531,7 @@ case "$MODE" in
     fi
     install_procedure_pin
     seed_host_entry
+    python3 -I -B "$SCRIPT_DIR/ide_profile.py" --check-task
     exit 0
     ;;
   readopt)

@@ -4,6 +4,10 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Tier C] Offer a manual Copilot settings check with profile-switch reminders.
+  Preserve existing tasks and refuse conflicting snapshot or submodule layouts
+  before installation. Add an offline Copilot Stop pilot for maintainers.
+
 - [CI] Flag unquoted and `0x`-prefixed 16-hex GPG long key IDs in selected
   snapshots. Keep 40-character Git commit SHAs allowed.
 

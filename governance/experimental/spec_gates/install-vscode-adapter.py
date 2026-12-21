@@ -7,6 +7,7 @@ import shutil
 
 
 ROUTE_MARKER = "<!-- AI Governance Tier C route -->"
+PROFILE_MARKER = "<!-- AI Governance Tier C profile -->"
 
 
 def install_file(source, destination):
@@ -27,12 +28,16 @@ def install_route(source, destination):
         raise ValueError(f"refusing to update symlinked host instructions: {destination}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     existing = destination.read_text(encoding="utf-8") if destination.exists() else ""
-    if ROUTE_MARKER in existing:
+    route, marker, reminder = source.read_text(encoding="utf-8").partition(PROFILE_MARKER)
+    addition = "" if ROUTE_MARKER in existing else route
+    if marker and marker not in existing:
+        addition += marker + reminder
+    if not addition:
         print(f"install-vscode-adapter: keeping existing route in {destination}")
         return
     separator = "" if not existing or existing.endswith("\n") else "\n"
     with destination.open("a", encoding="utf-8") as instructions:
-        instructions.write(separator + source.read_text(encoding="utf-8"))
+        instructions.write(separator + addition)
     print(f"install-vscode-adapter: appended the Tier C route to {destination}")
 
 

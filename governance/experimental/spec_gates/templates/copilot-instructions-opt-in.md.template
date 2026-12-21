@@ -5,3 +5,6 @@
 - Follow the shared project policy in `AGENTS.md` and `governance/LOCAL_OVERLAY.md`.
 - Use `.github/skills/governed-work/SKILL.md` for authorized work procedures.
 - In VS Code, select the **Copilot** session target for the Tier C `agentStop` hook in `.github/hooks/ai-governance.json`.
+
+<!-- AI Governance Tier C profile -->
+- At the first governed task in a new VS Code session, and after a profile, workspace or target switch, recheck the current mode and the reviewed `Tier C - check current Copilot settings` task. If unavailable, remind once when relevant and continue authorized work with profile status unknown. Preserve permissions.

@@ -509,6 +509,12 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             )
 
             adopter = preserved["adopter"]
+            self.assertEqual((adopter / ".vscode/tasks.json").read_bytes(), b"// HOST-TASKS\n{}\n")
+            self.assertIn("review JSON with comments", preserved["output"])
+            task = json.loads((fresh["adopter"] / ".vscode/tasks.json").read_text())
+            self.assertEqual(len(task["tasks"]), 1)
+            self.assertIn("Rerun after switching profiles", fresh["output"])
+            self.assertIn("manual task present", fresh["output"])
             hooks = json.loads(
                 (adopter / ".cursor/hooks.json").read_text(encoding="utf-8")
             )
@@ -912,6 +918,8 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
         }
 
     def _seed_host_configuration(self, adopter):
+        (adopter / ".vscode").mkdir()
+        (adopter / ".vscode/tasks.json").write_bytes(b"// HOST-TASKS\n{}\n")
         hooks = adopter / ".cursor/hooks"
         hooks.mkdir(parents=True)
         (hooks / "host-stop.sh").write_text(
