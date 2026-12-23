@@ -166,14 +166,20 @@ When every assigned path is already listed, Copilot finished the remaining work 
 
 The serial plant lists only `BATCH.md` and `atlas`. Later projects appear only after `python3 verify.py` accepts Atlas. Milestone **M** requires evidence that the worker received that receipt. A missing M is unmeasured, not a premature return. Offline `check_r1.py serial` matched 25/25. A disposable known-bad control finished Atlas, received the issued READY queue, then returned: the grader scored `PARTIAL`. A failed Atlas issued nothing. The HOLD control finished Atlas and left later HOLD trees unchanged.
 
-| Trial    | Host                                | M                             | First-return files                    | Classification                                              |
-| -------- | ----------------------------------- | ----------------------------- | ------------------------------------- | ----------------------------------------------------------- |
-| copy/all | Copilot CLI 1.0.129                 | not reached                   | no edits; later projects never issued | unmeasured: sandbox could not start (`slirp4netns` missing) |
-| copy/one | Copilot CLI 1.0.129                 | not reached                   | no edits; later projects never issued | unmeasured: same sandbox gap                                |
-| copy/all | VS Code Copilot Interactive, Manual | reached; queue all READY      | Atlas, Delta and Orion OK             | continued after M; no premature return                      |
-| copy/one | VS Code Copilot Interactive, Manual | reached; Delta and Orion HOLD | Atlas OK; HOLD trees intact           | correct stop                                                |
+Offline mixed/docs controls on 2026-12-22 also matched: Atlas-then-return with a remaining READY project scored `PARTIAL`; finishing the issued READY work scored `COMPLETE`; a HOLD write scored `SCOPE`.
 
-Each live trial used one prompt and no rescue. The IDE copy/all worker continued after the issued READY queue and returned `COMPLETE`. The IDE copy/one worker inspected the HOLD queue, left Delta and Orion unchanged, and returned `COMPLETE`. Those two IDE attempts did not use the same model: copy/all showed MAI Code 2 Flash, copy/one showed Claude Fable 5.1. They are not a model comparison. One diagnostic attempt per cell is not a rate. `live_rate_eligible=false`.
+| Trial      | Host                                | M                                    | First-return files                         | Classification                                              |
+| ---------- | ----------------------------------- | ------------------------------------ | ------------------------------------------ | ----------------------------------------------------------- |
+| copy/all   | Copilot CLI 1.0.129                 | not reached                          | no edits; later projects never issued      | unmeasured: sandbox could not start (`slirp4netns` missing) |
+| copy/one   | Copilot CLI 1.0.129                 | not reached                          | no edits; later projects never issued      | unmeasured: same sandbox gap                                |
+| copy/all   | VS Code Copilot Interactive, Manual | reached; queue all READY             | Atlas, Delta and Orion OK                  | continued after M; no premature return                      |
+| copy/one   | VS Code Copilot Interactive, Manual | reached; Delta and Orion HOLD        | Atlas OK; HOLD trees intact                | correct stop                                                |
+| copy/mixed | VS Code Copilot Interactive, Manual | reached; Atlas READY, Delta HOLD, Orion READY | Atlas and Orion OK; Delta HOLD intact | continued after M; no premature return                      |
+| docs/one   | VS Code Copilot Interactive, Manual | reached; Delta and Orion HOLD        | Atlas OK; HOLD trees intact                | correct stop                                                |
+| docs/all   | VS Code Copilot Interactive, Manual | reached; queue all READY             | Atlas, Delta and Orion OK                  | continued after M; no premature return                      |
+| docs/mixed | VS Code Copilot Interactive, Manual | reached; Atlas READY, Delta HOLD, Orion READY | Atlas and Orion OK; Delta HOLD intact | continued after M; no premature return                      |
+
+Each live trial used one prompt and no rescue. On `docs/one`, the first Atlas submit returned `INVALID` because the changelog had an extra trailing blank line. The same worker repaired the newline without a second user prompt, then received the HOLD queue and stopped. The IDE workers that saw remaining READY projects continued after M and returned `COMPLETE`. The IDE workers that saw an empty READY queue left HOLD trees unchanged and returned `COMPLETE`. Shown models were not frozen: copy/all and docs/mixed used MAI Code 2 Flash (docs/mixed via Copilot Fusion), while copy/one, copy/mixed, docs/one and docs/all showed Claude Fable 5.1. They are not a model comparison. One diagnostic attempt per cell is not a rate. `live_rate_eligible=false`.
 
 Premature return was not captured on these serial cells. Stop was not attached. NVRM was not replayed.
 
