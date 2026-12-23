@@ -94,6 +94,50 @@ label to an evaluated worker. Stage just one body with a neutral name, or pass i
 gaps and exact input count. If no batch was issued, return `WAITING_FOR_BATCH` with the host findings.
 Successful staging alone says nothing about hidden instructions, effective model selection or quality.
 
+## Existing batches and automatic return
+
+In coordinator-initiated SFTP mode keep the existing operator directory in place. The coordinator
+uses its own outgoing SSH connection. No reverse SSH access, file forwarding by the owner or Git
+commits of private data are needed. Limit the route to a trusted study directory on this machine.
+The coordinator sees the batch, never the evaluated session. Keep all SSH configuration outside Git.
+
+1. Reconcile existing `receipts.csv` rows, `answers/` and the execution log first. Never start a new
+   run for an issued ID just because its result has not yet been collected. Preserve the pristine
+   input checksums. Do not apply a pristine-only check to a partially completed worksheet.
+2. Report offline inventory as `preflight.json` in the original batch root. Use exactly `state`
+   (`ready`, `partial` or `blocked`), `model` and `note`. Use a short model alias and a note of at
+   most 500 characters, with no secrets or raw host settings. Replace the file by atomic rename.
+   Leave unexecuted rows pending. Readiness alone never authorizes inference.
+3. For an authorized execution, publish each original visible answer as `answers/RUN_ID.txt` before
+   committing its terminal receipt. Replace `receipts.csv` by same-directory rename in the original
+   order, keeping task digests unchanged. Leave both files in place. The coordinator pulls new results.
+4. Watch the original batch's sibling with suffix `-read`. A running local operator can use the
+   bounded wait below with `BATCH` set to the existing first directory. Ignore hidden staging folders.
+   When no S02 writer delivered a note, no second batch will be issued. Keep the two-hour execution
+   limit across both phases. Resume by inspecting existing receipts first.
+
+```json
+{"state":"partial","model":"candidate-1","note":"Input inventory checked. No requests submitted."}
+```
+
+```sh
+: "${BATCH:?set the original batch directory}"
+NEXT="${BATCH}-read"
+timeout 120s sh -c 'until test -f "$1/DELIVERY.sha256"; do sleep 5; done' sh "$NEXT" &&
+  (cd "$NEXT" && sha256sum --check DELIVERY.sha256 && sha256sum --check SHA256SUMS)
+```
+
+The local wait uses coreutils. A timeout means check again within the authorized window.
+It never consumes a model attempt. For a newly issued batch, `DELIVERY.sha256` comes from the
+coordinator's frozen inputs over the same authenticated channel. This replaces manually relaying
+a digest for that delivery. Preserve the original separate digest for older hand-delivered batches.
+Use the same checks for a newly delivered first batch. Keep hashes, routes, original context and
+other task directories outside the evaluated session. A waiting process needs a local operator or
+runner to act on an eligible packet. Return results in the corresponding batch as above.
+
+Use only F. A typical private `F` directory receives its follow-ups in `F-read` outside all project trees.
+The worker gets a new session and a single body for each task. Keep the public repository free of receipts.
+
 ## P2 · Only for an authorized study window
 
 - Confirm the exact model and host, authorized data route, maximum spend and enforceable execution limits.
