@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-doctor
-description: "Check enforcement health: tools, hooks wired and proven, runtime current, upgrade safety, install hygiene, and the spec, contract and constitution gates"
+description: 'Check enforcement health: tools, hooks wired and proven, runtime current,
+  upgrade safety, install hygiene, and the spec, contract and constitution gates'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.doctor.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Doctor Skill
 
 # Gates Doctor
 
@@ -98,8 +102,8 @@ nothing is checked.
      a branch or merge request pipeline), with no `GATES_SPEC_EXEC` or
      `GATES_POLICY_FILE` in the file, and not inside Jenkins `catchError`,
      `warnError` or `try`. A pipeline that calls `verify.sh` without such a
-     step fails, and the line says what to change. Wrapper scripts and
-     computed conditions are read as live: the CI run's own log is the
+     step fails, and the line says what to change. Computed conditions are
+     read as live: the CI run's own log is the
      proof that the gates ran. A
      `ci:<step>` hold for a step the pipeline runs is stale and fails, and
      an unknown id gets a `[rec]`. A hold for a step the pipeline lacks is

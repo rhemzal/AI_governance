@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-verify
-description: Run the full gate suite on demand (same checks as the Stop hook, pre-commit, and CI)
+description: Run the full gate suite on demand (same checks as the Stop hook, pre-commit,
+  and CI)
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.verify.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Verify Skill
 
 # Verify Quality Gates
 

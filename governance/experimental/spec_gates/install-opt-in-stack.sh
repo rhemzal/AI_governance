@@ -160,8 +160,8 @@ install_procedure_pin() {
   if same_tree; then
     return 0
   fi
-  local pin="$ROOT/vendor/superpowers/v7.0.2"
-  local src="$KIT_SOURCE/vendor/superpowers/v7.0.2"
+  local pin="$ROOT/vendor/superpowers/v7.1.0"
+  local src="$KIT_SOURCE/vendor/superpowers/v7.1.0"
   if [[ -e "$pin" || -L "$pin" ]]; then
     echo "install-opt-in-stack: keeping existing Superpowers pin"
   else
@@ -471,7 +471,7 @@ install_specify_venv() {
   UV_VENV_CLEAR=1 uv venv --python 3.12 "$ROOT/.tools/specify-venv"
   uv pip install --python "$ROOT/.tools/specify-venv/bin/python" \
     --constraint "$constraint" \
-    "git+https://github.com/github/spec-kit.git@v1.2.5"
+    "git+https://github.com/github/spec-kit.git@v1.5.1"
 }
 
 configure_agent_cli() {

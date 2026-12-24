@@ -4,6 +4,13 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Governance] Move the Spec Kit CLI pin from v1.2.5 to v1.5.1 and the
+  Superpowers pin from v7.0.2 to v7.1.0. Refresh kit dogfood `specify`
+  integrations without changing the spec-gates 0.7.1 pin. Adopter copy and
+  in-place Superpowers upgrade blocks now use `vendor/superpowers/v7.1.0/`.
+  Spec Kit 1.5.1 retired the core `taskstoissues` skill. The local Markdown
+  link check skips generated `.specify/` templates, matching documentation
+  gate D3.
 - [Experimental] Upgrade the kit dogfood spec-gates pin and projection to v0.7.1,
   verify the release archive's pinned SHA-256 and Sigstore identity, and add a
   fail-closed Cursor/Grok `preToolUse` adapter that preserves Claude gate

@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-ci
-description: "Project CI enforcement for a platform: github | gitlab | jenkins (optionally --protect the default branch)"
+description: 'Project CI enforcement for a platform: github | gitlab | jenkins (optionally
+  --protect the default branch)'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.ci.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Ci Skill
 
 # Project CI Enforcement
 

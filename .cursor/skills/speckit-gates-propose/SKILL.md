@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-propose
-description: Propose this repo's policy deviations upstream as a change request against the baseline
+description: Propose this repo's policy deviations upstream as a change request against
+  the baseline
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.propose.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Propose Skill
 
 # Propose Policy Deviations Upstream
 

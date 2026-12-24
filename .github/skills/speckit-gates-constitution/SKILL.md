@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-constitution
-description: 'Guided constitution session: interview to a profile, pick corpus principles, and produce an enforcement-annotated, ratifiable draft'
+description: 'Guided constitution session: interview to a profile, pick corpus principles,
+  and produce an enforcement-annotated, ratifiable draft'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.constitution.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Constitution Skill
 
 # Guided Constitution Session
 

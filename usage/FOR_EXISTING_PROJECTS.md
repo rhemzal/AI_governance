@@ -31,7 +31,7 @@ Pinned Superpowers procedures and the project Spec Kit preset are **not** in imp
 2. **Entry points** — Merge the governance baseline block into existing `AGENTS.md` and add a short route to each IDE's native instruction file (for example `.github/copilot-instructions.md` for VS Code + GitHub Copilot); do not replace host files. See [IDE adapters](ADOPTION_SCOPE_AND_HOSTS.md#ide-adapters).
 3. **Overlay** — Copy [LOCAL_OVERLAY_TEMPLATE.md](../governance/LOCAL_OVERLAY_TEMPLATE.md) to `governance/LOCAL_OVERLAY.md`. Declare CI Maturity (CM) and the project test command. Leave the constraints table empty until discovery writes rows.
 4. **Methods** — Roll out one practice at a time ([Engineering methods adoption](ENGINEERING_METHODS_ADOPTION.md)).
-5. **Optional profile** — Copy `vendor/superpowers/v7.0.2/` once and add a regular-file `governed-work` entry at each selected IDE's documented skill path (for example Cursor `.cursor/skills/` or VS Code/Copilot `.github/skills/`). Register the preset separately if Spec Kit templates should append kit mandate text.
+5. **Optional profile** — Copy `vendor/superpowers/v7.1.0/` once and add a regular-file `governed-work` entry at each selected IDE's documented skill path (for example Cursor `.cursor/skills/` or VS Code/Copilot `.github/skills/`). Register the preset separately if Spec Kit templates should append kit mandate text.
 
 Product tests start at CI Maturity CM1 when the project already has tests. A CM0 import does not invent them.
 
@@ -50,7 +50,7 @@ in host `AGENTS.md`:
 2. For VS Code + GitHub Copilot, merge a short route in `.github/copilot-instructions.md` to
    `.github/skills/governed-work/SKILL.md`; workspace Agent Skills are on-demand, so confirm the
    skill is actually selected in a fresh session. Do not claim Cursor Stop behavior from this route.
-3. Keep the shared authorization sentence in `AGENTS.md` and ensure **`vendor/superpowers/v7.0.2/`**
+3. Keep the shared authorization sentence in `AGENTS.md` and ensure **`vendor/superpowers/v7.1.0/`**
    exists (procedure pin; not copied by the stack installer alone).
 
 After any partial install, run

@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-init
-description: Infer a quality policy from the repo, project the enforcement runtime, wire agent + git hooks, and run a self-test
+description: Infer a quality policy from the repo, project the enforcement runtime,
+  wire agent + git hooks, and run a self-test
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.init.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Init Skill
 
 # Initialize Quality Gates
 

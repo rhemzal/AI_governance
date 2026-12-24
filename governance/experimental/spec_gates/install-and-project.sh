@@ -4,9 +4,9 @@
 # Run from kit repo root. Does not modify governance/experimental/spec_gates/policy.kit.json.
 set -euo pipefail
 
-SPEC_KIT_REV=4572a67fe0e72a6837e2d7bb0fda875bc41482e5
+SPEC_KIT_REV=76b80b5f439b7413978c2b28c752a09f92918b3e
 SPEC_GATES_REV=1bf0894585f324852e92424d4aeab39a3f27b46b
-SPEC_KIT_TAG=v1.2.5
+SPEC_KIT_TAG=v1.5.1
 SPEC_GATES_TAG=v0.7.1
 SPEC_GATES_SHA256=7bc8d7576312c59eacdfcd70ce99f1f8435e523c57c3d73d70ca15d123d29b87
 SPEC_GATES_VERSION="${SPEC_GATES_TAG#v}"

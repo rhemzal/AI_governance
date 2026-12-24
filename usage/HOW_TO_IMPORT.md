@@ -11,7 +11,7 @@ Do not import everything by default. Use `kit-manifest.yml` at the kit root to s
 | Bundle         | When to use                                                                                                                                    |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `minimal`      | Fastest useful adoption: agent projections, core rules, daily enforcement, quick recipes, ADR template.                                        |
-| `standard`     | Recommended baseline: `minimal` plus `constitution/`, `ci/`, `adr/`, `usage/` and the overlay template, subject to exclusions.                            |
+| `standard`     | Recommended baseline: `minimal` plus `constitution/`, `ci/`, `adr/`, `usage/` and the overlay template, subject to exclusions.                 |
 | `architecture` | Architecture selection and advisory RAG notes (decision framework, style matrix, taxonomy, data modeling, terminology, `architecture/rag/`).   |
 | `research`     | Advisory research and external playbook references (`research/`).                                                                              |
 | `full`         | Complete copy import (Option A below): composes `standard` + `architecture` + `research`, plus `interface/`, `notes/`, and full `governance/`. |
@@ -236,21 +236,26 @@ set to a reviewed checkout:
 
 ```bash
 set -euo pipefail
-test ! -e vendor/superpowers/v7.0.2
-test ! -L vendor/superpowers/v7.0.2
+test ! -e vendor/superpowers/v7.1.0
+test ! -L vendor/superpowers/v7.1.0
 mkdir -p vendor/superpowers
-cp -aL "$KIT/vendor/superpowers/v7.0.2" vendor/superpowers/v7.0.2
-( cd vendor/superpowers/v7.0.2 && sha256sum -c SHA256SUMS )
+cp -aL "$KIT/vendor/superpowers/v7.1.0" vendor/superpowers/v7.1.0
+( cd vendor/superpowers/v7.1.0 && sha256sum -c SHA256SUMS )
 ```
+
+A leftover `vendor/superpowers/v7.0.2/` tree is the previous pin path. Copy
+`v7.1.0` as this first-copy block, point `governed-work` at the new path, then
+remove the old tree after the sums check. Do not nest `v7.1.0` under `v7.0.2`.
+The in-place upgrade block below only replaces an existing `v7.1.0` directory.
 
 Then install one regular-file skill entry per selected IDE. Choose a documented path
 explicitly; this block handles the two current adapters and fails closed for other names:
 
 ```bash
 set -euo pipefail
-test -d vendor/superpowers/v7.0.2
-test ! -L vendor/superpowers/v7.0.2
-( cd vendor/superpowers/v7.0.2 && sha256sum -c SHA256SUMS )
+test -d vendor/superpowers/v7.1.0
+test ! -L vendor/superpowers/v7.1.0
+( cd vendor/superpowers/v7.1.0 && sha256sum -c SHA256SUMS )
 case "${GOVERNANCE_IDE:?Set cursor or vscode-copilot}" in
   cursor) SKILL_DEST=".cursor/skills/governed-work/SKILL.md" ;;
   vscode-copilot) SKILL_DEST=".github/skills/governed-work/SKILL.md" ;;
@@ -267,7 +272,7 @@ Set `GOVERNANCE_IDE=cursor` or `GOVERNANCE_IDE=vscode-copilot` for each entry.
 To add another IDE to the same checkout, keep the verified shared pin and run only
 the entry block with a different supported destination. Never overwrite an existing
 entry; review and merge local changes deliberately. Do not copy the other `.cursor/skills/`
-symlinks. The entry file points at `vendor/superpowers/v7.0.2/`. Preserve host
+symlinks. The entry file points at `vendor/superpowers/v7.1.0/`. Preserve host
 `AGENTS.md`, IDE instruction files and `governance/LOCAL_OVERLAY.md`; merge reviewed
 pointers rather than replacing them.
 
@@ -323,21 +328,21 @@ PY
 ```
 
 Upgrade only after the new pin's own sums check. Stop before copying when
-`v7.0.2.next` or `v7.0.2.prev` already exists, including as a dangling symlink.
+`v7.1.0.next` or `v7.1.0.prev` already exists, including as a dangling symlink.
 An interrupted attempt that left a staging directory must be reviewed and removed
 in a separate step before retrying:
 
 ```bash
 set -euo pipefail
-test -d "$NEW_KIT/vendor/superpowers/v7.0.2"
-test ! -e vendor/superpowers/v7.0.2.next
-test ! -L vendor/superpowers/v7.0.2.next
-test ! -e vendor/superpowers/v7.0.2.prev
-test ! -L vendor/superpowers/v7.0.2.prev
-cp -aL "$NEW_KIT/vendor/superpowers/v7.0.2" vendor/superpowers/v7.0.2.next
-( cd vendor/superpowers/v7.0.2.next && sha256sum -c SHA256SUMS )
-mv vendor/superpowers/v7.0.2 vendor/superpowers/v7.0.2.prev
-mv vendor/superpowers/v7.0.2.next vendor/superpowers/v7.0.2
+test -d "$NEW_KIT/vendor/superpowers/v7.1.0"
+test ! -e vendor/superpowers/v7.1.0.next
+test ! -L vendor/superpowers/v7.1.0.next
+test ! -e vendor/superpowers/v7.1.0.prev
+test ! -L vendor/superpowers/v7.1.0.prev
+cp -aL "$NEW_KIT/vendor/superpowers/v7.1.0" vendor/superpowers/v7.1.0.next
+( cd vendor/superpowers/v7.1.0.next && sha256sum -c SHA256SUMS )
+mv vendor/superpowers/v7.1.0 vendor/superpowers/v7.1.0.prev
+mv vendor/superpowers/v7.1.0.next vendor/superpowers/v7.1.0
 ```
 
 Rollback is a separate command. Run it only when the previous pin is present.
@@ -345,20 +350,20 @@ It deletes the replaced tree only after that pin is back in place:
 
 ```bash
 set -euo pipefail
-test -d vendor/superpowers/v7.0.2.prev
-test -d vendor/superpowers/v7.0.2
-test ! -e vendor/superpowers/v7.0.2.rollback
-test ! -L vendor/superpowers/v7.0.2.rollback
-mv vendor/superpowers/v7.0.2 vendor/superpowers/v7.0.2.rollback
-mv vendor/superpowers/v7.0.2.prev vendor/superpowers/v7.0.2
-rm -rf vendor/superpowers/v7.0.2.rollback
+test -d vendor/superpowers/v7.1.0.prev
+test -d vendor/superpowers/v7.1.0
+test ! -e vendor/superpowers/v7.1.0.rollback
+test ! -L vendor/superpowers/v7.1.0.rollback
+mv vendor/superpowers/v7.1.0 vendor/superpowers/v7.1.0.rollback
+mv vendor/superpowers/v7.1.0.prev vendor/superpowers/v7.1.0
+rm -rf vendor/superpowers/v7.1.0.rollback
 ```
 
 ### What is copied and what stays yours
 
 | Path                                                 | Who owns it                                                                     |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `vendor/superpowers/v7.0.2/`                         | Copied pin. MIT. Do not edit upstream files in place.                           |
+| `vendor/superpowers/v7.1.0/`                         | Copied pin. MIT. Do not edit upstream files in place.                           |
 | Cursor `.cursor/skills/` / Copilot `.github/skills/` | One copied `governed-work` entry per selected IDE; regular files, not symlinks. |
 | `.specify/presets/ai-governance/`                    | Optional preset. Its command also registers it.                                 |
 | Other `.cursor/skills/*` symlinks in the kit         | Not copied.                                                                     |
@@ -377,9 +382,9 @@ The policy snapshot, when you want it, stays a separate import under
 bring that snapshot with it. A project with no kit snapshot can still run the
 procedures. It does not gain the kit's rules by copying the pin.
 
-If `vendor/superpowers/v7.0.2` already exists and differs from the kit, stop. Diff it.
+If `vendor/superpowers/v7.1.0` already exists and differs from the kit, stop. Diff it.
 Do not delete the overlay to make the copy succeed. Replace the pin only through the
-upgrade block, which keeps the old tree as `v7.0.2.prev`. If the selected IDE entry
+upgrade block, which keeps the old tree as `v7.1.0.prev`. If the selected IDE entry
 already exists, preserve it and merge manually; adding a different IDE entry does not
 require recopying the pin.
 
@@ -406,7 +411,7 @@ Do not claim always-on behavior in another IDE without host-specific evidence. S
 
 **Incomplete install:** Importing the kit bundle alone does not copy Superpowers,
 spec-gates, Stop hooks, or the specify venv. Procedure-only copy without the pin
-leaves `vendor/superpowers/v7.0.2` missing. After any partial step, run
+leaves `vendor/superpowers/v7.1.0` missing. After any partial step, run
 `bash governance/experimental/spec_gates/check-opt-in-stack.sh` (from a checkout
 that includes the experimental scripts, or copy the script from the kit) and fix
 every `[missing]` / `[gap]` line before expecting workflow or inline-AEP behavior.
@@ -424,7 +429,7 @@ IDE's existing instruction file. Do not replace host files:
 ```markdown
 ## Governed work trial
 
-- Pin: `vendor/superpowers/v7.0.2/` (MIT).
+- Pin: `vendor/superpowers/v7.1.0/` (MIT).
 - Cursor entry: `.cursor/skills/governed-work/SKILL.md`.
 - VS Code + Copilot entry: `.github/skills/governed-work/SKILL.md`; route to it from `.github/copilot-instructions.md`.
 - Kit policy, if present: `vendor/AI_governance/` or `constitution/`. This file and `governance/LOCAL_OVERLAY.md` stay in force.
@@ -436,7 +441,7 @@ Record which entry was discovered and the verification result. Stop the trial if
 asks to continue work the task already allowed, repeats a finished edit, or
 reviews `HEAD~1` while the change is still uncommitted.
 
-Remove only the trial's `vendor/superpowers/v7.0.2/`, selected IDE skill entries,
+Remove only the trial's `vendor/superpowers/v7.1.0/`, selected IDE skill entries,
 optional `.specify/presets/ai-governance/`, and merged pointers. The disposable copy,
 repeat refusal, and upgrade/rollback checks are `ci/gate_tests/test_work_procedures.py`.
 They are not a result from a named downstream repository.
@@ -498,7 +503,7 @@ A second re-adoption run refuses to start when `vendor/AI_governance.readopt-rep
 
 When both an active snapshot and legacy kit files still live at the project root, only the snapshot is joined. Root files outside the new bundle selection are not inventoried the way a pure root-layout import is. Move references to the snapshot or reconcile those root copies in a migration change before relying on the report alone.
 
-For an existing pin, do not rerun its first-copy block. To add another IDE, run only the entry block with that IDE selected; it verifies the shared pin and stops if that IDE's entry already exists. A pin update uses the upgrade block, and only when `v7.0.2.prev` is absent. Rollback still requires that previous directory.
+For an existing pin, do not rerun its first-copy block. To add another IDE, run only the entry block with that IDE selected; it verifies the shared pin and stops if that IDE's entry already exists. A pin update uses the upgrade block, and only when `v7.1.0.prev` is absent. Rollback still requires that previous directory.
 
 ### Existing root-layout imports and updates
 

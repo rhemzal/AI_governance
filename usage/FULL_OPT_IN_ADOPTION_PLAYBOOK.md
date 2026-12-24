@@ -59,7 +59,7 @@ Normative detail stays in `usage/HOW_TO_IMPORT.md`, `governance/experimental/spe
 | Phase               | You get                                                | Common mistake                                                                   |
 | ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | A — Bundle import   | `vendor/AI_governance/`                                | Importing only submodule or root `constitution/` without snapshot                |
-| B — Superpowers pin | `vendor/superpowers/v7.0.2/`                           | The installer copies the pin when that path is absent. It does not overwrite it. |
+| B — Superpowers pin | `vendor/superpowers/v7.1.0/`                           | The installer copies the pin when that path is absent. It does not overwrite it. |
 | C — Host files      | `AGENTS.md`, overlay, per-IDE instruction/skill routes | Assuming a route or always-on rule is shared by every IDE                        |
 | D — Stack install   | gates, Stop, workflow, venv                            | Running install without `ADOPTER_VERIFY_COMMAND`                                 |
 | E — Verify          | `check-opt-in-stack.sh` green on required rows         | Declaring done after import only                                                 |

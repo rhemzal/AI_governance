@@ -441,7 +441,7 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             self.assertFalse(
                 (adopter / "governance/experimental/spec_gates/install-opt-in-stack.sh").exists()
             )
-            pin = adopter / "vendor/superpowers/v7.0.2"
+            pin = adopter / "vendor/superpowers/v7.1.0"
             self.assertTrue((pin / "SHA256SUMS").is_file())
             skill = adopter / ".cursor/skills/governed-work/SKILL.md"
             self.assertTrue(skill.is_file())
