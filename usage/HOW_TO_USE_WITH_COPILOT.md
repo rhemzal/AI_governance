@@ -137,7 +137,7 @@ Use this at the start of a task to force a consistent LOW vs HIGH risk classific
 Use these rules to keep documentation coherent and prevent “shattering”:
 
 - Prefer updating an existing document (new section) over creating a new file.
-- If you add a new doc file, add it to `README.md` and include `Related Documents`.
+- Link a new page from a declared index reachable from the repository README or directly from that README (D5). Include `Related Documents`.
 - For an ADR required by Architecture Selection or Gate A3: write or update the ADR first, then implement.
 
 ### Reproducible Documentation Generation
@@ -197,7 +197,7 @@ An empty copy of this block does not satisfy the kit advisory. At least one line
 If your team uses Copilot Spaces (or any shared “project context” feature), include only **stable, high-signal** artifacts.
 Recommended content:
 
-- `README.md` (as the hub)
+- `README.md` and the relevant topic index
 - `constitution/AI_RULES.md`, `constitution/AI_ENFORCEMENT.md`, `constitution/AI_ENFORCEMENT_DAILY.md`
 - `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` and `architecture/TERMINOLOGY_GLOSSARY.md`
 - `adr/ADR_TEMPLATE.md` and the latest accepted ADRs

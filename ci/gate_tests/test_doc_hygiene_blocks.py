@@ -335,11 +335,31 @@ class DocHygieneBlocks(unittest.TestCase):
         accepted = shell(ANTI_FRAGMENTATION, self.root, env)
         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
 
+    def test_d5_follows_only_reachable_navigation_hubs(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Gate fixture")
+        self.git("config", "user.email", "gate-fixture@example.invalid")
+        self.write("README.md", "See CONTRIBUTING.md.\n")
+        base = self.commit()
+        docs = ["CONTRIBUTING.md", "research/README.md", "research/STUDY.md"]
+        self.write(docs[0], "[Studies](research/README.md)\n")
+        self.write(docs[1], "[Back](../CONTRIBUTING.md) [Study](./STUDY.md#scope)\n")
+        self.write(docs[2], "## Scope\n")
+        env = dict(os.environ, BASE_SHA=base, HEAD_SHA=self.commit(), PR_BODY=d5_review(docs))
+        orphan = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertNotEqual(orphan.returncode, 0)
+        for doc in docs:
+            self.assertIn(doc, orphan.stderr)
+        self.write("README.md", "[Contribute](CONTRIBUTING.md)\n")
+        env["HEAD_SHA"] = self.commit()
+        linked = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(linked.returncode, 0, linked.stdout + linked.stderr)
+
     def test_d5_accepts_the_adr_index_as_a_known_navigation_hub(self):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Gate fixture")
         self.git("config", "user.email", "gate-fixture@example.invalid")
-        self.write("README.md", "See the ADR index at adr/README.md.\n")
+        self.write("README.md", "See the [ADR index](adr/README.md).\n")
         self.write("adr/README.md", "# Accepted decisions\n")
         base = self.commit()
         path = "adr/ADR_0021_Gate_Failure_Semantics.md"

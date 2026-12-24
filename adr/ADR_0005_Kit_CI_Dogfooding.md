@@ -16,6 +16,14 @@ Adopters need clarity on what is automatable vs manual (`usage/ENFORCEMENT_MATRI
 3. Add `usage/ENFORCEMENT_MATRIX.md`, `usage/DEBUGGING_INDEX.md`, and `usage/RELEASE_READINESS.md` as advisory navigation and release criteria — no new normative constitution rules.
 4. `interface/` remains **proposal-only** until a future ADR promotes it.
 
+## Amendment — navigation checks
+
+Keep the kit front page focused on readers' first tasks. D5 accepts a new
+page through a chain of declared indexes starting at the repository README.
+A new index must itself be reachable. Disconnected indexes that link to one
+another cannot establish a route. The PR still needs the exact paths, overlap
+review and consolidation decision.
+
 ## Consequences
 - Maintainers get automated doc hygiene, bundled cross-ref checks, AEP token lint, and ADR-required on governance paths.
 - Adopters copy YAML blocks, not scripts — stack and CI vendor remain their choice.

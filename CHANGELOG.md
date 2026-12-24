@@ -4,6 +4,9 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Governance] Let readers reach new pages through declared topic indexes.
+  D5 checks the path from the repository README and keeps PR overlap review.
+  Use the navigation rule with the matching workflow when upgrading.
 - [Governance] Move the Spec Kit CLI pin from v1.2.5 to v1.5.1 and the
   Superpowers pin from v7.0.2 to v7.1.0. Refresh kit dogfood `specify`
   integrations without changing the spec-gates 0.7.1 pin. Adopter copy and
