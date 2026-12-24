@@ -4,6 +4,11 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Experimental] Upgrade the kit dogfood spec-gates pin and projection to v0.7.1,
+  verify the release archive's pinned SHA-256 and Sigstore identity, and add a
+  fail-closed Cursor/Grok `preToolUse` adapter that preserves Claude gate
+  decisions. Document that Grok does not currently enforce `ask` for native
+  `preToolUse` and that contract tests do not prove host dispatch.
 - [CI] Flag unquoted and `0x`-prefixed 16-hex GPG long key IDs in selected
   snapshots. Keep 40-character Git commit SHAs allowed.
 

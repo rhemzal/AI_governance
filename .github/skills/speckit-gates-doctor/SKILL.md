@@ -1,6 +1,6 @@
 ---
 name: speckit-gates-doctor
-description: 'Check enforcement health: tools, hooks wired and proven, runtime current, upgrade safety, install hygiene, and the spec, contract and constitution gates'
+description: "Check enforcement health: tools, hooks wired and proven, runtime current, upgrade safety, install hygiene, and the spec, contract and constitution gates"
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
@@ -60,8 +60,13 @@ nothing is checked.
      match the installed extension; a mismatch **fails** (run
      `/speckit.gates.upgrade`). Also the install itself: registered gates
      commands must be regular skill or command files (a `--dev` install's
-     symlinks fail), a `--dev` install is flagged, and installed scripts
-     without the execute bit are flagged.
+     symlinks fail), a registry entry that registers no gates command for
+     any agent, or leaves one the extension provides unregistered for
+     claude, fails (fix: `specify integration upgrade`, with `--force`
+     only if the old format remains), gates
+     skills with the old `source: gates:commands/...` registration are
+     flagged, a `--dev` install is flagged, and installed scripts without
+     the execute bit are flagged.
    - **Install state**: a projected runtime whose extension was removed and
      not added back (a half-done upgrade), or a registry that disagrees
      with the installed copy, fails. Without jq the registry cannot be
@@ -85,7 +90,11 @@ nothing is checked.
      Jenkins stages under `when { expression { false } }` do not. The
      gates step must be proven: `bash .specify/gates/verify.sh --boundary ci`
      as the whole command (or the last line of its script, with no heredoc,
-     `trap` or `exit 0` before it), on a push or pull request trigger (GitLab:
+     `trap` or `exit 0` before it), or saved and returned (`rc=0`, the
+     step with `|| rc=$?`, `exit "$rc"` as the last line, nothing between
+     that exits or assigns `rc`), or in a repository script the pipeline
+     calls as its whole command, followed one level (the `canary` and `pr`
+     steps count there too), on a push or pull request trigger (GitLab:
      a branch or merge request pipeline), with no `GATES_SPEC_EXEC` or
      `GATES_POLICY_FILE` in the file, and not inside Jenkins `catchError`,
      `warnError` or `try`. A pipeline that calls `verify.sh` without such a
@@ -95,7 +104,11 @@ nothing is checked.
      `ci:<step>` hold for a step the pipeline runs is stale and fails, and
      an unknown id gets a `[rec]`. A hold for a step the pipeline lacks is
      a `[rec]` naming the check CI gives up (exit code unchanged); for
-     `pr`, `project.sh --check` prints the step on its own.
+     `pr`, `project.sh --check` prints the step on its own. A `pr` step
+     that runs `pr-check.sh` and never sets `GATES_RUNTIME_DIR` gets a
+     `[rec]` too: it judges a pull request with that pull request's own
+     copy of the rules, where the template's step runs the base
+     revision's.
    - **Agent hooks**: each projected hook must be executable (Claude Code
      runs them by path).
    - **Attestations**: `.specify/gates/` and its `attestations.jsonl`

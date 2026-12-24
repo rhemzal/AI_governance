@@ -84,11 +84,53 @@ class SpecGatesGitEnvironment(unittest.TestCase):
 
 
 class SpecGatesUpgradePin(unittest.TestCase):
-    def test_install_script_pins_v0_5_1(self):
+    def test_install_script_pins_verified_v0_7_1_release(self):
         script = (ROOT / "governance/experimental/spec_gates/install-and-project.sh").read_text(
             encoding="utf-8"
         )
-        self.assertRegex(script, r"SPEC_GATES_TAG=v0\.5\.1")
+        self.assertRegex(script, r"SPEC_GATES_TAG=v0\.7\.1")
+        self.assertRegex(
+            script,
+            r"SPEC_GATES_REV=1bf0894585f324852e92424d4aeab39a3f27b46b",
+        )
+
+    def test_install_script_verifies_pinned_release_digest_and_sigstore(self):
+        script = (ROOT / "governance/experimental/spec_gates/install-and-project.sh").read_text(
+            encoding="utf-8"
+        )
+        normalized_script = " ".join(script.split())
+        self.assertRegex(
+            normalized_script,
+            r"SPEC_GATES_SHA256=7bc8d7576312c59eacdfcd70ce99f1f8435e523c57c3d73d70ca15d123d29b87",
+        )
+        self.assertIn("cosign verify-blob --bundle", normalized_script)
+        self.assertIn("--certificate-identity-regexp", normalized_script)
+        self.assertIn(
+            "'^https://github.com/schwichtgit/spec-gates/.github/workflows/release.yml@'",
+            normalized_script,
+        )
+        self.assertIn(
+            "--certificate-oidc-issuer https://token.actions.githubusercontent.com",
+            normalized_script,
+        )
+
+    def test_install_script_compares_installed_extension_to_verified_archive(self):
+        script = (ROOT / "governance/experimental/spec_gates/install-and-project.sh").read_text(
+            encoding="utf-8"
+        )
+        normalized_script = " ".join(script.split())
+        self.assertIn('command -v unzip >/dev/null 2>&1', normalized_script)
+        self.assertIn('unzip -q "$work/$SPEC_GATES_ZIP" -d "$work/verified"', normalized_script)
+        compare = 'diff -r "$work/verified/gates" .specify/extensions/gates'
+        self.assertIn(compare, normalized_script)
+        self.assertLess(
+            normalized_script.index("extension add gates"),
+            normalized_script.index(compare),
+        )
+        self.assertLess(
+            normalized_script.index(compare),
+            normalized_script.index("patch-copilot-commit-msg.py"),
+        )
 
 
 if __name__ == "__main__":

@@ -84,7 +84,10 @@ create`; GitLab: `glab repo create` or the web UI; Jenkins: the SCM
      writes `.specify/gates/shellcheck.local.sha256` (commit it; upgrades
      never touch it). shellcheck releases carry those digests only from
      v0.11.0 on; for an older version `--update` refuses, and the
-     checksums go into that file by hand.
+     checksums go into that file by hand. A runner that reaches GitHub
+     only through a mirror sets `GATES_SHELLCHECK_BASE_URL` (release
+     download base) and `GATES_SHELLCHECK_API_URL` (release API base, for
+     `--update`) in the job's environment; the checksums still decide.
 
    When merging into an existing pipeline, keep these install steps. The
    `canary.sh` step fails when a linter the policy enables is not
@@ -193,6 +196,28 @@ other bots' logins to the list in `GATES_PR_BODY`.
 GitLab: a job of its own, with full history (`GIT_DEPTH: "0"`) and the
 tools `pr-check.sh` needs, in merge request pipelines. With "Pipelines
 must succeed" set, a failure blocks the merge.
+In the GitLab template (`extension/ci/gitlab/gates.gitlab-ci.yml`), an
+MR pipeline that a Renovate or Dependabot bot user started is checked
+without its description, as on GitHub; the title, protected changes and
+secrets are still checked. GitLab names no MR author, so the template
+compares `GITLAB_USER_LOGIN`, the user who started the pipeline, with the
+user names in its `bots` list (`renovate-bot dependabot` by default; put
+your bots' user names there). A pipeline a person starts or retries
+checks the description.
+
+A bot that runs under a person's access token has that person's login,
+so the `bots` list does not detect it, and adding the login would skip
+that person's own MRs too. For that case the script has `bot_branches`,
+empty by default: a space-separated list of source-branch prefixes (for
+example `bot_branches="renovate/"`). The description of an MR whose
+source branch starts with one of them is not checked; its title, commits,
+Protected-Change declarations and secret scan are, as for a bot user. An
+MR from a fork never matches. Whoever may push a branch picks its name,
+so set a prefix only together with a protected-branch rule (for example
+`renovate/*`) that lets no account but the bot's push or create branches
+under it. Without that rule anyone who can push skips the description
+check by naming a branch. With it, the person whose token the bot uses
+still can.
 
 ```yaml
 # spec-gates pr step (GitLab): add as a job to the pipeline file that
@@ -210,6 +235,24 @@ gates-pr:
   script:
     - |
       set -e
+      bots="renovate-bot dependabot"
+      case " $bots " in
+        *" ${GITLAB_USER_LOGIN:-none} "*)
+          echo "pr-check: the MR pipeline was started by the bot user ${GITLAB_USER_LOGIN}; its description (quoted release notes) is not checked"
+          export CI_MERGE_REQUEST_DESCRIPTION="" CI_MERGE_REQUEST_DESCRIPTION_IS_TRUNCATED=false
+          ;;
+      esac
+      bot_branches=""
+      set -f
+      for p in $bot_branches; do
+        case "${CI_MERGE_REQUEST_SOURCE_PROJECT_ID:-fork}:${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-}" in
+          "${CI_MERGE_REQUEST_PROJECT_ID:-none}:$p"*)
+            echo "pr-check: the source branch ${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME} has the bot branch prefix $p; its description (quoted release notes) is not checked"
+            export CI_MERGE_REQUEST_DESCRIPTION="" CI_MERGE_REQUEST_DESCRIPTION_IS_TRUNCATED=false
+            ;;
+        esac
+      done
+      set +f
       base="${CI_MERGE_REQUEST_DIFF_BASE_SHA:-}"
       if [ -z "$base" ]; then
         bash .specify/gates/pr-check.sh

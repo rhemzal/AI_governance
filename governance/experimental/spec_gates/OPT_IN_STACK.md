@@ -2,7 +2,8 @@
 
 Operator guide for copying the **experimental** full stack: kit readopt (optional),
 Superpowers + governed-work, Spec Kit preset/workflow with post-implement acceptance,
-spec-gates **0.5.1**, Cursor Stop and VS Code Copilot `agentStop` adapters, and a local
+spec-gates **0.7.1**, Cursor/Grok `preToolUse` and Stop, VS Code Copilot `agentStop`
+adapters, and a local
 `specify` venv.
 
 This material is **not** in import bundles. Copy scripts from a pinned kit checkout or
@@ -104,7 +105,15 @@ entries is left byte-for-byte unchanged. A conflicting host file is left unchang
 named in the installer output. The pinned acceptance runner is refreshed from the kit.
 Each install rewrites `ci/adopter_task_acceptance_cmd.sh` from `ADOPTER_VERIFY_COMMAND`.
 
-The installer patches the pinned spec-gates 0.5.1 commit-msg source before projection; an unsupported source layout fails the install rather than silently dropping this behavior. With projected hooks, the commit-msg hook automatically removes Copilot's exact `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer. Other `Co-Authored-By` trailers remain rejected.
+The installer patches the pinned spec-gates 0.7.1 commit-msg source before projection; an unsupported source layout fails the install rather than silently dropping this behavior. With projected hooks, the commit-msg hook automatically removes Copilot's exact `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer. Other `Co-Authored-By` trailers remain rejected.
+
+The Cursor/Grok `preToolUse` adapter delegates to the projected Claude gate
+hooks, preserves `allow`/`deny`/`ask` responses, and denies adapter errors. Its
+hook registrations use `failClosed: true`. Grok's current native reference says
+`ask` is accepted but not enforced for `preToolUse`; returned `ask` is therefore
+not proof that a host will prompt. Contract tests do not establish native
+dispatch. Verify in the target host before relying on its prompt behavior; see
+the [adapter notes](./README.md#pretooluse-adapter-cursor--grok-agents-window).
 
 ### Verifying native Cursor Stop (optional)
 

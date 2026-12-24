@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install full governance opt-in stack in an adopter or kit dogfood repo:
-# readopt (optional), work procedures, spec-gates 0.5.1, Cursor Stop hook, specify venv.
+# readopt (optional), work procedures, spec-gates 0.7.1, Cursor hooks, specify venv.
 #
 # Copy this script to the host (e.g. scripts/) or run from a pinned KIT_SOURCE checkout:
 #   bash "$KIT_SOURCE/governance/experimental/spec_gates/install-opt-in-stack.sh" …
@@ -417,9 +417,7 @@ install_procedures_and_ci() {
   write_adopter_acceptance_cmd
   keep_existing_file "$KIT_SOURCE/.cursor/hooks/kit-verify-stop.sh" \
     "$ROOT/.cursor/hooks/kit-verify-stop.sh" "Cursor Stop script"
-  python3 "$SCRIPT_DIR/preserve_host_stack.py" hooks \
-    "$ROOT/.cursor/hooks.json" \
-    "$KIT_SOURCE/.cursor/hooks.json"
+  python3 "$SCRIPT_DIR/install-cursor-adapter.py" --source "$KIT_SOURCE" --root "$ROOT"
   if [[ -f "$ROOT/.cursor/hooks/kit-verify-stop.sh" && ! -L "$ROOT/.cursor/hooks/kit-verify-stop.sh" ]]; then
     chmod +x "$ROOT/.cursor/hooks/kit-verify-stop.sh"
   fi

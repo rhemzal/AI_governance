@@ -3,6 +3,7 @@
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -23,6 +24,7 @@ class InstallOptInStackTemplate(unittest.TestCase):
     def test_installer_passes_bash_syntax_check(self):
         subprocess.run(["bash", "-n", str(INSTALLER)], check=True, cwd=ROOT)
         subprocess.run(["bash", "-n", str(INSTALL_AND_PROJECT)], check=True, cwd=ROOT)
+        self.assertIn("install-cursor-adapter.py", INSTALLER.read_text(encoding="utf-8"))
 
     def test_opt_in_projection_preserves_the_local_copilot_trailer_hook(self):
         self.assertTrue(HOOK_PATCHER.is_file(), "the pinned upstream hook patcher is missing")
@@ -490,6 +492,53 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
                 check=True,
                 timeout=60,
             )
+            for relative in (
+                ".cursor/hooks.json",
+                ".cursor/hooks/kit_pre_tool_use.py",
+                "governance/experimental/spec_gates/install-cursor-adapter.py",
+            ):
+                source = ROOT / relative
+                destination = kit / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
+            subprocess.run(
+                ["git", "-C", str(kit), "config", "user.email", "probe@example.com"],
+                check=True,
+                timeout=15,
+            )
+            subprocess.run(
+                ["git", "-C", str(kit), "config", "user.name", "probe"],
+                check=True,
+                timeout=15,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(kit),
+                    "add",
+                    "--",
+                    ".cursor/hooks.json",
+                    ".cursor/hooks/kit_pre_tool_use.py",
+                    "governance/experimental/spec_gates/install-cursor-adapter.py",
+                ],
+                check=True,
+                timeout=15,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(kit),
+                    "commit",
+                    "-qm",
+                    "test: overlay current host adapter",
+                    "-m",
+                    "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+                ],
+                check=True,
+                timeout=15,
+            )
             revision = subprocess.check_output(
                 ["git", "-C", str(kit), "rev-parse", "HEAD"],
                 text=True,
@@ -518,6 +567,21 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
                 for entry in entries
             ]
             self.assertEqual(commands.count(("stop", ".cursor/hooks/host-stop.sh")), 1)
+            self.assertEqual(
+                commands.count((
+                    "preToolUse",
+                    "python3 .cursor/hooks/kit_pre_tool_use.py --kind files",
+                )),
+                1,
+            )
+            self.assertEqual(
+                commands.count((
+                    "preToolUse",
+                    "python3 .cursor/hooks/kit_pre_tool_use.py --kind shell",
+                )),
+                1,
+            )
+            self.assertTrue((adopter / ".cursor/hooks/kit_pre_tool_use.py").is_file())
             self.assertEqual(
                 commands.count(("afterFileEdit", ".cursor/hooks/host-after-edit.sh")),
                 1,

@@ -45,6 +45,11 @@ shows as `spec: <feature>: "<label>" -- covered: <reason>`, and the spec
 gate's summary names every covered block. Covering never happens at CI;
 report covered blocks as covered, not as passed.
 
+A linter the policy enables but that is not installed fails its gate at
+git and ci (`<tool> is enabled in the policy but not installed`, with the
+install step when the project's files name one) and shows as `[skipped]`
+at agent; report it as not run, and name the install step.
+
 `GATES_TIMELINE=<file>` and `GATES_PROGRESS=<file>` make the run write a
 line per gate and accept block as it ends (timeline) or starts and ends
 (progress); set them only when the user asks for a timeline.
@@ -66,7 +71,13 @@ line per gate and accept block as it ends (timeline) or starts and ends
 
 `0` = every gate green, `1` = internal error (a bad argument, a missing or
 invalid policy: no gate ran, and the validator's errors are printed),
-`2` = at least one gate failed. On an invalid policy, report the errors and
+`2` = at least one gate failed, `3` = no gate failed but at least one is
+`inconclusive`: a project gate had no result at its `timeout_s` (wall
+clock), or an accept block none at its hang guard, and was stopped (an
+accept block's `spec.timeout_s` counts CPU seconds, and exceeding it is a
+failure). Report an inconclusive gate as
+not passed and not failed, name it, and run the gate again rather than
+changing code for it; the commit and CI gates refuse it. On an invalid policy, report the errors and
 stop; do not edit the policy to fix it, that is the user's change.
 
 With `--json`, an exit-`1` refusal still prints one object on stdout, next
