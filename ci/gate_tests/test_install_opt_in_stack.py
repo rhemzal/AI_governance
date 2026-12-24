@@ -525,20 +525,27 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
                 check=True,
                 timeout=15,
             )
-            subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(kit),
-                    "commit",
-                    "-qm",
-                    "test: overlay current host adapter",
-                    "-m",
-                    "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
-                ],
-                check=True,
+            staged = subprocess.run(
+                ["git", "-C", str(kit), "diff", "--cached", "--quiet"],
+                check=False,
                 timeout=15,
             )
+            self.assertIn(staged.returncode, (0, 1))
+            if staged.returncode == 1:
+                subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(kit),
+                        "commit",
+                        "-qm",
+                        "test: overlay current host adapter",
+                        "-m",
+                        "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+                    ],
+                    check=True,
+                    timeout=15,
+                )
             revision = subprocess.check_output(
                 ["git", "-C", str(kit), "rev-parse", "HEAD"],
                 text=True,
