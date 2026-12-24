@@ -143,7 +143,7 @@ New copies use a fresh kit directory and reject existing destinations. Existing 
 
 ## Engineering methods upgrade (ADR-0012)
 
-Minimal now has 14 files: the previous 12 plus the method selector and rollout guide.
+Minimal includes the method selector and rollout guide. See [the snapshot inventory](ADOPTION_REPO_FOOTPRINT.md#summary-by-tier) for selection sizes.
 It remains documentation-only. Standard/full include the optional finding-set comparator
 and tests through `ci/`; no workflow is installed or activated in an adopter by the import.
 Review the new §6.5 behavioral minimum, host instruction routes and local overrides together.

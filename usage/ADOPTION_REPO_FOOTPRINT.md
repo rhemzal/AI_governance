@@ -20,18 +20,20 @@ than the installed snapshot; ignored local tools are not tracked.
 
 ## Summary by tier
 
+Links to upstream tools and studies open the public source for browsing.
+For setup or verification, use the matching files from your pinned kit checkout.
+
 The table assumes **copy mode** for the kit snapshot. Bundle counts are the number of
 regular tracked files resolved by [`ci/import_bundle.py`](../ci/import_bundle.py) from
-[`kit-manifest.yml`](../kit-manifest.yml) in this checkout.
+[`kit-manifest.yml`](../kit-manifest.yml) at the revision shown in the table.
 
 | Tier                                          | What lands in the project repo                                                                                        | Typical tracked-path count                                                                                                                                                                                                               | Main behavioral impact                                                                                                                                                                                                                |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A — Project-agnostic governance baseline**  | Selected `vendor/AI_governance/` bundle; merge a host entry point and create or update the project overlay as needed. | Snapshot only: **minimal 14**, **standard 135**, **standard + architecture 170**, **standard + research 290**, **full 330** files at the current manifest inventory. Host-file edits may add changed paths.                              | Kit governance text and references become available. **No** project-local spec-gates runtime or commit/Stop enforcement.                                                                                                              |
-| **B — IDE-routed agent procedures**           | Tier A + `vendor/superpowers/v7.1.0/` + one native `governed-work` entry per selected IDE.                            | Tier A **+ 22** files in the v7.1.0 pin **+ one entry per IDE** (about **23** for one IDE; **24** for two). Existing host instructions are merged, not replaced.                                                                         | Agents can route through procedures such as `executing-plans`; **does not** install spec-gates 0.5.1, commit gates, or a Stop hook by itself. See [HOW_TO_IMPORT: Opt-in work procedures](./HOW_TO_IMPORT.md#opt-in-work-procedures). |
+| **A — Project-agnostic governance baseline**  | Selected `vendor/AI_governance/` bundle; merge a host entry point and create or update the project overlay as needed. | Snapshot only: **minimal 16**, **standard 140**, **standard + architecture 175**, **standard + research 300**, **full 340** files at revision `677b9d4`. Host-file edits may add changed paths.                              | Kit governance text and references become available. **No** project-local spec-gates runtime or commit/Stop enforcement.                                                                                                              |
+| **B — IDE-routed agent procedures**           | Tier A + `vendor/superpowers/v7.1.0/` + one native `governed-work` entry per selected IDE.                            | Tier A **+ 22** files in the v7.1.0 pin **+ one entry per IDE** (about **23** for one IDE; **24** for two). Existing host instructions are merged, not replaced.                                                                         | Agents can route through procedures such as `executing-plans`; **does not** install spec-gates, commit gates, or a Stop hook by itself. See [HOW_TO_IMPORT: Opt-in work procedures](./HOW_TO_IMPORT.md#opt-in-work-procedures). |
 | **C — Host-integrated verification workflow** | Tier A + B + projected `.specify/gates/`, host Stop adapter, workflow acceptance, and `ci/*` wrappers.                | A full **standard + research** copy adoption is commonly **~400–550+** tracked paths, depending on host and runtime projection. `.specify/` often contributes **~140–180** paths; a tracked local `.tools/specify-venv/` adds many more. | Git and supported agent-stop boundaries can run verification; workflow acceptance invokes the chosen real shell command. This adds ongoing gate, toolchain, and pin-maintenance costs.                                                |
 
-These are inventory counts for this kit checkout, not a promise for future revisions.
-Recompute after changing the manifest or its selected paths.
+The sample counts describe the revision shown in the table. Adding a file under a selected directory changes the result even when the manifest itself stays unchanged. Count your own verified copy before planning an upgrade.
 
 One observed existing-repo Tier C migration with `standard + research` changed **499
 paths**: 290 snapshot files were added, one prior submodule gitlink was removed, and
@@ -77,9 +79,9 @@ Rough components (not additive strict sums — paths can overlap):
 
 | Area                                  | Role                                                                         | Typical scale                                                                                                                                                  |
 | ------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vendor/AI_governance/`               | Imported kit snapshot ([bundles](./ADOPTION_BUNDLES.md)).                    | **minimal:** 14 · **standard:** 135 · **standard + architecture:** 170 · **standard + research:** 290 · **full:** 330 files at the current manifest inventory. |
+| `vendor/AI_governance/`               | Imported kit snapshot ([bundles](./ADOPTION_BUNDLES.md)).                    | See the [sample inventory](#summary-by-tier). Recompute for your revision. |
 | `vendor/superpowers/v7.1.0/`          | Pinned Superpowers tree.                                                     | 22 files at v7.1.0, plus one regular `governed-work` entry per selected IDE.                                                                                   |
-| `.specify/gates/` and related         | Projected spec-gates **0.5.1** runtime + hooks installed into `.git/hooks/`. | Often **~140–180** tracked files under `.specify/` (varies by upstream).                                                                                       |
+| `.specify/gates/` and related         | Projected spec-gates runtime at the selected pin + hooks installed into `.git/hooks/`. | Often **~140–180** tracked files under `.specify/` (varies by upstream).                                                                                       |
 | `.cursor/` or `.github/hooks/`        | Host Stop adapter, hook config, rules, and skills overlays.                  | Often ~20–35 files for Cursor; Copilot uses a different, host-specific path and count.                                                                         |
 | `.claude/`                            | Merged agent hooks from projection.                                          | Often single-digit to low tens.                                                                                                                                |
 | `governance/experimental/spec_gates/` | Adapter scripts + `policy.adopter.json`.                                     | Often ~10–20 files.                                                                                                                                            |
@@ -88,7 +90,7 @@ Rough components (not additive strict sums — paths can overlap):
 **Local tool root:** `.tools/specify-venv/` holds the pinned Spec Kit CLI. It is many
 files and may appear in `git status` unless the host adds `.tools/` to `.gitignore`;
 the stack check expects that venv to exist for `specify workflow run`
-([OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md)). Teams that
+([OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)). Teams that
 gitignore it trade a smaller repo for a per-clone `uv` / reinstall step.
 
 ---
@@ -126,6 +128,6 @@ Use this when reviewing a large diff:
 
 ## Related Documents
 
-- [OPT_IN_STACK.md: Files produced in the host repo](../governance/experimental/spec_gates/OPT_IN_STACK.md#files-produced-in-the-host-repo)
-- [OPT_IN_STACK.md: Installation completeness](../governance/experimental/spec_gates/OPT_IN_STACK.md#installation-completeness) (`check-opt-in-stack.sh` gaps)
+- [OPT_IN_STACK.md: Files produced in the host repo](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md#files-produced-in-the-host-repo)
+- [OPT_IN_STACK.md: Installation completeness](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md#installation-completeness) (`check-opt-in-stack.sh` gaps)
 - [ADR-0017](../adr/ADR_0017_Opt_In_Stack_Installer_Template.md) — opt-in installer template and scope

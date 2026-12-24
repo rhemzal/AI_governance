@@ -1,110 +1,35 @@
-# How to Import This Kit Into Another Repo
+# How to import this kit into another repository
 
-_Provenance note: Imported copies should preserve origin information. This kit includes a short “Provenance” banner at the top of import-target documents; keep it to retain traceability._
-
-This kit is documentation-first governance: you import it to make AI-assisted changes enforceable (rules, gates, ADR discipline, and auditability).
-
-## Import Bundles (Machine-Readable)
-
-Do not import everything by default. Use `kit-manifest.yml` at the kit root to select a bundle:
-
-| Bundle         | When to use                                                                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minimal`      | Fastest useful adoption: agent projections, core rules, daily enforcement, quick recipes, ADR template.                                        |
-| `standard`     | Recommended baseline: `minimal` plus `constitution/`, `ci/`, `adr/`, `usage/` and the overlay template, subject to exclusions.                 |
-| `architecture` | Architecture selection and advisory RAG notes (decision framework, style matrix, taxonomy, data modeling, terminology, `architecture/rag/`).   |
-| `research`     | Advisory research and external playbook references (`research/`).                                                                              |
-| `full`         | Complete copy import (Option A below): composes `standard` + `architecture` + `research`, plus `interface/`, `notes/`, and full `governance/`. |
-
-Bundle paths use `extends` / `composes` resolution (union, deduplicated). Importers must honor `exclude` entries (e.g. `notes/local/**`).
-
-For humans: start with `minimal` or `standard`, then add bundles as needed.
-For agents and automation: read `kit-manifest.yml` first; use `usage/ADOPTION_BUNDLES.md` for human-oriented bundle selection.
+_Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
 
 ## Choose an Import Strategy (When to Use What)
 
-Pick based on two questions:
+- **First import** — [copy and verify a snapshot](#option-a-copy-into-a-fresh-kit-directory) in a fresh directory. Leave existing project files in place.
+- **Updating a copy** — [stage an upgrade](#re-adoption) and review any local changes.
+- **Tracking upstream in Git** — [pin a submodule](#option-b-git-submodule) when every contributor can initialize it.
+- **Maintaining your own rules** — [fork the kit](#option-c-fork) if you will own and maintain substantial changes to the baseline.
 
-1. Do you want **upstream updates**?
-2. Will you **customize** the governance baseline?
+## Import Bundles (Machine-Readable)
 
-### Quick Decision Guide
-
-- Choose **Copy** if you want a stable snapshot and fast adoption (most teams).
-- Choose **Git Submodule** if you want upstream updates with explicit version pinning.
-- Choose **Fork** if you will materially change rules/gates and want to own the baseline.
-
-### Signs You Should Prefer Each Option
-
-**Prefer Copy when**:
-
-- You need the fastest path to “working governance” (days, not weeks).
-- You want a stable baseline and you do not plan frequent governance changes.
-- Your organization restricts submodules or has tooling friction around them.
-
-**Prefer Git Submodule when**:
-
-- You want upstream improvements over time.
-- You can handle occasional merge/rebase effort for docs.
-- You can enforce a pinned commit SHA (avoid "floating" governance).
-
-**Prefer Fork when**:
-
-- You will rewrite or extend the constitution/gates materially (org-specific policy).
-- You need language/jurisdiction-specific compliance wording.
-- You want to keep your governance changes private or controlled.
-
-## Core Principle (Regardless of Option)
-
-Avoid duplication: have one canonical source for each rule/gate.
-When you must add local rules, add them as **project-specific overlays** and clearly state precedence.
-
-See:
-
-- `usage/LOCAL_OVERLAY_AND_PRECEDENCE.md`
-
-This kit provides a ready-to-copy overlay template:
-
-- `governance/LOCAL_OVERLAY_TEMPLATE.md` (copy to `governance/LOCAL_OVERLAY.md` in the target repo and customize)
+Choose a [baseline and optional additions](ADOPTION_BUNDLES.md#quick-picker).
+The [manifest](../kit-manifest.yml) defines membership and exclusions.
+A copy does not install IDE hooks or enable CI.
 
 ## If You Already Have Governance
 
-Decide which of these this kit will be in your repo:
-
-- **Upstream baseline**: this kit is the canonical source for rules/gates; your repo adds a local overlay.
-- **Reference only**: this kit is informational; your existing governance remains canonical.
-
-Do not run with two sources of truth.
-
-Recommended: record the decision as an ADR using `adr/ADR_TEMPLATE.md` (title suggestion: “Governance Baseline: Imported Kit vs Local”).
-
-If you want an AI to assess what to adopt (and in what order), see:
-
-- `usage/FOR_EXISTING_PROJECTS.md` (host vs kit paths, agent context, maintainer sequence)
-- `usage/QUICKGUIDE.md` (Recipe D/E: adoption assessment prompts)
+Record whether the kit becomes your baseline or serves as a reference.
+Keep one authority for each rule. [Define precedence](LOCAL_OVERLAY_AND_PRECEDENCE.md)
+and put project exceptions in a host-owned overlay using the
+[template](../governance/LOCAL_OVERLAY_TEMPLATE.md).
+To assess fit first, use [the existing-project guide](FOR_EXISTING_PROJECTS.md).
 
 ## Governance Versioning (Recommended)
 
-To keep governance auditable over time, record which kit version you imported.
-
-See `VERSIONING.md` for version series (`0.x` vs `1.0+`) and changelog label meanings (`Governance-impacting`, `Advisory-only`, `Import bundle change`, `Breaking rule change`).
-
-**If you Copy**:
-
-- Record the import as an ADR (what was imported, date, and source commit/tag if known).
-  - Do not remove the “Provenance” banner from imported documents.
-
-**If you use a Submodule**:
-
-- Pin to a commit SHA.
-- Treat updates as dependency upgrades and record upgrades as an ADR (old SHA → new SHA, why, what enforcement changed).
-- Do not remove the “Provenance” banner from documents.
-
-**If you Fork**:
-
-- Maintain your own version tags.
-- Keep a policy for upstream cherry-picks (optional but recommended).
-- If you relicense or materially rewrite the kit, update the provenance banner accordingly.
+Select a [reviewed revision](../VERSIONING.md#current-release-mapping).
+Record the method, date, bundles and exact commit in a [project decision](../adr/ADR_TEMPLATE.md).
+When updating, record both commits and the effect on enforcement.
+Preserve provenance and both licenses. A fork needs its own release policy
+and a record of the changes it carries.
 
 ## Kit root, project root, and file ownership
 
@@ -121,6 +46,9 @@ The **kit root** holds the imported snapshot, normally `vendor/AI_governance/`. 
 A full manifest catalog is included in every baseline. Record the actual selected bundles separately in the host entry point/overlay; catalog membership does not mean an optional bundle was imported. Minimal includes the architecture framework and glossary required by the constitution; the remaining architecture corpus and trigger map are optional upstream/add-on context.
 
 ## IDE host adapters
+
+Links to upstream tools and studies open the public source for browsing.
+For setup or verification, use the matching files from your pinned kit checkout.
 
 The kit snapshot and governance policy are shared; instruction and skill discovery is
 IDE-specific. Merge a short pointer into each IDE used on the project, without copying
@@ -142,7 +70,7 @@ checks copied files, not IDE discovery or routing.
 Tier C provides separate native Stop adapters for Cursor and VS Code + GitHub Copilot.
 VS Code agent hooks are Preview. A configured adapter and its contract tests do not prove
 host dispatch; verify it in a fresh session in the matching IDE as described in
-[`OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md).
+[`OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md).
 
 ## Option A: Copy into a fresh kit directory
 
@@ -373,7 +301,7 @@ rm -rf vendor/superpowers/v7.1.0.rollback
 **Full stack (readopt + procedures + spec-gates + Stop + specify venv):** when an authorized
 adopter trial needs all opt-in layers, confirm [Adoption scope, authorization, and hosts](../usage/ADOPTION_SCOPE_AND_HOSTS.md) (tier C), then follow
 [`usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md`](../usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md) and
-[`governance/experimental/spec_gates/OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md)
+[`governance/experimental/spec_gates/OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 with `install-opt-in-stack.sh` and host **`ADOPTER_VERIFY_COMMAND`**. That script is
 experimental and not in import bundles.
 
@@ -406,7 +334,7 @@ full-stack installer copies the baseline rule when that file is absent. The cand
 template is not installed by default. VS Code + Copilot can
 route through `.github/copilot-instructions.md` to `.github/skills/governed-work/SKILL.md`.
 Do not claim always-on behavior in another IDE without host-specific evidence. See
-[`OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md)
+[`OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 § Intuitive agent execution.
 
 **Incomplete install:** Importing the kit bundle alone does not copy Superpowers,

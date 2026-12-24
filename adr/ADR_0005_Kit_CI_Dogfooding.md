@@ -24,6 +24,12 @@ A new index must itself be reachable. Disconnected indexes that link to one
 another cannot establish a route. The PR still needs the exact paths, overlap
 review and consolidation decision.
 
+Check local guide links again inside actual copies. File equality with a
+source revision cannot establish that the target of a link was selected.
+Use the existing importer and offline link checker. Keep experimental tools
+and maintainer records outside snapshot selections. Human review still
+assesses whether a reader can understand and use the route.
+
 ## Consequences
 - Maintainers get automated doc hygiene, bundled cross-ref checks, AEP token lint, and ADR-required on governance paths.
 - Adopters copy YAML blocks, not scripts — stack and CI vendor remain their choice.

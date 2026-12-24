@@ -2,11 +2,14 @@
 
 _Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+Links to upstream tools and studies open the public source for browsing.
+For setup or verification, use the matching files from your pinned kit checkout.
+
 This playbook is the **single end-to-end path** from zero (or legacy layout) to:
 
 - pinned `vendor/AI_governance/` snapshot (standard + research),
 - one shared Superpowers pin + a `governed-work` entry and instruction route for each selected IDE,
-- the **host-integrated verification workflow** with experimental spec-gates 0.5.1 and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters, plus a Spec Kit workflow with post-implement acceptance and a local `specify` venv.
+- the **host-integrated verification workflow** with the pinned experimental spec-gates release and host-specific Cursor/Grok `preToolUse`, Cursor Stop and VS Code Copilot `agentStop` adapters, plus a Spec Kit workflow with post-implement acceptance and a local `specify` venv.
 
 Normative detail stays in `usage/HOW_TO_IMPORT.md`, `governance/experimental/spec_gates/OPT_IN_STACK.md`, and `usage/FOR_EXISTING_PROJECTS.md`. **Eligibility (which repo/host/tier):** [ADOPTION_SCOPE_AND_HOSTS.md](./ADOPTION_SCOPE_AND_HOSTS.md). This document **orders** those steps and records safe defaults.
 
@@ -33,7 +36,7 @@ Normative detail stays in `usage/HOW_TO_IMPORT.md`, `governance/experimental/spe
    ```
 
 7. **Completeness:** `bash "$KIT_SOURCE/governance/experimental/spec_gates/check-opt-in-stack.sh"` — fix every `[missing]`; accept `[gap]` only if operator declined that layer.
-8. **Native Stop (host-specific):** green checks only prove configuration. To record real dispatch, follow the applicable section in [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md): use a Cursor session for Cursor Stop, or a fresh VS Code Copilot agent session for `agentStop`. VS Code hooks are Preview. Do not infer dispatch or always-on behavior from another IDE, tests, or files on disk.
+8. **Native Stop (host-specific):** green checks only prove configuration. To record real dispatch, follow the applicable section in [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md): use a Cursor session for Cursor Stop, or a fresh VS Code Copilot agent session for `agentStop`. VS Code hooks are Preview. Do not infer dispatch or always-on behavior from another IDE, tests, or files on disk.
 9. **Record:** host ADR (scope, pin, acceptance command, CM level). Do not merge/push/deploy unless authorized.
 
 **Stop only for:** missing authorization, failed verify with exhausted repair budget, readopt report conflicts requiring human merge, or security/destructive effects outside mandate.
@@ -127,5 +130,5 @@ repository and commit identifiers from public kit documentation
 - [ADOPTION_REPO_FOOTPRINT.md](./ADOPTION_REPO_FOOTPRINT.md)
 - [HOW_TO_IMPORT.md](./HOW_TO_IMPORT.md)
 - [FOR_EXISTING_PROJECTS.md](./FOR_EXISTING_PROJECTS.md)
-- [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md)
+- [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 - Template: [AGENTS_GOVERNANCE_OPT_IN_BLOCK.md](./templates/AGENTS_GOVERNANCE_OPT_IN_BLOCK.md)

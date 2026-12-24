@@ -138,7 +138,7 @@ scanner coverage or actual agent effectiveness. No adopter workflow is activated
 Complete all steps; record **PASS / FAIL** and any failed paths.
 
 1. **Manifest paths** — In the upstream kit, every explicit catalog path exists and the import regression suite passes. In an adopter, verify only its declared selection against the recorded source SHA; do not require absent optional bundles.
-2. **Hub links** — Relative markdown links in `README.md`, `usage/HOW_TO_IMPORT.md`, `usage/ADOPTION_BUNDLES.md`, and `architecture/README.md` resolve to existing files.
+2. **Navigation** — Follow the three entry links on the root README. Check that the homepage fragment opens the navigation heading. Use D5 in `ci/DOC_GATES.md` for new pages. The doc-hygiene regression runs offline Lychee on copied `usage/*.md` and the included CI and research indexes. Review remote references separately at the selected revision.
 3. **Bundled cross-refs** — For each bundle (`minimal`, `standard`, `full`), every root-level `.md` file referenced from bundled `usage/*.md` is included in that bundle’s resolved path set (or the doc says “read from upstream kit repo only”).
 4. **Provenance** — Import-target files under `constitution/`, `ci/`, `adr/`, `usage/`, `architecture/`, `governance/LOCAL_OVERLAY_TEMPLATE.md`, `AGENTS.md`, and `.github/copilot-instructions.md` include a Provenance banner in the first ~500 characters.
 5. **Terminology** — New or changed acronyms in normative docs match `architecture/TERMINOLOGY_GLOSSARY.md` or are expanded on first use.

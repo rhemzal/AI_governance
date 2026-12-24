@@ -37,15 +37,18 @@ Product tests start at CI Maturity CM1 when the project already has tests. A CM0
 
 ## Intuitive agent execution and install completeness
 
+Links to upstream tools and studies open the public source for browsing.
+For setup or verification, use the matching files from your pinned kit checkout.
+
 Importing the kit snapshot or copying `governed-work` does **not** prove that an IDE loads the skill.
 For each IDE, use its documented project-level skill/instruction paths and verify activation in a
 fresh session with one bounded task. For operators who already granted autonomous AEP completion
 in host `AGENTS.md`:
 
 1. For Cursor, install **`.cursor/rules/autonomous-aep-execution.mdc`** (`alwaysApply: true`) from
-   [`templates/autonomous-aep-execution.baseline.mdc.template`](../governance/experimental/spec_gates/templates/autonomous-aep-execution.baseline.mdc.template)
+   [`templates/autonomous-aep-execution.baseline.mdc.template`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/templates/autonomous-aep-execution.baseline.mdc.template)
    (the full-stack installer copies that baseline when the file is absent). The
-   [candidate template](../governance/experimental/spec_gates/templates/autonomous-aep-execution.mdc.template)
+   [candidate template](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/templates/autonomous-aep-execution.mdc.template)
    is for an explicit trial and is not installed by default.
 2. For VS Code + GitHub Copilot, merge a short route in `.github/copilot-instructions.md` to
    `.github/skills/governed-work/SKILL.md`; workspace Agent Skills are on-demand, so confirm the
@@ -54,8 +57,8 @@ in host `AGENTS.md`:
    exists (procedure pin; not copied by the stack installer alone).
 
 After any partial install, run
-**[`check-opt-in-stack.sh`](../governance/experimental/spec_gates/check-opt-in-stack.sh)** and fix
-reported gaps. Details: [`OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md)
+**[`check-opt-in-stack.sh`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/check-opt-in-stack.sh)** and fix
+reported gaps. Details: [`OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 § Intuitive agent execution and § Installation completeness; [`HOW_TO_IMPORT.md`](HOW_TO_IMPORT.md)
 § Activation.
 
@@ -66,11 +69,11 @@ commit identifiers are omitted from this public kit documentation.
 
 ### When Cursor finishes only part of an assignment
 
-In the workspace where it happened, check the active repo/kit revision, the mandate in the host `AGENTS.md`, and the rule Cursor shows under **Customize → Rules**. Read the actual `.cursor/rules/autonomous-aep-execution.mdc` and compare its procedure path with the installed pin. The installer preserves a host-owned rule during refresh. Merge the candidate **After each milestone** paragraph into an existing rule for a trial, keeping the project's own paths and approval boundaries. Tier A can try the same short instruction in its existing host entry. Tier B can use the Cursor rule with its existing procedures. [Cursor rule modes](https://cursor.com/docs/rules) · [Candidate template](../governance/experimental/spec_gates/templates/autonomous-aep-execution.mdc.template)
+In the workspace where it happened, check the active repo/kit revision, the mandate in the host `AGENTS.md`, and the rule Cursor shows under **Customize → Rules**. Read the actual `.cursor/rules/autonomous-aep-execution.mdc` and compare its procedure path with the installed pin. The installer preserves a host-owned rule during refresh. Merge the candidate **After each milestone** paragraph into an existing rule for a trial, keeping the project's own paths and approval boundaries. Tier A can try the same short instruction in its existing host entry. Tier B can use the Cursor rule with its existing procedures. [Cursor rule modes](https://cursor.com/docs/rules) · [Candidate template](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/templates/autonomous-aep-execution.mdc.template)
 
 For an implementation assignment, use **Agent** mode and name a user-visible result that can be checked independently. Save the exact model/build, last tool action, remaining criterion and whether the turn ended voluntarily, awaited a tool approval, hit an error/limit or was cancelled. In Plan mode the expected review point is the plan. [Agent and Plan modes](https://cursor.com/help/ai-features/plan-mode)
 
-Try the [paired continuation task](../tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone) in a window whose only workspace is the disposable tree, and confirm the rule mode there. A 2026-11-27 proxy run injected each rule into the prompt instead. Both texts finished the fixture, and the plan-only copy was left unedited, so that run does not clear the candidate for an adopter. The [upstream audit ledger](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) records the boundary (maintainer-only; not imported — see [MAINTAINER_LEDGERS.md](./MAINTAINER_LEDGERS.md)). On a build that offers `/goal`, a long-lived goal is a second native option for work spanning turns. Compare it in a fresh chat with the same rule and task budget. Tier C's existing Stop verifier can check an appropriate task command where wired. Preserve user cancellation, permission decisions and an upper bound on follow-ups. [Cursor goals](https://cursor.com/docs/agent/overview) · [Cursor Stop contract](https://cursor.com/docs/hooks)
+Try the [paired continuation task](https://github.com/rhemzal/AI_governance/blob/main/tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone) in a window whose only workspace is the disposable tree, and confirm the rule mode there. A 2026-11-27 proxy run injected each rule into the prompt instead. Both texts finished the fixture, and the plan-only copy was left unedited, so that run does not clear the candidate for an adopter. The [upstream audit ledger](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) records the boundary (maintainer-only; not imported — see [MAINTAINER_LEDGERS.md](./MAINTAINER_LEDGERS.md)). On a build that offers `/goal`, a long-lived goal is a second native option for work spanning turns. Compare it in a fresh chat with the same rule and task budget. Tier C's existing Stop verifier can check an appropriate task command where wired. Preserve user cancellation, permission decisions and an upper bound on follow-ups. [Cursor goals](https://cursor.com/docs/agent/overview) · [Cursor Stop contract](https://cursor.com/docs/hooks)
 
 ## Named downstream trial (operator authorization required)
 
@@ -83,7 +86,7 @@ Do not pick or modify another person's repository without explicit approval. Whe
 3. Write outcomes to an existing ledger (`specs/<feature>/progress.md`) or the research record. Do not add a parallel procedure tree.
 4. Treat a disposable fixture or gate test as structural evidence only. Claim real downstream adoption only when the named checkout completes the authorized task.
 
-Full opt-in stack installer (experimental): [`governance/experimental/spec_gates/OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md). End-to-end sequence: [`FULL_OPT_IN_ADOPTION_PLAYBOOK.md`](./FULL_OPT_IN_ADOPTION_PLAYBOOK.md).
+Full opt-in stack installer (experimental): [`governance/experimental/spec_gates/OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md). End-to-end sequence: [`FULL_OPT_IN_ADOPTION_PLAYBOOK.md`](./FULL_OPT_IN_ADOPTION_PLAYBOOK.md).
 
 When using workflow `ai-governance`, supply the task's pre-selected shell verification in
 the workflow `verify` input or set `TASK_ACCEPTANCE_CMD` before calling
