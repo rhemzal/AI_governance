@@ -71,28 +71,118 @@ print("Clean accepted. Extra guide and changed text rejected. No inference.")
 PY
 ```
 
-When a coordinator supplies an F batch, compare the SHA-256 digest of `SHA256SUMS` with the one
+When a coordinator supplies an F batch by hand, compare the SHA-256 digest of `SHA256SUMS` with the one
 received separately. Use the controller's trusted copy. On Linux set `BATCH` to its private directory.
+
+Hand delivery only:
 
 ```sh
 sha256sum "$BATCH/SHA256SUMS"
 ```
 
-After the independent digest matches, run the following command.
+After that independent digest matches, run the following command. Hand delivery only:
 
 ```sh
-(cd "$BATCH" && sha256sum --check SHA256SUMS)
+(cd "$BATCH" && sha256sum --check --strict SHA256SUMS)
 ```
+
+For an SFTP delivery, skip those two digest commands. Finish the checksum wait and the
+post-checksum list coverage in
+[Existing batches and automatic return](#existing-batches-and-automatic-return), then apply the
+inventory checks below on that directory.
 
 Check that the initial `receipts.csv` has 40 distinct F IDs covering S01–S05, repeats 1 and 2 and
 conditions A–D. Each `task_sha256` must match its `packets/RUN_ID/TASK.md`. On the second delivery
-expect only the issued S06 rows, at most eight. Reject duplicate IDs, links and extra files in a
-task directory. Preserve the supplied order. Never expose the batch directory, receipt or condition
-label to an evaluated worker. Stage just one body with a neutral name, or pass its exact bytes directly.
+the receipt IDs must equal the S06 IDs the coordinator issued after the first-phase receipts, at
+most eight. Record that issued set before the follow-up directory is watched. Do not take the
+issued set from the arriving packet. Reject duplicate IDs, links and extra files in a task
+directory. Preserve the supplied order. Never expose the batch directory, receipt or condition
+label to an evaluated worker. Stage just one body with a neutral name, or pass its exact bytes
+directly.
 
 **Offline exit.** Return the staging results, proposed host, evidence for isolation and fixed limits,
 gaps and exact input count. If no batch was issued, return `WAITING_FOR_BATCH` with the host findings.
 Successful staging alone says nothing about hidden instructions, effective model selection or quality.
+
+## Existing batches and automatic return
+
+In coordinator-initiated SFTP mode keep the existing operator directory in place. The coordinator
+uses its own outgoing SSH connection. No reverse SSH access, file forwarding by the owner or Git
+commits of private data are needed. Limit the route to a trusted study directory on this machine.
+The coordinator sees the batch, never the evaluated session. Keep all SSH configuration outside Git.
+
+1. Reconcile existing `receipts.csv` rows, `answers/` and the execution log first. Never start a new
+   run for an issued ID just because its result has not yet been collected. Preserve the pristine
+   input checksums. Do not apply a pristine-only check to a partially completed worksheet.
+2. Report offline inventory as `preflight.json` in the original batch root. Use exactly `state`
+   (`ready`, `partial` or `blocked`), `model` and `note`. Use a short model alias and a note of at
+   most 500 characters, with no secrets or raw host settings. Replace the file by atomic rename.
+   Leave unexecuted rows pending. Readiness alone never authorizes inference.
+3. For an authorized execution, write each original visible answer to a same-directory temporary
+   file whose name is not `RUN_ID.txt`, then publish `answers/RUN_ID.txt` by rename. Remove leftover
+   temporary answer files before the receipt rename. Commit the terminal receipt only after that
+   rename. Replace `receipts.csv` by same-directory rename in the original order, keeping task
+   digests unchanged. Leave both files in place. The coordinator collects an ID only after its
+   terminal receipt is visible in the renamed `receipts.csv`.
+4. For a follow-up, watch the original batch's sibling with suffix `-read`. For a newly delivered
+   first batch, watch that first directory itself. A running local operator can use the bounded
+   wait below with `INCOMING` set to the directory being delivered. Ignore hidden staging folders.
+   When the coordinator issues S06 follow-ups, record those issued IDs from that notice before
+   watching `-read`. If the coordinator issues no S06 follow-up, do not wait for a second batch.
+   Keep the two-hour execution limit across both phases. Resume by inspecting existing receipts
+   first.
+
+```json
+{
+  "state": "partial",
+  "model": "candidate-1",
+  "note": "Input inventory checked. No requests submitted."
+}
+```
+
+```sh
+: "${INCOMING:?set the directory being delivered}"
+INCOMING="${INCOMING%/}"
+deadline=$(($(date +%s) + 120))
+until
+  test -f "$INCOMING/DELIVERY.sha256" &&
+    (cd "$INCOMING" && sha256sum --check --strict DELIVERY.sha256 &&
+      sha256sum --check --strict SHA256SUMS)
+do
+  if [ "$(date +%s)" -ge "$deadline" ]; then
+    echo "delivery still incomplete" >&2
+    exit 1
+  fi
+  sleep 5
+done
+```
+
+The local wait uses coreutils. Keep waiting until both checksum commands succeed. A missing
+list, a checksum failure or a timeout means the delivery is still incomplete. The 120-second
+bound is one poll slice inside the two-hour window; run the wait again until that window ends.
+None of those outcomes consumes a model attempt. `SHA256SUMS` covers `receipts.csv` and every
+`packets/RUN_ID/TASK.md`. It does not list `DELIVERY.sha256`. `DELIVERY.sha256` is a coreutils
+checksum list covering `SHA256SUMS` and every path listed in `SHA256SUMS`. The coordinator
+publishes that list last, by same-directory rename, after the frozen files are in place, over
+the same authenticated channel. This replaces manually relaying a digest for that delivery.
+The same-channel list detects transfer mistakes. It does not replace an independently stored
+digest when the study still requires that stronger check. Preserve the original separate digest
+for older hand-delivered batches. After both checksums pass, confirm that every listed path
+exists and that `receipts.csv` and every `packets/RUN_ID/TASK.md` appear in both lists. A
+well-formed prefix of either list is still incomplete. First delivery lists `receipts.csv` plus
+40 task paths. A follow-up lists `receipts.csv` plus one task path per recorded issued S06 ID.
+Receipt IDs and listed `TASK.md` RUN_IDs must equal that recorded set. Do not treat the arriving
+packet as the source of the issued set. Then apply the full P1 inventory checks on that
+directory: first delivery has 40 distinct F IDs covering S01–S05, repeats 1 and 2 and
+conditions A–D; a follow-up has exactly the recorded issued S06 rows, at most eight; each
+`task_sha256` matches `packets/RUN_ID/TASK.md`; reject duplicate IDs, links and extra files in a
+task directory; preserve the supplied order. Checksum success alone is not eligibility. Keep
+hashes, routes, original context and other task directories outside the evaluated session. A
+waiting process needs a local operator or runner to act on an eligible packet. Return results
+in the corresponding batch as above.
+
+Use only F. A typical private `F` directory receives its follow-ups in `F-read` outside all project trees.
+The worker gets a new session and a single body for each task. Keep the public repository free of receipts.
 
 ## P2 · Only for an authorized study window
 
