@@ -2,6 +2,88 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Tier C pre-release audit 2026-12-25
+
+**HOLD the proposed `v1.0.2-manifest` cut.** Four open findings concern the
+optional installer and its verification. A fresh copy and a staged upgrade
+through the bundle importer succeeded. Neither operation exercises the full
+installer. [AEP-016](../specs/016-installation-integrity/aep.md) owns repairs.
+[AEP-017](../specs/017-stable-manifest-1-0-2/aep.md) owns the subsequent release decision.
+
+### Baseline and coverage
+
+- The [published signed pin](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)
+  resolves to `bca99da0ee8b33d6b3c75b353beead84637d78eb`. GitHub reported a valid tag
+  signature. The [comparison](https://github.com/rhemzal/AI_governance/compare/v1.0.1-manifest...933ea57f4b75474effe7d4371c6a2fa69d02a712)
+  through [PR #109](https://github.com/rhemzal/AI_governance/pull/109) covers 27 commits
+  and 226 files. The manifest is byte-identical at version `1.0`.
+- Audited main commit `933ea57f4b75474effe7d4371c6a2fa69d02a712`.
+  A local reconstruction had the same Git tree `54f2a041d91deb9a3c16bd376fc5266b9197c948`.
+  Local tests used that tree and a checkout of the actual previous commit.
+  [PR hygiene](https://github.com/rhemzal/AI_governance/actions/runs/51810992267)
+  also passed on the same content. No new release or downstream installation took place.
+- Linux, Python 3.12.16, Git 2.56.1, yq 4.44.3, Lychee 0.24.2.
+  The initial gate run skipped the running-workflow case. With Spec Kit CLI
+  1.5.1 available, the complete rerun passed without skips. The final counts
+  below exclude the initial run.
+
+| Existing checks | Passed |
+| --- | ---: |
+| `ci/tests` | 18 |
+| `ci/gate_tests` | 287 |
+| `ci/bundle_tests` | 39 |
+| `ci/ratchet_tests` | 13 |
+| **Total** | **357** |
+
+The full selection passed the neutrality scan. GitHub metadata showed all
+26 reviewed targets as public at the time, including two archived repositories.
+This visibility check does not verify each remote page.
+
+### Copy and re-adoption controls
+
+In disposable Git projects, copy from the old pin, verify the copy, then use
+`ci/import_bundle.py --readopt --previous` with that full SHA. Compare the staged
+directory in a separate `--check` invocation against the new source. All nine
+unmodified cases passed. Root files and the active copy stayed unchanged.
+No selected file disappeared. Counts describe this tree only.
+
+| Selection | Previous | Audited | Added | Modified |
+| --- | ---: | ---: | ---: | ---: |
+| minimal | 16 | 16 | 0 | 3 |
+| minimal + architecture | 51 | 51 | 0 | 5 |
+| minimal + research | 176 | 178 | 2 | 6 |
+| minimal + architecture + research | 211 | 213 | 2 | 8 |
+| standard | 139 | 143 | 4 | 33 |
+| standard + architecture | 174 | 178 | 4 | 35 |
+| standard + research | 299 | 305 | 6 | 36 |
+| standard + architecture + research | 334 | 340 | 6 | 38 |
+| full | 339 | 345 | 6 | 38 |
+
+A separate `standard + architecture` copy kept a local edit to
+`constitution/AI_RULES.md` and a deliberate deletion of `usage/AI_ENGINEERING_METHODS.md`.
+The report identified the conflict and deletion. This case was judged by the
+preserved content and report because it should differ from a fresh copy.
+
+### Four open release findings
+
+Each trial used an isolated Git project and temporary home. The full installer
+lacked `cosign`. The trials inspected the resulting files even when installation
+failed. The saved-command observations came from these partial installations.
+
+| ID | Input and observation | Impact |
+| --- | --- | --- |
+| P0.1 | Starting with the old `standard + research` snapshot, the [documented upgrade](../governance/experimental/spec_gates/OPT_IN_STACK.md) staged `.next` and a report (exit 0). The second call with `--switch-snapshot` tried to stage again and exited 1. In a separate trial with no candidate, a direct switch replaced an earlier report, lost the sentinel in `.prev` and activated a new snapshot before failing on `cosign`. | The reviewed upgrade stalls. A direct switch can lose the rollback copy and activate unreviewed content. |
+| P0.2 | For each of `true`, `:` and `exit 0`, the [runner](../ci/run_task_acceptance_check.sh) rejected direct input with exit 2. Running through the saved wrapper produced exit 0 and `PASS`. A real passing test returned 0 and a missing test module returned 1 through both routes. | A command that checks nothing can pass. The separate task result correctly remained `NOT ASSESSED`. |
+| P0.3 | A fresh full install exited 1 with `install: cosign required` after creating 372 files in this fixture, including hook configuration and the acceptance wrapper. The [projection script](../governance/experimental/spec_gates/install-and-project.sh) also requires `unzip`. Only missing `cosign` was exercised here. | A predictable prerequisite failure leaves a partially configured host. The file count is an observation, never a pass threshold. |
+| P0.4 | Without the Spec Kit environment or projected verifier, the [checker](../governance/experimental/spec_gates/check-opt-in-stack.sh) said `install usable` with three gaps (exit 0, strict exit 1 with the same summary). A second fixture had a valid Superpowers 7.1.0 pin and two preserved editor entries pointing to absent 7.0.2. Both entries were marked OK. | A host can appear ready while its declared Tier C checks or selected editor routes cannot run. |
+
+The [offline Stop probe](../research/experiments/agent-continuity/tier_c_stop_probe.py)
+reproduced six scripted decisions with zero native sessions. The earlier
+[Copilot study](../specs/014-copilot-continuity/aep.md) observed native allowance
+after repair. It did not observe live continuation following a block.
+This focused audit leaves release closure and a clean, real Tier C install open.
+Record repair evidence separately so these baseline observations remain intact.
+
 ## Signed stable manifest 1.0.1 release closure — 2026-12-21
 
 **Scope:** Wave 8 release closure against the exact signed tag `v1.0.1-manifest`, following `usage/RELEASE_READINESS.md`. Waves 0–7 remain covered by the preceding post-adopter audit on `v0.3.3` and the `v1.0.0-manifest` Wave 8 closeout; this pass did not repeat the full theory-corpus review.
