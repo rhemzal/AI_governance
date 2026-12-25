@@ -27,9 +27,26 @@ bash governance/experimental/spec_gates/install-and-project.sh
 bash governance/experimental/spec_gates/sync-policy.sh
 ```
 
-Requires: Linux, Git, `curl`, `jq`, `uv`, Python 3.12, pinned upstream **v0.5.1** (see script headers). The script verifies the release zip checksum, runs `specify extension remove/add` from that zip (confirm the untrusted-source prompt), then `project.sh`. After install, `.specify/gates/.runtime-version` should read `0.5.1`. `.specify/gates/.upgrade-holds` records deliberate omissions of upstream `ci:canary` and `ci:pr` template steps in the advisory workflow. Qualify with `ci/gate_tests/test_spec_gates_git_environment.py` before linked-worktree Git-hook use.
+Requires: Linux, Git, `curl`, `jq`, `uv`, `cosign`, Python 3.12, pinned upstream **v0.7.1** (see script headers). The script verifies the pinned release zip checksum and Sigstore signature, runs `specify extension remove/add` from that zip (confirm the untrusted-source prompt), then `project.sh`. After install, `.specify/gates/.runtime-version` should read `0.7.1`. `.specify/gates/.upgrade-holds` records deliberate omissions of upstream `ci:canary` and `ci:pr` template steps in the advisory workflow. Qualify with `ci/gate_tests/test_spec_gates_git_environment.py` before linked-worktree Git-hook use.
 
 ## Cursor
+
+### PreToolUse adapter (Cursor / Grok Agents Window)
+
+`install-opt-in-stack.sh` installs `.cursor/hooks/kit_pre_tool_use.py` and merges
+its `preToolUse` entries into `.cursor/hooks.json`, preserving other host hooks.
+The adapter delegates file and shell checks to the projected Claude gate hooks,
+maps their `allow`/`deny`/`ask` decisions, gives `deny` priority, leaves an
+undecided result without an explicit `allow`, and returns `deny` on adapter or
+hook errors. The registrations set `failClosed: true`; native Claude Code
+`PreToolUse` settings remain in place.
+
+Grok Build documents Claude `PreToolUse` response mapping, but its current native
+`preToolUse` reference says `ask` is accepted by the schema and is not enforced
+as an approval prompt. The adapter preserves and emits `ask`; this does not prove
+that a host will show a prompt. Contract tests do not prove native hook dispatch.
+Verify behavior in a real host session before relying on it; see the
+[Grok hook reference](https://docs.grok.com/build/agents-window/hooks#pretooluse).
 
 `.cursor/hooks.json` registers a `stop` command. On Cursor IDE 3.27.22 the host continues the agent only when stdout is `{"followup_message":"..."}`. Exit code 2 does not do that: the host drops the reason and uses `{}`, so the agent is allowed to stop. The script therefore always exits 0 and emits that JSON object.
 

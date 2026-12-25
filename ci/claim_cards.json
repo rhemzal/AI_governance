@@ -199,14 +199,14 @@
     },
     {
       "id": "doc-hygiene-planted-failures",
-      "statement": "Doc hygiene rejects a missing root file, a Provenance banner outside the header, and a new usage document whose name is not on a hub page.",
+      "statement": "Doc hygiene rejects a missing root file, a Provenance banner outside the header, and a new page with no link path from README through declared indexes.",
       "source": ".github/workflows/doc-hygiene.yml",
       "layer": "advisory",
       "oracle": "canary",
       "status": "integrated",
-      "positive": "A header Provenance banner, the five root meta files, and a new usage document named on the README pass.",
-      "negative": "A missing root file, a banner past the first 500 bytes, and an unlinked new usage document fail.",
-      "known_pass_that_is_not_proof": "These steps do not run the bundled cross-ref check or the lychee link check.",
+      "positive": "A header Provenance banner, the five root meta files, and a page linked directly or via reachable indexes pass.",
+      "negative": "A missing root file, a banner past the first 500 bytes, an unlinked page and a disconnected cycle of indexes fail.",
+      "known_pass_that_is_not_proof": "The D5 checks cover new paths and review fields. They cannot establish that visitors understand the route.",
       "path": "ci/gate_tests/test_doc_hygiene_blocks.py",
       "anchor": "def test_missing_provenance_banner_fails",
       "rerun_when": "The doc-hygiene root-file, provenance, or anti-fragmentation step changes."

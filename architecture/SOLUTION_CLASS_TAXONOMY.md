@@ -104,7 +104,7 @@ When a new solution class, repo pattern, or cross-cutting concern is identified,
   - Update `constitution/AI_RULES.md` if the class changes normative behavior
 - [ ] **Update this taxonomy**: Add a row to the appropriate table (A, B, or C) with the new entry's coverage level, kit references, and notes
 - [ ] **Update the RAG README** (`architecture/rag/README.md`): Add the new note to the appropriate category in the Notes Index
-- [ ] **Update `README.md`**: Add the new entry point to "Start here" if it is a top-level entry point
+- [ ] **Check navigation**. Link a new guide from the architecture index and a new note from the advisory notes index. Confirm a Markdown path from the root README through those indexes (D5).
 - [ ] **Record an ADR** if the extension represents a significant kit governance decision (use `adr/ADR_TEMPLATE.md`)
 
 ### Coverage Level Upgrade Path

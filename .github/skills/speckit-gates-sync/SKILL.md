@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-sync
-description: 'Sync the policy baseline contract: pin, snapshot, and materialize the effective policy (--update moves the pin as a reviewable change)'
+description: 'Sync the policy baseline contract: pin, snapshot, and materialize the
+  effective policy (--update moves the pin as a reviewable change)'
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.sync.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Sync Skill
 
 # Sync Policy Baseline
 

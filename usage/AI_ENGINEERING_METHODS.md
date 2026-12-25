@@ -54,8 +54,8 @@ only the existing concise scope/verification statement. No reasoning transcript 
 
 ## Pinned routine procedures
 
-For a repeated procedure, this kit repository pins Superpowers v7.0.2 at
-commit `22f0b463e7a5e579904dd6211a520321035526f7` under `vendor/superpowers/v7.0.2/`
+For a repeated procedure, this kit repository pins Superpowers v7.1.0 at
+commit `522986dabe61efd8bee711a6ffe30df679cf6195` under `vendor/superpowers/v7.1.0/`
 (MIT). The entry point is `.cursor/skills/governed-work/SKILL.md`. These paths
 are not in the minimal or standard copy sets. A missing pin means the
 procedure was not imported. It does not change `constitution/`.

@@ -1,4 +1,4 @@
-"""Disposable controls for vendored Superpowers helper scripts (v7.0.2 pin).
+"""Disposable controls for vendored Superpowers helper scripts (v7.1.0 pin).
 
 Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 """
@@ -12,8 +12,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-TASK_BRIEF = ROOT / "vendor/superpowers/v7.0.2/skills/subagent-driven-development/scripts/task-brief"
-SDD_WORKSPACE = ROOT / "vendor/superpowers/v7.0.2/skills/subagent-driven-development/scripts/sdd-workspace"
+TASK_BRIEF = ROOT / "vendor/superpowers/v7.1.0/skills/subagent-driven-development/scripts/task-brief"
+SDD_WORKSPACE = ROOT / "vendor/superpowers/v7.1.0/skills/subagent-driven-development/scripts/sdd-workspace"
 
 
 class SuperpowersHelperControls(unittest.TestCase):

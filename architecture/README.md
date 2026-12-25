@@ -13,7 +13,7 @@ This directory helps choose architecture deliberately, not by default or hype.
 3. Check coverage in [SOLUTION_CLASS_TAXONOMY.md](SOLUTION_CLASS_TAXONOMY.md)
 4. Compare styles in [ARCHITECTURE_STYLE_MATRIX.md](ARCHITECTURE_STYLE_MATRIX.md)
 5. Use [DATA_MODELING_GUIDE.md](DATA_MODELING_GUIDE.md) when persistence/modeling is central (incl. `DATA MODEL DECISION RECORD` in §5). Schema and event evolution is [rag/SCHEMA_EVOLUTION_AND_VERSIONING.md](rag/SCHEMA_EVOLUTION_AND_VERSIONING.md). That note is not the kit release policy in [VERSIONING.md](../VERSIONING.md).
-6. Use [rag/](rag/) **after** RAG triage (below) — advisory grounding only; new notes via [rag/RAG_NOTE_TEMPLATE.md](rag/RAG_NOTE_TEMPLATE.md)
+6. Use the [advisory notes index](rag/README.md) **after** RAG triage (below) — advisory grounding only; new notes via [rag/RAG_NOTE_TEMPLATE.md](rag/RAG_NOTE_TEMPLATE.md)
 
 ## RAG triage (anti-overload)
 

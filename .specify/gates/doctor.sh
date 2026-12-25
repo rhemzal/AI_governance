@@ -139,6 +139,22 @@ tool_bin() { # <binname>
     fi
 }
 
+# The git hooks resolve their tools from the PATH of the shell that
+# commits, as this run does. A tool that resolves to another version than
+# the project pins (package-lock.json, mise, .tool-versions) fails the
+# parity gate at the next commit, or, for node, runs the linters on
+# another runtime than CI: say so here. Only an exact pin is compared.
+pin_note() { # <binname> <consequence>
+    declare -f gates_pin_version >/dev/null 2>&1 && declare -f gates_tool_version >/dev/null 2>&1 || return 0
+    local pin ver
+    pin="$(gates_pin_version "$1" "$PROJECT_ROOT")"
+    pin="${pin#v}"
+    [[ "$pin" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 0
+    ver="$(gates_tool_version "$1" "$PROJECT_ROOT" "$(tool_bin "$1")")"
+    [[ -n "$ver" && "$ver" != "$pin" ]] || return 0
+    echo "${REC}$1 resolves to $ver here, but the project pins $pin — the git hooks use this shell's PATH, so $2. Install the pinned version, or commit from a shell that has the pinned toolchain active (with mise: mise exec -- git commit)"
+}
+
 # Is a policy linter enabled? (declares include globs)
 policy_enables() { # <hook>
     declare -f gates_policy_list >/dev/null 2>&1 || return 1
@@ -187,6 +203,43 @@ install_checks() {
             esac
         done < <(jq -r '(.extensions.gates.registered_commands.claude // [])[]' "$REG" 2>/dev/null)
         [[ "$reg_ok" -gt 0 ]] && echo "${OK}$reg_ok registered gates command(s) installed as regular files"
+        # A registry entry whose registered_commands lists no command for
+        # any agent (#311): Spec Kit registered nothing, so no
+        # /speckit.gates.* command loads, and the loop above had nothing to
+        # check. registered_skills says nothing here: Spec Kit 1.2.x leaves
+        # it empty on a healthy install. An entry without the key at all
+        # (older Spec Kit) is not judged.
+        REG_FIX="run \`specify integration upgrade\` (add --force only if the old format remains; README \"Upgrade\")"
+        if jq -e '.extensions.gates | has("registered_commands")' "$REG" >/dev/null 2>&1 \
+            && ! jq -e '[.extensions.gates.registered_commands[]? | arrays | .[]] | length > 0' "$REG" >/dev/null 2>&1; then
+            echo "${BAD}the extension registry lists no gates command for any agent, so no /speckit.gates.* command loads — $REG_FIX"
+            MISSING=$((MISSING + 1))
+        fi
+        # A partial registration: every command extension.yml provides must
+        # be registered for claude, the agent whose files are checked above.
+        reg_claude="$(jq -r '(.extensions.gates.registered_commands.claude // [])[]' "$REG" 2>/dev/null)"
+        EXT_YML="$PROJECT_ROOT/.specify/extensions/gates/extension.yml"
+        if [[ -n "$reg_claude" && -f "$EXT_YML" ]]; then
+            while IFS= read -r rcmd; do
+                [[ -n "$rcmd" ]] || continue
+                grep -qxF "$rcmd" <<<"$reg_claude" && continue
+                echo "${BAD}$rcmd is provided by the extension but not registered for claude, so it does not load — $REG_FIX"
+                MISSING=$((MISSING + 1))
+            done < <(awk '/^provides:/ { p = 1; next } p && /^[^ #]/ { p = 0 }
+                p && /^    - name:[ \t]*["\047]?speckit\.gates\./ {
+                    sub(/^    - name:[ \t]*/, ""); gsub(/["\047]/, ""); sub(/[ \t]+$/, ""); print }' "$EXT_YML")
+        fi
+    fi
+    # Gates skills rendered by an older Spec Kit (#311) record their
+    # origin as `source: gates:commands/...`. Spec Kit now claims an
+    # extension's skills by `source: extension:gates` and leaves any other
+    # skill alone on remove and upgrade, so these are never updated.
+    REG_OLD=0
+    for rf in "$PROJECT_ROOT"/.claude/skills/speckit-gates-*/SKILL.md; do
+        [[ -f "$rf" ]] && grep -qE '^[[:space:]]*source:[[:space:]]*["'"'"']?gates:' "$rf" && REG_OLD=$((REG_OLD + 1))
+    done
+    if [[ "$REG_OLD" -gt 0 ]]; then
+        echo "${REC}$REG_OLD gates skill(s) carry the old registration (source: gates:commands/...), which Spec Kit no longer updates or removes — run \`specify integration upgrade\` (add --force only if the old format remains, or reinstall the extension, README \"Upgrade\")"
     fi
     if [[ -d "$PROJECT_ROOT/.specify/extensions/gates/.specify-dev" ]]; then
         echo "${REC}this is a --dev install (for developing spec-gates itself); other clones will not have its files — install from a release zip"
@@ -334,8 +387,11 @@ else
             echo "${SKIP}$hook (not enabled in policy)"
         elif [[ -n "$(tool_bin "$bin")" ]]; then
             echo "${OK}$hook ($bin)"
+            pin_note "$bin" "the parity gate fails the next commit"
         else
-            echo "${BAD}$hook ($bin) — enabled in policy but not installed; the gate will skip it"
+            step=""
+            declare -f _gates_install_step >/dev/null 2>&1 && step="$(_gates_install_step "$bin" "$PROJECT_ROOT")"
+            echo "${BAD}$hook ($bin) — enabled in policy but not installed; the gate fails at git and ci, and is skipped at agent${step:+ (install it: $step)}"
             MISSING=$((MISSING + 1))
         fi
     done
@@ -627,6 +683,12 @@ if declare -f gates_ci_missing >/dev/null 2>&1 && [[ -d "$PROJECT_ROOT/.specify/
         # A ci: hold is judged like a file hold: an id the template lacks is
         # a stray line, a hold for a step the pipeline runs is stale.
         CI_PRESENT="$(gates_ci_present "$PROJECT_ROOT")"
+        # A pr step that runs the checkout's own pr-check.sh is present,
+        # and judges a pull request by the rules that pull request carries:
+        # a nudge, since the step still checks every other one.
+        if declare -f gates_ci_pr_own_copy >/dev/null 2>&1 && gates_ci_pr_own_copy "$PROJECT_ROOT"; then
+            echo "${REC}the CI pr step runs pr-check.sh without GATES_RUNTIME_DIR, so a pull request is judged by its own copy of the rules, not the base branch's — copy the template's pr step (.specify/extensions/gates/ci/), which runs the base revision's runtime"
+        fi
         if [[ -n "$CI_ACKS" ]]; then
             while IFS= read -r cid; do
                 if [[ -z "$(gates_ci_step_re "$cid")" ]]; then
@@ -763,6 +825,9 @@ if declare -f gates_spec_features >/dev/null 2>&1 \
                     MISSING=$((MISSING + 1))
                     ferrors=$((ferrors + 1))
                     ;;
+                # A block that may fail by itself (#302): a nudge, since
+                # refusing it would break blocks that pass today.
+                WARN) echo "${REC}specs/$f/tasks.md:$a1: $a2" ;;
                 BLOCK) nblocks=$((nblocks + 1)) ;;
                 TASKS)
                     tasks_total="$a1"
@@ -776,7 +841,7 @@ if declare -f gates_spec_features >/dev/null 2>&1 \
             [[ "$ferrors" -eq 0 ]] \
                 && echo "${OK}$f — Complete, $nblocks accept block(s), enforced"
         elif [[ "$tasks_total" -gt 0 && "$tasks_unchecked" -eq 0 ]]; then
-            echo "${REC}$f — every task checked but Status is not Complete; set **Status**: Complete in spec.md to turn enforcement on"
+            echo "${REC}$f — every task checked but Status is not Complete; set **Status**: Complete in spec.md to turn enforcement on; its accept blocks then run at the agent, git and ci boundaries, so check their runtime and network needs first"
         elif [[ "$ferrors" -eq 0 ]]; then
             echo "${SKIP}$f — $nblocks accept block(s), not enforced ($tasks_unchecked of $tasks_total tasks open)"
         fi
@@ -884,6 +949,12 @@ elif git -C "$PROJECT_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
                     echo "${REC}$h runs gates twice: .pre-commit-config.yaml calls the gates hook as well (fix: \`pre-commit install -f --hook-type $h\` deletes $h.legacy)"
                 fi
             fi
+        elif [[ "$DOC_MGR" != "husky" ]] && declare -f gates_hook_delegates >/dev/null 2>&1 \
+            && gates_hook_delegates "$hf" "$h"; then
+            # Its only command calls the gates hook (#298), as the 0.3.x
+            # hand-written hooks do: gates code, so the probe below runs it.
+            echo "${OK}$h installed, executable, delegates to the gates runtime"
+            echo "${REC}$h only calls .specify/gates/hooks/$h — run /speckit.gates.upgrade to replace it with the gates stub (it also fails closed when this branch's hook goes missing)"
         elif declare -f gates_calls_through >/dev/null 2>&1 && gates_calls_through "$hf" "$h"; then
             # The call-through to .specify/gates/hooks/<name> on a line that
             # runs, not any mention of "gates" (#128).
@@ -1003,6 +1074,7 @@ echo ""
 echo "Recommended (optional):"
 have node && echo "${OK}node (to install pinned linters via npm ci)" \
     || echo "${REC}node — install pinned prettier/markdownlint-cli2 for reproducible gates"
+have node && pin_note node "a commit runs the node linters on another node than CI"
 have shfmt && echo "${OK}shfmt (shell auto-format in post-edit)" \
     || echo "${REC}shfmt — enables shell auto-formatting"
 have task && echo "${OK}task (only needed for orchestrator: task)" \

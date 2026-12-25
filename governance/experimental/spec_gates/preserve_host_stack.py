@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Merge kit Cursor hooks and workflow registry entries into host files.
+"""Protect the snapshot layout and merge kit hooks and workflow entries.
 
 Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 """
@@ -7,6 +7,7 @@ Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -103,7 +104,40 @@ def merge_workflows(host_path: Path, kit_path: Path) -> None:
         _write_object(host_path, host)
 
 
+def check_snapshot_layout() -> None:
+    """Reject alternate spellings and gitlinks before any snapshot operation."""
+    vendor = Path("vendor")
+    expected = vendor / "AI_governance"
+    _refuse_symlink(vendor)
+    if vendor.is_dir():
+        for path in vendor.iterdir():
+            if path.name.casefold() != expected.name.casefold():
+                continue
+            _refuse_symlink(path)
+            if path.name != expected.name or not path.is_dir() or (path / ".git").exists():
+                raise SystemExit(
+                    "Conflicting kit layout. Preserve the existing checkout and review "
+                    "the adoption path before importing vendor/AI_governance."
+                )
+    # A deinitialized submodule can have no directory or an empty directory.
+    if Path(".git").exists():
+        entries = subprocess.check_output(
+            ["git", "ls-files", "--stage", "-z", "--", ":(icase,literal)vendor/AI_governance"],
+            timeout=10,
+        )
+        for entry in entries.split(b"\0"):
+            mode, _, name = entry.partition(b"\t")
+            if name.lower() == b"vendor/ai_governance" and mode.startswith(b"160000 "):
+                raise SystemExit(
+                    "Kit submodule detected. Preserve the gitlink and review the adoption path. "
+                    "Snapshot installation does not manage submodules."
+                )
+
+
 def main(argv: list[str]) -> int:
+    if argv[1:] == ["check-snapshot"]:
+        check_snapshot_layout()
+        return 0
     if len(argv) != 4 or argv[1] not in {"hooks", "workflows"}:
         raise SystemExit("usage: preserve_host_stack.py hooks|workflows HOST KIT")
     host = Path(argv[2])

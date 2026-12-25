@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-init
-description: Infer a quality policy from the repo, project the enforcement runtime, wire agent + git hooks, and run a self-test
+description: Infer a quality policy from the repo, project the enforcement runtime,
+  wire agent + git hooks, and run a self-test
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.init.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Init Skill
 
 # Initialize Quality Gates
 
@@ -148,8 +152,9 @@ Read the exit code:
 
 - `0`: projected, and every canary blocked.
 - `1`: a canary was skipped because a policy-enabled tool is not
-  installed (the user declined step 3: name the tool and say that gate
-  skips until it is installed), a canary was accepted (a broken gate:
+  installed (the user declined step 3: name the tool and say that its
+  gate fails at git and ci until it is installed), a canary was accepted
+  (a broken gate:
   report it and point at `/speckit.gates.doctor`; when its line names a
   missing tool such as python3, name that tool instead), or another tool owns
   the git hooks:

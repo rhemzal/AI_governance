@@ -1,40 +1,17 @@
-# Quick Guide / Cookbook (Use This Kit Immediately)
+# Quick guide for AI-assisted work
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
 
-## Practical Recommendations
+## 1) Choose a task
 
-This is the fastest path to get value from this repository.
+- **Considering the kit?** [Assess before importing](#recipe-e--adoption-assessment-existing-repo-kit-not-yet-imported--url-reference). This leaves your project unchanged.
+- **Already imported?** [Review what is present](#recipe-d--adoption-assessment-existing-repo-kit-imported).
+- **Starting a change?** Use the [daily prompt](#recipe-a--daily-90-of-work) or the [high-risk procedure](#recipe-b--high-risk-change-boundaries--contracts).
 
-## 0) What You’re Trying to Achieve
-
-- Prevent architecture drift during AI-assisted changes.
-- Keep tests and documentation aligned with behavior.
-- Make decisions explicit (ADRs) so the AI stops guessing.
-
-## 1) 10-Minute Adoption (Any Repo)
-
-Pick the four scales before installing more. Default for a serious solo AI-assisted project:
-
-**`standard` + G2 + CM0 + adoption tier A.**
-
-| Scale                    | Choose                                            | Default                                  | Where                                    |
-| ------------------------ | ------------------------------------------------- | ---------------------------------------- | ---------------------------------------- |
-| Bundle                   | How much kit to import                            | `standard` (`minimal` for a short trial) | `usage/ADOPTION_BUNDLES.md`              |
-| Governance Level (G0–G4) | How much process the project needs                | **G2**                                   | `constitution/ADAPTIVE_GOVERNANCE.md`    |
-| CI Maturity (CM0–CM3)    | Which CI/review gates to wire now                 | **CM0** first                            | `usage/ADOPTION_ENFORCEMENT_CONTRACT.md` |
-| Adoption tier (A/B/C)    | Snapshot vs procedures vs experimental host stack | **A**                                    | `usage/ADOPTION_SCOPE_AND_HOSTS.md`      |
-
-Then:
-
-1. Import the chosen baseline from `kit-manifest.yml` (add `architecture` / `research` only when needed).
-2. Link imported paths from your repo’s main README (so developers find them).
-3. Merge a short host entry into each IDE/agent instruction file you actually use (see Other agents below).
-4. Day-to-day: daily enforcement prompt. High-risk: full enforcement + compliance report; an ADR only when Architecture Selection and Gate A3 require one.
-
-Keep both notices in the kit directory alongside the provenance banners.
-`LICENSE` covers documentation and other non-code material (CC BY 4.0).
-`LICENSE-CODE` covers code (MIT). The project keeps its own license at its root.
+For the first copy or an upgrade, use `usage/HOW_TO_IMPORT.md` in the
+reviewed upstream checkout. A `minimal` copy omits the full import guide,
+CI and some specialist guides. Use the same revision for missing references.
+Keep both license files and provenance notices under the kit root.
 
 ### Other agents
 
@@ -74,12 +51,14 @@ Add:
 
 Use this when the kit is already present in the repo and you want an AI to recommend what to adopt (and in what order) without blindly copying everything.
 
-**Scope:** Use `usage/PROACTIVE_TRIGGER_MAP.md` to narrow discovery — if only `minimal` is imported, do not audit the full kit tree; assess what is present and what to add next per `usage/ADOPTION_BUNDLES.md`.
+Assess only the selected snapshot. The manifest also lists files that may be absent.
 
 Paste this prompt:
 
 ```
-Load `constitution/AI_RULES.md` and `usage/PROACTIVE_TRIGGER_MAP.md`.
+Load `constitution/AI_RULES.md` and the actual bundle selection from the host.
+Use `usage/PROACTIVE_TRIGGER_MAP.md` only if present. For minimal, use the
+local `kit-manifest.yml` to identify optional additions without assuming they exist.
 This task is assessment-only: do not change code/docs; do not propose diffs unless I ask.
 
 Context:
@@ -96,7 +75,7 @@ Assess the current repo state and recommend an adoption order:
 
 Output:
 - A short assessment (bullets).
-- ADOPTION BUNDLE TRIAGE (if expansion needed): 1 baseline + max 1 optional per usage/ADOPTION_BUNDLES.md.
+- ADOPTION BUNDLE TRIAGE (if expansion needed): 1 baseline + max 1 optional. Consult usage/ADOPTION_BUNDLES.md at the same pin if needed.
 - Four choices with prerequisites: bundle, Governance Level (G), CI Maturity (CM0 → CM3), adoption tier (A/B/C). Default unless justified: standard + G2 + CM0 + tier A.
 - What to defer (and why). This assessment ends at **tier A** unless the operator already authorized tier B or C; do not install the experimental stack from assessment alone.
 - List any missing information you could not infer (max 3 questions).
@@ -104,7 +83,7 @@ Output:
 
 ### Recipe E — Adoption Assessment (Existing Repo; Kit Not Yet Imported / URL Reference)
 
-Use this when the kit is not yet imported and you only have a Git URL reference. The goal is to decide how to import first, then run Recipe D.
+Use this when the kit is not yet imported and you only have a Git URL reference. Decide how to import first. Run Recipe D only after an authorized import.
 
 Paste this prompt:
 
@@ -112,7 +91,7 @@ Paste this prompt:
 This task is assessment-only: do not change code/docs.
 
 Context:
-- This is an existing repository considering adoption of the AI_governance kit at: <PASTE_GIT_URL_HERE>
+- This project is considering https://github.com/rhemzal/AI_governance. Use a project-specified revision if provided.
 - Assume the kit is not yet imported unless you see it in the repo.
 
 1) Recommend an import approach (Copy vs Submodule vs Fork) based on practical constraints (team workflow, desired update cadence, willingness to customize).
@@ -140,7 +119,7 @@ Use before picking hexagonal vs layered vs event-driven vs hybrid, or before arc
 
 Use quarterly, before a release tag, or after `[Import bundle change]` / governance-impacting edits.
 
-For **release** or **quarterly** scope on this kit repo, run **Full audit waves** (0–8) in `usage/AUDIT_PLAYBOOK.md`; track status in the upstream-only ledgers `usage/AUDIT_REPORT.md` and `usage/FIX_PLAN.md` (excluded from import bundles — see [MAINTAINER_LEDGERS.md](./MAINTAINER_LEDGERS.md)). Adopters record their own audit/fix notes outside the vendor snapshot.
+For **release** or **quarterly** scope on this kit repo, run **Full audit waves** (0–8) in `usage/AUDIT_PLAYBOOK.md`; track status in the upstream-only ledgers `usage/AUDIT_REPORT.md` and `usage/FIX_PLAN.md` (excluded from import bundles — see the upstream guide `usage/MAINTAINER_LEDGERS.md`). Adopters record their own audit/fix notes outside the vendor snapshot.
 
 Paste this prompt (or use AI-Assisted Audit Prompt in `usage/AUDIT_PLAYBOOK.md`):
 
@@ -164,7 +143,7 @@ Constraints:
 Deliverables:
 - On the kit upstream checkout: update `usage/AUDIT_REPORT.md` and `usage/FIX_PLAN.md`
   (wave status / backlog). Those files are excluded from import bundles
-  ([MAINTAINER_LEDGERS.md](./MAINTAINER_LEDGERS.md)).
+  (the upstream guide `usage/MAINTAINER_LEDGERS.md`).
 - On an adopter repo: write the same deliverables under a host-owned path.
 ```
 

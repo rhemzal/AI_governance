@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "extensions": {
     "gates": {
-      "version": "0.5.1",
+      "version": "0.7.1",
       "source": "local",
-      "manifest_hash": "sha256:d71e668c80e5d5140d1a9d049f33ae47bc8ef2f7082ae7269ecfa914e397ec3f",
+      "manifest_hash": "sha256:3c0d5a727e6e9bd0c8de9eacec152327effacc0b45a7c75ab5609d60d2304b75",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -19,8 +19,17 @@
           "speckit.gates.constitution"
         ]
       },
-      "registered_skills": [],
-      "installed_at": "2026-11-04T08:48:36.196075+00:00"
+      "registered_skills": [
+        "speckit-gates-init",
+        "speckit-gates-verify",
+        "speckit-gates-doctor",
+        "speckit-gates-ci",
+        "speckit-gates-upgrade",
+        "speckit-gates-sync",
+        "speckit-gates-propose",
+        "speckit-gates-constitution"
+      ],
+      "installed_at": "2026-12-24T06:58:16.923307+00:00"
     }
   }
 }

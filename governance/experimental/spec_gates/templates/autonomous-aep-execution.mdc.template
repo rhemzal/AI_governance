@@ -32,9 +32,9 @@ under the host mandate or budget. Report the evidence and any decision still nee
    (for example `docs/EXECUTION_STATE.md`, `specs/*/progress.md`, or a cited AEP).
    When the task needs an AEP, form it using the host's existing readiness rules.
 2. For a plan with remaining steps and the procedure pin available, execute inline per
-   `vendor/superpowers/v7.0.2/skills/executing-plans/SKILL.md`.
+   `vendor/superpowers/v7.1.0/skills/executing-plans/SKILL.md`.
 3. Route debugging, TDD, and completion checks through other pinned Superpowers under
-   `vendor/superpowers/v7.0.2/skills/` — same routing as
+   `vendor/superpowers/v7.1.0/skills/` — same routing as
    `.cursor/skills/governed-work/SKILL.md`, without requiring that skill to be invoked.
 4. When the task uses a host ledger, update it on each meaningful slice.
 5. Ambiguity: decide from spec/plan; log `Ruling:` in the ledger; collect

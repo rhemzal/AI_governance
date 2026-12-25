@@ -1,11 +1,15 @@
 ---
 name: speckit-gates-upgrade
-description: Upgrade the extension and re-project the enforcement runtime through one reviewable step (never touches policy.json)
+description: Upgrade the extension and re-project the enforcement runtime through
+  one reviewable step (never touches policy.json)
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: schwichtgit
-  source: gates:commands/speckit.gates.upgrade.md
+  source: extension:gates
+  version: 0.7.1
 ---
+
+# Gates Upgrade Skill
 
 # Upgrade Gates Runtime
 

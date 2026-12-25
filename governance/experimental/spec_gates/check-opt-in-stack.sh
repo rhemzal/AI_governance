@@ -5,6 +5,7 @@
 #   bash governance/experimental/spec_gates/check-opt-in-stack.sh --strict   # exit 1 if any gap
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 cd "$ROOT"
 STRICT=0
@@ -35,7 +36,11 @@ echo "opt-in-stack check (repository: $ROOT)"
 echo
 
 echo "Phase A — policy snapshot (import bundle, not the procedure pin alone)"
-if [[ -d vendor/AI_governance ]]; then
+if ! python3 -I -B "$SCRIPT_DIR/preserve_host_stack.py" check-snapshot; then
+  fail "snapshot layout requires review before any install or readopt"
+elif [[ -f kit-manifest.yml && -f ci/import_bundle.py ]]; then
+  note "kit checkout — no nested snapshot required"
+elif [[ -d vendor/AI_governance ]]; then
   note "vendor/AI_governance present"
 else
   warn "no vendor/AI_governance — run install-opt-in-stack.sh for a first import, or readopt"
@@ -46,10 +51,10 @@ fi
 
 echo
 echo "Phase B — Superpowers pin (required for executing-plans / governed procedures)"
-if [[ -d vendor/superpowers/v7.0.2 ]]; then
-  note "vendor/superpowers/v7.0.2 present"
-  if [[ -f vendor/superpowers/v7.0.2/SHA256SUMS ]]; then
-    if ( cd vendor/superpowers/v7.0.2 && sha256sum -c SHA256SUMS >/dev/null 2>&1 ); then
+if [[ -d vendor/superpowers/v7.1.0 ]]; then
+  note "vendor/superpowers/v7.1.0 present"
+  if [[ -f vendor/superpowers/v7.1.0/SHA256SUMS ]]; then
+    if ( cd vendor/superpowers/v7.1.0 && sha256sum -c SHA256SUMS >/dev/null 2>&1 ); then
       note "Superpowers SHA256SUMS verify"
     else
       warn "Superpowers SHA256SUMS failed — pin may be corrupt; re-copy from kit HOW_TO_IMPORT"
@@ -58,7 +63,7 @@ if [[ -d vendor/superpowers/v7.0.2 ]]; then
     warn "no SHA256SUMS in pin"
   fi
 else
-  fail "no vendor/superpowers/v7.0.2 — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
+  fail "no vendor/superpowers/v7.1.0 — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
 fi
 
 echo
@@ -162,13 +167,14 @@ else
   warn "no valid VS Code Copilot agentStop hook in .github/hooks/ai-governance.json"
 fi
 if [[ -s .github/hooks/stop-invocations.jsonl ]]; then
-  note "VS Code hook invocation log present — correlate with a fresh Copilot session and host version"
+  echo "  [history] VS Code hook invocation log present — current profile dispatch is unverified until correlated with a fresh session"
 else
   warn "native VS Code Copilot dispatch is unverified — run a fresh Copilot session; config and tests do not prove dispatch"
 fi
 
 echo
 echo "Phase E — operator habits"
+python3 -I -B "$SCRIPT_DIR/ide_profile.py" --check-task
 if [[ -f scripts/activate-governance-specify-env.sh ]]; then
   note "scripts/activate-governance-specify-env.sh (source before specify workflow)"
 else

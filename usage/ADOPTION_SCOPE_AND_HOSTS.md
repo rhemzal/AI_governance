@@ -2,13 +2,14 @@
 
 _Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
-This page answers: **where does only the agnostic kit belong**, **where may full opt-in run**, and **what authorization is required**. It does not replace `usage/HOW_TO_IMPORT.md` or `usage/FOR_EXISTING_PROJECTS.md`; it **routes** operators and agents before they pick an install mode.
+Start with the rules and a project entry point. Use this guide to decide whether to add agent procedures or IDE hooks, who can approve that step and how to verify it.
 
 ---
 
-## Is the thesis correct?
+## What requires approval?
 
-**Mostly yes**, with three important corrections:
+Links to upstream tools and studies open the public source for browsing.
+For setup or verification, use the matching files from your pinned kit checkout.
 
 | Claim                                                                                                 | Verdict                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,6 +38,9 @@ writing to it.
 Use the IDE's supported, project-level paths. Merge pointers into existing instruction
 files; never replace host instructions with a kit projection. For a multi-IDE checkout,
 record which adapters were actually tested and which remain unverified.
+Repeat the [Tier C window checks](./FULL_OPT_IN_ADOPTION_PLAYBOOK.md#for-agents-execute-when-the-operator-authorized-full-opt-in)
+after switching IDE profiles, session targets, workspaces or remote hosts. A previous
+log cannot establish the new session's mode or hook delivery.
 
 ### Other agents
 
@@ -60,13 +64,13 @@ host-specific until that host has a documented, tested route.
 
 ## Three adoption tiers
 
-| Tier                                          | What you install                                                                                                                                                                                      | Typical CI Maturity                                                 | Authorization                                                                                                                                                                                                                                                              |
-| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A — Project-agnostic governance baseline**  | `vendor/AI_governance/` via bundle import; host entry point + `governance/LOCAL_OVERLAY.md`; optional CM workflows from contract                                                                      | **CM0** first; product tests at **CM1** when they already exist     | Project maintainer; no cross-repo mandate                                                                                                                                                                                                                                  |
-| **B — IDE-routed agent procedures**           | Tier A + `vendor/superpowers/v7.0.2/` + one `governed-work` entry at each selected IDE's native skill path + optional Spec Kit preset                                                                 | Same as tier A                                                      | Same; [HOW_TO_IMPORT § Opt-in work procedures](./HOW_TO_IMPORT.md#opt-in-work-procedures). **Does not** install spec-gates or Stop hook                                                                                                                                    |
-| **C — Host-integrated verification workflow** | Tier A + B layers + experimental spec-gates **0.5.1** and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters; `ai-governance` workflow, post-implement acceptance, local `specify` venv | Host declares CM; acceptance command is **real** shell (not `true`) | **Named downstream trial** or equivalent host ADR **before** install ([FOR_EXISTING_PROJECTS § Named downstream trial](./FOR_EXISTING_PROJECTS.md#named-downstream-trial-operator-authorization-required), [ADR-0017](../adr/ADR_0017_Opt_In_Stack_Installer_Template.md)) |
+| Tier                                          | What you install                                                                                                                                                                                                            | Typical CI Maturity                                                 | Authorization                                                                                                                                                                                                                                                              |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A — Project-agnostic governance baseline**  | `vendor/AI_governance/` via bundle import; host entry point + `governance/LOCAL_OVERLAY.md`; optional CM workflows from contract                                                                                            | **CM0** first; product tests at **CM1** when they already exist     | Project maintainer; no cross-repo mandate                                                                                                                                                                                                                                  |
+| **B — IDE-routed agent procedures**           | Tier A + `vendor/superpowers/v7.1.0/` + one `governed-work` entry at each selected IDE's native skill path + optional Spec Kit preset                                                                                       | Same as tier A                                                      | Same; [HOW_TO_IMPORT § Opt-in work procedures](./HOW_TO_IMPORT.md#opt-in-work-procedures). **Does not** install spec-gates or Stop hook                                                                                                                                    |
+| **C — Host-integrated verification workflow** | Tier A + B layers + experimental spec-gates **0.7.1** and host-specific Cursor/Grok `preToolUse` / Stop and VS Code Copilot `agentStop` adapters; `ai-governance` workflow, post-implement acceptance, local `specify` venv | Host declares CM; acceptance command is **real** shell (not `true`) | **Named downstream trial** or equivalent host ADR **before** install ([FOR_EXISTING_PROJECTS § Named downstream trial](./FOR_EXISTING_PROJECTS.md#named-downstream-trial-operator-authorization-required), [ADR-0017](../adr/ADR_0017_Opt_In_Stack_Installer_Template.md)) |
 
-Tier C's spec-gates adapter and opt-in installer live under `governance/experimental/spec_gates/` and are **excluded from every import bundle** by `kit-manifest.yml`; these integrations remain experimental ([experimental spec-gates README](../governance/experimental/spec_gates/README.md), [ADR-0017](../adr/ADR_0017_Opt_In_Stack_Installer_Template.md)). Copy or invoke scripts only from a pinned `KIT_SOURCE` checkout after review.
+Tier C's spec-gates adapter and opt-in installer live under `governance/experimental/spec_gates/` and are **excluded from every import bundle** by `kit-manifest.yml`; these integrations remain experimental ([experimental spec-gates README](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/README.md), [ADR-0017](../adr/ADR_0017_Opt_In_Stack_Installer_Template.md)). Copy or invoke scripts only from a pinned `KIT_SOURCE` checkout after review.
 
 The `.cursor/skills/governed-work/` path shown in the Tier B row is the Cursor adapter,
 not a kit-wide requirement. VS Code + Copilot uses `.github/skills/governed-work/`;
@@ -89,7 +93,7 @@ dispatch. Verify each adapter in its own IDE session.
 3. **Acceptance chosen before stack install** — `ADOPTER_VERIFY_COMMAND` recorded in overlay; propagated to policy and `ci/adopter_task_acceptance_cmd.sh`.
 4. **Review path** — ADR (or equivalent) for experimental stack; readopt report reviewed when bumping `vendor/AI_governance/`.
 
-Execute tier C using [FULL_OPT_IN_ADOPTION_PLAYBOOK.md](./FULL_OPT_IN_ADOPTION_PLAYBOOK.md) and [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md).
+Execute tier C using [FULL_OPT_IN_ADOPTION_PLAYBOOK.md](./FULL_OPT_IN_ADOPTION_PLAYBOOK.md) and [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md).
 
 ### Default to tier A (or B only) when any apply
 
@@ -112,12 +116,12 @@ Policy is **capability-based**, not “only one lab hostname”.
 
 ### Tier C host should have
 
-- Git, `python3`, `jq`, `sha256sum`, `curl`, [uv](https://docs.astral.sh/uv/), **mikefarah** [yq](https://github.com/mikefarah/yq) on `PATH` (often `~/.local/bin`)
-- Network to install pinned Spec Kit CLI (`specify` v1.2.5) unless you pre-seed `.tools/specify-venv/`
-- **Cursor** when proving Cursor Stop dispatch, or **VS Code + GitHub Copilot** when proving Copilot `agentStop` dispatch. VS Code hooks are Preview; workflow acceptance can run headless, but native dispatch must be observed in the matching IDE ([OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md))
+- Git, `python3`, `jq`, `sha256sum`, `curl`, [uv](https://docs.astral.sh/uv/), either **mikefarah** [yq](https://github.com/mikefarah/yq) on `PATH` or PyYAML for `python3`
+- Network to install pinned Spec Kit CLI (`specify` v1.5.1) unless you pre-seed `.tools/specify-venv/`
+- **Cursor** when proving Cursor Stop dispatch, or **VS Code + GitHub Copilot** when proving Copilot `agentStop` dispatch. VS Code hooks are Preview; workflow acceptance can run headless, but native dispatch must be observed in the matching IDE ([OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md))
 - Sufficient disk and time for `install-and-project.sh` (maintainer projection on kit repo; adopter copy under `governance/experimental/spec_gates/`)
 
-The installer does not change the Cursor sandbox setting. Cursor keeps the CLI sandbox choice across sessions ([OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md)).
+The installer does not change the Cursor sandbox setting. Cursor keeps the CLI sandbox choice across sessions ([OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)).
 
 ### Special case: this kit repository (upstream)
 
@@ -151,7 +155,7 @@ command, ignored working-tree download, or side-environment `pip` install.
 
 Record host effects (multi-GB toolchains, conda, unpinned `curl | tar`) in **project overlay**
 and task mandate. Maintainer post-incident notes:
-[POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md](../research/POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md).
+[POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md](https://github.com/rhemzal/AI_governance/blob/main/research/POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md).
 
 ---
 
@@ -175,6 +179,6 @@ Continue tier A/B read-only assessment when authorized.
 - [FULL_OPT_IN_ADOPTION_PLAYBOOK.md](./FULL_OPT_IN_ADOPTION_PLAYBOOK.md) — ordered tier C steps
 - [ADOPTION_BUNDLES.md](./ADOPTION_BUNDLES.md) — what bundles include (and exclude)
 - [ADOPTION_ENFORCEMENT_CONTRACT.md](./ADOPTION_ENFORCEMENT_CONTRACT.md) — CM0–CM3 gates
-- [research/EXTERNAL_PROJECT_EVALUATIONS.md](../research/EXTERNAL_PROJECT_EVALUATIONS.md) — recorded downstream outcomes
-- [research/POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md](../research/POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md) — tier C vs agent shell (advisory)
+- [research/EXTERNAL_PROJECT_EVALUATIONS.md](https://github.com/rhemzal/AI_governance/blob/main/research/EXTERNAL_PROJECT_EVALUATIONS.md) — recorded downstream outcomes
+- [research/POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md](https://github.com/rhemzal/AI_governance/blob/main/research/POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md) — tier C vs agent shell (advisory)
 - [ADOPTION_REPO_FOOTPRINT.md](./ADOPTION_REPO_FOOTPRINT.md) — file-count expectations and impact by tier A–C

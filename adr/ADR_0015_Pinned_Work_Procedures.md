@@ -34,6 +34,12 @@ orchestrator, was not justified.
    the updated `task-brief` / `sdd-workspace` helpers. Scope stays the selected
    procedures only; upgrade and rollback staging names use `v7.0.2.next`,
    `v7.0.2.prev`, and `v7.0.2.rollback`.
+   **Amendment (2026-12-24):** move the active kit pin to Superpowers v7.1.0,
+   commit `522986dabe61efd8bee711a6ffe30df679cf6195`, under
+   `vendor/superpowers/v7.1.0/`. Keep the same selected procedure slice.
+   Upgrade and rollback staging names now use `v7.1.0.next`, `v7.1.0.prev`,
+   and `v7.1.0.rollback`. A leftover `v7.0.2` tree is a previous pin path, not
+   an in-place upgrade target.
 2. Route use through `.cursor/skills/governed-work/SKILL.md` and the method
    selector. Constitution authority wins. A documentation or registry-wording
    change does not require test-driven development. A behavior change does.
@@ -99,8 +105,8 @@ called. Both were fixed in this change: the new assertion failed, then passed.
 
 - `ci/gate_tests/test_work_procedures.py` checks the pin hashes, the preset
   append, and that the governed workflow has no approval gate.
-- `ci/gate_tests/test_superpowers_helper_controls.py` records the v7.0.2 helper
-  controls from the tier adoption reassessment.
+- `ci/gate_tests/test_superpowers_helper_controls.py` records the helper
+  controls against the current Superpowers pin.
 - `ci/gate_tests/test_open_claim_limits.py` checks the absence sentence and
   trial records.
 - The claim card `benchmark-scenarios-unrun` points at that test. Accepting a
@@ -133,6 +139,6 @@ called. Both were fixed in this change: the new assertion failed, then passed.
 
 ## References
 
-- Superpowers v7.0.2 `skills/executing-plans/SKILL.md` (pin under `vendor/superpowers/v7.0.2/`)
-- Spec Kit v1.2.5 preset resolution in `.specify/scripts/bash/common.sh`
+- Superpowers v7.1.0 `skills/executing-plans/SKILL.md` (pin under `vendor/superpowers/v7.1.0/`)
+- Spec Kit v1.5.1 preset resolution in `.specify/scripts/bash/common.sh`
 - `adr/ADR_0012_Outcome_Based_Method_Adoption.md`

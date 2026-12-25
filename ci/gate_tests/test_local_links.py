@@ -24,6 +24,10 @@ class LocalMarkdownLinks(unittest.TestCase):
         ).splitlines()
         missing = []
         for relative in files:
+            # D3 covers repository-owned docs. Generated Spec Kit files under
+            # `.specify/` are fill-in templates, not kit documentation.
+            if relative.startswith(".specify/"):
+                continue
             path = ROOT / relative
             text = FENCE.sub("", path.read_text(encoding="utf-8"))
             for match in LINK.finditer(text):

@@ -1,6 +1,20 @@
 {
   "version": 1,
   "hooks": {
+    "preToolUse": [
+      {
+        "command": "python3 .cursor/hooks/kit_pre_tool_use.py --kind files",
+        "matcher": "Write|Edit",
+        "timeout": 60,
+        "failClosed": true
+      },
+      {
+        "command": "python3 .cursor/hooks/kit_pre_tool_use.py --kind shell",
+        "matcher": "Bash|Shell",
+        "timeout": 60,
+        "failClosed": true
+      }
+    ],
     "stop": [
       {
         "command": ".cursor/hooks/kit-verify-stop.sh",
