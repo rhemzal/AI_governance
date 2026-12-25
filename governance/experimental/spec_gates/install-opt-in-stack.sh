@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install full governance opt-in stack in an adopter or kit dogfood repo:
-# readopt (optional), work procedures, spec-gates 0.5.1, Cursor Stop hook, specify venv.
+# readopt (optional), work procedures, spec-gates 0.7.1, Cursor hooks, specify venv.
 #
 # Copy this script to the host (e.g. scripts/) or run from a pinned KIT_SOURCE checkout:
 #   bash "$KIT_SOURCE/governance/experimental/spec_gates/install-opt-in-stack.sh" …
@@ -160,8 +160,8 @@ install_procedure_pin() {
   if same_tree; then
     return 0
   fi
-  local pin="$ROOT/vendor/superpowers/v7.0.2"
-  local src="$KIT_SOURCE/vendor/superpowers/v7.0.2"
+  local pin="$ROOT/vendor/superpowers/v7.1.0"
+  local src="$KIT_SOURCE/vendor/superpowers/v7.1.0"
   if [[ -e "$pin" || -L "$pin" ]]; then
     echo "install-opt-in-stack: keeping existing Superpowers pin"
   else
@@ -417,9 +417,7 @@ install_procedures_and_ci() {
   write_adopter_acceptance_cmd
   keep_existing_file "$KIT_SOURCE/.cursor/hooks/kit-verify-stop.sh" \
     "$ROOT/.cursor/hooks/kit-verify-stop.sh" "Cursor Stop script"
-  python3 "$SCRIPT_DIR/preserve_host_stack.py" hooks \
-    "$ROOT/.cursor/hooks.json" \
-    "$KIT_SOURCE/.cursor/hooks.json"
+  python3 "$SCRIPT_DIR/install-cursor-adapter.py" --source "$KIT_SOURCE" --root "$ROOT"
   if [[ -f "$ROOT/.cursor/hooks/kit-verify-stop.sh" && ! -L "$ROOT/.cursor/hooks/kit-verify-stop.sh" ]]; then
     chmod +x "$ROOT/.cursor/hooks/kit-verify-stop.sh"
   fi
@@ -474,7 +472,7 @@ install_specify_venv() {
   UV_VENV_CLEAR=1 uv venv --python 3.12 "$ROOT/.tools/specify-venv"
   uv pip install --python "$ROOT/.tools/specify-venv/bin/python" \
     --constraint "$constraint" \
-    "git+https://github.com/github/spec-kit.git@v1.2.5"
+    "git+https://github.com/github/spec-kit.git@v1.5.1"
 }
 
 configure_agent_cli() {

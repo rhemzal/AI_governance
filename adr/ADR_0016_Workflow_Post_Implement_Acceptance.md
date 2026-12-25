@@ -69,9 +69,10 @@ schema, orchestrator, or mandatory adopter gate.
    agreement outcomes are unchanged.
 4. Add regression tests for the runner, workflow wiring, Superpowers `task-done`
    disposable limits, and spec-gates Git-environment controls. Qualify experimental
-   spec-gates **v0.5.1** in the kit dogfood tree via `governance/experimental/spec_gates/install-and-project.sh`
-   and `.specify/gates/.upgrade-holds`; that projection is kit-repo experimental
-   material, not a default import-bundle requirement.
+   spec-gates in the kit dogfood tree via `governance/experimental/spec_gates/install-and-project.sh`
+   and `.specify/gates/.upgrade-holds`; the original v0.5.1 pin has since been
+   upgraded to v0.7.1. That projection is kit-repo experimental material, not a
+   default import-bundle requirement.
 
 Out of scope: branch-protection changes, mandatory adopter workflow activation,
 native Cursor Stop proof, productivity claims, and replacing host test runners.

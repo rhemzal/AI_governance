@@ -575,7 +575,7 @@ class SpecKitEngineShellProbe(unittest.TestCase):
         subprocess.run([sys.executable, "-m", "venv", str(venv)], check=True, timeout=120)
         pip = venv / "bin/pip"
         install = subprocess.run(
-            [str(pip), "install", "-q", "specify-cli==1.2.5"],
+            [str(pip), "install", "-q", "specify-cli==1.5.1"],
             capture_output=True,
             text=True,
             timeout=300,
@@ -592,7 +592,7 @@ class SpecKitEngineShellProbe(unittest.TestCase):
 
     def setUp(self):
         if self._venv_python is None:
-            self.skipTest("specify-cli 1.2.5 is not available for engine probe")
+            self.skipTest("specify-cli 1.5.1 is not available for engine probe")
 
     def test_engine_pass_and_fail_probes(self):
         for fixture, expect_exit in (

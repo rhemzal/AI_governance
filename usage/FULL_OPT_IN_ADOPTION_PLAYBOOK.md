@@ -2,11 +2,14 @@
 
 _Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+Links to upstream tools and studies open the public source for browsing.
+For setup or verification, use the matching files from your pinned kit checkout.
+
 This playbook is the **single end-to-end path** from zero (or legacy layout) to:
 
 - pinned `vendor/AI_governance/` snapshot (standard + research),
 - one shared Superpowers pin + a `governed-work` entry and instruction route for each selected IDE,
-- the **host-integrated verification workflow** with experimental spec-gates 0.5.1 and host-specific Cursor Stop / VS Code Copilot `agentStop` adapters, plus a Spec Kit workflow with post-implement acceptance and a local `specify` venv.
+- the **host-integrated verification workflow** with the pinned experimental spec-gates release and host-specific Cursor/Grok `preToolUse`, Cursor Stop and VS Code Copilot `agentStop` adapters, plus a Spec Kit workflow with post-implement acceptance and a local `specify` venv.
 
 Normative detail stays in `usage/HOW_TO_IMPORT.md`, `governance/experimental/spec_gates/OPT_IN_STACK.md`, and `usage/FOR_EXISTING_PROJECTS.md`. **Eligibility (which repo/host/tier):** [ADOPTION_SCOPE_AND_HOSTS.md](./ADOPTION_SCOPE_AND_HOSTS.md). This document **orders** those steps and records safe defaults.
 
@@ -39,8 +42,8 @@ Ask for the unresolved authorization or decision only.
    ```
 
 7. **Completeness:** `bash "$KIT_SOURCE/governance/experimental/spec_gates/check-opt-in-stack.sh"` — fix every `[missing]`; accept `[gap]` only if operator declined that layer.
-8. **Current profile:** Review the manual **Tier C - check current Copilot settings** task in VS Code. Repeat in the active window after switching profiles, targets or workspaces. Confirm the selected session mode separately. For Cursor recheck Always Apply and hook diagnostics. Follow [current window settings](../governance/experimental/spec_gates/OPT_IN_STACK.md#current-window-settings) in the pinned kit checkout. Keep Advanced Autopilot optional. Never relax permissions for continuity.
-9. **Native Stop (host-specific):** green checks only prove configuration. To record real dispatch, follow the applicable section in [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md): use a Cursor session for Cursor Stop, or a fresh VS Code Copilot agent session for `agentStop`. VS Code hooks are Preview. Do not infer dispatch or always-on behavior from another IDE, tests, or files on disk.
+8. **Current profile:** Review the manual **Tier C - check current Copilot settings** task in VS Code. Repeat in the active window after switching profiles, targets or workspaces. Confirm the selected session mode separately. For Cursor recheck Always Apply and hook diagnostics. Follow [current window settings](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md#current-window-settings) in the pinned kit checkout. Keep Advanced Autopilot optional. Never relax permissions for continuity.
+9. **Native Stop (host-specific):** green checks only prove configuration. To record real dispatch, follow the applicable section in [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md): use a Cursor session for Cursor Stop, or a fresh VS Code Copilot agent session for `agentStop`. VS Code hooks are Preview. Do not infer dispatch or always-on behavior from another IDE, tests, or files on disk.
 10. **Record:** host ADR (scope, pin, acceptance command, CM level). Do not merge/push/deploy unless authorized.
 
 **Stop only for:** missing authorization, failed verify with exhausted repair budget, readopt report conflicts requiring human merge, or security/destructive effects outside mandate.
@@ -66,7 +69,7 @@ Ask for the unresolved authorization or decision only.
 | Phase               | You get                                                | Common mistake                                                                   |
 | ------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | A — Bundle import   | `vendor/AI_governance/`                                | Importing only submodule or root `constitution/` without snapshot                |
-| B — Superpowers pin | `vendor/superpowers/v7.0.2/`                           | The installer copies the pin when that path is absent. It does not overwrite it. |
+| B — Superpowers pin | `vendor/superpowers/v7.1.0/`                           | The installer copies the pin when that path is absent. It does not overwrite it. |
 | C — Host files      | `AGENTS.md`, overlay, per-IDE instruction/skill routes | Assuming a route or always-on rule is shared by every IDE                        |
 | D — Stack install   | gates, Stop, workflow, venv                            | Running install without `ADOPTER_VERIFY_COMMAND`                                 |
 | E — Verify          | `check-opt-in-stack.sh` green on required rows         | Declaring done after import only                                                 |
@@ -134,5 +137,5 @@ repository and commit identifiers from public kit documentation
 - [ADOPTION_REPO_FOOTPRINT.md](./ADOPTION_REPO_FOOTPRINT.md)
 - [HOW_TO_IMPORT.md](./HOW_TO_IMPORT.md)
 - [FOR_EXISTING_PROJECTS.md](./FOR_EXISTING_PROJECTS.md)
-- [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md)
+- [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 - Template: [AGENTS_GOVERNANCE_OPT_IN_BLOCK.md](./templates/AGENTS_GOVERNANCE_OPT_IN_BLOCK.md)

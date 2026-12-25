@@ -25,16 +25,16 @@ Policy, in order: `constitution/AI_ENFORCEMENT.md`, then
 If neither constitution file exists, these procedures still apply and the host
 instructions are the authority.
 
-The pin path is `vendor/superpowers/v7.0.2/` from the project root. Do not
+The pin path is `vendor/superpowers/v7.1.0/` from the project root. Do not
 install spec-gates or a Stop hook to use this skill. Do not start
 `specify workflow run` unless the operator asked for that engine. A killed
 run left `running` is not resumed.
 
-The pin is Superpowers v7.0.2, commit `22f0b463e7a5e579904dd6211a520321035526f7`,
-under `vendor/superpowers/v7.0.2/` (MIT). Cursor's pinned skill entries in
+The pin is Superpowers v7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195`,
+under `vendor/superpowers/v7.1.0/` (MIT). Cursor's pinned skill entries in
 `.cursor/skills/` point at that tree; Copilot uses regular-file copies under
 `.github/skills/`. Keep supporting resources beside their matching skill.
-Hashes are `vendor/superpowers/v7.0.2/SHA256SUMS`.
+Hashes are `vendor/superpowers/v7.1.0/SHA256SUMS`.
 
 ## Local overlay loading
 

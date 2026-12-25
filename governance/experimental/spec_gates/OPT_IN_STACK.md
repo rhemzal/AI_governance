@@ -2,7 +2,8 @@
 
 Operator guide for copying the **experimental** full stack: kit readopt (optional),
 Superpowers + governed-work, Spec Kit preset/workflow with post-implement acceptance,
-spec-gates **0.5.1**, Cursor Stop and VS Code Copilot `agentStop` adapters, and a local
+spec-gates **0.7.1**, Cursor/Grok `preToolUse` and Stop, VS Code Copilot `agentStop`
+adapters, and a local
 `specify` venv.
 
 This material is **not** in import bundles. Copy scripts from a pinned kit checkout or
@@ -101,12 +102,12 @@ python3 -I -B governance/experimental/spec_gates/ide_profile.py --check-task
    Cursor hooks diagnostics. Run a fresh native Stop trial in the selected client
    before making any claim about delivery.
 
-| Observation | Action |
-| --- | --- |
-| `chat.useHooks` is OFF (task exit 1) or unknown (exit 2) | Review User settings and organization policy with the operator. Copilot repository hooks depend on those controls. A workspace value cannot authorize them. |
-| `chat.useHooks` is ON (exit 0) | Confirm actual delivery separately. An old log can belong to another window. |
-| `chat.autopilot.advanced.enabled` | Optional experiment for Autopilot only. ON selects a separate evaluator in supported builds. OFF is a valid baseline. Either value leaves the hook diagnostic exit unchanged. |
-| A setting cannot be resolved, or the task cannot launch | Mark the observation unknown. Check the current Settings UI and session directly. Older builds can fail variable resolution before starting Python. |
+| Observation                                              | Action                                                                                                                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chat.useHooks` is OFF (task exit 1) or unknown (exit 2) | Review User settings and organization policy with the operator. Copilot repository hooks depend on those controls. A workspace value cannot authorize them.                   |
+| `chat.useHooks` is ON (exit 0)                           | Confirm actual delivery separately. An old log can belong to another window.                                                                                                  |
+| `chat.autopilot.advanced.enabled`                        | Optional experiment for Autopilot only. ON selects a separate evaluator in supported builds. OFF is a valid baseline. Either value leaves the hook diagnostic exit unchanged. |
+| A setting cannot be resolved, or the task cannot launch  | Mark the observation unknown. Check the current Settings UI and session directly. Older builds can fail variable resolution before starting Python.                           |
 
 A shell can check the task definition only. Settings are advisory and do not change
 `--strict`, acceptance, or Stop decisions. Keep ordinary interactive work available.
@@ -156,7 +157,15 @@ entries is left byte-for-byte unchanged. A conflicting host file is left unchang
 named in the installer output. The pinned acceptance runner is refreshed from the kit.
 Each install rewrites `ci/adopter_task_acceptance_cmd.sh` from `ADOPTER_VERIFY_COMMAND`.
 
-The installer patches the pinned spec-gates 0.5.1 commit-msg source before projection; an unsupported source layout fails the install rather than silently dropping this behavior. With projected hooks, the commit-msg hook automatically removes Copilot's exact `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer. Other `Co-Authored-By` trailers remain rejected.
+The installer patches the pinned spec-gates 0.7.1 commit-msg source before projection; an unsupported source layout fails the install rather than silently dropping this behavior. With projected hooks, the commit-msg hook automatically removes Copilot's exact `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>` trailer. Other `Co-Authored-By` trailers remain rejected.
+
+The Cursor/Grok `preToolUse` adapter delegates to the projected Claude gate
+hooks, preserves `allow`/`deny`/`ask` responses, and denies adapter errors. Its
+hook registrations use `failClosed: true`. Grok's current native reference says
+`ask` is accepted but not enforced for `preToolUse`; returned `ask` is therefore
+not proof that a host will prompt. Contract tests do not establish native
+dispatch. Verify in the target host before relying on its prompt behavior; see
+the [adapter notes](./README.md#pretooluse-adapter-cursor--grok-agents-window).
 
 ### Verifying native Cursor Stop (optional)
 
@@ -239,7 +248,7 @@ a skill.
 | `AGENTS.md` + overlay                                              | **Authority** — what the operator already authorized                                                         |
 | `.cursor/rules/autonomous-aep-execution.mdc` (`alwaysApply: true`) | **Behavior** — phrases like “finish all AEP items” run inline via `executing-plans`                          |
 | `.cursor/skills/governed-work/SKILL.md`                            | **Optional** routing doc; not required when the rule is present                                              |
-| `vendor/superpowers/v7.0.2/`                                       | **Procedures** — `executing-plans`, TDD, debugging (installer copies this pin when absent) |
+| `vendor/superpowers/v7.1.0/`                                       | **Procedures** — `executing-plans`, TDD, debugging (installer does **not** copy this pin; see Phase B below) |
 
 The stack installer copies
 [`templates/autonomous-aep-execution.baseline.mdc.template`](./templates/autonomous-aep-execution.baseline.mdc.template)
@@ -274,7 +283,7 @@ bash governance/experimental/spec_gates/check-opt-in-stack.sh --strict   # exit 
 
 | Gap                                                                     | Typical symptom                                                                 |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| No `vendor/superpowers/v7.0.2`                                          | Inline AEP / `executing-plans` paths missing; governed-work points at empty pin |
+| No `vendor/superpowers/v7.1.0`                                          | Inline AEP / `executing-plans` paths missing; governed-work points at empty pin |
 | No `.cursor/rules/autonomous-aep-execution.mdc`                         | You must invoke `/governed-work`; “udělej AEP” behaves like normal chat         |
 | No `.github/skills/governed-work/SKILL.md` or Copilot instruction route | VS Code Copilot has no installed workspace skill route                          |
 | No `AGENTS.md` mandate merge                                            | Agent has no standing authority to run the full chain                           |

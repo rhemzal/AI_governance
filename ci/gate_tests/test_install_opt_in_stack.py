@@ -3,6 +3,7 @@
 import json
 import os
 import shlex
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -19,10 +20,84 @@ VSCODE_ADAPTER_INSTALLER = (
 )
 
 
+def _clone_kit_under_test(destination):
+    """Clone HEAD, then materialize the index when a commit is still in progress."""
+    subprocess.run(
+        ["git", "clone", "--local", str(ROOT), str(destination)],
+        check=True,
+        timeout=60,
+    )
+    index_tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "write-tree"],
+        text=True,
+        timeout=15,
+    ).strip()
+    head_tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD^{tree}"],
+        text=True,
+        timeout=15,
+    ).strip()
+    if index_tree == head_tree:
+        return
+    env = os.environ.copy()
+    env["GIT_WORK_TREE"] = str(destination)
+    env["GIT_DIR"] = str(ROOT / ".git")
+    subprocess.run(
+        ["git", "checkout-index", "-a", "-f"],
+        cwd=ROOT,
+        env=env,
+        check=True,
+        timeout=60,
+    )
+    indexed = {
+        path.decode("utf-8")
+        for path in subprocess.check_output(
+            ["git", "-C", str(ROOT), "ls-files", "-z"],
+            timeout=15,
+        ).split(b"\0")
+        if path
+    }
+    for dirpath, dirnames, filenames in os.walk(destination):
+        if ".git" in dirnames:
+            dirnames.remove(".git")
+        for name in filenames:
+            relative = str(Path(dirpath, name).relative_to(destination))
+            if relative not in indexed:
+                Path(dirpath, name).unlink()
+    subprocess.run(
+        ["git", "-C", str(destination), "config", "user.email", "probe@example.com"],
+        check=True,
+        timeout=15,
+    )
+    subprocess.run(
+        ["git", "-C", str(destination), "config", "user.name", "probe"],
+        check=True,
+        timeout=15,
+    )
+    subprocess.run(
+        ["git", "-C", str(destination), "add", "-A"],
+        check=True,
+        timeout=15,
+    )
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(destination),
+            "commit",
+            "-qm",
+            "test: materialize index under test",
+        ],
+        check=True,
+        timeout=15,
+    )
+
+
 class InstallOptInStackTemplate(unittest.TestCase):
     def test_installer_passes_bash_syntax_check(self):
         subprocess.run(["bash", "-n", str(INSTALLER)], check=True, cwd=ROOT)
         subprocess.run(["bash", "-n", str(INSTALL_AND_PROJECT)], check=True, cwd=ROOT)
+        self.assertIn("install-cursor-adapter.py", INSTALLER.read_text(encoding="utf-8"))
 
     def test_opt_in_projection_preserves_the_local_copilot_trailer_hook(self):
         self.assertTrue(HOOK_PATCHER.is_file(), "the pinned upstream hook patcher is missing")
@@ -398,11 +473,7 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             kit = root / "kit"
             adopter = root / "adopter"
             adopter.mkdir()
-            subprocess.run(
-                ["git", "clone", "--local", str(ROOT), str(kit)],
-                check=True,
-                timeout=60,
-            )
+            _clone_kit_under_test(kit)
             subprocess.run(["git", "init"], cwd=adopter, check=True, timeout=15)
             revision = subprocess.check_output(
                 ["git", "-C", str(kit), "rev-parse", "HEAD"],
@@ -439,7 +510,7 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             self.assertFalse(
                 (adopter / "governance/experimental/spec_gates/install-opt-in-stack.sh").exists()
             )
-            pin = adopter / "vendor/superpowers/v7.0.2"
+            pin = adopter / "vendor/superpowers/v7.1.0"
             self.assertTrue((pin / "SHA256SUMS").is_file())
             skill = adopter / ".cursor/skills/governed-work/SKILL.md"
             self.assertTrue(skill.is_file())
@@ -485,11 +556,61 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
         with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
             root = Path(tmp)
             kit = root / "kit"
+            _clone_kit_under_test(kit)
+            for relative in (
+                ".cursor/hooks.json",
+                ".cursor/hooks/kit_pre_tool_use.py",
+                "governance/experimental/spec_gates/install-cursor-adapter.py",
+            ):
+                source = ROOT / relative
+                destination = kit / relative
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, destination)
             subprocess.run(
-                ["git", "clone", "--local", str(ROOT), str(kit)],
+                ["git", "-C", str(kit), "config", "user.email", "probe@example.com"],
                 check=True,
-                timeout=60,
+                timeout=15,
             )
+            subprocess.run(
+                ["git", "-C", str(kit), "config", "user.name", "probe"],
+                check=True,
+                timeout=15,
+            )
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(kit),
+                    "add",
+                    "--",
+                    ".cursor/hooks.json",
+                    ".cursor/hooks/kit_pre_tool_use.py",
+                    "governance/experimental/spec_gates/install-cursor-adapter.py",
+                ],
+                check=True,
+                timeout=15,
+            )
+            staged = subprocess.run(
+                ["git", "-C", str(kit), "diff", "--cached", "--quiet"],
+                check=False,
+                timeout=15,
+            )
+            self.assertIn(staged.returncode, (0, 1))
+            if staged.returncode == 1:
+                subprocess.run(
+                    [
+                        "git",
+                        "-C",
+                        str(kit),
+                        "commit",
+                        "-qm",
+                        "test: overlay current host adapter",
+                        "-m",
+                        "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+                    ],
+                    check=True,
+                    timeout=15,
+                )
             revision = subprocess.check_output(
                 ["git", "-C", str(kit), "rev-parse", "HEAD"],
                 text=True,
@@ -524,6 +645,21 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
                 for entry in entries
             ]
             self.assertEqual(commands.count(("stop", ".cursor/hooks/host-stop.sh")), 1)
+            self.assertEqual(
+                commands.count((
+                    "preToolUse",
+                    "python3 .cursor/hooks/kit_pre_tool_use.py --kind files",
+                )),
+                1,
+            )
+            self.assertEqual(
+                commands.count((
+                    "preToolUse",
+                    "python3 .cursor/hooks/kit_pre_tool_use.py --kind shell",
+                )),
+                1,
+            )
+            self.assertTrue((adopter / ".cursor/hooks/kit_pre_tool_use.py").is_file())
             self.assertEqual(
                 commands.count(("afterFileEdit", ".cursor/hooks/host-after-edit.sh")),
                 1,

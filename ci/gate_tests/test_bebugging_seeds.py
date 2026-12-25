@@ -134,7 +134,7 @@ class BebuggingSeeds(unittest.TestCase):
 
         result = running_resume_result()
         if result == "unavailable":
-            self.skipTest("specify-cli 1.2.5 interpreter is not installed")
+            self.skipTest("specify-cli 1.5.1 interpreter is not installed")
         self.assertEqual(result, "refused")
 
     def test_pinned_superpowers_does_not_compare_a_file_hash(self):

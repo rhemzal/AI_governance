@@ -2,8 +2,8 @@
 
 Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 Python standard library, Bash and Git. Some steps use a stand-in yq path list.
-One canary runs the pinned yq release, and one runs the pinned lychee release
-offline. Offline lychee does not resolve remote URLs.
+Use pinned yq and offline lychee for the real guides and selected copies.
+Offline lychee does not resolve remote URLs.
 """
 
 import fnmatch
@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
 import tarfile
 import tempfile
 import textwrap
@@ -335,11 +336,31 @@ class DocHygieneBlocks(unittest.TestCase):
         accepted = shell(ANTI_FRAGMENTATION, self.root, env)
         self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
 
+    def test_d5_follows_only_reachable_navigation_hubs(self):
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.name", "Gate fixture")
+        self.git("config", "user.email", "gate-fixture@example.invalid")
+        self.write("README.md", "See CONTRIBUTING.md.\n")
+        base = self.commit()
+        docs = ["CONTRIBUTING.md", "research/README.md", "research/STUDY.md"]
+        self.write(docs[0], "[Studies](research/README.md)\n")
+        self.write(docs[1], "[Back](../CONTRIBUTING.md) [Study](./STUDY.md#scope)\n")
+        self.write(docs[2], "## Scope\n")
+        env = dict(os.environ, BASE_SHA=base, HEAD_SHA=self.commit(), PR_BODY=d5_review(docs))
+        orphan = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertNotEqual(orphan.returncode, 0)
+        for doc in docs:
+            self.assertIn(doc, orphan.stderr)
+        self.write("README.md", "[Contribute](CONTRIBUTING.md)\n")
+        env["HEAD_SHA"] = self.commit()
+        linked = shell(ANTI_FRAGMENTATION, self.root, env)
+        self.assertEqual(linked.returncode, 0, linked.stdout + linked.stderr)
+
     def test_d5_accepts_the_adr_index_as_a_known_navigation_hub(self):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Gate fixture")
         self.git("config", "user.email", "gate-fixture@example.invalid")
-        self.write("README.md", "See the ADR index at adr/README.md.\n")
+        self.write("README.md", "See the [ADR index](adr/README.md).\n")
         self.write("adr/README.md", "# Accepted decisions\n")
         base = self.commit()
         path = "adr/ADR_0021_Gate_Failure_Semantics.md"
@@ -482,11 +503,46 @@ class DocHygieneBlocks(unittest.TestCase):
             cwd=self.root, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        # Simulate the repository About link without fetching the live default branch.
+        readme = (ROOT / "README.md").as_uri()
+        self.write("about.md", f"[About]({readme}#find-what-you-need-fast-navigation)\n")
         hubs_result = subprocess.run(
-            [str(binary), *flags, "--offline", *hubs],
+            [str(binary), *flags, "--offline", "--include-fragments=anchor-only",
+             *hubs, str(self.root / "about.md")],
             cwd=ROOT, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(hubs_result.returncode, 0, hubs_result.stdout + hubs_result.stderr)
+
+    def test_copied_guides_have_local_link_targets(self):
+        """Check the files the adopter actually receives, including exclusions."""
+        yq, _, _ = pinned_yq()
+        lychee, flags, _, _ = pinned_lychee()
+        manifest = self.root / "manifest.json"
+        manifest.write_bytes(subprocess.check_output(
+            [str(yq), "-o=json", ".", "kit-manifest.yml"], cwd=ROOT, timeout=15,
+        ))
+        for selection in (("minimal",), ("standard",), ("minimal", "research"), ("full",)):
+            with self.subTest(selection=selection):
+                dest = self.root / "-".join(selection)
+                args = [arg for name in selection for arg in ("--bundle", name)]
+                subprocess.run(
+                    [sys.executable, "ci/import_bundle.py", "--manifest-json", str(manifest),
+                     "--source", ".", "--destination", str(dest), *args],
+                    cwd=ROOT, check=True, capture_output=True, timeout=15,
+                )
+                pages = sorted(dest.glob("usage/*.md"))
+                self.assertIn(dest / "usage/QUICKGUIDE.md", pages)
+                if selection[0] != "minimal":
+                    self.assertIn(dest / "usage/README.md", pages)
+                    pages.append(dest / "ci/README.md")
+                if "research" in selection or "full" in selection:
+                    pages.append(dest / "research/README.md")
+                checked = subprocess.run(
+                    [str(lychee), *flags, "--offline", "--include-fragments=anchor-only",
+                     *map(str, pages)],
+                    cwd=dest, capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
     def _coupling_repo(self):
         self.git("init", "-q", "-b", "main")

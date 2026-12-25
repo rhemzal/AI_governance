@@ -1,110 +1,35 @@
-# How to Import This Kit Into Another Repo
+# How to import this kit into another repository
 
-_Provenance note: Imported copies should preserve origin information. This kit includes a short “Provenance” banner at the top of import-target documents; keep it to retain traceability._
-
-This kit is documentation-first governance: you import it to make AI-assisted changes enforceable (rules, gates, ADR discipline, and auditability).
-
-## Import Bundles (Machine-Readable)
-
-Do not import everything by default. Use `kit-manifest.yml` at the kit root to select a bundle:
-
-| Bundle         | When to use                                                                                                                                    |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `minimal`      | Fastest useful adoption: agent projections, core rules, daily enforcement, quick recipes, ADR template.                                        |
-| `standard`     | Recommended baseline: `minimal` plus `constitution/`, `ci/`, `adr/`, `usage/` and the overlay template, subject to exclusions.                            |
-| `architecture` | Architecture selection and advisory RAG notes (decision framework, style matrix, taxonomy, data modeling, terminology, `architecture/rag/`).   |
-| `research`     | Advisory research and external playbook references (`research/`).                                                                              |
-| `full`         | Complete copy import (Option A below): composes `standard` + `architecture` + `research`, plus `interface/`, `notes/`, and full `governance/`. |
-
-Bundle paths use `extends` / `composes` resolution (union, deduplicated). Importers must honor `exclude` entries (e.g. `notes/local/**`).
-
-For humans: start with `minimal` or `standard`, then add bundles as needed.
-For agents and automation: read `kit-manifest.yml` first; use `usage/ADOPTION_BUNDLES.md` for human-oriented bundle selection.
+_Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
 
 ## Choose an Import Strategy (When to Use What)
 
-Pick based on two questions:
+- **First import** — [copy and verify a snapshot](#option-a-copy-into-a-fresh-kit-directory) in a fresh directory. Leave existing project files in place.
+- **Updating a copy** — [stage an upgrade](#re-adoption) and review any local changes.
+- **Tracking upstream in Git** — [pin a submodule](#option-b-git-submodule) when every contributor can initialize it.
+- **Maintaining your own rules** — [fork the kit](#option-c-fork) if you will own and maintain substantial changes to the baseline.
 
-1. Do you want **upstream updates**?
-2. Will you **customize** the governance baseline?
+## Import Bundles (Machine-Readable)
 
-### Quick Decision Guide
-
-- Choose **Copy** if you want a stable snapshot and fast adoption (most teams).
-- Choose **Git Submodule** if you want upstream updates with explicit version pinning.
-- Choose **Fork** if you will materially change rules/gates and want to own the baseline.
-
-### Signs You Should Prefer Each Option
-
-**Prefer Copy when**:
-
-- You need the fastest path to “working governance” (days, not weeks).
-- You want a stable baseline and you do not plan frequent governance changes.
-- Your organization restricts submodules or has tooling friction around them.
-
-**Prefer Git Submodule when**:
-
-- You want upstream improvements over time.
-- You can handle occasional merge/rebase effort for docs.
-- You can enforce a pinned commit SHA (avoid "floating" governance).
-
-**Prefer Fork when**:
-
-- You will rewrite or extend the constitution/gates materially (org-specific policy).
-- You need language/jurisdiction-specific compliance wording.
-- You want to keep your governance changes private or controlled.
-
-## Core Principle (Regardless of Option)
-
-Avoid duplication: have one canonical source for each rule/gate.
-When you must add local rules, add them as **project-specific overlays** and clearly state precedence.
-
-See:
-
-- `usage/LOCAL_OVERLAY_AND_PRECEDENCE.md`
-
-This kit provides a ready-to-copy overlay template:
-
-- `governance/LOCAL_OVERLAY_TEMPLATE.md` (copy to `governance/LOCAL_OVERLAY.md` in the target repo and customize)
+Choose a [baseline and optional additions](ADOPTION_BUNDLES.md#quick-picker).
+The [manifest](../kit-manifest.yml) defines membership and exclusions.
+A copy does not install IDE hooks or enable CI.
 
 ## If You Already Have Governance
 
-Decide which of these this kit will be in your repo:
-
-- **Upstream baseline**: this kit is the canonical source for rules/gates; your repo adds a local overlay.
-- **Reference only**: this kit is informational; your existing governance remains canonical.
-
-Do not run with two sources of truth.
-
-Recommended: record the decision as an ADR using `adr/ADR_TEMPLATE.md` (title suggestion: “Governance Baseline: Imported Kit vs Local”).
-
-If you want an AI to assess what to adopt (and in what order), see:
-
-- `usage/FOR_EXISTING_PROJECTS.md` (host vs kit paths, agent context, maintainer sequence)
-- `usage/QUICKGUIDE.md` (Recipe D/E: adoption assessment prompts)
+Record whether the kit becomes your baseline or serves as a reference.
+Keep one authority for each rule. [Define precedence](LOCAL_OVERLAY_AND_PRECEDENCE.md)
+and put project exceptions in a host-owned overlay using the
+[template](../governance/LOCAL_OVERLAY_TEMPLATE.md).
+To assess fit first, use [the existing-project guide](FOR_EXISTING_PROJECTS.md).
 
 ## Governance Versioning (Recommended)
 
-To keep governance auditable over time, record which kit version you imported.
-
-See `VERSIONING.md` for version series (`0.x` vs `1.0+`) and changelog label meanings (`Governance-impacting`, `Advisory-only`, `Import bundle change`, `Breaking rule change`).
-
-**If you Copy**:
-
-- Record the import as an ADR (what was imported, date, and source commit/tag if known).
-  - Do not remove the “Provenance” banner from imported documents.
-
-**If you use a Submodule**:
-
-- Pin to a commit SHA.
-- Treat updates as dependency upgrades and record upgrades as an ADR (old SHA → new SHA, why, what enforcement changed).
-- Do not remove the “Provenance” banner from documents.
-
-**If you Fork**:
-
-- Maintain your own version tags.
-- Keep a policy for upstream cherry-picks (optional but recommended).
-- If you relicense or materially rewrite the kit, update the provenance banner accordingly.
+Select a [reviewed revision](../VERSIONING.md#current-release-mapping).
+Record the method, date, bundles and exact commit in a [project decision](../adr/ADR_TEMPLATE.md).
+When updating, record both commits and the effect on enforcement.
+Preserve provenance and both licenses. A fork needs its own release policy
+and a record of the changes it carries.
 
 ## Kit root, project root, and file ownership
 
@@ -121,6 +46,9 @@ The **kit root** holds the imported snapshot, normally `vendor/AI_governance/`. 
 A full manifest catalog is included in every baseline. Record the actual selected bundles separately in the host entry point/overlay; catalog membership does not mean an optional bundle was imported. Minimal includes the architecture framework and glossary required by the constitution; the remaining architecture corpus and trigger map are optional upstream/add-on context.
 
 ## IDE host adapters
+
+Links to upstream tools and studies open the public source for browsing.
+For setup or verification, use the matching files from your pinned kit checkout.
 
 The kit snapshot and governance policy are shared; instruction and skill discovery is
 IDE-specific. Merge a short pointer into each IDE used on the project, without copying
@@ -142,7 +70,7 @@ checks copied files, not IDE discovery or routing.
 Tier C provides separate native Stop adapters for Cursor and VS Code + GitHub Copilot.
 VS Code agent hooks are Preview. A configured adapter and its contract tests do not prove
 host dispatch; verify it in a fresh session in the matching IDE as described in
-[`OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md).
+[`OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md).
 
 ## Option A: Copy into a fresh kit directory
 
@@ -236,21 +164,26 @@ set to a reviewed checkout:
 
 ```bash
 set -euo pipefail
-test ! -e vendor/superpowers/v7.0.2
-test ! -L vendor/superpowers/v7.0.2
+test ! -e vendor/superpowers/v7.1.0
+test ! -L vendor/superpowers/v7.1.0
 mkdir -p vendor/superpowers
-cp -aL "$KIT/vendor/superpowers/v7.0.2" vendor/superpowers/v7.0.2
-( cd vendor/superpowers/v7.0.2 && sha256sum -c SHA256SUMS )
+cp -aL "$KIT/vendor/superpowers/v7.1.0" vendor/superpowers/v7.1.0
+( cd vendor/superpowers/v7.1.0 && sha256sum -c SHA256SUMS )
 ```
+
+A leftover `vendor/superpowers/v7.0.2/` tree is the previous pin path. Copy
+`v7.1.0` as this first-copy block, point `governed-work` at the new path, then
+remove the old tree after the sums check. Do not nest `v7.1.0` under `v7.0.2`.
+The in-place upgrade block below only replaces an existing `v7.1.0` directory.
 
 Then install one regular-file skill entry per selected IDE. Choose a documented path
 explicitly; this block handles the two current adapters and fails closed for other names:
 
 ```bash
 set -euo pipefail
-test -d vendor/superpowers/v7.0.2
-test ! -L vendor/superpowers/v7.0.2
-( cd vendor/superpowers/v7.0.2 && sha256sum -c SHA256SUMS )
+test -d vendor/superpowers/v7.1.0
+test ! -L vendor/superpowers/v7.1.0
+( cd vendor/superpowers/v7.1.0 && sha256sum -c SHA256SUMS )
 case "${GOVERNANCE_IDE:?Set cursor or vscode-copilot}" in
   cursor) SKILL_DEST=".cursor/skills/governed-work/SKILL.md" ;;
   vscode-copilot) SKILL_DEST=".github/skills/governed-work/SKILL.md" ;;
@@ -267,7 +200,7 @@ Set `GOVERNANCE_IDE=cursor` or `GOVERNANCE_IDE=vscode-copilot` for each entry.
 To add another IDE to the same checkout, keep the verified shared pin and run only
 the entry block with a different supported destination. Never overwrite an existing
 entry; review and merge local changes deliberately. Do not copy the other `.cursor/skills/`
-symlinks. The entry file points at `vendor/superpowers/v7.0.2/`. Preserve host
+symlinks. The entry file points at `vendor/superpowers/v7.1.0/`. Preserve host
 `AGENTS.md`, IDE instruction files and `governance/LOCAL_OVERLAY.md`; merge reviewed
 pointers rather than replacing them.
 
@@ -323,21 +256,21 @@ PY
 ```
 
 Upgrade only after the new pin's own sums check. Stop before copying when
-`v7.0.2.next` or `v7.0.2.prev` already exists, including as a dangling symlink.
+`v7.1.0.next` or `v7.1.0.prev` already exists, including as a dangling symlink.
 An interrupted attempt that left a staging directory must be reviewed and removed
 in a separate step before retrying:
 
 ```bash
 set -euo pipefail
-test -d "$NEW_KIT/vendor/superpowers/v7.0.2"
-test ! -e vendor/superpowers/v7.0.2.next
-test ! -L vendor/superpowers/v7.0.2.next
-test ! -e vendor/superpowers/v7.0.2.prev
-test ! -L vendor/superpowers/v7.0.2.prev
-cp -aL "$NEW_KIT/vendor/superpowers/v7.0.2" vendor/superpowers/v7.0.2.next
-( cd vendor/superpowers/v7.0.2.next && sha256sum -c SHA256SUMS )
-mv vendor/superpowers/v7.0.2 vendor/superpowers/v7.0.2.prev
-mv vendor/superpowers/v7.0.2.next vendor/superpowers/v7.0.2
+test -d "$NEW_KIT/vendor/superpowers/v7.1.0"
+test ! -e vendor/superpowers/v7.1.0.next
+test ! -L vendor/superpowers/v7.1.0.next
+test ! -e vendor/superpowers/v7.1.0.prev
+test ! -L vendor/superpowers/v7.1.0.prev
+cp -aL "$NEW_KIT/vendor/superpowers/v7.1.0" vendor/superpowers/v7.1.0.next
+( cd vendor/superpowers/v7.1.0.next && sha256sum -c SHA256SUMS )
+mv vendor/superpowers/v7.1.0 vendor/superpowers/v7.1.0.prev
+mv vendor/superpowers/v7.1.0.next vendor/superpowers/v7.1.0
 ```
 
 Rollback is a separate command. Run it only when the previous pin is present.
@@ -345,20 +278,20 @@ It deletes the replaced tree only after that pin is back in place:
 
 ```bash
 set -euo pipefail
-test -d vendor/superpowers/v7.0.2.prev
-test -d vendor/superpowers/v7.0.2
-test ! -e vendor/superpowers/v7.0.2.rollback
-test ! -L vendor/superpowers/v7.0.2.rollback
-mv vendor/superpowers/v7.0.2 vendor/superpowers/v7.0.2.rollback
-mv vendor/superpowers/v7.0.2.prev vendor/superpowers/v7.0.2
-rm -rf vendor/superpowers/v7.0.2.rollback
+test -d vendor/superpowers/v7.1.0.prev
+test -d vendor/superpowers/v7.1.0
+test ! -e vendor/superpowers/v7.1.0.rollback
+test ! -L vendor/superpowers/v7.1.0.rollback
+mv vendor/superpowers/v7.1.0 vendor/superpowers/v7.1.0.rollback
+mv vendor/superpowers/v7.1.0.prev vendor/superpowers/v7.1.0
+rm -rf vendor/superpowers/v7.1.0.rollback
 ```
 
 ### What is copied and what stays yours
 
 | Path                                                 | Who owns it                                                                     |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `vendor/superpowers/v7.0.2/`                         | Copied pin. MIT. Do not edit upstream files in place.                           |
+| `vendor/superpowers/v7.1.0/`                         | Copied pin. MIT. Do not edit upstream files in place.                           |
 | Cursor `.cursor/skills/` / Copilot `.github/skills/` | One copied `governed-work` entry per selected IDE; regular files, not symlinks. |
 | `.specify/presets/ai-governance/`                    | Optional preset. Its command also registers it.                                 |
 | Other `.cursor/skills/*` symlinks in the kit         | Not copied.                                                                     |
@@ -368,7 +301,7 @@ rm -rf vendor/superpowers/v7.0.2.rollback
 **Full stack (readopt + procedures + spec-gates + Stop + specify venv):** when an authorized
 adopter trial needs all opt-in layers, confirm [Adoption scope, authorization, and hosts](../usage/ADOPTION_SCOPE_AND_HOSTS.md) (tier C), then follow
 [`usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md`](../usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md) and
-[`governance/experimental/spec_gates/OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md)
+[`governance/experimental/spec_gates/OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 with `install-opt-in-stack.sh` and host **`ADOPTER_VERIFY_COMMAND`**. That script is
 experimental and not in import bundles.
 
@@ -377,9 +310,9 @@ The policy snapshot, when you want it, stays a separate import under
 bring that snapshot with it. A project with no kit snapshot can still run the
 procedures. It does not gain the kit's rules by copying the pin.
 
-If `vendor/superpowers/v7.0.2` already exists and differs from the kit, stop. Diff it.
+If `vendor/superpowers/v7.1.0` already exists and differs from the kit, stop. Diff it.
 Do not delete the overlay to make the copy succeed. Replace the pin only through the
-upgrade block, which keeps the old tree as `v7.0.2.prev`. If the selected IDE entry
+upgrade block, which keeps the old tree as `v7.1.0.prev`. If the selected IDE entry
 already exists, preserve it and merge manually; adding a different IDE entry does not
 require recopying the pin.
 
@@ -401,12 +334,12 @@ full-stack installer copies the baseline rule when that file is absent. The cand
 template is not installed by default. VS Code + Copilot can
 route through `.github/copilot-instructions.md` to `.github/skills/governed-work/SKILL.md`.
 Do not claim always-on behavior in another IDE without host-specific evidence. See
-[`OPT_IN_STACK.md`](../governance/experimental/spec_gates/OPT_IN_STACK.md)
+[`OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 § Intuitive agent execution.
 
 **Incomplete install:** Importing the kit bundle alone does not copy Superpowers,
 spec-gates, Stop hooks, or the specify venv. Procedure-only copy without the pin
-leaves `vendor/superpowers/v7.0.2` missing. After any partial step, run
+leaves `vendor/superpowers/v7.1.0` missing. After any partial step, run
 `bash governance/experimental/spec_gates/check-opt-in-stack.sh` (from a checkout
 that includes the experimental scripts, or copy the script from the kit) and fix
 every `[missing]` / `[gap]` line before expecting workflow or inline-AEP behavior.
@@ -424,7 +357,7 @@ IDE's existing instruction file. Do not replace host files:
 ```markdown
 ## Governed work trial
 
-- Pin: `vendor/superpowers/v7.0.2/` (MIT).
+- Pin: `vendor/superpowers/v7.1.0/` (MIT).
 - Cursor entry: `.cursor/skills/governed-work/SKILL.md`.
 - VS Code + Copilot entry: `.github/skills/governed-work/SKILL.md`; route to it from `.github/copilot-instructions.md`.
 - Kit policy, if present: `vendor/AI_governance/` or `constitution/`. This file and `governance/LOCAL_OVERLAY.md` stay in force.
@@ -436,7 +369,7 @@ Record which entry was discovered and the verification result. Stop the trial if
 asks to continue work the task already allowed, repeats a finished edit, or
 reviews `HEAD~1` while the change is still uncommitted.
 
-Remove only the trial's `vendor/superpowers/v7.0.2/`, selected IDE skill entries,
+Remove only the trial's `vendor/superpowers/v7.1.0/`, selected IDE skill entries,
 optional `.specify/presets/ai-governance/`, and merged pointers. The disposable copy,
 repeat refusal, and upgrade/rollback checks are `ci/gate_tests/test_work_procedures.py`.
 They are not a result from a named downstream repository.
@@ -498,7 +431,7 @@ A second re-adoption run refuses to start when `vendor/AI_governance.readopt-rep
 
 When both an active snapshot and legacy kit files still live at the project root, only the snapshot is joined. Root files outside the new bundle selection are not inventoried the way a pure root-layout import is. Move references to the snapshot or reconcile those root copies in a migration change before relying on the report alone.
 
-For an existing pin, do not rerun its first-copy block. To add another IDE, run only the entry block with that IDE selected; it verifies the shared pin and stops if that IDE's entry already exists. A pin update uses the upgrade block, and only when `v7.0.2.prev` is absent. Rollback still requires that previous directory.
+For an existing pin, do not rerun its first-copy block. To add another IDE, run only the entry block with that IDE selected; it verifies the shared pin and stops if that IDE's entry already exists. A pin update uses the upgrade block, and only when `v7.1.0.prev` is absent. Rollback still requires that previous directory.
 
 ### Existing root-layout imports and updates
 
