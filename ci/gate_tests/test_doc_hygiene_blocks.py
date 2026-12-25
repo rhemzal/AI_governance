@@ -2,8 +2,8 @@
 
 Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 Python standard library, Bash and Git. Some steps use a stand-in yq path list.
-One canary runs the pinned yq release, and one runs the pinned lychee release
-offline. Offline lychee does not resolve remote URLs.
+Use pinned yq and offline lychee for the real guides and selected copies.
+Offline lychee does not resolve remote URLs.
 """
 
 import fnmatch
@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import shlex
 import subprocess
+import sys
 import tarfile
 import tempfile
 import textwrap
@@ -502,11 +503,46 @@ class DocHygieneBlocks(unittest.TestCase):
             cwd=self.root, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+        # Simulate the repository About link without fetching the live default branch.
+        readme = (ROOT / "README.md").as_uri()
+        self.write("about.md", f"[About]({readme}#find-what-you-need-fast-navigation)\n")
         hubs_result = subprocess.run(
-            [str(binary), *flags, "--offline", *hubs],
+            [str(binary), *flags, "--offline", "--include-fragments=anchor-only",
+             *hubs, str(self.root / "about.md")],
             cwd=ROOT, capture_output=True, text=True, timeout=30,
         )
         self.assertEqual(hubs_result.returncode, 0, hubs_result.stdout + hubs_result.stderr)
+
+    def test_copied_guides_have_local_link_targets(self):
+        """Check the files the adopter actually receives, including exclusions."""
+        yq, _, _ = pinned_yq()
+        lychee, flags, _, _ = pinned_lychee()
+        manifest = self.root / "manifest.json"
+        manifest.write_bytes(subprocess.check_output(
+            [str(yq), "-o=json", ".", "kit-manifest.yml"], cwd=ROOT, timeout=15,
+        ))
+        for selection in (("minimal",), ("standard",), ("minimal", "research"), ("full",)):
+            with self.subTest(selection=selection):
+                dest = self.root / "-".join(selection)
+                args = [arg for name in selection for arg in ("--bundle", name)]
+                subprocess.run(
+                    [sys.executable, "ci/import_bundle.py", "--manifest-json", str(manifest),
+                     "--source", ".", "--destination", str(dest), *args],
+                    cwd=ROOT, check=True, capture_output=True, timeout=15,
+                )
+                pages = sorted(dest.glob("usage/*.md"))
+                self.assertIn(dest / "usage/QUICKGUIDE.md", pages)
+                if selection[0] != "minimal":
+                    self.assertIn(dest / "usage/README.md", pages)
+                    pages.append(dest / "ci/README.md")
+                if "research" in selection or "full" in selection:
+                    pages.append(dest / "research/README.md")
+                checked = subprocess.run(
+                    [str(lychee), *flags, "--offline", "--include-fragments=anchor-only",
+                     *map(str, pages)],
+                    cwd=dest, capture_output=True, text=True, timeout=30,
+                )
+                self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
     def _coupling_repo(self):
         self.git("init", "-q", "-b", "main")

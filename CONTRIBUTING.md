@@ -1,6 +1,11 @@
 # Contributing
 
-Thanks for helping improve this governance kit.
+## Working on this repository
+
+- **Before a change**, read [development and checks](DEVELOPMENT.md), [agent instructions](AGENTS.md) and the [Copilot entry](.github/copilot-instructions.md).
+- **For a new page**, extend a related guide first. If the topic needs its own file, follow [D5](ci/DOC_GATES.md#gate-d5--anti-fragmentation) and link it from the relevant index. Keep the front page for first visits.
+- **Before a release**, use the [audit procedure](usage/AUDIT_PLAYBOOK.md), [maintainer ledgers](usage/MAINTAINER_LEDGERS.md), [release checklist](usage/RELEASE_READINESS.md) and [changelog](CHANGELOG.md).
+- **For a study**, see [research and evidence limits](research/README.md) and [study plans](#study-plans-and-handoffs). For optional integrations, see the [Spec Kit preset](.specify/presets/ai-governance/README.md) and [spec-gates adapter](governance/experimental/spec_gates/README.md).
 
 ## What belongs here
 
@@ -32,3 +37,16 @@ This repository is a **project-agnostic** kit. Contributions should be:
 ## Submitting a PR
 
 Use the PR template and include a brief "Doc Delta" describing what changed, why, and how it should be adopted downstream.
+
+## Study plans and handoffs
+
+These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
+
+- **Research handoffs** — [015 isolated sessions](specs/015-research-handoff/aep.md).
+- **Task completion** — [013 acceptance and stopping](specs/013-task-completion/aep.md) and [one Cursor observation](research/experiments/cursor-stop/host-2026-12-16/OBSERVATION.md).
+- **Autonomy** — [012-R1 evidence correction](specs/012-agent-autonomy/aep-r1.md) and [coordinator handoff](specs/012-agent-autonomy/aep-r1.md#local-coordinator-handoff). See the [original scenarios](specs/012-agent-autonomy/aep.md) and [CLI comparison limits](specs/012-agent-autonomy/aep.md#2026-12-15--authorized-composer-25-cli-comparison).
+- **Continuity** — [011-R5 measurement plan](specs/011-agent-continuity/aep-r5.md), [R4 clean study](specs/011-agent-continuity/aep-r4.md) and [results](specs/011-agent-continuity/progress.md#011-r4--composer-clean-confirmation).
+  - [R3 protocol](specs/011-agent-continuity/aep-r3.md), [handoff](specs/011-agent-continuity/aep-r3.md#local-coordinator-handoff), [model comparisons](specs/011-agent-continuity/aep-r3.md#p5--test-the-practical-model-and-one-lower-cost-alternative) and [results](specs/011-agent-continuity/progress.md#011-r3--selector-discovery).
+  - [R2 batches](specs/011-agent-continuity/cursor-batch.md), [results](specs/011-agent-continuity/progress.md#cursor-batch) and [interpretation limits](specs/011-agent-continuity/progress.md#limits-of-the-report-probe).
+  - [R1 plan](specs/011-agent-continuity/aep-r1.md), [offline controls](specs/011-agent-continuity/offline-controls.md) and [original study](specs/011-agent-continuity/aep.md). The original live rates were [withdrawn](research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md).
+- **Instruction comparisons** — [010 Harbor design](specs/010-agents-ablation-harbor/aep.md) and [results](specs/010-agents-ablation-harbor/progress.md), [009 simplification plan](specs/009-governance-simplification/aep.md) and [results](specs/009-governance-simplification/progress.md).

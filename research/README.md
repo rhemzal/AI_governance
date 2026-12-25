@@ -1,0 +1,30 @@
+# Evidence behind the kit
+
+_Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
+
+These studies inform design decisions. Their findings apply to the tasks,
+hosts and checks that each study actually observed. Importing the research
+bundle adds no project requirements.
+
+## Which tools are worth trying?
+
+- [Compare external projects](EXTERNAL_PROJECT_EVALUATIONS.md) and [review the choices by adoption tier](EXTERNAL_PROJECT_EVALUATIONS.md#re-evaluation-tier-aware-adoption-2026-11-04).
+- [Review runtime evidence](EXTERNAL_PROJECT_EVALUATIONS.md#agent-runtime-and-evidence-analysis-2026-11-04) and the [automated scenario proposal](EXTERNAL_PROJECT_EVALUATIONS.md#automated-control-scenarios-2026-11-05).
+- [Read the Spec Kit and spec-gates pilot](SPEC_KIT_SPEC_GATES_PILOT.md) and [check host assumptions](POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md).
+
+## Did the agent finish the task?
+
+Read the [evidence correction](POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md)
+first. The original live rates were withdrawn. Inspect the
+[scenario checks](experiments/agent-continuity/audit_012.py) or the
+[Harbor comparison](experiments/harbor/ablation/README.md) and its
+[task instruction](experiments/harbor/ablation/instruction.spontaneous.md).
+
+Study plans and local run records stay in the upstream repository. See the
+contributor guide at the revision you are evaluating.
+
+## Related Documents
+
+- [Evidence for engineering methods](AI_ENGINEERING_METHODS_EVIDENCE.md)
+- [Engineering playbooks](RESEARCH_ENGINEERING_PLAYBOOKS.md) and [adaptation guide](PLAYBOOK_ADAPTATION_GUIDE.md)
+- [Professional standards and references](PROFESSIONAL_STANDARDS_AND_REFERENCES.md)

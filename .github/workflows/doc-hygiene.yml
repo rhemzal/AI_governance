@@ -388,6 +388,6 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           lycheeVersion: v0.24.2
-          args: --no-progress --include-mail=false './README.md' './usage/HOW_TO_IMPORT.md' './usage/ADOPTION_BUNDLES.md' './architecture/README.md'
+          args: --no-progress --include-mail=false './README.md' './CONTRIBUTING.md' './usage/README.md' './usage/QUICKGUIDE.md' './usage/HOW_TO_IMPORT.md' './usage/ADOPTION_BUNDLES.md' './usage/DEBUGGING_INDEX.md' './architecture/README.md' './architecture/rag/README.md' './ci/README.md' './adr/README.md' './research/README.md'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
