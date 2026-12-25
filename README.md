@@ -1,58 +1,77 @@
-# AI governance for software projects
+# AI governance for coding agents
 
-This kit gives developers and teams reusable instructions, decision templates
-and continuous integration (CI) checks for reviewing changes made by AI coding agents.
+**Give every coding agent the same definition of done.**
+
+Your agent fixes the first failing test and says “done.” Half the issue is
+still open. You start a new session and explain the project all over again.
+
+AI_governance gives solo developers and teams a way to keep the rules in
+the repository. Reusable instructions, review prompts and optional checks
+help agents finish the whole request, show what they tested and hand off
+what remains.
+
+The Markdown core is **model-agnostic and project-agnostic**. Switch assistants
+without rewriting your rules. Keep your language, framework, IDE and CI provider.
 
 ## Find what you need (fast navigation)
 
-### Evaluate the kit
+- **[Try it on a recent change](usage/QUICKGUIDE.md#try-it-on-a-recent-change)** — one read-only prompt, no installation.
+- **[See what your project would gain](usage/QUICKGUIDE.md#recipe-e--adoption-assessment-existing-repo-kit-not-yet-imported--url-reference)** and what you can skip.
+- **[Import the kit](usage/HOW_TO_IMPORT.md#option-a-copy-into-a-fresh-kit-directory)** or [update an existing copy](usage/HOW_TO_IMPORT.md#re-adoption).
+- **[Contribute](CONTRIBUTING.md)** — run checks and review changes.
 
-[Copy the assessment prompt](usage/QUICKGUIDE.md#recipe-e--adoption-assessment-existing-repo-kit-not-yet-imported--url-reference)
-into your project chat. Get a recommendation without changing files.
+## A test passed. Did the fix work?
 
-### Import into a project
+A video player should jump to the time you click. The test confirms the
+click and exits successfully. **Which frame did the player display?**
 
-[Copy and verify a snapshot](usage/HOW_TO_IMPORT.md#option-a-copy-into-a-fresh-kit-directory)
-from a [reviewed revision](VERSIONING.md#current-release-mapping).
-Already have a copy? [Update it safely](usage/HOW_TO_IMPORT.md#re-adoption).
+In the [runnable example](usage/AI_RUN_EVIDENCE.md#did-the-player-show-the-right-frame),
+the kit’s optional checker reports `PARTIAL` and names the missing check,
+`seek.frame`. Now the reviewer knows what to ask for and the agent knows
+what to test next.
 
-### Maintain this kit
+## Choose how much to automate
 
-[Open the contributor guide](CONTRIBUTING.md) for local checks, review steps,
-releases and work in progress.
+| Tier | What changes for you |
+| --- | --- |
+| **A** | **Share rules.** Point agents to the same project instructions, test commands and handoff format. No plug-in needed. |
+| **B** | **Guide the work.** Add Superpowers procedures for debugging, testing and review through a skill in your editor. |
+| **C** | **Check the result.** Add experimental spec-gates and editor hooks to run your acceptance command and flag a failed check when the agent tries to stop. |
 
-## What to start with
+**Start with A.** Each tier builds on the last. B and C require explicit
+approval and [setup in each editor](usage/ADOPTION_SCOPE_AND_HOSTS.md#three-adoption-tiers).
+For Cursor or VS Code with GitHub Copilot, verify the integration in the
+active profile. With other tools, stay on A. A Stop hook can flag a failed
+check but cannot tell whether an entire plan is complete.
 
-For most projects, start with **`standard` + G2 + CM0 + tier A**.
-This gives you the rules and guides, a review process for changes and a small
-set of checks you can run by hand. For a short trial, choose `minimal`.
+## How the rules guide a multi-step task
 
-Use a fresh `vendor/AI_governance/` directory and merge a short pointer into
-your existing agent instructions. Keep your own commands and project rules.
-A successful copy verifies files. It cannot tell you whether your agent used them.
+- **Before work**, the agent checks the requested outcomes, project decisions
+  and which actions you authorized.
+- **After each milestone**, the rules tell it to look for remaining work,
+  investigate failures and continue within agreed limits.
+- **At handoff**, ask for the revision, checks, results and unresolved items.
+  A fresh session can pick up the next step. You decide whether to merge or deploy.
 
-Extra procedures and IDE hooks need [separate setup and approval](usage/ADOPTION_SCOPE_AND_HOSTS.md).
-You can use the kit without installing either.
+## Fit the process to the project
 
-## Try one change
+For a maintained solo project, start with **`standard` + G2 + CM0 + tier A**.
+If you already have automated tests, use CM1. You can keep tier A.
 
-Suppose an agent fixes a bug and says “tests passed.” What would a reviewer
-need to know? In a fresh session, check whether the agent can find your
-project’s test command and report which test reproduced the bug, what changed
-after the fix and what remains unchecked.
+- **[Bundle](usage/ADOPTION_BUNDLES.md#quick-picker)** — `minimal` for a trial, `standard` for everyday work. Add architecture or research guides as needed.
+- **[Governance](constitution/ADAPTIVE_GOVERNANCE.md#4-governance-levels-g0g4)** — G0 exploration, G1 prototype, G2 maintained solo or multi-agent work, G3 shared releases, G4 high-stakes production.
+- **[CI maturity](usage/CI_MINIMUM_ADOPTION.md#ci-maturity-levels-cm0cm3)** — CM0 documentation checks, CM1 repeatable tests, CM2 architecture boundaries, CM3 advisory risk signals and decision reviews.
 
-## Where to go next
+Copy a [reviewed revision](VERSIONING.md#current-release-mapping) into a fresh
+`vendor/AI_governance/` directory. Add a pointer to your existing instructions.
+In a fresh session, ask the agent to find your project's test command.
 
-The rules live in `constitution/` and `ci/`. The guides below show how to use
-them in your project.
+## Explore the kit
 
-- [Daily work](usage/README.md) — choose a prompt, diagnose a failure or review evidence.
-- [Core rules](constitution/AI_RULES.md) — see what the project asks an agent to do.
-- [Agent instructions](AGENTS.md) — connect your assistant to the kit.
-- [CI checks](ci/README.md) — see what you can automate and what needs review.
-- [Architecture](architecture/README.md) — compare designs for your project.
-- [Decision records](adr/README.md) — document a choice or look up its rationale.
-- [Versions and upgrades](VERSIONING.md) — choose a release and track updates.
+[Daily work](usage/README.md) · [Core rules](constitution/AI_RULES.md) ·
+[Agent instructions](AGENTS.md) · [CI checks](ci/README.md) ·
+[Architecture](architecture/README.md) · [Decision records](adr/README.md) ·
+[Versions and upgrades](VERSIONING.md)
 
 ## Reuse and support
 

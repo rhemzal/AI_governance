@@ -2,6 +2,14 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
 
+Keep the same working agreement when you switch coding assistants. The
+portable rules live in the repository. You choose how each editor reads them
+and which checks run automatically.
+
+- **New here?** [Try a read-only review](QUICKGUIDE.md#try-it-on-a-recent-change) on a change you know.
+- **An agent stopped early?** [Compare the result with the original request](AI_RUN_EVIDENCE.md#minimal-evidence-block-copypaste) and give the next session the remaining check.
+- **Changing tools?** [Connect another editor](ADOPTION_SCOPE_AND_HOSTS.md#ide-adapters) to the same policy and verify discovery in a fresh session.
+
 ## Start or update an adoption
 
 - **Considering the kit?** [Assess your project](QUICKGUIDE.md#recipe-e--adoption-assessment-existing-repo-kit-not-yet-imported--url-reference) without changing files.

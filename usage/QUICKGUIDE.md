@@ -2,6 +2,32 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance). If you copied it into another repository, keep this line to preserve traceability._
 
+## Try it on a recent change
+
+Pick a small fix you know well. Give your coding assistant the original request,
+the change and any test output you can share. A diff and a short log are enough
+to start. Use the same prompt with a different model if you want to compare
+what each one notices.
+
+```text
+Review the supplied change against the original request. Read only.
+Do not edit files, run commands or install anything.
+List each outcome the user asked for. For each one, cite the exact
+test result or observation that supports it. Flag any missing evidence.
+Distinguish what the code appears to do from what someone checked.
+If an outcome is still open, give the smallest check that could settle it.
+```
+
+**What would make this useful?** Look for one gap that changes your review
+decision. For example, a test shows a click on a video timeline, but nobody
+checked which frame appeared. A useful next step is to seek to a known time
+and compare the displayed frame with the expected one.
+
+For a quick comparison, withhold one result from a completed task and repeat
+the review in a fresh session. The assistant should identify the missing
+result. Restore it and check that the assistant updates its assessment.
+This exercise samples one review habit. It leaves project settings untouched.
+
 ## 1) Choose a task
 
 - **Considering the kit?** [Assess before importing](#recipe-e--adoption-assessment-existing-repo-kit-not-yet-imported--url-reference). This leaves your project unchanged.
@@ -83,7 +109,7 @@ Output:
 
 ### Recipe E — Adoption Assessment (Existing Repo; Kit Not Yet Imported / URL Reference)
 
-Use this when the kit is not yet imported and you only have a Git URL reference. Decide how to import first. Run Recipe D only after an authorized import.
+Use this before installing the kit. For an existing snapshot, use Recipe D.
 
 Paste this prompt:
 
@@ -94,13 +120,20 @@ Context:
 - This project is considering https://github.com/rhemzal/AI_governance. Use a project-specified revision if provided.
 - Assume the kit is not yet imported unless you see it in the repo.
 
+Look for one real gap in this repository that the kit could help with.
+Name the relevant file or workflow and a small check that would show a benefit.
+If you cannot inspect a source, mark it unavailable. Do not invent a finding.
+If you find no useful gap, explain why and defer adoption.
+Otherwise, include the benefit in your recommendation and follow these steps.
+
 1) Recommend an import approach (Copy vs Submodule vs Fork) based on practical constraints (team workflow, desired update cadence, willingness to customize).
 2) Read `kit-manifest.yml` and `usage/ADOPTION_BUNDLES.md` — run bundle triage: 1 baseline (`minimal` or `standard`) + max 1 optional (`architecture` or `research`). Do NOT recommend `full` for a trial without explicit governance-baseline justification.
 3) Output ADOPTION BUNDLE TRIAGE block (see usage/ADOPTION_BUNDLES.md).
 4) Recommend Governance Level (G), CI Maturity (CM), and adoption tier (A/B/C). Default unless justified: G2 + CM0 + tier A.
 5) After import, instruct me to run Recipe D for the staged plan inside the chosen tier. Do not install tier B procedures or tier C experimental stack from this assessment.
 
-Output:
+Output for a proposed adoption:
+- One concrete benefit to test.
 - Recommended import approach + why.
 - ADOPTION BUNDLE TRIAGE (baseline, optional, deferred, full justified yes/no).
 - G, CM, and tier recommendation (assessment ends at tier A unless I already authorized more).
