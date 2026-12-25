@@ -44,6 +44,18 @@ spec-gates experimental and outside import bundles.
    still rewrites `ci/adopter_task_acceptance_cmd.sh` from `ADOPTER_VERIFY_COMMAND`.
    The preservation fixture runs `--stack-only` with spec-gates downloads skipped.
 
+5. **Amendment (2026-12-21).** A profile switch can invalidate a previous
+   observation while leaving project files unchanged. Use a manual VS Code
+   process task with fresh configuration substitutions on each run. Preserve
+   existing tasks and settings. The installed instruction and the stack checker
+   remind the operator to recheck after a switch. A shell alone reports unknown
+   window settings. No watcher, automatic execution on open, permission change
+   or required Autopilot mode. Track setting observations, native dispatch and
+   task completion separately. A project quality check has no session-to-plan binding.
+6. Refuse a conflicting kit checkout or gitlink before changing host files. The
+   snapshot installer cannot safely infer a migration from submodule adoption.
+   This decision preserves existing paths even on case-sensitive filesystems.
+
 Out of scope: mandatory adopter adoption, changing import bundles, promoting
 spec-gates to required checks, or claiming downstream trial outcomes.
 

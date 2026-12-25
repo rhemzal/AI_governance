@@ -19,12 +19,18 @@ Normative detail stays in `usage/HOW_TO_IMPORT.md`, `governance/experimental/spe
 
 **Mandate shape:** one repository, one reviewed `KIT_REVISION`, acceptance command chosen **before** install, no `true` / empty verify.
 
+Before asking the operator for technical inputs, inspect the existing adoption,
+Git links, overlay and tests. Propose a single bounded non-interactive command,
+its coverage and gaps, the pin and allowed effects. Exercise safe candidate checks
+within the mandate. A passing setup smoke test cannot accept a product change.
+Ask for the unresolved authorization or decision only.
+
 **Order (do not skip):**
 
-1. **Prerequisites on the host:** `git`, `python3`, `jq`, `sha256sum`, `curl`, [uv](https://docs.astral.sh/uv/), **mikefarah yq** in `~/.local/bin`, `export PATH="$HOME/.local/bin:$PATH"`.
+1. **Prerequisites on the host:** `git`, `python3`, `jq`, `sha256sum`, `curl`, [uv](https://docs.astral.sh/uv/), and either **mikefarah yq** or PyYAML available to `python3`.
 2. **Kit checkout:** `KIT_SOURCE` = clean `AI_governance` at `KIT_REVISION`; `git -C "$KIT_SOURCE" diff --exit-code HEAD --`.
-3. **Snapshot:** If no `vendor/AI_governance/`, run the installer with no mode flag. It performs the first import (`standard` + `research` by default), checks the copy, and copies the Superpowers pin. If a snapshot exists and the pin bumps → readopt + `--switch-snapshot`. Do not delete `vendor/AI_governance` to retry; the importer refuses an existing destination.
-4. **Choose `ADOPTER_VERIFY_COMMAND`** (shell, real project check). Write it in `governance/LOCAL_OVERLAY.md` before stack install.
+3. **Choose `ADOPTER_VERIFY_COMMAND`** (shell, real project check). Write it in `governance/LOCAL_OVERLAY.md` before stack install.
+4. **Snapshot:** First check for differently cased paths and submodules. Preserve existing gitlinks and stop the snapshot install on conflict. For a fresh adoption, run the installer with no mode flag. It performs the first import (`standard` + `research` by default), checks the copy, and copies the Superpowers pin. If a snapshot exists and the pin bumps → readopt + `--switch-snapshot`. Do not delete `vendor/AI_governance` to retry; the importer refuses an existing destination.
 5. **Host entries:** merge `usage/templates/AGENTS_GOVERNANCE_OPT_IN_BLOCK.md` into host `AGENTS.md` (do not replace it), then verify the route for each IDE in use. The installer copies the VS Code Copilot skill and merges its instruction route; it also installs the Copilot `agentStop` adapter. For Cursor, the optional always-on AEP rule is `.cursor/rules/autonomous-aep-execution.mdc`. See [IDE adapters](ADOPTION_SCOPE_AND_HOSTS.md#ide-adapters). Preserve existing host instructions and inspect the install report.
 6. **Stack install:**
 
@@ -36,8 +42,9 @@ Normative detail stays in `usage/HOW_TO_IMPORT.md`, `governance/experimental/spe
    ```
 
 7. **Completeness:** `bash "$KIT_SOURCE/governance/experimental/spec_gates/check-opt-in-stack.sh"` — fix every `[missing]`; accept `[gap]` only if operator declined that layer.
-8. **Native Stop (host-specific):** green checks only prove configuration. To record real dispatch, follow the applicable section in [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md): use a Cursor session for Cursor Stop, or a fresh VS Code Copilot agent session for `agentStop`. VS Code hooks are Preview. Do not infer dispatch or always-on behavior from another IDE, tests, or files on disk.
-9. **Record:** host ADR (scope, pin, acceptance command, CM level). Do not merge/push/deploy unless authorized.
+8. **Current profile:** Review the manual **Tier C - check current Copilot settings** task in VS Code. Repeat in the active window after switching profiles, targets or workspaces. Confirm the selected session mode separately. For Cursor recheck Always Apply and hook diagnostics. Follow [current window settings](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md#current-window-settings) in the pinned kit checkout. Keep Advanced Autopilot optional. Never relax permissions for continuity.
+9. **Native Stop (host-specific):** green checks only prove configuration. To record real dispatch, follow the applicable section in [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md): use a Cursor session for Cursor Stop, or a fresh VS Code Copilot agent session for `agentStop`. VS Code hooks are Preview. Do not infer dispatch or always-on behavior from another IDE, tests, or files on disk.
+10. **Record:** host ADR (scope, pin, acceptance command, CM level). Do not merge/push/deploy unless authorized.
 
 **Stop only for:** missing authorization, failed verify with exhausted repair budget, readopt report conflicts requiring human merge, or security/destructive effects outside mandate.
 

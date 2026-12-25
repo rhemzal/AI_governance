@@ -16,7 +16,8 @@ bundle adds no project requirements.
 
 Read the [evidence correction](POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md)
 first. The original live rates were withdrawn. Inspect the
-[scenario checks](experiments/agent-continuity/audit_012.py) or the
+[scenario checks](experiments/agent-continuity/audit_012.py), the
+[Copilot Stop probe](experiments/agent-continuity/tier_c_stop_probe.py) or the
 [Harbor comparison](experiments/harbor/ablation/README.md) and its
 [task instruction](experiments/harbor/ablation/instruction.spontaneous.md).
 

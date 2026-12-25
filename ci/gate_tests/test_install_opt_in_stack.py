@@ -20,6 +20,79 @@ VSCODE_ADAPTER_INSTALLER = (
 )
 
 
+def _clone_kit_under_test(destination):
+    """Clone HEAD, then materialize the index when a commit is still in progress."""
+    subprocess.run(
+        ["git", "clone", "--local", str(ROOT), str(destination)],
+        check=True,
+        timeout=60,
+    )
+    index_tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "write-tree"],
+        text=True,
+        timeout=15,
+    ).strip()
+    head_tree = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD^{tree}"],
+        text=True,
+        timeout=15,
+    ).strip()
+    if index_tree == head_tree:
+        return
+    env = os.environ.copy()
+    env["GIT_WORK_TREE"] = str(destination)
+    env["GIT_DIR"] = str(ROOT / ".git")
+    subprocess.run(
+        ["git", "checkout-index", "-a", "-f"],
+        cwd=ROOT,
+        env=env,
+        check=True,
+        timeout=60,
+    )
+    indexed = {
+        path.decode("utf-8")
+        for path in subprocess.check_output(
+            ["git", "-C", str(ROOT), "ls-files", "-z"],
+            timeout=15,
+        ).split(b"\0")
+        if path
+    }
+    for dirpath, dirnames, filenames in os.walk(destination):
+        if ".git" in dirnames:
+            dirnames.remove(".git")
+        for name in filenames:
+            relative = str(Path(dirpath, name).relative_to(destination))
+            if relative not in indexed:
+                Path(dirpath, name).unlink()
+    subprocess.run(
+        ["git", "-C", str(destination), "config", "user.email", "probe@example.com"],
+        check=True,
+        timeout=15,
+    )
+    subprocess.run(
+        ["git", "-C", str(destination), "config", "user.name", "probe"],
+        check=True,
+        timeout=15,
+    )
+    subprocess.run(
+        ["git", "-C", str(destination), "add", "-A"],
+        check=True,
+        timeout=15,
+    )
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(destination),
+            "commit",
+            "-qm",
+            "test: materialize index under test",
+        ],
+        check=True,
+        timeout=15,
+    )
+
+
 class InstallOptInStackTemplate(unittest.TestCase):
     def test_installer_passes_bash_syntax_check(self):
         subprocess.run(["bash", "-n", str(INSTALLER)], check=True, cwd=ROOT)
@@ -400,11 +473,7 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             kit = root / "kit"
             adopter = root / "adopter"
             adopter.mkdir()
-            subprocess.run(
-                ["git", "clone", "--local", str(ROOT), str(kit)],
-                check=True,
-                timeout=60,
-            )
+            _clone_kit_under_test(kit)
             subprocess.run(["git", "init"], cwd=adopter, check=True, timeout=15)
             revision = subprocess.check_output(
                 ["git", "-C", str(kit), "rev-parse", "HEAD"],
@@ -487,11 +556,7 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
         with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
             root = Path(tmp)
             kit = root / "kit"
-            subprocess.run(
-                ["git", "clone", "--local", str(ROOT), str(kit)],
-                check=True,
-                timeout=60,
-            )
+            _clone_kit_under_test(kit)
             for relative in (
                 ".cursor/hooks.json",
                 ".cursor/hooks/kit_pre_tool_use.py",
@@ -565,6 +630,12 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             )
 
             adopter = preserved["adopter"]
+            self.assertEqual((adopter / ".vscode/tasks.json").read_bytes(), b"// HOST-TASKS\n{}\n")
+            self.assertIn("review JSON with comments", preserved["output"])
+            task = json.loads((fresh["adopter"] / ".vscode/tasks.json").read_text())
+            self.assertEqual(len(task["tasks"]), 1)
+            self.assertIn("Rerun after switching profiles", fresh["output"])
+            self.assertIn("manual task present", fresh["output"])
             hooks = json.loads(
                 (adopter / ".cursor/hooks.json").read_text(encoding="utf-8")
             )
@@ -983,6 +1054,8 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
         }
 
     def _seed_host_configuration(self, adopter):
+        (adopter / ".vscode").mkdir()
+        (adopter / ".vscode/tasks.json").write_bytes(b"// HOST-TASKS\n{}\n")
         hooks = adopter / ".cursor/hooks"
         hooks.mkdir(parents=True)
         (hooks / "host-stop.sh").write_text(

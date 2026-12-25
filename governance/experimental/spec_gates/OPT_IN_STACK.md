@@ -13,13 +13,19 @@ run them from `KIT_SOURCE` after authorization (ADR + overlay acceptance command
 
 ## Before you start
 
+Check the existing kit path and Git index first. This installer owns a snapshot at
+`vendor/AI_governance`. If it finds a case variant, linked vendor path, nested
+checkout or kit submodule (including an uninitialized gitlink), it stops before
+writing host files. Preserve the existing adoption. Do not copy, rename or delete
+it to make installation pass. A submodule needs a separate reviewed integration.
+
 1. Choose **`ADOPTER_VERIFY_COMMAND`** — the shell command that checks task acceptance
    (same string for workflow `verify` input, `TASK_ACCEPTANCE_CMD`, and spec-gates policy).
    Pick it **before** the agent runs; do not use `true` or `exit 0`.
 2. Record the decision in host `governance/LOCAL_OVERLAY.md` and an ADR when scope includes
    spec-gates or Stop hooks.
 3. Install host tools: Git, `curl`, `jq`, `sha256sum`, [uv](https://docs.astral.sh/uv/),
-   **mikefarah** [yq](https://github.com/mikefarah/yq) in `~/.local/bin`.
+   and either **mikefarah** [yq](https://github.com/mikefarah/yq) or PyYAML for `python3`.
 
 For kit maintenance only, use the matching helper and runner from this revision.
 Older helpers printed a command without executing it. Rerun any verification
@@ -65,6 +71,52 @@ bash "$KIT_SOURCE/governance/experimental/spec_gates/install-opt-in-stack.sh" --
 
 Optional: `ADOPTER_BUNDLES="standard research"` (default) for readopt when you need
 `research/experiments/spec_kit_spec_gates/dependencies.txt` under vendor.
+
+## Current window settings
+
+A full or `--stack-only` install offers a manual VS Code process task. The installer
+creates `.vscode/tasks.json` only if absent. Existing task files, including JSON with
+comments, stay byte-for-byte intact. Linked task paths are skipped. To integrate into
+existing tasks, review the output below and add the single object to the host's
+`tasks` array if appropriate. Avoid duplicate labels and inspect any existing task
+before running it. A kit checkout can also use `--install-task` locally.
+
+```bash
+python3 -I -B governance/experimental/spec_gates/ide_profile.py --print-task
+python3 -I -B governance/experimental/spec_gates/ide_profile.py --check-task
+```
+
+1. In a trusted VS Code window select **Copilot** as the session target. Check the
+   actual session mode and preserve the project's approvals, sandbox and budget.
+   Consider Autopilot for an authorized multi-step outcome. Keep interactive mode
+   for decisions needing ongoing input. Evaluate advanced checking in a separate trial.
+2. Run **Tasks: Run Task** → **Tier C - check current Copilot settings** in that folder.
+   The [task variables](https://code.visualstudio.com/docs/reference/variables-reference#_configuration-variables)
+   supply two settings on each invocation. The task runs Python 3 (`python3` or
+   `python` on Windows). No profile names, transcripts or settings files are collected.
+3. Repeat after changing profile, workspace, target, client version or remote host.
+   The installed Copilot instruction requests one reminder when the check is unavailable.
+   The shell checker repeats the advice on each run. There is no background watcher,
+   automatic task on folder open or persistent success flag.
+4. For Cursor, check **Always Apply** for the project rule and inspect the current
+   Cursor hooks diagnostics. Run a fresh native Stop trial in the selected client
+   before making any claim about delivery.
+
+| Observation                                              | Action                                                                                                                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chat.useHooks` is OFF (task exit 1) or unknown (exit 2) | Review User settings and organization policy with the operator. Copilot repository hooks depend on those controls. A workspace value cannot authorize them.                   |
+| `chat.useHooks` is ON (exit 0)                           | Confirm actual delivery separately. An old log can belong to another window.                                                                                                  |
+| `chat.autopilot.advanced.enabled`                        | Optional experiment for Autopilot only. ON selects a separate evaluator in supported builds. OFF is a valid baseline. Either value leaves the hook diagnostic exit unchanged. |
+| A setting cannot be resolved, or the task cannot launch  | Mark the observation unknown. Check the current Settings UI and session directly. Older builds can fail variable resolution before starting Python.                           |
+
+A shell can check the task definition only. Settings are advisory and do not change
+`--strict`, acceptance, or Stop decisions. Keep ordinary interactive work available.
+If the client couples a mode to broader permissions, skip that trial. A quality gate
+can be green while an assigned outcome is still missing. Validate the public result.
+
+See [profiles](https://code.visualstudio.com/docs/configure/profiles),
+[Copilot hook settings](https://code.visualstudio.com/docs/agents/reference/ai-settings),
+[Autopilot and permissions](https://code.visualstudio.com/docs/agents/run/approvals).
 
 ## After install
 

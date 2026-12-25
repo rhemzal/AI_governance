@@ -38,6 +38,9 @@ writing to it.
 Use the IDE's supported, project-level paths. Merge pointers into existing instruction
 files; never replace host instructions with a kit projection. For a multi-IDE checkout,
 record which adapters were actually tested and which remain unverified.
+Repeat the [Tier C window checks](./FULL_OPT_IN_ADOPTION_PLAYBOOK.md#for-agents-execute-when-the-operator-authorized-full-opt-in)
+after switching IDE profiles, session targets, workspaces or remote hosts. A previous
+log cannot establish the new session's mode or hook delivery.
 
 ### Other agents
 
@@ -113,7 +116,7 @@ Policy is **capability-based**, not “only one lab hostname”.
 
 ### Tier C host should have
 
-- Git, `python3`, `jq`, `sha256sum`, `curl`, [uv](https://docs.astral.sh/uv/), **mikefarah** [yq](https://github.com/mikefarah/yq) on `PATH` (often `~/.local/bin`)
+- Git, `python3`, `jq`, `sha256sum`, `curl`, [uv](https://docs.astral.sh/uv/), either **mikefarah** [yq](https://github.com/mikefarah/yq) on `PATH` or PyYAML for `python3`
 - Network to install pinned Spec Kit CLI (`specify` v1.5.1) unless you pre-seed `.tools/specify-venv/`
 - **Cursor** when proving Cursor Stop dispatch, or **VS Code + GitHub Copilot** when proving Copilot `agentStop` dispatch. VS Code hooks are Preview; workflow acceptance can run headless, but native dispatch must be observed in the matching IDE ([OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md))
 - Sufficient disk and time for `install-and-project.sh` (maintainer projection on kit repo; adopter copy under `governance/experimental/spec_gates/`)

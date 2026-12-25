@@ -4,6 +4,10 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Tier C] Offer a manual Copilot settings check with profile-switch reminders.
+  Preserve existing tasks and refuse conflicting snapshot or submodule layouts
+  before installation. Add an offline Copilot Stop pilot for maintainers.
+
 - [Governance] Let readers reach new pages through declared topic indexes.
   D5 checks the path from the repository README and keeps PR overlap review.
   Use the navigation rule with the matching workflow when upgrading.
