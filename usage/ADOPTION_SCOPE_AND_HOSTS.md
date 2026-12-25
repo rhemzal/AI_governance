@@ -2,21 +2,27 @@
 
 _Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
-Start with the rules and a project entry point. Use this guide to decide whether to add agent procedures or IDE hooks, who can approve that step and how to verify it.
-
----
+The **project-agnostic core** gives you a common policy for any codebase.
+It leaves the choice of model, language, framework and CI provider to you.
+Keep project-specific constraints in the [local overlay](LOCAL_OVERLAY_AND_PRECEDENCE.md).
+The [three tiers](#three-adoption-tiers) describe how the agent uses that policy.
 
 ## What requires approval?
 
+- **A · Share rules.** A maintainer can adopt a [baseline bundle](ADOPTION_BUNDLES.md)
+  and merge a short pointer into existing project instructions. An assessment
+  alone does not authorize an installation.
+- **B · Add procedures.** With approval, route the pinned Superpowers
+  procedures through the `governed-work` skill in each supported editor.
+  This step leaves Stop hooks and spec-gates off.
+- **C · Check work in the host.** Before installation, record the repository,
+  kit revision, allowed changes, acceptance command and approval in the
+  [adoption decision](#repository-eligibility-where-tier-c-may-run).
+  Eligibility depends on the project and host capabilities. No specific
+  machine is required.
+
 Links to upstream tools and studies open the public source for browsing.
 For setup or verification, use the matching files from your pinned kit checkout.
-
-| Claim                                                                                                 | Verdict                                                                                                                                                         |
-| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full opt-in needs explicit authorization and a chosen working mode (acceptance command, ADR, mandate) | **Yes** — not a default import.                                                                                                                                 |
-| Many repos should stay on the **bundle-only, project-agnostic** baseline                              | **Yes** — `minimal` / `standard` snapshot + host `AGENTS.md` + overlay is the default path ([Adoption bundles](./ADOPTION_BUNDLES.md)).                         |
-| Full opt-in is tied to **one named machine** (for example a lab hostname)                             | **No** — eligibility is **repository + operator authorization + host capabilities**, not a hostname allowlist. A recorded dogfood host is evidence, not policy. |
-| “Basic kit” means zero Cursor or agent tooling                                                        | **No** — optional **procedure pin** (Superpowers + `governed-work`) is still agnostic relative to spec-gates; see tier table below.                             |
 
 Agents **must not** run `install-opt-in-stack.sh`, wire Stop hooks, or treat disposable fixture runs as downstream adoption without matching authorization in this document.
 

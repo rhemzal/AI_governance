@@ -51,6 +51,39 @@ This block complements (not replaces) `### DOC DELTA`.
 - Capture outputs that can be independently checked. Do not rely solely on an author's self-assessment or another agent's agreement.
 - For CI-backed checks, record the workflow run URL and the job that executed the command. On pull requests, distinguish the PR head SHA from the merge commit GitHub Actions actually tested; a green conclusion can still include skipped or neutral checks — inspect the required step and native log, not only the badge.
 
+## Did the player show the right frame?
+
+Suppose a user asks for a video player to jump to the selected time. You
+need two observations. The timeline received the click (`seek.click`) and
+the player displayed the expected frame (`seek.frame`). A test that stops
+at the click can exit successfully while the user still sees the wrong image.
+
+Try the optional evidence checker from a kit checkout with Python 3.
+This example uses the kit’s own sample records and writes no reports.
+
+```bash
+python3 - <<'PY'
+from ci.gate_tests.test_test_evidence import records
+from ci.validate_test_evidence import assess
+
+expected, report = records()
+click_only = dict(report, checks=report["checks"][:1])
+for observation in (click_only, report):
+    result = assess(expected, observation)
+    print(result["outcome"], *result["reasons"])
+PY
+```
+
+```text
+PARTIAL required check missing: seek.frame
+VERIFIED
+```
+
+Both reports say the test command exited successfully. Only the second
+supplies both required results. The example checks the records themselves.
+A real playback check still has to observe the displayed frame. In your
+project, keep the native test output and record the revision it exercised.
+
 ## Optional machine-readable test assessment
 
 `ci/validate_test_evidence.py` is a Python standard-library reference helper, available in
