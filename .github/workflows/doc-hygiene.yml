@@ -247,8 +247,13 @@ jobs:
 
           indexes = (
               "README.md",
+              "CONTRIBUTING.md",
               "adr/README.md",
               "architecture/README.md",
+              "architecture/rag/README.md",
+              "ci/README.md",
+              "research/README.md",
+              "usage/README.md",
               "usage/DEBUGGING_INDEX.md",
           )
           index_text = {
@@ -257,7 +262,7 @@ jobs:
               if Path(path).is_file()
           }
 
-          def links_to(index_path, content, doc):
+          def local_targets(index_path, content):
               for match in re.finditer(
                   r"(?<!!)\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))", content
               ):
@@ -274,21 +279,26 @@ jobs:
                       resolved = posixpath.normpath(
                           posixpath.join(posixpath.dirname(index_path), target_path)
                       )
-                  if resolved == doc:
-                      return True
-              return False
+                  yield resolved
+
+          # Only follow declared indexes. A disconnected cycle cannot sponsor a page.
+          linked = {"README.md"}
+          pending = ["README.md"]
+          while pending:
+              index = pending.pop()
+              for target in local_targets(index, index_text.get(index, "")):
+                  if target in linked:
+                      continue
+                  linked.add(target)
+                  if target in index_text:
+                      pending.append(target)
 
           failures = []
           for doc in new_docs:
-              if doc in indexes:
-                  continue
-              if not any(
-                  links_to(index, content, doc)
-                  for index, content in index_text.items()
-              ):
+              if doc not in linked:
                   failures.append(
-                      f"New doc {doc} is not linked from README.md, architecture/README.md, "
-                      "usage/DEBUGGING_INDEX.md, or adr/README.md."
+                      f"New doc {doc} is not linked from README.md directly or through "
+                      "a reachable index. See ci/DOC_GATES.md (D5)."
                   )
 
           lines = body.splitlines()

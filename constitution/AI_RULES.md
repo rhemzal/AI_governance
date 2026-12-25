@@ -126,7 +126,7 @@ Structural changes (refactoring, module extraction, file reorganisation, build-g
 - Prefer extending an existing document with a new section over creating a new document.
 - If a new document is created, it MUST:
   - have a clear scope (“one topic”)
-  - be linked from `README.md` (as the hub)
+  - be reachable by Markdown links from the repository’s `README.md`, directly or through the project’s declared navigation indexes (D5). This applies to new indexes too.
   - include a `Related Documents` section
 
 ### 5.2 Documentation Automation (Reproducible)
