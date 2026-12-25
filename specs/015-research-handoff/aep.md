@@ -71,8 +71,10 @@ print("Clean accepted. Extra guide and changed text rejected. No inference.")
 PY
 ```
 
-When a coordinator supplies an F batch, compare the SHA-256 digest of `SHA256SUMS` with the one
+When a coordinator supplies an F batch by hand, compare the SHA-256 digest of `SHA256SUMS` with the one
 received separately. Use the controller's trusted copy. On Linux set `BATCH` to its private directory.
+For an SFTP delivery, use [Existing batches and automatic return](#existing-batches-and-automatic-return)
+instead of that separately relayed digest.
 
 ```sh
 sha256sum "$BATCH/SHA256SUMS"
@@ -108,32 +110,57 @@ The coordinator sees the batch, never the evaluated session. Keep all SSH config
    (`ready`, `partial` or `blocked`), `model` and `note`. Use a short model alias and a note of at
    most 500 characters, with no secrets or raw host settings. Replace the file by atomic rename.
    Leave unexecuted rows pending. Readiness alone never authorizes inference.
-3. For an authorized execution, publish each original visible answer as `answers/RUN_ID.txt` before
-   committing its terminal receipt. Replace `receipts.csv` by same-directory rename in the original
-   order, keeping task digests unchanged. Leave both files in place. The coordinator pulls new results.
-4. Watch the original batch's sibling with suffix `-read`. A running local operator can use the
-   bounded wait below with `BATCH` set to the existing first directory. Ignore hidden staging folders.
-   When no S02 writer delivered a note, no second batch will be issued. Keep the two-hour execution
-   limit across both phases. Resume by inspecting existing receipts first.
+3. For an authorized execution, write each original visible answer to a same-directory temporary
+   file and publish `answers/RUN_ID.txt` by rename. Commit the terminal receipt only after that
+   rename. Replace `receipts.csv` by same-directory rename in the original order, keeping task
+   digests unchanged. Leave both files in place. The coordinator collects an ID only after its
+   terminal receipt is visible in the renamed `receipts.csv`.
+4. For a follow-up, watch the original batch's sibling with suffix `-read`. For a newly delivered
+   first batch, watch that first directory itself. A running local operator can use the bounded
+   wait below with `INCOMING` set to the directory being delivered. Ignore hidden staging folders.
+   If the coordinator issues no S06 follow-up, do not wait for a second batch. Keep the two-hour
+   execution limit across both phases. Resume by inspecting existing receipts first.
 
 ```json
-{"state":"partial","model":"candidate-1","note":"Input inventory checked. No requests submitted."}
+{
+  "state": "partial",
+  "model": "candidate-1",
+  "note": "Input inventory checked. No requests submitted."
+}
 ```
 
 ```sh
-: "${BATCH:?set the original batch directory}"
-NEXT="${BATCH}-read"
-timeout 120s sh -c 'until test -f "$1/DELIVERY.sha256"; do sleep 5; done' sh "$NEXT" &&
-  (cd "$NEXT" && sha256sum --check DELIVERY.sha256 && sha256sum --check SHA256SUMS)
+: "${INCOMING:?set the directory being delivered}"
+INCOMING="${INCOMING%/}"
+deadline=$(($(date +%s) + 120))
+until
+  test -f "$INCOMING/DELIVERY.sha256" &&
+    (cd "$INCOMING" && sha256sum --check --strict DELIVERY.sha256 &&
+      sha256sum --check --strict SHA256SUMS)
+do
+  if [ "$(date +%s)" -ge "$deadline" ]; then
+    echo "delivery still incomplete" >&2
+    exit 1
+  fi
+  sleep 5
+done
 ```
 
-The local wait uses coreutils. A timeout means check again within the authorized window.
-It never consumes a model attempt. For a newly issued batch, `DELIVERY.sha256` comes from the
-coordinator's frozen inputs over the same authenticated channel. This replaces manually relaying
-a digest for that delivery. Preserve the original separate digest for older hand-delivered batches.
-Use the same checks for a newly delivered first batch. Keep hashes, routes, original context and
-other task directories outside the evaluated session. A waiting process needs a local operator or
-runner to act on an eligible packet. Return results in the corresponding batch as above.
+The local wait uses coreutils. Keep waiting until both checksum commands succeed. A missing
+list, a checksum failure or a timeout means the delivery is still incomplete; check again within
+the authorized window. None of those outcomes consumes a model attempt. `DELIVERY.sha256` is a
+coreutils checksum list covering `SHA256SUMS` and every frozen input path. The coordinator
+publishes that list last, by same-directory rename, after the frozen files are in place, over
+the same authenticated channel. This replaces manually relaying a digest for that delivery.
+The same-channel list detects transfer mistakes. It does not replace an independently stored
+digest when the study still requires that stronger check. Preserve the original separate digest
+for older hand-delivered batches. After both checksums pass, apply the P1 inventory checks on
+that directory: first delivery has 40 distinct F IDs for S01–S05; a follow-up has only the issued
+S06 rows, at most eight; each `task_sha256` matches `packets/RUN_ID/TASK.md`; reject duplicate
+IDs, links and extra files in a task directory. Checksum success alone is not eligibility. Keep
+hashes, routes, original context and other task directories outside the evaluated session. A
+waiting process needs a local operator or runner to act on an eligible packet. Return results
+in the corresponding batch as above.
 
 Use only F. A typical private `F` directory receives its follow-ups in `F-read` outside all project trees.
 The worker gets a new session and a single body for each task. Keep the public repository free of receipts.
