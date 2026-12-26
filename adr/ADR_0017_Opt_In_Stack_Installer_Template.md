@@ -55,6 +55,14 @@ spec-gates experimental and outside import bundles.
 6. Refuse a conflicting kit checkout or gitlink before changing host files. The
    snapshot installer cannot safely infer a migration from submodule adoption.
    This decision preserves existing paths even on case-sensitive filesystems.
+7. **Amendment (2026-12-26).** Readopt stages `.next` and the report, then stops.
+   `--switch-snapshot` activates that reviewed candidate once, keeps `.prev`, and
+   refuses a missing candidate, a repeat switch, or an occupied `.prev`. The
+   installer refuses empty or no-op `ADOPTER_VERIFY_COMMAND` values before saving
+   them. Full and projecting installs check `cosign`, `unzip`, and `jq` before
+   host writes. `--bootstrap` and `--import-only` stay usable without those
+   projection tools. The checker reports an incomplete Tier C runtime and a
+   stale `governed-work` pin without rewriting local instructions.
 
 Out of scope: mandatory adopter adoption, changing import bundles, promoting
 spec-gates to required checks, or claiming downstream trial outcomes.

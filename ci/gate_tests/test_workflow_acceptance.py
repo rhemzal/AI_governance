@@ -10,12 +10,17 @@ import importlib.util
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+
+def shlex_quote(value):
+    return shlex.quote(value)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -313,6 +318,85 @@ class RunTaskAcceptanceCheck(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
             self.assertFalse((adopter / "evidence.md").exists())
+
+    def test_saved_legacy_wrapper_refuses_no_op_commands(self):
+        for command in ("true", ":", "exit 0"):
+            with self.subTest(command=command):
+                with tempfile.TemporaryDirectory() as tmp:
+                    adopter = _adopter_with_runner(Path(tmp))
+                    wrapper = adopter / "ci/adopter_task_acceptance_cmd.sh"
+                    wrapper.write_text(
+                        "#!/usr/bin/env bash\n"
+                        "set -euo pipefail\n"
+                        f"exec bash -c {shlex_quote(command)}\n",
+                        encoding="utf-8",
+                    )
+                    wrapper.chmod(0o755)
+                    result = _run_acceptance(adopter)
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    self.assertFalse(_evidence_path(adopter).exists())
+                    self.assertNotIn("Acceptance command status: PASS", result.stderr)
+                    documented = _run_acceptance(
+                        adopter,
+                        {
+                            "TASK_ACCEPTANCE_CMD": "bash ci/adopter_task_acceptance_cmd.sh"
+                        },
+                        unset=False,
+                    )
+                    self.assertEqual(
+                        documented.returncode, 2, documented.stdout + documented.stderr
+                    )
+                    self.assertFalse(_evidence_path(adopter).exists())
+                    self.assertNotIn(
+                        "Acceptance command status: PASS", documented.stderr
+                    )
+
+    def test_direct_and_saved_routes_run_real_pass_and_fail_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            adopter = _adopter_with_runner(Path(tmp))
+            (adopter / "test_ok.py").write_text(
+                "import unittest\n"
+                "class Outcome(unittest.TestCase):\n"
+                "    def test_ok(self):\n"
+                "        self.assertEqual(1, 1)\n",
+                encoding="utf-8",
+            )
+            (adopter / "test_fail.py").write_text(
+                "import unittest\n"
+                "class Outcome(unittest.TestCase):\n"
+                "    def test_fail(self):\n"
+                "        self.assertEqual(1, 2)\n",
+                encoding="utf-8",
+            )
+            wrapper = adopter / "ci/adopter_task_acceptance_cmd.sh"
+            for command, expected in (
+                ("python3 -m unittest -q test_ok", 0),
+                ("python3 -m unittest -q test_fail", 1),
+            ):
+                with self.subTest(command=command):
+                    direct = _run_acceptance(
+                        adopter, {"TASK_ACCEPTANCE_CMD": command}, unset=False
+                    )
+                    self.assertEqual(direct.returncode, expected, direct.stderr)
+                    wrapper.write_text(
+                        "#!/usr/bin/env bash\n"
+                        "set -euo pipefail\n"
+                        f"exec bash -c {shlex_quote(command)}\n",
+                        encoding="utf-8",
+                    )
+                    wrapper.chmod(0o755)
+                    saved = _run_acceptance(adopter)
+                    self.assertEqual(saved.returncode, expected, saved.stderr)
+                    self.assertIn("Task outcome: NOT ASSESSED", saved.stderr)
+                    documented = _run_acceptance(
+                        adopter,
+                        {
+                            "TASK_ACCEPTANCE_CMD": "bash ci/adopter_task_acceptance_cmd.sh"
+                        },
+                        unset=False,
+                    )
+                    self.assertEqual(documented.returncode, expected, documented.stderr)
+                    self.assertIn("Task outcome: NOT ASSESSED", documented.stderr)
 
     def test_dirty_tree_identity_is_recorded(self):
         with tempfile.TemporaryDirectory() as tmp:

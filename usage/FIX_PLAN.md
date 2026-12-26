@@ -4,26 +4,27 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 ## Release blockers 2026-12-25
 
-**Open, release on hold.** The [baseline audit](AUDIT_REPORT.md#tier-c-pre-release-audit-2026-12-25)
-records the observed failures. Use [AEP-016](../specs/016-installation-integrity/aep.md)
-for the reproductions and acceptance conditions. Append the repair commit,
-test name and before/after observation to each row when verified.
+**Repairs verified on the AEP-016 branch; release remains on hold until AEP-017.**
+The [baseline audit](AUDIT_REPORT.md#tier-c-pre-release-audit-2026-12-25)
+records the observed failures. Repair evidence is appended in
+[the same ledger](AUDIT_REPORT.md#repair-evidence-2026-12-26). The pull request
+records the final commit.
 
-| ID | Status | Required result |
-| --- | --- | --- |
-| P0.1 | Open | Activate the reviewed snapshot once and preserve prior evidence and recovery data. |
-| P0.2 | Open | Reject empty checks consistently through direct and installed routes. |
-| P0.3 | Open | Identify missing installation tools before host writes. |
-| P0.4 | Open | Report missing Tier C components and stale editor routes accurately. |
+| ID   | Status                    | Required result                                                                    | Repair evidence                                                                                                                   |
+| ---- | ------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| P0.1 | Verified on repair branch | Activate the reviewed snapshot once and preserve prior evidence and recovery data. | `test_readopt_switch_activates_reviewed_snapshot_once`; public two-call upgrade and rollback.                                     |
+| P0.2 | Verified on repair branch | Reject empty checks consistently through direct and installed routes.              | `test_saved_legacy_wrapper_refuses_no_op_commands`; documented wrapper route; installer refusal of `true`.                        |
+| P0.3 | Verified on repair branch | Identify missing installation tools before host writes.                            | `test_full_install_refuses_missing_projection_tools_before_writes`; public missing-`cosign` install left the host tree unchanged. |
+| P0.4 | Verified on repair branch | Report missing Tier C components and stale editor routes accurately.               | `test_incomplete_tier_c_runtime_fails_default_and_strict_checks`; `test_stale_governed_work_pin_is_reported_per_editor`.          |
 
 [AEP-017](../specs/017-stable-manifest-1-0-2/aep.md) requires evidence for all four rows.
 A candidate decision, a signed tag and a published release are separate events.
 
 ## Active backlog — 2026-12-16 (public neutrality)
 
-| ID   | Item                              | Notes                                                                                                      |
-| ---- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| N-01 | Signed stable tags                | `v1.0.1-manifest` is the signed published pin. Historical `v1.0.0-manifest` remains unsigned and unchanged. |
+| ID   | Item                              | Notes                                                                                                                                                                                                                                                               |
+| ---- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| N-01 | Signed stable tags                | `v1.0.1-manifest` is the signed published pin. Historical `v1.0.0-manifest` remains unsigned and unchanged.                                                                                                                                                         |
 | N-02 | Private-repo API probe (optional) | Current gate flags unreviewed GitHub targets, sibling-org repositories, home paths, denylist tokens, `.local` emails and 16-hex GPG long key IDs. Live GitHub visibility checks stay out of the gate; maintainers recheck allowlisted repositories at release time. |
 
 ## Active backlog — 2026-12-02
@@ -155,16 +156,16 @@ Preserved as recorded. “All waves complete” and “PASS” below refer to th
 
 ### Wave status
 
-| Wave | Theme                        | Status                                                                                 |
-| ---- | ---------------------------- | -------------------------------------------------------------------------------------- |
-| 0    | Baseline & scavenger         | **Done**                                                                               |
-| 1    | Level taxonomy (G vs CM)     | **Done** — ADR-0007, glossary, ADAPTIVE_GOVERNANCE                                     |
-| 2    | Gate × maturity alignment    | **Done** — `ENFORCEMENT_MATRIX`, `ci/*.md`                                             |
-| 3    | Bundle & import graph        | **Done** — minimal manifest + bundle-aware agents                                      |
-| 4    | Agent projections parity     | **Done** — Overlay in COMPLIANCE; Copilot → AGENTS triage                              |
-| 5    | Enforceability & dogfooding  | **Done** — matrix kit exceptions; AEP doc-only escape                                  |
-| 6    | Theory & architecture corpus | **Done** — theory notes in AUDIT_REPORT                                                |
-| 7    | Red-team retest              | **Done**                                                                               |
+| Wave | Theme                        | Status                                                                                                                                |
+| ---- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Baseline & scavenger         | **Done**                                                                                                                              |
+| 1    | Level taxonomy (G vs CM)     | **Done** — ADR-0007, glossary, ADAPTIVE_GOVERNANCE                                                                                    |
+| 2    | Gate × maturity alignment    | **Done** — `ENFORCEMENT_MATRIX`, `ci/*.md`                                                                                            |
+| 3    | Bundle & import graph        | **Done** — minimal manifest + bundle-aware agents                                                                                     |
+| 4    | Agent projections parity     | **Done** — Overlay in COMPLIANCE; Copilot → AGENTS triage                                                                             |
+| 5    | Enforceability & dogfooding  | **Done** — matrix kit exceptions; AEP doc-only escape                                                                                 |
+| 6    | Theory & architecture corpus | **Done** — theory notes in AUDIT_REPORT                                                                                               |
+| 7    | Red-team retest              | **Done**                                                                                                                              |
 | 8    | Release closure              | **Done** — signed stable tag `v1.0.1-manifest`, exact-tag audit, and GitHub Release published; historical `v1.0.0-manifest` unchanged |
 
 ### Remaining maintainer actions (post-wave)

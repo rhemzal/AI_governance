@@ -125,3 +125,81 @@ class TierCProfile(unittest.TestCase):
             self.assertFalse((self.host / "scripts").exists())
             self.call("git", "update-index", "--force-remove", spelling)
         self.call(sys.executable, STACK / "preserve_host_stack.py", "check-snapshot")
+
+    def test_incomplete_tier_c_runtime_fails_default_and_strict_checks(self):
+        self.call("git", "init", "-q")
+        wrapper = self.host / "ci/adopter_task_acceptance_cmd.sh"
+        wrapper.parent.mkdir()
+        wrapper.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        wrapper.chmod(0o755)
+        adapter = self.host / "governance/experimental/spec_gates"
+        adapter.mkdir(parents=True, exist_ok=True)
+        (adapter / "policy.adopter.json").write_text("{}\n", encoding="utf-8")
+        default = subprocess.run(
+            ["bash", str(STACK / "check-opt-in-stack.sh")],
+            cwd=self.host,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        strict = subprocess.run(
+            ["bash", str(STACK / "check-opt-in-stack.sh"), "--strict"],
+            cwd=self.host,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        for result in (default, strict):
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            summary = (result.stdout + result.stderr).casefold()
+            self.assertIn("incomplete", summary)
+            self.assertNotIn("install usable", summary)
+
+    def test_stale_governed_work_pin_is_reported_per_editor(self):
+        pin = self.host / "vendor/superpowers/v7.1.0"
+        pin.mkdir(parents=True)
+        (pin / "SHA256SUMS").write_text("", encoding="utf-8")
+        stale = (
+            "The pin path is `vendor/superpowers/v7.0.2/` from the project root.\n"
+        )
+        matching = (
+            "The pin path is `vendor/superpowers/v7.1.0/` from the project root.\n"
+        )
+        cursor = self.host / ".cursor/skills/governed-work/SKILL.md"
+        vscode = self.host / ".github/skills/governed-work/SKILL.md"
+        cursor.parent.mkdir(parents=True)
+        vscode.parent.mkdir(parents=True)
+        cursor.write_text(stale, encoding="utf-8")
+        vscode.write_text(matching, encoding="utf-8")
+        cursor_stale = subprocess.run(
+            ["bash", str(STACK / "check-opt-in-stack.sh")],
+            cwd=self.host,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertIn("v7.0.2", cursor_stale.stdout)
+        self.assertIn("v7.1.0", cursor_stale.stdout)
+        self.assertEqual(cursor.read_text(encoding="utf-8"), stale)
+        vscode.write_text(stale, encoding="utf-8")
+        cursor.write_text(matching, encoding="utf-8")
+        vscode_stale = subprocess.run(
+            ["bash", str(STACK / "check-opt-in-stack.sh")],
+            cwd=self.host,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertIn("VS Code governed-work skill entry points at missing vendor/superpowers/v7.0.2", vscode_stale.stdout)
+        self.assertEqual(vscode.read_text(encoding="utf-8"), stale)
+        cursor.write_text(matching, encoding="utf-8")
+        vscode.write_text(matching, encoding="utf-8")
+        matched = subprocess.run(
+            ["bash", str(STACK / "check-opt-in-stack.sh")],
+            cwd=self.host,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertNotIn("v7.0.2", matched.stdout)
+        self.assertIn("governed-work skill entry", matched.stdout)

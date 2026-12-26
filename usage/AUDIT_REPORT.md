@@ -27,13 +27,13 @@ installer. [AEP-016](../specs/016-installation-integrity/aep.md) owns repairs.
   1.5.1 available, the complete rerun passed without skips. The final counts
   below exclude the initial run.
 
-| Existing checks | Passed |
-| --- | ---: |
-| `ci/tests` | 18 |
-| `ci/gate_tests` | 287 |
-| `ci/bundle_tests` | 39 |
-| `ci/ratchet_tests` | 13 |
-| **Total** | **357** |
+| Existing checks    |  Passed |
+| ------------------ | ------: |
+| `ci/tests`         |      18 |
+| `ci/gate_tests`    |     287 |
+| `ci/bundle_tests`  |      39 |
+| `ci/ratchet_tests` |      13 |
+| **Total**          | **357** |
 
 The full selection passed the neutrality scan. GitHub metadata showed all
 26 reviewed targets as public at the time, including two archived repositories.
@@ -47,17 +47,17 @@ directory in a separate `--check` invocation against the new source. All nine
 unmodified cases passed. Root files and the active copy stayed unchanged.
 No selected file disappeared. Counts describe this tree only.
 
-| Selection | Previous | Audited | Added | Modified |
-| --- | ---: | ---: | ---: | ---: |
-| minimal | 16 | 16 | 0 | 3 |
-| minimal + architecture | 51 | 51 | 0 | 5 |
-| minimal + research | 176 | 178 | 2 | 6 |
-| minimal + architecture + research | 211 | 213 | 2 | 8 |
-| standard | 139 | 143 | 4 | 33 |
-| standard + architecture | 174 | 178 | 4 | 35 |
-| standard + research | 299 | 305 | 6 | 36 |
-| standard + architecture + research | 334 | 340 | 6 | 38 |
-| full | 339 | 345 | 6 | 38 |
+| Selection                          | Previous | Audited | Added | Modified |
+| ---------------------------------- | -------: | ------: | ----: | -------: |
+| minimal                            |       16 |      16 |     0 |        3 |
+| minimal + architecture             |       51 |      51 |     0 |        5 |
+| minimal + research                 |      176 |     178 |     2 |        6 |
+| minimal + architecture + research  |      211 |     213 |     2 |        8 |
+| standard                           |      139 |     143 |     4 |       33 |
+| standard + architecture            |      174 |     178 |     4 |       35 |
+| standard + research                |      299 |     305 |     6 |       36 |
+| standard + architecture + research |      334 |     340 |     6 |       38 |
+| full                               |      339 |     345 |     6 |       38 |
 
 A separate `standard + architecture` copy kept a local edit to
 `constitution/AI_RULES.md` and a deliberate deletion of `usage/AI_ENGINEERING_METHODS.md`.
@@ -70,12 +70,12 @@ Each trial used an isolated Git project and temporary home. The full installer
 lacked `cosign`. The trials inspected the resulting files even when installation
 failed. The saved-command observations came from these partial installations.
 
-| ID | Input and observation | Impact |
-| --- | --- | --- |
-| P0.1 | Starting with the old `standard + research` snapshot, the [documented upgrade](../governance/experimental/spec_gates/OPT_IN_STACK.md) staged `.next` and a report (exit 0). The second call with `--switch-snapshot` tried to stage again and exited 1. In a separate trial with no candidate, a direct switch replaced an earlier report, lost the sentinel in `.prev` and activated a new snapshot before failing on `cosign`. | The reviewed upgrade stalls. A direct switch can lose the rollback copy and activate unreviewed content. |
-| P0.2 | For each of `true`, `:` and `exit 0`, the [runner](../ci/run_task_acceptance_check.sh) rejected direct input with exit 2. Running through the saved wrapper produced exit 0 and `PASS`. A real passing test returned 0 and a missing test module returned 1 through both routes. | A command that checks nothing can pass. The separate task result correctly remained `NOT ASSESSED`. |
-| P0.3 | A fresh full install exited 1 with `install: cosign required` after creating 372 files in this fixture, including hook configuration and the acceptance wrapper. The [projection script](../governance/experimental/spec_gates/install-and-project.sh) also requires `unzip`. Only missing `cosign` was exercised here. | A predictable prerequisite failure leaves a partially configured host. The file count is an observation, never a pass threshold. |
-| P0.4 | Without the Spec Kit environment or projected verifier, the [checker](../governance/experimental/spec_gates/check-opt-in-stack.sh) said `install usable` with three gaps (exit 0, strict exit 1 with the same summary). A second fixture had a valid Superpowers 7.1.0 pin and two preserved editor entries pointing to absent 7.0.2. Both entries were marked OK. | A host can appear ready while its declared Tier C checks or selected editor routes cannot run. |
+| ID   | Input and observation                                                                                                                                                                                                                                                                                                                                                                                                            | Impact                                                                                                                           |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| P0.1 | Starting with the old `standard + research` snapshot, the [documented upgrade](../governance/experimental/spec_gates/OPT_IN_STACK.md) staged `.next` and a report (exit 0). The second call with `--switch-snapshot` tried to stage again and exited 1. In a separate trial with no candidate, a direct switch replaced an earlier report, lost the sentinel in `.prev` and activated a new snapshot before failing on `cosign`. | The reviewed upgrade stalls. A direct switch can lose the rollback copy and activate unreviewed content.                         |
+| P0.2 | For each of `true`, `:` and `exit 0`, the [runner](../ci/run_task_acceptance_check.sh) rejected direct input with exit 2. Running through the saved wrapper produced exit 0 and `PASS`. A real passing test returned 0 and a missing test module returned 1 through both routes.                                                                                                                                                 | A command that checks nothing can pass. The separate task result correctly remained `NOT ASSESSED`.                              |
+| P0.3 | A fresh full install exited 1 with `install: cosign required` after creating 372 files in this fixture, including hook configuration and the acceptance wrapper. The [projection script](../governance/experimental/spec_gates/install-and-project.sh) also requires `unzip`. Only missing `cosign` was exercised here.                                                                                                          | A predictable prerequisite failure leaves a partially configured host. The file count is an observation, never a pass threshold. |
+| P0.4 | Without the Spec Kit environment or projected verifier, the [checker](../governance/experimental/spec_gates/check-opt-in-stack.sh) said `install usable` with three gaps (exit 0, strict exit 1 with the same summary). A second fixture had a valid Superpowers 7.1.0 pin and two preserved editor entries pointing to absent 7.0.2. Both entries were marked OK.                                                               | A host can appear ready while its declared Tier C checks or selected editor routes cannot run.                                   |
 
 The [offline Stop probe](../research/experiments/agent-continuity/tier_c_stop_probe.py)
 reproduced six scripted decisions with zero native sessions. The earlier
@@ -83,6 +83,35 @@ reproduced six scripted decisions with zero native sessions. The earlier
 after repair. It did not observe live continuation following a block.
 This focused audit leaves release closure and a clean, real Tier C install open.
 Record repair evidence separately so these baseline observations remain intact.
+
+### Repair evidence 2026-12-26
+
+The baseline rows above stay unchanged. Repairs ran on branch
+`fix/016-installation-integrity` from planning commit
+`daf2dc68c85a6e2ee182060b6f895944bccc728e`. Linux, Python 3.13.5, Git 2.47.3.
+Host `cosign` was absent. Public-script replays used disposable Git projects
+and a temporary home. Focused regressions:
+`test_readopt_switch_activates_reviewed_snapshot_once`,
+`test_switch_refuses_unsafe_snapshot_transitions_before_writes`,
+`test_switch_restores_active_tree_when_activation_fails`,
+`test_installer_refuses_noop_acceptance_before_saving`,
+`test_saved_legacy_wrapper_refuses_no_op_commands`,
+`test_direct_and_saved_routes_run_real_pass_and_fail_commands`,
+`test_full_install_refuses_missing_projection_tools_before_writes`,
+`test_incomplete_tier_c_runtime_fails_default_and_strict_checks`,
+`test_stale_governed_work_pin_is_reported_per_editor`.
+
+| ID   | After repair                                                                                                                                                                                                                                                                                     | Control                                                                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| P0.1 | First call staged `.next` and the report, exit 0, active tree unchanged. `--switch-snapshot` activated the reviewed candidate, kept `.prev` and the report. Documented rollback restored the old bytes. A missing candidate exited 1 and left an occupied `.prev` and leftover report untouched. | Local policy edit, deliberate deletion and host `AGENTS.md` survived staging. |
+| P0.2 | Installer `--bootstrap` with `true` exited 1 and wrote nothing. Direct, saved, and documented wrapper `true`, `:`, and `exit 0` exited 2 with no PASS evidence. A real passing unittest exited 0 and a failing assertion exited 1 on the saved route.                                            | Absent override still falls back to a real saved command.                     |
+| P0.3 | Fresh full install without `cosign` exited 1 and left only the original host files.                                                                                                                                                                                                              | `--bootstrap` still completed without projection tools.                       |
+| P0.4 | Missing Spec Kit venv or projected verifier produced `incomplete Tier C` and exit 1 for default and `--strict`. Stale Cursor and VS Code entries naming `v7.0.2` were reported and left unchanged.                                                                                               | Profile reminders and unverified native dispatch remained advisory.           |
+
+Limitations: this repair pass did not run a live download install. The
+successful public-script switch continuation used stubbed projection tools.
+A real Tier C install remains an AEP-017 check. The focused suite grew beyond
+the historical 357-test baseline; later candidate counts belong to that run.
 
 ## Signed stable manifest 1.0.1 release closure — 2026-12-21
 
@@ -92,9 +121,9 @@ Record repair evidence separately so these baseline observations remain intact.
 
 **Outcome:** The signed follow-up stable cut was published without changing the manifest schema version or bundle names. Wave 8 checks passed, and no new open High finding was identified. A downstream adoption cycle on this signed tag is not claimed.
 
-| Wave 8 criterion        | Evidence                                                                                                                                                                              | Result                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Audit clean             | Preceding audits recorded no open High finding. Focused drift-detection controls passed on the tagged tree.                                                                            | Met for this release closure; scope distinction retained |
+| Wave 8 criterion        | Evidence                                                                                                                                                                             | Result                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Audit clean             | Preceding audits recorded no open High finding. Focused drift-detection controls passed on the tagged tree.                                                                          | Met for this release closure; scope distinction retained |
 | Changelog section cut   | `CHANGELOG.md` has a dated `v1.0.1-manifest` section. This closeout updates current `main` from prepared wording to the published release state. The immutable tag is not rewritten. | Met                                                      |
 | Version mapping updated | Current `VERSIONING.md` maps `v1.0.1-manifest` to manifest `1.0` as the signed published pin and identifies `main` as stable development.                                            | Met                                                      |
 

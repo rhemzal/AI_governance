@@ -64,6 +64,12 @@ schema, orchestrator, or mandatory adopter gate.
    acceptance to independent checks. Show the caller this distinction on stderr
    with one next step and no command text or output. Host activation and tier
    defaults stay unchanged.
+   **Amendment (2026-12-26).** Direct `true`, `:`, and `exit 0` were already
+   refused, but a generated saved wrapper hid those commands from the runner.
+   The runner now inspects the generated `exec bash -c` form and applies the
+   same no-op rule, including when the documented explicit command runs that
+   wrapper. Custom wrappers that are not that generated form stay unchanged.
+   An absent override still falls back to the saved command.
 3. Extend `ci/validate_test_evidence.py` with non-blocking `advisories` and stderr
    `ADVISORY:` lines when declared artifact paths are missing on disk. Schema
    agreement outcomes are unchanged.

@@ -151,13 +151,13 @@ Full opt-in **does not sandbox** Cursor (or other) agent runtime. Gates primaril
 **git commits**, **projected policy**, and **Spec Kit workflow** steps — not every shell
 command, ignored working-tree download, or side-environment `pip` install.
 
-| Operator assumption              | Actual kit behavior                                                                                                                     |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Green `verify.sh --boundary git` | Staged/projected checks passed; **ignored** trees (e.g. `.tools/mamba-root/`) are out of scope                                          |
-| `check-opt-in-stack` OK          | Stack **files** present; **not** vendor pin freshness, PyPI homonyms, or agent discipline                                               |
-| Stop hook installed              | Runs on configured **Stop**; mid-session downloads are **not** blocked by spec-gates                                                    |
-| Autonomous AEP rule              | Inline completion **without** `/governed-work`; **does not** replace `verify-acceptance` unless overlay mandates acceptance before push |
-| Real acceptance command wired    | Enforced when **`run_task_acceptance_check.sh`** / workflow **`verify-acceptance`** runs — **not** on every ad-hoc agent commit         |
+| Operator assumption              | Actual kit behavior                                                                                                                                                          |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Green `verify.sh --boundary git` | Staged/projected checks passed; **ignored** trees (e.g. `.tools/mamba-root/`) are out of scope                                                                               |
+| `check-opt-in-stack` OK          | Required stack files and selected editor routes can resolve; **not** native dispatch, PyPI homonyms, or agent discipline. Incomplete Tier C runtime fails the default check. |
+| Stop hook installed              | Runs on configured **Stop**; mid-session downloads are **not** blocked by spec-gates                                                                                         |
+| Autonomous AEP rule              | Inline completion **without** `/governed-work`; **does not** replace `verify-acceptance` unless overlay mandates acceptance before push                                      |
+| Real acceptance command wired    | Enforced when **`run_task_acceptance_check.sh`** / workflow **`verify-acceptance`** runs — **not** on every ad-hoc agent commit                                              |
 
 Record host effects (multi-GB toolchains, conda, unpinned `curl | tar`) in **project overlay**
 and task mandate. Maintainer post-incident notes:
