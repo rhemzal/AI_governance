@@ -51,14 +51,40 @@ need() {
   }
 }
 
+refuse_unusable_verify_command() {
+  local cmd="${1:-}"
+  local trimmed="${cmd#"${cmd%%[![:space:]]*}"}"
+  trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+  if [[ -z "$trimmed" ]]; then
+    echo "install-opt-in-stack: ADOPTER_VERIFY_COMMAND is empty" >&2
+    exit 1
+  fi
+  case "$trimmed" in
+    true|:)
+      echo "install-opt-in-stack: refusing a no-op ADOPTER_VERIFY_COMMAND" >&2
+      exit 1
+      ;;
+  esac
+  if [[ "$trimmed" =~ ^exit[[:space:]]+0$ ]]; then
+    echo "install-opt-in-stack: refusing a no-op ADOPTER_VERIFY_COMMAND" >&2
+    exit 1
+  fi
+}
+
 check_prereqs() {
   local need_downloads="${1:-0}"
+  local need_projection="${2:-0}"
   need git
   need sha256sum
   need python3
   if [[ "$need_downloads" == 1 ]]; then
     need curl
     need uv
+  fi
+  if [[ "$need_projection" == 1 ]]; then
+    need cosign
+    need unzip
+    need jq
   fi
   if ! command -v yq >/dev/null 2>&1 || ! yq --version 2>&1 | grep -q mikefarah; then
     if ! python3 -c 'import yaml' >/dev/null 2>&1; then
@@ -67,10 +93,7 @@ check_prereqs() {
     fi
   fi
   : "${ADOPTER_VERIFY_COMMAND:?Set ADOPTER_VERIFY_COMMAND to the project acceptance shell command}"
-  if [[ -z "${ADOPTER_VERIFY_COMMAND//[[:space:]]/}" ]]; then
-    echo "install-opt-in-stack: ADOPTER_VERIFY_COMMAND is empty" >&2
-    exit 1
-  fi
+  refuse_unusable_verify_command "$ADOPTER_VERIFY_COMMAND"
 }
 
 same_tree() {
@@ -223,11 +246,14 @@ run_readopt() {
     echo "install-opt-in-stack: no vendor/AI_governance — skip readopt or use first import" >&2
     exit 1
   }
-  test ! -e "$ROOT/vendor/AI_governance.next" || {
+  test ! -e "$ROOT/vendor/AI_governance.next" && test ! -L "$ROOT/vendor/AI_governance.next" || {
     echo "install-opt-in-stack: remove or switch vendor/AI_governance.next first" >&2
     exit 1
   }
-  rm -f "$ROOT/vendor/AI_governance.readopt-report.md"
+  if [[ -e "$ROOT/vendor/AI_governance.readopt-report.md" || -L "$ROOT/vendor/AI_governance.readopt-report.md" ]]; then
+    echo "install-opt-in-stack: refusing to replace existing vendor/AI_governance.readopt-report.md" >&2
+    exit 1
+  fi
   local json bundles=()
   json="$(mktemp)"
   trap 'rm -f "$json"' RETURN
@@ -243,15 +269,31 @@ run_readopt() {
 }
 
 switch_snapshot() {
-  test -d "$ROOT/vendor/AI_governance.next" || {
+  local active="$ROOT/vendor/AI_governance"
+  local staged="$ROOT/vendor/AI_governance.next"
+  local previous="$ROOT/vendor/AI_governance.prev"
+  if [[ -L "$staged" || ! -d "$staged" ]]; then
     echo "install-opt-in-stack: no vendor/AI_governance.next" >&2
     exit 1
-  }
-  if test -d "$ROOT/vendor/AI_governance"; then
-    rm -rf "$ROOT/vendor/AI_governance.prev"
-    mv "$ROOT/vendor/AI_governance" "$ROOT/vendor/AI_governance.prev"
   fi
-  mv "$ROOT/vendor/AI_governance.next" "$ROOT/vendor/AI_governance"
+  if [[ -e "$previous" || -L "$previous" ]]; then
+    echo "install-opt-in-stack: refusing to overwrite occupied vendor/AI_governance.prev" >&2
+    exit 1
+  fi
+  if [[ -L "$active" ]]; then
+    echo "install-opt-in-stack: refusing to switch a symlinked vendor/AI_governance" >&2
+    exit 1
+  fi
+  if [[ -d "$active" ]]; then
+    mv "$active" "$previous"
+  fi
+  if ! mv "$staged" "$active"; then
+    if [[ -d "$previous" && ! -e "$active" ]]; then
+      mv "$previous" "$active"
+    fi
+    echo "install-opt-in-stack: snapshot switch failed; restore vendor/AI_governance from vendor/AI_governance.prev if it remains" >&2
+    exit 1
+  fi
   if ! grep -qxF 'vendor/AI_governance.prev/' "$ROOT/.gitignore" 2>/dev/null; then
     echo 'vendor/AI_governance.prev/' >>"$ROOT/.gitignore"
   fi
@@ -505,18 +547,29 @@ done
 
 # This guard must precede prerequisites, mandate prompts, and all host writes.
 python3 -I -B "$SCRIPT_DIR/preserve_host_stack.py" check-snapshot
-if [[ "$MODE" == stack || "$MODE" == full ]]; then
-  check_prereqs 1
-else
-  check_prereqs 0
-fi
 detect_kit_source
+NEED_DOWNLOADS=0
+NEED_PROJECTION=0
+if [[ "$MODE" == stack || "$MODE" == full ]]; then
+  NEED_DOWNLOADS=1
+fi
+if [[ "$MODE" == full ]]; then
+  if [[ "$SWITCH" == 1 || "${SKIP_READOPT:-}" == 1 || ! -d "$ROOT/vendor/AI_governance" ]]; then
+    NEED_PROJECTION=1
+  fi
+elif [[ "$MODE" == stack && "${SKIP_SPEC_GATES:-}" != 1 ]]; then
+  if [[ -n "${KIT_SOURCE:-}" ]] && same_tree && [[ -x "$ROOT/.specify/gates/verify.sh" ]]; then
+    NEED_PROJECTION=0
+  else
+    NEED_PROJECTION=1
+  fi
+fi
+check_prereqs "$NEED_DOWNLOADS" "$NEED_PROJECTION"
 if [[ "$MODE" == import || "$MODE" == full ]] && same_tree; then
   echo "install-opt-in-stack: KIT_SOURCE is this checkout; first import would nest the kit. Use --stack-only for dogfood." >&2
   exit 1
 fi
 require_kit_env
-mkdir -p "$ROOT/scripts"
 
 case "$MODE" in
   import)
@@ -562,13 +615,12 @@ case "$MODE" in
       echo "install-opt-in-stack: this checkout is the kit. Use --stack-only for dogfood, not a nested import." >&2
       exit 1
     fi
-    if [[ "${SKIP_READOPT:-}" != 1 ]] && [[ -d "$ROOT/vendor/AI_governance" ]]; then
-      run_readopt
-      if [[ "$SWITCH" != 1 ]]; then
-        echo "install-opt-in-stack: re-run with --switch-snapshot after reviewing vendor/AI_governance.readopt-report.md"
-        exit 0
-      fi
+    if [[ "$SWITCH" == 1 ]]; then
       switch_snapshot
+    elif [[ "${SKIP_READOPT:-}" != 1 ]] && [[ -d "$ROOT/vendor/AI_governance" ]]; then
+      run_readopt
+      echo "install-opt-in-stack: re-run with --switch-snapshot after reviewing vendor/AI_governance.readopt-report.md"
+      exit 0
     elif [[ ! -e "$ROOT/vendor/AI_governance" && ! -L "$ROOT/vendor/AI_governance" ]]; then
       run_first_import
     fi

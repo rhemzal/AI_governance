@@ -21,11 +21,18 @@ it to make installation pass. A submodule needs a separate reviewed integration.
 
 1. Choose **`ADOPTER_VERIFY_COMMAND`** — the shell command that checks task acceptance
    (same string for workflow `verify` input, `TASK_ACCEPTANCE_CMD`, and spec-gates policy).
-   Pick it **before** the agent runs; do not use `true` or `exit 0`.
+   Pick it **before** the agent runs. Empty input, `true`, `:`, and `exit 0` are refused
+   before the installer saves configuration. The runner applies the same rule to a
+   direct command, to a previously generated saved wrapper, and to the documented
+   explicit command that runs that wrapper.
 2. Record the decision in host `governance/LOCAL_OVERLAY.md` and an ADR when scope includes
    spec-gates or Stop hooks.
-3. Install host tools: Git, `curl`, `jq`, `sha256sum`, [uv](https://docs.astral.sh/uv/),
-   and either **mikefarah** [yq](https://github.com/mikefarah/yq) or PyYAML for `python3`.
+3. Install host tools: Git, `curl`, `jq`, `unzip`, `sha256sum`, [uv](https://docs.astral.sh/uv/),
+   [cosign](https://docs.sigstore.dev/cosign/system_config/installation/) for a full or
+   projecting stack install, and either **mikefarah** [yq](https://github.com/mikefarah/yq)
+   or PyYAML for `python3`. The installer checks the tools required by the selected
+   mode before it writes host files. `--bootstrap` and `--import-only` do not need
+   the projection-only tools.
 
 For kit maintenance only, use the matching helper and runner from this revision.
 Older helpers printed a command without executing it. Rerun any verification
@@ -67,6 +74,26 @@ export ADOPTER_VERIFY_COMMAND="timeout 300s python -m pytest tests/your_scope -q
 bash "$KIT_SOURCE/governance/experimental/spec_gates/install-opt-in-stack.sh"
 # Review vendor/AI_governance.readopt-report.md
 bash "$KIT_SOURCE/governance/experimental/spec_gates/install-opt-in-stack.sh" --switch-snapshot
+```
+
+The first call stages `vendor/AI_governance.next` and the report, then stops.
+The active snapshot stays in place. `--switch-snapshot` activates that reviewed
+candidate once. It does not stage a second candidate, replace an existing report,
+or delete `vendor/AI_governance.prev`. The switch refuses a missing candidate, a
+repeat switch, an unrelated leftover report on a new readopt, and an occupied
+`.prev`. If the second rename fails, the installer restores the previous active
+tree when it can, or leaves `.prev` in place for recovery.
+
+Rollback after a completed switch, only when `.prev` is present:
+
+```bash
+set -euo pipefail
+test -d vendor/AI_governance.prev
+test -d vendor/AI_governance
+test ! -e vendor/AI_governance.rollback
+mv vendor/AI_governance vendor/AI_governance.rollback
+mv vendor/AI_governance.prev vendor/AI_governance
+rm -rf vendor/AI_governance.rollback
 ```
 
 Optional: `ADOPTER_BUNDLES="standard research"` (default) for readopt when you need
@@ -280,6 +307,13 @@ what will not work:
 bash governance/experimental/spec_gates/check-opt-in-stack.sh
 bash governance/experimental/spec_gates/check-opt-in-stack.sh --strict   # exit 1 on any gap
 ```
+
+When a Tier C wrapper or copied installer is present, a missing Spec Kit
+environment or projected verifier is a blocking gap. The default and `--strict`
+checks both report an incomplete Tier C install and exit 1. A preserved
+`governed-work` entry that still names a missing earlier Superpowers pin is
+reported with the correction; the checker does not rewrite that local file.
+Profile-switch reminders and unverified native dispatch stay advisory.
 
 | Gap                                                                     | Typical symptom                                                                 |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |

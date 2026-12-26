@@ -4,6 +4,12 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Tier C] Activate a reviewed snapshot once, keep the previous tree for
+  rollback, refuse no-op acceptance commands on direct and saved routes, check
+  projection tools before host writes, and report an incomplete Tier C install
+  or a stale editor pin. Existing users of the experimental installer should
+  re-run the two-call upgrade from this revision. Tier A and B defaults are
+  unchanged.
 - [Tier C] Offer a manual Copilot settings check with profile-switch reminders.
   Preserve existing tasks and refuse conflicting snapshot or submodule layouts
   before installation. Add an offline Copilot Stop pilot for maintainers.

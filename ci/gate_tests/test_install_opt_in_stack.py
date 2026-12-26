@@ -1127,3 +1127,548 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
         for name in ("agent", "uv", "curl"):
             (directory / name).chmod(0o755)
         return str(directory)
+
+    def _tree_inventory(self, root):
+        rows = []
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [name for name in dirnames if name != ".git"]
+            relative_dir = str(Path(dirpath).relative_to(root))
+            if relative_dir != ".":
+                rows.append(("dir", relative_dir, oct(Path(dirpath).stat().st_mode & 0o777)))
+            for name in filenames:
+                path = Path(dirpath) / name
+                relative = str(path.relative_to(root))
+                if path.is_symlink():
+                    rows.append(("link", relative, os.readlink(path)))
+                else:
+                    rows.append(
+                        (
+                            "file",
+                            relative,
+                            oct(path.stat().st_mode & 0o777),
+                            path.read_bytes(),
+                        )
+                    )
+        return sorted(rows)
+
+    def _write_manifest_json(self, kit, destination):
+        subprocess.run(
+            [
+                "python3",
+                "-c",
+                "import json,sys,yaml; from pathlib import Path; "
+                "Path(sys.argv[2]).write_text(json.dumps(yaml.safe_load("
+                "Path(sys.argv[1]).read_text(encoding='utf-8'))), encoding='utf-8')",
+                str(kit / "kit-manifest.yml"),
+                str(destination),
+            ],
+            check=True,
+            timeout=15,
+        )
+
+    def _init_adopter(self, adopter):
+        adopter.mkdir()
+        subprocess.run(["git", "init", "-q"], cwd=adopter, check=True, timeout=15)
+        subprocess.run(
+            ["git", "config", "user.email", "probe@example.com"],
+            cwd=adopter,
+            check=True,
+            timeout=15,
+        )
+        subprocess.run(
+            ["git", "config", "user.name", "probe"],
+            cwd=adopter,
+            check=True,
+            timeout=15,
+        )
+        (adopter / "AGENTS.md").write_text("HOST-OWNED-INSTRUCTIONS\n", encoding="utf-8")
+        (adopter / "test_ok.py").write_text(
+            "import unittest\n"
+            "from pathlib import Path\n"
+            "class Outcome(unittest.TestCase):\n"
+            "    def test_ok(self):\n"
+            "        self.assertEqual(Path('result').read_text().strip(), 'complete')\n",
+            encoding="utf-8",
+        )
+        (adopter / "result").write_text("complete\n", encoding="utf-8")
+        subprocess.run(["git", "add", "-A"], cwd=adopter, check=True, timeout=15)
+        subprocess.run(
+            ["git", "commit", "-qm", "init"], cwd=adopter, check=True, timeout=15
+        )
+
+    def _import_snapshot(self, kit, adopter):
+        manifest = adopter.parent / f"{adopter.name}-manifest.json"
+        self._write_manifest_json(kit, manifest)
+        subprocess.run(
+            [
+                "python3",
+                str(kit / "ci/import_bundle.py"),
+                "--manifest-json",
+                str(manifest),
+                "--source",
+                str(kit),
+                "--destination",
+                str(adopter / "vendor/AI_governance"),
+                "--bundle",
+                "standard",
+                "--bundle",
+                "research",
+            ],
+            check=True,
+            timeout=60,
+        )
+
+    def _projection_stubs(self, directory):
+        directory.mkdir()
+        uv = directory / "uv"
+        uv.write_text(
+            "#!/bin/sh\n"
+            "set -eu\n"
+            "if [ \"${1:-}\" = venv ]; then\n"
+            "  dest=\n"
+            "  for arg in \"$@\"; do dest=$arg; done\n"
+            "  mkdir -p \"$dest/bin\"\n"
+            "  printf '#!/bin/sh\\nexit 0\\n' > \"$dest/bin/specify\"\n"
+            "  chmod +x \"$dest/bin/specify\"\n"
+            "fi\n"
+            "exit 0\n",
+            encoding="utf-8",
+        )
+        for name in ("curl", "cosign", "unzip", "jq"):
+            (directory / name).write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        for name in ("uv", "curl", "cosign", "unzip", "jq"):
+            (directory / name).chmod(0o755)
+        return str(directory)
+
+    def _stub_projection_boundary(self, kit):
+        script = kit / "governance/experimental/spec_gates/install-and-project.sh"
+        script.write_text(
+            "#!/usr/bin/env bash\n"
+            "set -euo pipefail\n"
+            "root=\"$(git rev-parse --show-toplevel)\"\n"
+            "mkdir -p \"$root/.specify/gates\"\n"
+            "printf '#!/bin/sh\\nexit 0\\n' > \"$root/.specify/gates/verify.sh\"\n"
+            "chmod +x \"$root/.specify/gates/verify.sh\"\n",
+            encoding="utf-8",
+        )
+        script.chmod(0o755)
+        subprocess.run(
+            ["git", "-C", str(kit), "config", "user.email", "probe@example.com"],
+            check=True,
+            timeout=15,
+        )
+        subprocess.run(
+            ["git", "-C", str(kit), "config", "user.name", "probe"],
+            check=True,
+            timeout=15,
+        )
+        subprocess.run(
+            ["git", "-C", str(kit), "add", "--", str(script.relative_to(kit))],
+            check=True,
+            timeout=15,
+        )
+        subprocess.run(
+            ["git", "-C", str(kit), "commit", "-qm", "test: stub projection boundary"],
+            check=True,
+            timeout=15,
+        )
+
+    def test_readopt_switch_activates_reviewed_snapshot_once(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            adopter = root / "adopter"
+            _clone_kit_under_test(kit)
+            self._stub_projection_boundary(kit)
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+            self._init_adopter(adopter)
+            self._import_snapshot(kit, adopter)
+            rules = adopter / "vendor/AI_governance/constitution/AI_RULES.md"
+            rules.write_text(rules.read_text(encoding="utf-8") + "\n# LOCAL POLICY SENTINEL\n")
+            deleted = adopter / "vendor/AI_governance/usage/AI_ENGINEERING_METHODS.md"
+            deleted.unlink()
+            subprocess.run(["git", "add", "-A"], cwd=adopter, check=True, timeout=15)
+            subprocess.run(
+                ["git", "commit", "-qm", "seed snapshot"],
+                cwd=adopter,
+                check=True,
+                timeout=15,
+            )
+            env = os.environ.copy()
+            env["PATH"] = (
+                f"{self._projection_stubs(root / 'bin')}:{env['PATH']}"
+            )
+            env["KIT_SOURCE"] = str(kit)
+            env["KIT_REVISION"] = revision
+            env["PREVIOUS_KIT_SHA"] = revision
+            env["ADOPTER_BUNDLES"] = "standard research"
+            env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+            env["HOME"] = str(root / "home")
+            Path(env["HOME"]).mkdir()
+            before = self._tree_inventory(adopter / "vendor/AI_governance")
+            staged = subprocess.run(
+                ["bash", str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh")],
+                cwd=adopter,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+            self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
+            self.assertTrue((adopter / "vendor/AI_governance.next").is_dir())
+            report = adopter / "vendor/AI_governance.readopt-report.md"
+            self.assertTrue(report.is_file())
+            report_bytes = report.read_bytes()
+            self.assertEqual(self._tree_inventory(adopter / "vendor/AI_governance"), before)
+            self.assertIn("LOCAL POLICY SENTINEL", rules.read_text(encoding="utf-8"))
+            self.assertFalse(deleted.exists())
+            self.assertEqual(
+                (adopter / "AGENTS.md").read_text(encoding="utf-8"),
+                "HOST-OWNED-INSTRUCTIONS\n",
+            )
+            candidate = self._tree_inventory(adopter / "vendor/AI_governance.next")
+            switched = subprocess.run(
+                [
+                    "bash",
+                    str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"),
+                    "--switch-snapshot",
+                ],
+                cwd=adopter,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=180,
+            )
+            self.assertEqual(switched.returncode, 0, switched.stdout + switched.stderr)
+            self.assertFalse((adopter / "vendor/AI_governance.next").exists())
+            self.assertEqual(self._tree_inventory(adopter / "vendor/AI_governance"), candidate)
+            self.assertEqual(self._tree_inventory(adopter / "vendor/AI_governance.prev"), before)
+            self.assertEqual(report.read_bytes(), report_bytes)
+            active = adopter / "vendor/AI_governance"
+            previous = adopter / "vendor/AI_governance.prev"
+            rollback = adopter / "vendor/AI_governance.rollback"
+            previous.rename(rollback)
+            active.rename(previous)
+            rollback.rename(active)
+            self.assertEqual(self._tree_inventory(adopter / "vendor/AI_governance"), before)
+            self.assertIn("LOCAL POLICY SENTINEL", rules.read_text(encoding="utf-8"))
+
+    def test_switch_refuses_unsafe_snapshot_transitions_before_writes(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            _clone_kit_under_test(kit)
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+            env = os.environ.copy()
+            env["PATH"] = f"{self._projection_stubs(root / 'bin')}:{env['PATH']}"
+            env["KIT_SOURCE"] = str(kit)
+            env["KIT_REVISION"] = revision
+            env["PREVIOUS_KIT_SHA"] = revision
+            env["ADOPTER_BUNDLES"] = "standard research"
+            env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+            env["HOME"] = str(root / "home")
+            Path(env["HOME"]).mkdir()
+
+            missing = root / "missing"
+            self._init_adopter(missing)
+            self._import_snapshot(kit, missing)
+            before_missing = self._tree_inventory(missing)
+            refused_missing = subprocess.run(
+                [
+                    "bash",
+                    str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"),
+                    "--switch-snapshot",
+                ],
+                cwd=missing,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=60,
+            )
+            self.assertNotEqual(refused_missing.returncode, 0)
+            self.assertIn("AI_governance.next", refused_missing.stderr)
+            self.assertEqual(self._tree_inventory(missing), before_missing)
+
+            occupied = root / "occupied"
+            self._init_adopter(occupied)
+            self._import_snapshot(kit, occupied)
+            staged = subprocess.run(
+                ["bash", str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh")],
+                cwd=occupied,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+            self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
+            prev = occupied / "vendor/AI_governance.prev"
+            prev.mkdir()
+            (prev / "SENTINEL").write_text("PREV-SENTINEL\n", encoding="utf-8")
+            before_occupied = self._tree_inventory(occupied)
+            refused_prev = subprocess.run(
+                [
+                    "bash",
+                    str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"),
+                    "--switch-snapshot",
+                ],
+                cwd=occupied,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=60,
+            )
+            self.assertNotEqual(refused_prev.returncode, 0)
+            self.assertEqual((prev / "SENTINEL").read_text(encoding="utf-8"), "PREV-SENTINEL\n")
+            self.assertEqual(self._tree_inventory(occupied), before_occupied)
+
+            reported = root / "reported"
+            self._init_adopter(reported)
+            self._import_snapshot(kit, reported)
+            report = reported / "vendor/AI_governance.readopt-report.md"
+            report.parent.mkdir(parents=True, exist_ok=True)
+            report.write_text("UNRELATED-REPORT\n", encoding="utf-8")
+            before_report = self._tree_inventory(reported)
+            refused_report = subprocess.run(
+                ["bash", str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh")],
+                cwd=reported,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=60,
+            )
+            self.assertNotEqual(refused_report.returncode, 0)
+            self.assertEqual(report.read_text(encoding="utf-8"), "UNRELATED-REPORT\n")
+            self.assertEqual(self._tree_inventory(reported), before_report)
+
+    def test_full_install_refuses_missing_projection_tools_before_writes(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            _clone_kit_under_test(kit)
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+            tools = ("cosign", "unzip", "jq")
+            for missing in tools:
+                with self.subTest(missing=missing):
+                    adopter = root / f"missing-{missing}"
+                    self._init_adopter(adopter)
+                    bindir = root / f"bin-{missing}"
+                    bindir.mkdir()
+                    search = os.environ.get("PATH", "")
+                    for name in (
+                        "bash",
+                        "git",
+                        "python3",
+                        "sha256sum",
+                        "curl",
+                        "uv",
+                        "env",
+                        "timeout",
+                        "mktemp",
+                        "rm",
+                        "mv",
+                        "cp",
+                        "mkdir",
+                        "chmod",
+                        "grep",
+                        "sed",
+                        "cat",
+                        "cut",
+                        "head",
+                        "dirname",
+                        "basename",
+                        "uname",
+                        "tr",
+                        "wc",
+                        "sort",
+                        "find",
+                        "diff",
+                        "install",
+                        *tools,
+                    ):
+                        if name == missing:
+                            continue
+                        source = shutil.which(name, path=search)
+                        if source:
+                            (bindir / name).symlink_to(source)
+                    (bindir / "uv").unlink(missing_ok=True)
+                    (bindir / "curl").unlink(missing_ok=True)
+                    (bindir / "uv").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+                    (bindir / "curl").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+                    (bindir / "uv").chmod(0o755)
+                    (bindir / "curl").chmod(0o755)
+                    if missing != "cosign":
+                        (bindir / "cosign").unlink(missing_ok=True)
+                        (bindir / "cosign").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+                        (bindir / "cosign").chmod(0o755)
+                    env = os.environ.copy()
+                    env["PATH"] = str(bindir)
+                    env["KIT_SOURCE"] = str(kit)
+                    env["KIT_REVISION"] = revision
+                    env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+                    env["HOME"] = str(root / f"home-{missing}")
+                    Path(env["HOME"]).mkdir()
+                    before = self._tree_inventory(adopter)
+                    result = subprocess.run(
+                        [
+                            "bash",
+                            str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"),
+                        ],
+                        cwd=adopter,
+                        env=env,
+                        text=True,
+                        capture_output=True,
+                        timeout=60,
+                    )
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertIn(missing, (result.stdout + result.stderr).casefold())
+                    self.assertEqual(self._tree_inventory(adopter), before)
+
+            bootstrap = root / "bootstrap"
+            self._init_adopter(bootstrap)
+            env = os.environ.copy()
+            env["KIT_SOURCE"] = str(kit)
+            env["KIT_REVISION"] = revision
+            env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+            env["HOME"] = str(root / "home-bootstrap")
+            Path(env["HOME"]).mkdir()
+            boot = subprocess.run(
+                [
+                    "bash",
+                    str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"),
+                    "--bootstrap",
+                ],
+                cwd=bootstrap,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+            self.assertEqual(boot.returncode, 0, boot.stdout + boot.stderr)
+            self.assertTrue((bootstrap / "vendor/AI_governance/kit-manifest.yml").is_file())
+
+    def test_installer_refuses_noop_acceptance_before_saving(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            _clone_kit_under_test(kit)
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+            for index, command in enumerate(("", "   ", "true", ":", "exit 0")):
+                with self.subTest(command=command):
+                    adopter = root / f"cmd-{index}"
+                    self._init_adopter(adopter)
+                    before = self._tree_inventory(adopter)
+                    env = os.environ.copy()
+                    env["KIT_SOURCE"] = str(kit)
+                    env["KIT_REVISION"] = revision
+                    env["ADOPTER_VERIFY_COMMAND"] = command
+                    env["HOME"] = str(root / "home")
+                    Path(env["HOME"]).mkdir(exist_ok=True)
+                    result = subprocess.run(
+                        [
+                            "bash",
+                            str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"),
+                            "--bootstrap",
+                        ],
+                        cwd=adopter,
+                        env=env,
+                        text=True,
+                        capture_output=True,
+                        timeout=60,
+                    )
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertFalse((adopter / "ci/adopter_task_acceptance_cmd.sh").exists())
+                    self.assertEqual(self._tree_inventory(adopter), before)
+
+    def test_switch_restores_active_tree_when_activation_fails(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            _clone_kit_under_test(kit)
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+            adopter = root / "adopter"
+            self._init_adopter(adopter)
+            self._import_snapshot(kit, adopter)
+            env = os.environ.copy()
+            env["PATH"] = f"{self._projection_stubs(root / 'bin')}:{env['PATH']}"
+            env["KIT_SOURCE"] = str(kit)
+            env["KIT_REVISION"] = revision
+            env["PREVIOUS_KIT_SHA"] = revision
+            env["ADOPTER_BUNDLES"] = "standard research"
+            env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+            env["HOME"] = str(root / "home")
+            Path(env["HOME"]).mkdir()
+            staged = subprocess.run(
+                ["bash", str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh")],
+                cwd=adopter,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+            self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
+            before_active = self._tree_inventory(adopter / "vendor/AI_governance")
+            report = adopter / "vendor/AI_governance.readopt-report.md"
+            report_bytes = report.read_bytes()
+            real_mv = shutil.which("mv")
+            failbin = root / "failbin"
+            failbin.mkdir()
+            (failbin / "mv").write_text(
+                "#!/bin/sh\n"
+                "src=\n"
+                "dst=\n"
+                "for arg in \"$@\"; do src=$dst; dst=$arg; done\n"
+                "case \"$src\" in\n"
+                "  *AI_governance.next)\n"
+                "    echo 'injected activation failure' >&2\n"
+                "    exit 1\n"
+                "    ;;\n"
+                "esac\n"
+                f"exec {shlex.quote(real_mv)} \"$@\"\n",
+                encoding="utf-8",
+            )
+            (failbin / "mv").chmod(0o755)
+            env["PATH"] = f"{failbin}:{env['PATH']}"
+            failed = subprocess.run(
+                [
+                    "bash",
+                    str(kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"),
+                    "--switch-snapshot",
+                ],
+                cwd=adopter,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=60,
+            )
+            self.assertNotEqual(failed.returncode, 0, failed.stdout + failed.stderr)
+            self.assertTrue((adopter / "vendor/AI_governance").is_dir())
+            self.assertEqual(
+                self._tree_inventory(adopter / "vendor/AI_governance"), before_active
+            )
+            self.assertTrue((adopter / "vendor/AI_governance.next").is_dir())
+            self.assertFalse((adopter / "vendor/AI_governance.prev").exists())
+            self.assertEqual(report.read_bytes(), report_bytes)
+            self.assertEqual(
+                (adopter / "AGENTS.md").read_text(encoding="utf-8"),
+                "HOST-OWNED-INSTRUCTIONS\n",
+            )

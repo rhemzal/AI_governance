@@ -303,7 +303,10 @@ adopter trial needs all opt-in layers, confirm [Adoption scope, authorization, a
 [`usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md`](../usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md) and
 [`governance/experimental/spec_gates/OPT_IN_STACK.md`](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
 with `install-opt-in-stack.sh` and host **`ADOPTER_VERIFY_COMMAND`**. That script is
-experimental and not in import bundles.
+experimental and not in import bundles. An existing snapshot is staged first; a
+later `--switch-snapshot` activates the reviewed candidate and keeps
+`vendor/AI_governance.prev` for rollback. The installer refuses empty or no-op
+acceptance commands and checks projection tools before host writes.
 
 The policy snapshot, when you want it, stays a separate import under
 `vendor/AI_governance/` via the sections above. The procedure pin does not

@@ -39,6 +39,45 @@ case "${TASK_ACCEPTANCE_MODE:-direct}" in
     ;;
 esac
 
+refuse_unusable_acceptance_command() {
+  local cmd="$1"
+  local trimmed="${cmd#"${cmd%%[![:space:]]*}"}"
+  trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+  if [[ -z "$trimmed" ]]; then
+    echo "run_task_acceptance_check: refusing an empty acceptance command" >&2
+    return 2
+  fi
+  case "$trimmed" in
+    true|:)
+      echo "run_task_acceptance_check: refusing a no-op acceptance command" >&2
+      return 2
+      ;;
+  esac
+  if [[ "$trimmed" =~ ^exit[[:space:]]+0$ ]]; then
+    echo "run_task_acceptance_check: refusing a no-op acceptance command" >&2
+    return 2
+  fi
+  return 0
+}
+
+saved_wrapper_command() {
+  python3 - "$1" <<'PY'
+from pathlib import Path
+import re
+import shlex
+import sys
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+match = re.search(r"(?m)^exec bash -c (.+)$", text)
+if not match:
+    raise SystemExit(0)
+parts = shlex.split(match.group(1))
+if len(parts) != 1:
+    raise SystemExit(0)
+print(parts[0])
+PY
+}
+
 resolve_acceptance_command() {
   local explicit="${TASK_ACCEPTANCE_CMD:-}"
   if [[ -n "${explicit//[[:space:]]/}" ]]; then
@@ -85,15 +124,18 @@ else
   COMMAND_SOURCE="kit maintenance default"
 fi
 
-case "${CMD//[[:space:]]/}" in
-  true|:)
-    echo "run_task_acceptance_check: refusing a no-op acceptance command" >&2
-    exit 2
-    ;;
-esac
-if [[ "$CMD" =~ ^[[:space:]]*exit[[:space:]]+0[[:space:]]*$ ]]; then
-  echo "run_task_acceptance_check: refusing a no-op acceptance command" >&2
-  exit 2
+refuse_unusable_acceptance_command "$CMD" || exit 2
+TRIMMED_CMD="${CMD#"${CMD%%[![:space:]]*}"}"
+TRIMMED_CMD="${TRIMMED_CMD%"${TRIMMED_CMD##*[![:space:]]}"}"
+if [[ -f "$ROOT/ci/adopter_task_acceptance_cmd.sh" && ! -L "$ROOT/ci/adopter_task_acceptance_cmd.sh" ]]; then
+  case "$TRIMMED_CMD" in
+    "bash ci/adopter_task_acceptance_cmd.sh" | "bash ./ci/adopter_task_acceptance_cmd.sh")
+      SAVED_INNER="$(saved_wrapper_command "$ROOT/ci/adopter_task_acceptance_cmd.sh")"
+      if [[ -n "${SAVED_INNER}" ]]; then
+        refuse_unusable_acceptance_command "$SAVED_INNER" || exit 2
+      fi
+      ;;
+  esac
 fi
 
 EVIDENCE_PATH="${TASK_ACCEPTANCE_EVIDENCE:-}"

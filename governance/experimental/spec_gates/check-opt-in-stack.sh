@@ -66,13 +66,32 @@ else
   fail "no vendor/superpowers/v7.1.0 — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
 fi
 
+skill_route_status() {
+  local file="$1"
+  local label="$2"
+  local missing_hint="$3"
+  if [[ ! -f "$file" ]]; then
+    warn "$missing_hint"
+    return 0
+  fi
+  local mentioned=""
+  mentioned="$(grep -oE 'vendor/superpowers/v[0-9]+\.[0-9]+\.[0-9]+' "$file" | head -n 1 || true)"
+  if [[ -n "$mentioned" && ! -d "$mentioned" && -d vendor/superpowers ]]; then
+    fail "$label points at missing $mentioned — keep the local file and retarget it to vendor/superpowers/v7.1.0"
+    return 0
+  fi
+  if [[ -d vendor/superpowers/v7.1.0 && -n "$mentioned" && "$mentioned" != "vendor/superpowers/v7.1.0" ]]; then
+    fail "$label points at $mentioned while vendor/superpowers/v7.1.0 is present — keep the local file and retarget it to vendor/superpowers/v7.1.0"
+    return 0
+  fi
+  note "$label"
+}
+
 echo
 echo "Phase C — agent routing (skills + intuitive AEP execution)"
-if [[ -f .cursor/skills/governed-work/SKILL.md ]]; then
-  note "governed-work skill entry"
-else
-  warn "no .cursor/skills/governed-work/SKILL.md — run procedure copy or install-opt-in-stack --stack-only"
-fi
+skill_route_status ".cursor/skills/governed-work/SKILL.md" \
+  "governed-work skill entry" \
+  "no .cursor/skills/governed-work/SKILL.md — run procedure copy or install-opt-in-stack --stack-only"
 if [[ -f .cursor/rules/autonomous-aep-execution.mdc ]]; then
   note "Cursor AEP rule file present — confirm Always Apply in Cursor for this workspace"
 else
@@ -83,11 +102,9 @@ if grep -q "autonomous-aep-execution\|Active autonomous\|inline completion" AGEN
 else
   warn "AGENTS.md has no autonomous mandate pointer — merge host mandate; skills alone do not grant authority"
 fi
-if [[ -f .github/skills/governed-work/SKILL.md ]]; then
-  note "VS Code governed-work skill entry"
-else
-  warn "no .github/skills/governed-work/SKILL.md — install the VS Code workspace route"
-fi
+skill_route_status ".github/skills/governed-work/SKILL.md" \
+  "VS Code governed-work skill entry" \
+  "no .github/skills/governed-work/SKILL.md — install the VS Code workspace route"
 if grep -qF '<!-- AI Governance Tier C route -->' .github/copilot-instructions.md 2>/dev/null; then
   note "VS Code Copilot instruction route"
 else
@@ -111,13 +128,23 @@ if [[ -f .specify/workflows/ai-governance/workflow.yml ]]; then
 else
   warn "no .specify/workflows/ai-governance/workflow.yml"
 fi
+TIER_C_REQUIRED=0
+if [[ -f ci/adopter_task_acceptance_cmd.sh ]] \
+  || [[ -f governance/experimental/spec_gates/install-opt-in-stack.sh ]] \
+  || [[ -x .specify/gates/verify.sh ]]; then
+  TIER_C_REQUIRED=1
+fi
 if [[ -x .tools/specify-venv/bin/specify ]]; then
   note "specify CLI venv (.tools/specify-venv)"
+elif [[ "$TIER_C_REQUIRED" == 1 ]]; then
+  fail "no .tools/specify-venv — specify workflow run will fail; run stack install"
 else
   warn "no .tools/specify-venv — specify workflow run will fail; run stack install"
 fi
 if [[ -x .specify/gates/verify.sh ]]; then
   note "projected spec-gates (.specify/gates/verify.sh)"
+elif [[ "$TIER_C_REQUIRED" == 1 ]]; then
+  fail "spec-gates not projected — pre-commit / Stop hook verify may be absent"
 else
   warn "spec-gates not projected — pre-commit / Stop hook verify may be absent"
 fi
@@ -184,6 +211,11 @@ fi
 echo
 TOTAL=$((MISSING + WARN))
 if [[ "$MISSING" -gt 0 ]]; then
+  if [[ "${TIER_C_REQUIRED:-0}" == 1 ]]; then
+    echo "Summary: incomplete Tier C install: $MISSING blocking gap(s), $WARN advisory gap(s). Fix [missing] before expecting full stack behavior."
+    echo "See governance/experimental/spec_gates/OPT_IN_STACK.md § Installation completeness."
+    exit 1
+  fi
   echo "Summary: $MISSING blocking gap(s), $WARN advisory gap(s). Fix [missing] before expecting full stack behavior."
   echo "See governance/experimental/spec_gates/OPT_IN_STACK.md § Installation completeness."
   [[ "$STRICT" == 1 ]] && exit 1
