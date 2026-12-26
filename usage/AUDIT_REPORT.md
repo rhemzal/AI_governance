@@ -4,11 +4,13 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 ## Tier C pre-release audit 2026-12-25
 
-**HOLD the proposed `v1.0.2-manifest` cut.** Four open findings concern the
-optional installer and its verification. A fresh copy and a staged upgrade
-through the bundle importer succeeded. Neither operation exercises the full
-installer. [AEP-016](../specs/016-installation-integrity/aep.md) owns repairs.
-[AEP-017](../specs/017-stable-manifest-1-0-2/aep.md) owns the subsequent release decision.
+**HOLD the proposed `v1.0.2-manifest` cut** at audit time. Four findings
+concerned the optional installer and its verification. A fresh copy and a
+staged upgrade through the bundle importer succeeded. Neither operation
+exercises the full installer. [AEP-016](../specs/016-installation-integrity/aep.md)
+owns repairs. [AEP-017](../specs/017-stable-manifest-1-0-2/aep.md) owns the
+subsequent release decision. Repair evidence is appended below; the
+historical rows stay unchanged.
 
 ### Baseline and coverage
 

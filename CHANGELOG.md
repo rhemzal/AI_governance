@@ -4,12 +4,16 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+Proposed candidate `v1.0.2-manifest`. Manifest version stays `1.0`. The
+published pin remains signed [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)
+until a signed tag exists. These entries are the candidate delta from that pin.
+
 - [Tier C] Activate a reviewed snapshot once, keep the previous tree for
   rollback, refuse no-op acceptance commands on direct and saved routes, check
   projection tools before host writes, and report an incomplete Tier C install
   or a stale editor pin. Existing users of the experimental installer should
   re-run the two-call upgrade from this revision. Tier A and B defaults are
-  unchanged.
+  unchanged. Hook integrations remain experimental.
 - [Tier C] Offer a manual Copilot settings check with profile-switch reminders.
   Preserve existing tasks and refuse conflicting snapshot or submodule layouts
   before installation. Add an offline Copilot Stop pilot for maintainers.

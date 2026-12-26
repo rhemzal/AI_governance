@@ -70,6 +70,24 @@ reported the tag verification as valid. Do not publish key uids, fingerprints,
 or private material in kit docs. Historical `v1.0.0-manifest` remains unsigned
 and unchanged.
 
+## v1.0.2-manifest candidate (unpublished)
+
+The published signed pin remains [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)
+at `bca99da0ee8b33d6b3c75b353beead84637d78eb`. The proposed tag
+`v1.0.2-manifest` is a candidate only. Do not treat this checklist as a
+publication record.
+
+- [x] Manifest schema stays `1.0`. `kit-manifest.yml` is byte-identical to the signed pin.
+- [x] Default adoption stays `standard`, G2, CM0 and Tier A.
+- [x] AEP-016 repairs for snapshot activation, no-op acceptance, prerequisite checks and install reporting are recorded on the repair branch.
+- [ ] Clean candidate suites, nine import/update combinations, isolated Tier C install, neutrality and the release audit are recorded in `usage/AUDIT_REPORT.md`.
+- [ ] Maintainer signing, tag push and GitHub Release publication remain separate authorized steps.
+
+Existing users of each tier:
+
+- Tier A and B: review the Unreleased changelog. Copy adopters refresh selected files from the candidate revision. No new default integration.
+- Tier C: re-run the two-call upgrade, keep a real acceptance command, and install `cosign`, `unzip` and `jq` before a projecting install. Hook integrations stay experimental.
+
 ## Explicitly deferred past 1.0
 
 | Item                                                        | Decision                                                                                                                                     |
