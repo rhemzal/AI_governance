@@ -2,6 +2,23 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Release blockers 2026-12-25
+
+**Open, release on hold.** The [baseline audit](AUDIT_REPORT.md#tier-c-pre-release-audit-2026-12-25)
+records the observed failures. Use [AEP-016](../specs/016-installation-integrity/aep.md)
+for the reproductions and acceptance conditions. Append the repair commit,
+test name and before/after observation to each row when verified.
+
+| ID | Status | Required result |
+| --- | --- | --- |
+| P0.1 | Open | Activate the reviewed snapshot once and preserve prior evidence and recovery data. |
+| P0.2 | Open | Reject empty checks consistently through direct and installed routes. |
+| P0.3 | Open | Identify missing installation tools before host writes. |
+| P0.4 | Open | Report missing Tier C components and stale editor routes accurately. |
+
+[AEP-017](../specs/017-stable-manifest-1-0-2/aep.md) requires evidence for all four rows.
+A candidate decision, a signed tag and a published release are separate events.
+
 ## Active backlog — 2026-12-16 (public neutrality)
 
 | ID   | Item                              | Notes                                                                                                      |
