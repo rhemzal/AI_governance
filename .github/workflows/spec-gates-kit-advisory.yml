@@ -11,6 +11,7 @@ on:
       - "governance/experimental/spec_gates/**"
       - ".cursor/hooks/**"
       - ".cursor/hooks.json"
+      - ".github/scripts/prepare-spec-kit-tests.sh"
       - ".github/workflows/spec-gates-kit-advisory.yml"
 
 permissions:
@@ -43,6 +44,9 @@ jobs:
 
       - name: Apply kit policy overlay
         run: bash governance/experimental/spec_gates/sync-policy.sh
+
+      - name: Prepare the pinned Spec Kit test environment
+        run: timeout 120s bash .github/scripts/prepare-spec-kit-tests.sh
 
       - name: Run CI boundary (kit gate tests via verify.sh)
         run: bash .specify/gates/verify.sh --boundary ci --json

@@ -1,9 +1,10 @@
 # AEP-017 · Stable manifest 1.0.2 candidate
 
-**Autonomous Execution Plan · 25 December 2026 · BLOCKED by AEP-016.**
+**Autonomous Execution Plan · 26 December 2026 · READY for candidate preparation.**
 The current signed release is [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest).
 The proposed tag is `v1.0.2-manifest`. Keep manifest version `1.0`.
 This plan grants no signing, publication or merge authority.
+Repair basis: `b032df9dacc03e569696e65cc82667c75cd231f5`.
 
 ## Local coordinator handoff
 
@@ -90,13 +91,13 @@ stops early. Record skips and exclusions explicitly. The baseline count of
 
 ## 3. Exercise the release as an adopter
 
-| Check | Evidence required for this candidate |
-| --- | --- |
+| Check        | Evidence required for this candidate                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Distribution | Run all nine selections from the [baseline table](../../usage/AUDIT_REPORT.md#tier-c-pre-release-audit-2026-12-25). Verify fresh copies, staged upgrades from the signed pin and local guide links. Check both licenses, neutrality, excluded ledgers, file modes and current counts. Preserve local edits and deletions in the conflict control. Recheck public metadata for all reviewed GitHub targets. |
-| Real Tier C | In a disposable, isolated Git project with its own home, run the reviewed installer with real pinned tools and signature checks. Exercise a clean install, the two-call upgrade on a separate old copy, and recovery. No mocks or download skips for this evidence. |
-| Acceptance | Use a real local test command. Keep the command fixed, introduce one known bad output, observe failure through the installed wrapper, restore correct output and observe success. Check native results, evidence and the checker summary after each relevant transition. |
-| Audit | Follow the [release playbook](../../usage/AUDIT_PLAYBOOK.md) for Steps 1–5. Record Waves 0–7 coverage, limitations and at least three distinct drift controls before Wave 8. Include all four AEP-016 results. Resolve every open High finding. |
-| Review | Match local results and required GitHub jobs to the exact candidate tree. Inspect skipped steps and compare the PR head, tested merge tree and final main. Rerun affected checks after any change. |
+| Real Tier C  | In a disposable, isolated Git project with its own home, run the reviewed installer with real pinned tools and signature checks. Exercise a clean install, the two-call upgrade on a separate old copy, and recovery. No mocks or download skips for this evidence.                                                                                                                                        |
+| Acceptance   | Use a real local test command. Keep the command fixed, introduce one known bad output, observe failure through the installed wrapper, restore correct output and observe success. Check native results, evidence and the checker summary after each relevant transition.                                                                                                                                   |
+| Audit        | Follow the [release playbook](../../usage/AUDIT_PLAYBOOK.md) for Steps 1–5. Record Waves 0–7 coverage, limitations and at least three distinct drift controls before Wave 8. Include all four AEP-016 results. Resolve every open High finding.                                                                                                                                                            |
+| Review       | Match local results and required GitHub jobs to the exact candidate tree. Inspect skipped steps and compare the PR head, tested merge tree and final main. Rerun affected checks after any change.                                                                                                                                                                                                         |
 
 For the isolated trial, record the candidate SHA, disposable project, scope
 and test command before installation. Use a committed sample function and
@@ -136,7 +137,7 @@ A GitHub About edit is independent of the release decision.
 ```aep
 {
   "schema_version": 1,
-  "status": "BLOCKED",
+  "status": "READY",
   "objective": "Qualify one stable v1.0.2-manifest candidate on the unchanged 1.0 contract and deliver an evidence-backed release decision.",
   "discovery": [
     "HIGH risk. A stable tag becomes a downstream dependency. The 25 December audit found four open failures despite 357 existing passing tests.",
@@ -194,9 +195,7 @@ A GitHub About edit is independent of the release decision.
     "AEP-016 has four verified repairs. The exact candidate meets the release checklist with recorded limitations.",
     "The handoff specifies HOLD or READY FOR SIGNING, a reviewed commit and tree, and the remaining maintainer actions. No unapproved publication."
   ],
-  "blocking_questions": [
-    "Which tested commit closes P0.1 through P0.4 with independently reviewable before and after results? Resolve from AEP-016 and the two maintainer ledgers."
-  ],
+  "blocking_questions": [],
   "budget": {"max_repair_attempts":3,"on_exhaustion":"Keep the release on hold. Report the first failing check, tested tree, evidence, remaining work and owner."},
   "doc_delta": "Prepare accurate candidate metadata and audit coverage. Record a published pin only after independent verification of the signed tag and release."
 }
@@ -204,6 +203,7 @@ A GitHub About edit is independent of the release decision.
 
 ## Related Documents
 
+- [Candidate progress](progress.md)
 - [Maintainer audit ledger](../../usage/AUDIT_REPORT.md)
 - [Import and re-adoption](../../usage/HOW_TO_IMPORT.md#re-adoption)
 - [Development checks](../../DEVELOPMENT.md)
