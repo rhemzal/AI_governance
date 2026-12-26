@@ -40,3 +40,8 @@ Focused suite: 55 tests OK. Full gate suite: 296 tests OK, no skips reported. Pu
 | P0.4 | Missing Spec Kit venv or projected verifier produced `incomplete Tier C` and exit 1 for default and `--strict`. Stale Cursor and VS Code entries naming `v7.0.2` were reported and left unchanged.                                                                                                                                                                                               | Profile reminders and unverified native dispatch remained advisory.                                                                       |
 
 Limitations: this repair pass did not run a live download install. The successful public-script switch continuation used stubbed projection tools. A real Tier C install remains an AEP-017 check. Release remains on hold pending that candidate evidence.
+
+## Related Documents
+
+- [AEP-016 execution plan](aep.md)
+- [Repair evidence](../../usage/AUDIT_REPORT.md#repair-evidence-2026-12-26)
