@@ -2,6 +2,16 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Release state 2026-12-26
+
+**[`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest) is the signed published pin** at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. Wave 8 technical checks passed on that tag. An independent post-release audit confirmed the signature, publication and those technical checks. This `main` follow-up records the published pin. The signed tag is not rewritten and still contains the candidate-status wording that was present at signing. Historical hold rows below stay unchanged.
+
+| ID    | Status                       | Required result                                                            | Notes                                                                                                                                                          |
+| ----- | ---------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A-55  | Open for the signed snapshot | Current `main` records the published pin; the signed tag stays unchanged.  | Signed `standard` and `full` copies still contain candidate-status changelog, version mapping and readiness text. See `AUDIT_REPORT.md`.                       |
+| R1-01 | Open                         | Installer failure must not look like a finished Tier C install.            | Separate repair. After installation, run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. This closeout does not implement the installer change. |
+| R1-02 | Closed in this follow-up     | Replace the workstation evidence path with a portable revision identifier. | The progress ledger no longer names a local path.                                                                                                              |
+
 ## Release blockers 2026-12-25
 
 **Repairs verified on the AEP-016 branch. Candidate evidence is recorded; signing remains on hold.**
@@ -25,10 +35,10 @@ candidate is on `main`.
 
 ## Active backlog — 2026-12-16 (public neutrality)
 
-| ID   | Item                              | Notes                                                                                                                                                                                                                                                               |
-| ---- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| N-01 | Signed stable tags                | `v1.0.1-manifest` is the signed published pin. Historical `v1.0.0-manifest` remains unsigned and unchanged.                                                                                                                                                         |
-| N-02 | Private-repo API probe (optional) | Current gate flags unreviewed GitHub targets, sibling-org repositories, home paths, denylist tokens, `.local` emails and 16-hex GPG long key IDs. Live GitHub visibility checks stay out of the gate; maintainers recheck allowlisted repositories at release time. |
+| ID   | Item                              | Notes                                                                                                                                                                                                                                                                                               |
+| ---- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| N-01 | Signed stable tags                | `v1.0.2-manifest` is the signed published pin. Previous signed pin `v1.0.1-manifest` remains unchanged. Historical `v1.0.0-manifest` remains unsigned and unchanged. The signed `v1.0.2-manifest` snapshot still contains candidate-status documentation; current `main` records the published pin. |
+| N-02 | Private-repo API probe (optional) | Current gate flags unreviewed GitHub targets, sibling-org repositories, home paths, denylist tokens, `.local` emails and 16-hex GPG long key IDs. Live GitHub visibility checks stay out of the gate; maintainers recheck allowlisted repositories at release time.                                 |
 
 ## Active backlog — 2026-12-02
 

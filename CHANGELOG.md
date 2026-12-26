@@ -4,9 +4,25 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-Proposed candidate `v1.0.2-manifest`. Manifest version stays `1.0`. The
-published pin remains signed [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)
-until a signed tag exists. These entries are the candidate delta from that pin.
+- [Docs] Record the published `v1.0.2-manifest` pin on `main`. The signed
+  tag is unchanged and still contains the candidate-status wording that was
+  present at signing. Copy users of `standard` and `full` selections should
+  treat that snapshot wording as pre-publication status and use the current
+  `main` mapping, or a later signed tag, for the published pin. See A-55.
+
+## v1.0.2-manifest — 2026-12-26
+
+Stable follow-up cut of manifest contract `1.0`, published as signed tag
+`v1.0.2-manifest` at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`.
+The date is the UTC `published_at` date of the GitHub Release. Bundle names
+and the manifest schema version are unchanged. These entries are the delta
+from signed
+[`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest).
+The immutable tag keeps its candidate-status documentation. An independent
+post-release audit confirmed the signature, publication and Wave 8 technical
+checks. A-55 records that the signed `standard` and `full` copies still
+describe the candidate pin. R1-01 remains an open Medium follow-up: installer
+exit 0 is not proof of a complete Tier C install.
 
 - [Tier C] Activate a reviewed snapshot once, keep the previous tree for
   rollback, refuse no-op acceptance commands on direct and saved routes, check
