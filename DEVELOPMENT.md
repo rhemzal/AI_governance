@@ -54,6 +54,19 @@ The AEP suite uses the Python standard library only. Changes to the boundary rec
 timeout 60s python3 -m unittest discover -s ci/gate_tests -v
 ```
 
+For full Spec Kit coverage, run discovery with the pinned interpreter.
+Both maintainer jobs [prepare Spec Kit](.github/scripts/prepare-spec-kit-tests.sh)
+before starting the test timer. The resume test uses the path below directly.
+The engine probe uses the active Python. A missing or broken installation
+must fail setup in CI. Check the test summary for skips on a local run.
+
+```bash
+# In a fresh Linux checkout with Python 3.12. Reuse a matching environment if present.
+python3 -m venv .tools/specify-venv
+timeout 120s .tools/specify-venv/bin/python -m pip install --no-input 'specify-cli==1.5.1'
+PATH="$PWD/.tools/specify-venv/bin:$PATH" bash ci/kit_maintenance_acceptance_cmd.sh
+```
+
 After a governed Spec Kit workflow run, read `specs/<feature>/acceptance-run-evidence.md`
 (or `.specify/acceptance-run-evidence.latest.md` when no feature is selected). The
 workflow's final shell step and direct `bash ci/run_task_acceptance_check.sh` share
