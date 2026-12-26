@@ -21,3 +21,8 @@ Isolated clean Tier C install completed with real pins and signature checks. Ins
 ## Decision
 
 **HOLD.** Candidate checks are recorded. Signing stays unauthorized until the revisions are on `main`.
+
+## Related Documents
+
+- [AEP-017 execution plan](aep.md)
+- [Candidate audit](../../usage/AUDIT_REPORT.md#v102-manifest-candidate-audit-2026-12-26)

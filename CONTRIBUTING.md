@@ -41,7 +41,9 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 ## Preparing the next stable release
 
 - [AEP-016 · Repair and verify installation and upgrades](specs/016-installation-integrity/aep.md) starts from the [pre-release audit](usage/AUDIT_REPORT.md#tier-c-pre-release-audit-2026-12-25).
+  [Repair results and reproduction steps](specs/016-installation-integrity/progress.md).
 - [AEP-017 · Verify the 1.0.2 candidate](specs/017-stable-manifest-1-0-2/aep.md) explains when the release hold can be lifted and what the maintainer must verify before publication.
+  [Candidate trials and remaining limitations](specs/017-stable-manifest-1-0-2/progress.md).
 
 ## Study plans and handoffs
 
