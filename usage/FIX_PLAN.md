@@ -4,7 +4,7 @@ _Provenance: This document originates from the AI_governance kit (https://github
 
 ## Release blockers 2026-12-25
 
-**Repairs verified on the AEP-016 branch; release remains on hold until AEP-017.**
+**Repairs verified on the AEP-016 branch. Candidate evidence is recorded; signing remains on hold.**
 The [baseline audit](AUDIT_REPORT.md#tier-c-pre-release-audit-2026-12-25)
 records the observed failures. Repair evidence is appended in
 [the same ledger](AUDIT_REPORT.md#repair-evidence-2026-12-26). The pull request
@@ -18,7 +18,10 @@ records the final commit.
 | P0.4 | Verified on repair branch | Report missing Tier C components and stale editor routes accurately.               | `test_incomplete_tier_c_runtime_fails_default_and_strict_checks`; `test_stale_governed_work_pin_is_reported_per_editor`.          |
 
 [AEP-017](../specs/017-stable-manifest-1-0-2/aep.md) requires evidence for all four rows.
-A candidate decision, a signed tag and a published release are separate events.
+The [candidate audit](AUDIT_REPORT.md#v102-manifest-candidate-audit-2026-12-26)
+records the unpublished checks. A candidate decision, a signed tag and a
+published release are separate events. Final signing stays on hold until the
+candidate is on `main`.
 
 ## Active backlog — 2026-12-16 (public neutrality)
 

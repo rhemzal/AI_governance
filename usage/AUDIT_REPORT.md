@@ -2,6 +2,97 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## v1.0.2-manifest candidate audit 2026-12-26
+
+**HOLD.** Candidate checks below ran on the unpublished branch
+`release/017-v1.0.2-manifest-candidate`. The signed pin remains
+[`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)
+at `bca99da0ee8b33d6b3c75b353beead84637d78eb`. [PR #110](https://github.com/rhemzal/AI_governance/pull/110)
+is still open. This pass does not recommend signing. A matching `main` tree
+after merge is still required. Historical rows below stay unchanged.
+
+### Candidate baseline
+
+- Tested revision for suites, copies, neutrality and the isolated Tier C
+  trials: commit `f9843e124cfe061c3c5a7335c13323ac60ccef22`, tree
+  `38ec87512bb2c5655326c35477558fe8e98cb8f7`. Repair basis:
+  `b032df9dacc03e569696e65cc82667c75cd231f5`.
+- `kit-manifest.yml` is byte-identical to the signed pin. Manifest version
+  stays `1.0`. Defaults stay `standard`, G2, CM0 and Tier A.
+- Linux, Python 3.13.5, Git 2.47.3, mikefarah yq 4.44.3, disposable
+  `cosign` v3.1.7. Spec Kit CLI 1.5.1 was available under
+  `.tools/specify-venv/` for the kit suites. The isolated trials used their
+  own homes and downloaded CPython 3.12.16 through `uv`.
+- Proposed tag `v1.0.2-manifest` is absent locally and on the remote. No
+  GitHub Release exists for that tag.
+
+| Existing checks    |  Passed |
+| ------------------ | ------: |
+| `ci/tests`         |      18 |
+| `ci/gate_tests`    |     296 |
+| `ci/bundle_tests`  |      39 |
+| `ci/ratchet_tests` |      13 |
+| **Total**          | **366** |
+
+No skip was reported. The historical 357-test count is the 25 December
+baseline. Full-selection neutrality passed. The offline Stop probe reproduced
+six scripted decisions with zero native sessions. Kit bundled cross-references
+for `minimal`, `standard` and `full` passed with yq on `PATH`.
+
+### Distribution, neutrality and GitHub metadata
+
+Nine fresh copies from the candidate and nine staged upgrades from the signed
+pin passed, matching the counts in the 25 December table. Usage-guide links
+passed in all nine copies. File modes, selected bytes, both licenses and
+exclusion of maintainer ledgers matched the candidate source. The
+`standard + architecture` conflict control kept a local edit and a deliberate
+deletion. GitHub metadata showed all 26 reviewed targets as public, including
+the same two archived repositories as the previous audit.
+
+### Isolated Tier C trials
+
+Each trial used a disposable Git project, a committed sample function and
+`python3 -m unittest -v test_release_fixture`. No mock or download skip was
+used for the projecting installs.
+
+| Trial                | Observation                                                                                                                                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clean install        | The reviewed installer imported `standard + research`, copied Superpowers 7.1.0, verified the spec-gates 0.7.1 archive hash and Sigstore identity, and installed Specify CLI 1.5.1. Default completeness reported `install usable` with one advisory native-dispatch gap. |
+| Acceptance           | Native unittest and the installed wrapper both passed, then failed after the fixture returned a wrong sum, then passed after restore. Evidence recorded `PASS`/`FAIL` with `Task outcome: NOT ASSESSED`.                                                                  |
+| Two-call upgrade     | A bootstrap from the signed pin staged `.next` and the report; the active snapshot stayed on the old bytes. `--switch-snapshot` activated the candidate, kept `.prev` and the report, and completed a real projecting install.                                            |
+| Upgrade completeness | After that upgrade the preserved Cursor `governed-work` entry still named `v7.0.2`. The checker reported the stale pin and exited 1. The VS Code entry named `v7.1.0`. HOW_TO_IMPORT already requires retargeting a leftover `v7.0.2` skill.                              |
+| Recovery             | The documented rollback restored the signed-pin snapshot bytes.                                                                                                                                                                                                           |
+
+`--strict` on the clean install exited 1 because of the advisory native-dispatch
+gap, which is the existing strict behavior. Native Cursor Stop and VS Code
+Copilot `agentStop` dispatch were not observed. Live recovery after a Stop
+block remains unproven.
+
+### Release playbook coverage
+
+Scope: release. Steps 1–5 and Waves 0–7 were rechecked against this candidate
+tree, using the previous release audits as the corpus baseline and this run
+for distribution, installer and acceptance evidence.
+
+| Step             | Result                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Findability    | High-risk boundary work is in `constitution/AI_RULES.md`, `usage/QUICKGUIDE.md` and `ci/ARCHITECTURE_GATES.md`. ADR fields are in `adr/ADR_TEMPLATE.md`. Hybrid rules are in `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` §6a. Versioning is in `VERSIONING.md`. Timeouts are in `DEVELOPMENT.md`. |
+| 2 Consistency    | Candidate docs keep the published pin at `v1.0.1-manifest` and mark `v1.0.2-manifest` unpublished.                                                                                                                                                                                                      |
+| 3 Enforceability | Bundle `--check`, neutrality, no-op acceptance refusal, prerequisite refusal and incomplete Tier C reporting ran on this candidate or its repair basis.                                                                                                                                                 |
+| 4 Theory         | No new architecture-style change in this cut. Hybrid ADR fields remain in the framework.                                                                                                                                                                                                                |
+| 5 Drift          | Three controls below.                                                                                                                                                                                                                                                                                   |
+
+| Drift control                                                     | Status                                           |
+| ----------------------------------------------------------------- | ------------------------------------------------ |
+| Saved or documented-wrapper no-op acceptance                      | Detected; repair evidence on the AEP-016 branch. |
+| Fresh projecting install without `cosign`                         | Detected before host writes.                     |
+| Preserved editor skill still naming `v7.0.2` after a real upgrade | Detected by the default checker, exit 1.         |
+
+No new open High finding was recorded in this candidate pass. The four
+AEP-016 rows remain verified on the repair branch. Final signing stays on
+HOLD until the candidate and its predecessors are on `main` and the required
+GitHub jobs match that tree.
+
 ## Tier C pre-release audit 2026-12-25
 
 **HOLD the proposed `v1.0.2-manifest` cut** at audit time. Four findings
