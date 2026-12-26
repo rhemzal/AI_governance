@@ -33,7 +33,7 @@ the kit; copy a row into the note and remove the marker.
 
 ## Related documents
 
-- Benchmark B7: [`tooling/BENCHMARK_SCENARIOS.md`](../../../tooling/BENCHMARK_SCENARIOS.md)
+- Benchmark B7: [`tooling/BENCHMARK_SCENARIOS.md`](https://github.com/rhemzal/AI_governance/blob/main/tooling/BENCHMARK_SCENARIOS.md)
 - Automated scenarios limits: [`research/EXTERNAL_PROJECT_EVALUATIONS.md`](../../EXTERNAL_PROJECT_EVALUATIONS.md#automated-control-scenarios-2026-11-05)
 - specs/006 H8 (out of Harbor scope)
 

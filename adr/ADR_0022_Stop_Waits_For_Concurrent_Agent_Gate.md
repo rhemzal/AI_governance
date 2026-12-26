@@ -53,4 +53,4 @@ UNVERIFIED. Native Cursor or VS Code dispatch still needs a fresh host session.
 ## References
 
 - [ADR 0019](ADR_0019_VS_Code_Copilot_Stop_Adapter.md)
-- [Experimental spec-gates adapter README](../governance/experimental/spec_gates/README.md)
+- [Experimental spec-gates adapter README](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/README.md)

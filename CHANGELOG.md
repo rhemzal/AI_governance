@@ -12,7 +12,10 @@ until a signed tag exists. These entries are the candidate delta from that pin.
   rollback, refuse no-op acceptance commands on direct and saved routes, check
   projection tools before host writes, and report an incomplete Tier C install
   or a stale editor pin. Existing users of the experimental installer should
-  re-run the two-call upgrade from this revision. Tier A and B defaults are
+  re-run the two-call upgrade from this revision. After an upgrade from
+  `v1.0.1-manifest`, retarget every Superpowers path, the version string and
+  the pin commit in a preserved `governed-work` entry. Missing or conflicting
+  pin data and failed or missing checksums block Tier C. Tier A and B defaults are
   unchanged. Hook integrations remain experimental.
 - [Tier C] Offer a manual Copilot settings check with profile-switch reminders.
   Preserve existing tasks and refuse conflicting snapshot or submodule layouts
@@ -23,8 +26,9 @@ until a signed tag exists. These entries are the candidate delta from that pin.
   Use the navigation rule with the matching workflow when upgrading.
 - [Import bundle change] Add usage and CI indexes to standard and a research
   index to the research add-on through existing directory selections.
-  Check local guide links in copied bundles. Import mechanics and tier
-  defaults are unchanged.
+  Check local Markdown links in every copied bundle. Links to files that a
+  selection does not distribute point at the upstream kit repository. Import
+  mechanics and tier defaults are unchanged.
 
 - [Governance] Move the Spec Kit CLI pin from v1.2.5 to v1.5.1 and the
   Superpowers pin from v7.0.2 to v7.1.0. Refresh kit dogfood `specify`
@@ -167,7 +171,7 @@ This experimental release consolidates changes since `v0.2.0` and retains manife
 ### Cursor continuation after a milestone (2026-11-27)
 
 - [Experimental] The optional Cursor rule now compares each milestone with the requested outcome and directs the agent to investigate and execute a missing supporting step within the host mandate. The installation check reports rule file presence and points to Cursor for its effective mode.
-- [Research] Added a [scoped audit](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) and a [reproducible Grok trial](tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone). Offline controls distinguish partial and complete repairs. A same-model proxy run on 2026-11-27 passed all six repair copies under the frozen checks and left the plan-only copy unedited. Both rule texts finished the fixture, so the candidate is not cleared for an adopter. An IDE window that loads the rule itself, and the original unfinished session, remain unrecorded.
+- [Research] Added a [scoped audit](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md#cursor-ending-a-task-after-a-milestone-2026-11-27) and a [reproducible Grok trial](https://github.com/rhemzal/AI_governance/blob/main/tooling/BENCHMARK_SCENARIOS.md#cursor-continuation-after-a-passing-milestone). Offline controls distinguish partial and complete repairs. A same-model proxy run on 2026-11-27 passed all six repair copies under the frozen checks and left the plan-only copy unedited. Both rule texts finished the fixture, so the candidate is not cleared for an adopter. An IDE window that loads the rule itself, and the original unfinished session, remain unrecorded.
 
 ### Opt-in docs (2026-11-06)
 

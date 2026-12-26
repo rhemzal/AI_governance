@@ -50,20 +50,31 @@ if [[ -d vendor/AI_governance.next ]]; then
 fi
 
 echo
+PIN_DIR="vendor/superpowers/v7.1.0"
+PIN_VERSION="v7.1.0"
+PIN_COMMIT="522986dabe61efd8bee711a6ffe30df679cf6195"
+
 echo "Phase B — Superpowers pin (required for executing-plans / governed procedures)"
-if [[ -d vendor/superpowers/v7.1.0 ]]; then
-  note "vendor/superpowers/v7.1.0 present"
-  if [[ -f vendor/superpowers/v7.1.0/SHA256SUMS ]]; then
-    if ( cd vendor/superpowers/v7.1.0 && sha256sum -c SHA256SUMS >/dev/null 2>&1 ); then
+if [[ -d "$PIN_DIR" ]]; then
+  note "$PIN_DIR present"
+  if [[ -f "$PIN_DIR/SHA256SUMS" ]]; then
+    if ( cd "$PIN_DIR" && sha256sum -c SHA256SUMS >/dev/null 2>&1 ); then
       note "Superpowers SHA256SUMS verify"
     else
-      warn "Superpowers SHA256SUMS failed — pin may be corrupt; re-copy from kit HOW_TO_IMPORT"
+      fail "Superpowers SHA256SUMS failed — pin may be corrupt; re-copy from kit HOW_TO_IMPORT"
     fi
   else
-    warn "no SHA256SUMS in pin"
+    fail "no SHA256SUMS in pin — re-copy from kit HOW_TO_IMPORT"
   fi
 else
-  fail "no vendor/superpowers/v7.1.0 — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
+  fail "no $PIN_DIR — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
+fi
+
+TIER_C_REQUIRED=0
+if [[ -f ci/adopter_task_acceptance_cmd.sh ]] \
+  || [[ -f governance/experimental/spec_gates/install-opt-in-stack.sh ]] \
+  || [[ -x .specify/gates/verify.sh ]]; then
+  TIER_C_REQUIRED=1
 fi
 
 skill_route_status() {
@@ -74,14 +85,37 @@ skill_route_status() {
     warn "$missing_hint"
     return 0
   fi
-  local mentioned=""
-  mentioned="$(grep -oE 'vendor/superpowers/v[0-9]+\.[0-9]+\.[0-9]+' "$file" | head -n 1 || true)"
-  if [[ -n "$mentioned" && ! -d "$mentioned" && -d vendor/superpowers ]]; then
-    fail "$label points at missing $mentioned — keep the local file and retarget it to vendor/superpowers/v7.1.0"
+  local mentioned="" stale="" saw_path=0
+  while IFS= read -r mentioned; do
+    [[ -z "$mentioned" ]] && continue
+    saw_path=1
+    if [[ "$mentioned" != "$PIN_DIR" ]]; then
+      stale="$mentioned"
+      break
+    fi
+  done < <(grep -oE 'vendor/superpowers/v[0-9]+\.[0-9]+\.[0-9]+' "$file" || true)
+  if [[ -n "$stale" && ! -d "$stale" && -d vendor/superpowers ]]; then
+    fail "$label points at missing $stale — keep the local file and retarget path, version and commit to $PIN_DIR"
     return 0
   fi
-  if [[ -d vendor/superpowers/v7.1.0 && -n "$mentioned" && "$mentioned" != "vendor/superpowers/v7.1.0" ]]; then
-    fail "$label points at $mentioned while vendor/superpowers/v7.1.0 is present — keep the local file and retarget it to vendor/superpowers/v7.1.0"
+  if [[ -d "$PIN_DIR" && -n "$stale" ]]; then
+    fail "$label points at $stale while $PIN_DIR is present — keep the local file and retarget path, version and commit to $PIN_DIR"
+    return 0
+  fi
+  # Only the Superpowers pin declaration identifies this dependency. Other
+  # project commits may appear before it in a preserved host entry.
+  local identity="" saw_pin=0
+  local expected="Superpowers $PIN_VERSION, commit \`$PIN_COMMIT\`"
+  while IFS= read -r identity; do
+    if [[ "$identity" == "$expected" ]]; then
+      saw_pin=1
+    elif [[ "$identity" != "Superpowers $PIN_VERSION" ]]; then
+      fail "$label has a conflicting Superpowers pin — keep the local file and use $expected"
+      return 0
+    fi
+  done < <(grep -oE 'Superpowers v[0-9]+\.[0-9]+\.[0-9]+(, commit `[^`]*`)?' "$file" || true)
+  if (( TIER_C_REQUIRED && (!saw_path || !saw_pin) )); then
+    fail "$label needs a path under $PIN_DIR and a complete pin declaration — keep the local file and use $expected"
     return 0
   fi
   note "$label"
@@ -127,12 +161,6 @@ if [[ -f .specify/workflows/ai-governance/workflow.yml ]]; then
   note "ai-governance workflow (verify-acceptance step)"
 else
   warn "no .specify/workflows/ai-governance/workflow.yml"
-fi
-TIER_C_REQUIRED=0
-if [[ -f ci/adopter_task_acceptance_cmd.sh ]] \
-  || [[ -f governance/experimental/spec_gates/install-opt-in-stack.sh ]] \
-  || [[ -x .specify/gates/verify.sh ]]; then
-  TIER_C_REQUIRED=1
 fi
 if [[ -x .tools/specify-venv/bin/specify ]]; then
   note "specify CLI venv (.tools/specify-venv)"

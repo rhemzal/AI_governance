@@ -55,7 +55,23 @@ observation above attached to `f9843e1`.
    Keep the verdict outside the tested tree. Offline checks do not prove native
    IDE dispatch. Stop before signing, tagging, pushing or publishing.
 
+## R1 targeted repair
+
+- Plan: `specs/017-stable-manifest-1-0-2/aep-r1.md`
+- Branch: `fix/017-r1-tierc-completeness`
+- Base: `origin/main` at `806f55fe45bd5890f457b5c5d5c73436c2083473`, tree `6f2add6dac1e9092c1e0c13332124949650e15c6`
+- Decision remains **HOLD**. This repair does not authorize signing, tagging, merge or publication.
+
+Independent re-audit of that main tree reproduced an incomplete Superpowers identity passing the default checker, a failed pin checksum remaining advisory, and remaining broken local Markdown links in copied bundles.
+
+Local repair on this branch: the default checker now inspects every Superpowers path plus the version string and pin commit, and treats a failed pin checksum as blocking. Copied-tree Markdown links in all nine selections resolve. Suites on the uncommitted repair tree: 18 + 299 + 39 + 13 = 369, no skips. Both Spec Kit engine tests ran. `kit-manifest.yml` is unchanged. Evidence: `/home/risa/.cache/aep017-r1-repair/`. Signing stays unauthorized. The release decision stays **HOLD** until this repair is on `main` and re-verified.
+
+Ruling: keep the existing default exit policy. A `[missing]` gap still exits 1 on a Tier C host or with `--strict`. The isolated upgrade host has those markers. Changing the non-Tier-C default exit would widen this repair past the audited install path.
+
+Review: R1 repair diff. Re-graded the reviewer's Important exit-code notes as the existing Tier C contract. Deferred minors: no dedicated missing-`SHA256SUMS` fixture; only the first version and commit match in a skill file; pin constants duplicated in the checker and HOW_TO_IMPORT.
+
 ## Related Documents
 
 - [AEP-017 execution plan](aep.md)
+- [AEP-017-R1 repair plan](aep-r1.md)
 - [Candidate audit](../../usage/AUDIT_REPORT.md#v102-manifest-candidate-audit-2026-12-26)

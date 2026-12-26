@@ -172,9 +172,14 @@ cp -aL "$KIT/vendor/superpowers/v7.1.0" vendor/superpowers/v7.1.0
 ```
 
 A leftover `vendor/superpowers/v7.0.2/` tree is the previous pin path. Copy
-`v7.1.0` as this first-copy block, point `governed-work` at the new path, then
-remove the old tree after the sums check. Do not nest `v7.1.0` under `v7.0.2`.
-The in-place upgrade block below only replaces an existing `v7.1.0` directory.
+`v7.1.0` as this first-copy block, then update every Superpowers path, the
+pin version and the full commit in each preserved `governed-work` entry.
+Keep the version and commit together on one line in the shipped format
+`` Superpowers v7.1.0, commit `522986dabe61efd8bee711a6ffe30df679cf6195` ``.
+Keep project commit references separate. Remove the old tree after the sums
+check. Do not nest `v7.1.0` under
+`v7.0.2`. Changing only the first path leaves a stale identity. The in-place
+upgrade block below only replaces an existing `v7.1.0` directory.
 
 Then install one regular-file skill entry per selected IDE. Choose a documented path
 explicitly; this block handles the two current adapters and fails closed for other names:

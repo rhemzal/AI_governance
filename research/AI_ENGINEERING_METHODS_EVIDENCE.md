@@ -100,6 +100,6 @@ Do not convert published case studies into promised speedups or forced tool adop
 
 - [Method selection](../usage/AI_ENGINEERING_METHODS.md)
 - [Existing-project adoption](../usage/ENGINEERING_METHODS_ADOPTION.md)
-- [Agent evaluation](../usage/AGENT_EVALUATION.md)
+- [Agent evaluation](https://github.com/rhemzal/AI_governance/blob/main/usage/AGENT_EVALUATION.md)
 - [Earlier playbook research](RESEARCH_ENGINEERING_PLAYBOOKS.md)
 - [Adaptive governance](../constitution/ADAPTIVE_GOVERNANCE.md)

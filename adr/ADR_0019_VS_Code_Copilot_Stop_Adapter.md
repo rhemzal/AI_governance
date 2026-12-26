@@ -37,6 +37,6 @@ implementation environment.
 
 - [Tier C adoption scope and host matrix](../usage/ADOPTION_SCOPE_AND_HOSTS.md)
 - [Full opt-in adoption playbook](../usage/FULL_OPT_IN_ADOPTION_PLAYBOOK.md)
-- [Opt-in stack guide](../governance/experimental/spec_gates/OPT_IN_STACK.md)
-- [Experimental spec-gates adapter README](../governance/experimental/spec_gates/README.md)
+- [Opt-in stack guide](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md)
+- [Experimental spec-gates adapter README](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/README.md)
 - [VS Code hooks documentation](https://code.visualstudio.com/docs/copilot/customization/hooks)

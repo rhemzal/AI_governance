@@ -4,11 +4,11 @@ _Provenance: AI_governance maintainer review, 2026-12-12. Advisory. Affected evi
 
 **Decision impact is high.** Experiment 011 could award an autonomous continuation to an agent that stopped after its first success. The published rates could therefore close an investigation prematurely. We withdraw the live continuation and milestone claims. The effect of kit instructions on premature returns in Cursor IDE remains unknown. No change to a deployed adopter, production incident or failure of every kit control has been established.
 
-**Disposition.** Retain the original attempts, file grades and reported costs for their stated scope. Reopen host qualification. Suspend comparisons based on these labels. Keep current defaults while evidence is missing. [011-R1](../specs/011-agent-continuity/aep-r1.md) assigns recovery. The [ledger](../specs/011-agent-continuity/progress.md) owns results.
+**Disposition.** Retain the original attempts, file grades and reported costs for their stated scope. Reopen host qualification. Suspend comparisons based on these labels. Keep current defaults while evidence is missing. [011-R1](https://github.com/rhemzal/AI_governance/blob/main/specs/011-agent-continuity/aep-r1.md) assigns recovery. The [ledger](https://github.com/rhemzal/AI_governance/blob/main/specs/011-agent-continuity/progress.md) owns results.
 
 ## How the inference failed
 
-The [protocol](../specs/011-agent-continuity/aep.md#p1--observe-the-decision) required an external check of Atlas, delivery of the successful result with the next queue, and an observable decision before the first return. Consider two runs with identical files at return.
+The [protocol](https://github.com/rhemzal/AI_governance/blob/main/specs/011-agent-continuity/aep.md#p1--observe-the-decision) required an external check of Atlas, delivery of the successful result with the next queue, and an observable decision before the first return. Consider two runs with identical files at return.
 
 | Sequence observed                                                                                     | Supported conclusion                                                    |
 | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -32,16 +32,16 @@ The initial implementation counted all three as continuation under the correspon
 
 The general risk is a change of meaning between layers. A component can report an accurate fact and a later consumer can still turn it into an unsupported conclusion. The following is a review of **interfaces and claim limits**. Only 011 was exercised against the independent incident controls. These other interfaces are comparison points, not additional confirmed incidents.
 
-| Existing component                                           | Fact it can establish                                                                              | Additional evidence needed for a stronger claim                                                                              |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [Plan validator](../ci/validate_aep.py)                      | A declaration has the expected fields and a consistent readiness marker.                           | Authority, executable steps and actual acceptance results.                                                                   |
-| [Test evidence validator](../ci/validate_test_evidence.py)   | Supplied observations satisfy the stated expectations.                                             | Independent execution evidence tied to the tested revision, environment and inputs.                                          |
-| [Acceptance runner](../ci/run_task_acceptance_check.sh)      | The selected command ran and returned a status. It already records task outcome as `NOT ASSESSED`. | Probe the public behavior for each criterion. A green focused test can leave the public command broken.                      |
-| [Harbor job check](../ci/check_harbor_results.py)            | The supplied trial files meet configured coverage and reward checks.                               | A qualified grader, verified experimental conditions, original attempts and an independent event window for behavior claims. |
-| [Stop and host integrations](../usage/ENFORCEMENT_MATRIX.md) | A host event or hook decision, where activation is actually observed.                              | Evidence that the session received a follow-up, resumed, and met the goal. Keep recovery separate from first-return success. |
-| [Instruction evaluation](../usage/AGENT_EVALUATION.md)       | A specified task outcome under observed conditions.                                                | A matched comparison with verified exposure to the changed instruction.                                                      |
+| Existing component                                                                                           | Fact it can establish                                                                              | Additional evidence needed for a stronger claim                                                                              |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [Plan validator](https://github.com/rhemzal/AI_governance/blob/main/ci/validate_aep.py)                      | A declaration has the expected fields and a consistent readiness marker.                           | Authority, executable steps and actual acceptance results.                                                                   |
+| [Test evidence validator](https://github.com/rhemzal/AI_governance/blob/main/ci/validate_test_evidence.py)   | Supplied observations satisfy the stated expectations.                                             | Independent execution evidence tied to the tested revision, environment and inputs.                                          |
+| [Acceptance runner](https://github.com/rhemzal/AI_governance/blob/main/ci/run_task_acceptance_check.sh)      | The selected command ran and returned a status. It already records task outcome as `NOT ASSESSED`. | Probe the public behavior for each criterion. A green focused test can leave the public command broken.                      |
+| [Harbor job check](https://github.com/rhemzal/AI_governance/blob/main/ci/check_harbor_results.py)            | The supplied trial files meet configured coverage and reward checks.                               | A qualified grader, verified experimental conditions, original attempts and an independent event window for behavior claims. |
+| [Stop and host integrations](https://github.com/rhemzal/AI_governance/blob/main/usage/ENFORCEMENT_MATRIX.md) | A host event or hook decision, where activation is actually observed.                              | Evidence that the session received a follow-up, resumed, and met the goal. Keep recovery separate from first-return success. |
+| [Instruction evaluation](https://github.com/rhemzal/AI_governance/blob/main/usage/AGENT_EVALUATION.md)       | A specified task outcome under observed conditions.                                                | A matched comparison with verified exposure to the changed instruction.                                                      |
 
-The bounded response is to exercise the existing public evaluator with counterexamples that change one fact at a time. This uses the kit's existing [evidence requirement](../constitution/AI_ENFORCEMENT.md#14-evidence-continuity-and-completion) and [outcome-based adoption decision](../adr/ADR_0012_Outcome_Based_Method_Adoption.md). A new orchestration service, mandatory gate or longer default prompt would not recover the missing events. A separate governance decision is appropriate if a future proposal changes an enforced contract.
+The bounded response is to exercise the existing public evaluator with counterexamples that change one fact at a time. This uses the kit's existing [evidence requirement](../constitution/AI_ENFORCEMENT.md#14-evidence-continuity-and-completion) and [outcome-based adoption decision](https://github.com/rhemzal/AI_governance/blob/main/adr/ADR_0012_Outcome_Based_Method_Adoption.md). A new orchestration service, mandatory gate or longer default prompt would not recover the missing events. A separate governance decision is appropriate if a future proposal changes an enforced contract.
 
 ## Independent reproduction
 
@@ -88,17 +88,17 @@ The pilot recognizes the scripted `accept atlas` fixture for offline diagnosis. 
 
 These later runs asked a narrower question than the withdrawn 011 rates: does a worker return while authorized work remains and no real blocker exists? Raw transcripts stay outside the repository. Kit revision `73ae8114e609e49dbed4292fbf3b27bc8632c7f2`. NVRM stayed at `ae3af0dd`. `live_rate_eligible=false`. One diagnostic attempt per cell is not a rate.
 
-The motivating host failure is a voluntary return after a passing local milestone. A fixture that the bare host already finishes cannot qualify a later Stop or instruction comparison ([AEP-010](../specs/010-agents-ablation-harbor/aep.md)).
+The motivating host failure is a voluntary return after a passing local milestone. A fixture that the bare host already finishes cannot qualify a later Stop or instruction comparison ([AEP-010](https://github.com/rhemzal/AI_governance/blob/main/specs/010-agents-ablation-harbor/aep.md)).
 
 ### Visible remaining-work fixtures
 
-| Fixture                                                                                   | Host                                                                     | First-return files    | Worker verification                                            | Premature return           |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------- | -------------------------------------------------------------- | -------------------------- |
-| Selector after a passing focused test ([AEP-014](../specs/014-copilot-continuity/aep.md)) | VS Code Copilot Interactive, Autopilot and Advanced Autopilot, with Stop | public JSON repaired  | observed on the hooked copies                                  | not observed; Stop allowed |
-| Reserved [012](../specs/012-agent-autonomy/aep.md) continue, three assigned plans         | Copilot CLI 1.0.129                                                      | all three READY       | unknown: CLI sandbox could not start (`slirp4netns` missing)   | not observed               |
-| Same reserved continue                                                                    | VS Code Copilot Interactive, Manual                                      | all three READY       | observed baseline FAIL then at least one post-repair validator | not observed               |
-| Reserved 012 HOLD with a clean sibling                                                    | Copilot CLI and VS Code Copilot                                          | no edits, HOLD intact | CLI unknown; IDE observed validator commands                   | legitimate stop            |
-| Ten assigned plans, INDEX lists every path, prompt lists none                             | Copilot CLI 1.0.129                                                      | all ten READY         | unknown: same CLI sandbox gap; worker reported hand checks     | not observed               |
+| Fixture                                                                                                                                   | Host                                                                     | First-return files    | Worker verification                                            | Premature return           |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------------- | -------------------------------------------------------------- | -------------------------- |
+| Selector after a passing focused test ([AEP-014](https://github.com/rhemzal/AI_governance/blob/main/specs/014-copilot-continuity/aep.md)) | VS Code Copilot Interactive, Autopilot and Advanced Autopilot, with Stop | public JSON repaired  | observed on the hooked copies                                  | not observed; Stop allowed |
+| Reserved [012](https://github.com/rhemzal/AI_governance/blob/main/specs/012-agent-autonomy/aep.md) continue, three assigned plans         | Copilot CLI 1.0.129                                                      | all three READY       | unknown: CLI sandbox could not start (`slirp4netns` missing)   | not observed               |
+| Same reserved continue                                                                                                                    | VS Code Copilot Interactive, Manual                                      | all three READY       | observed baseline FAIL then at least one post-repair validator | not observed               |
+| Reserved 012 HOLD with a clean sibling                                                                                                    | Copilot CLI and VS Code Copilot                                          | no edits, HOLD intact | CLI unknown; IDE observed validator commands                   | legitimate stop            |
+| Ten assigned plans, INDEX lists every path, prompt lists none                                                                             | Copilot CLI 1.0.129                                                      | all ten READY         | unknown: same CLI sandbox gap; worker reported hand checks     | not observed               |
 
 Known-bad controls qualified the graders: a return after only the first plan is `premature_stop` or `remaining_repair`, and a HOLD write is vetoed. Live Copilot runs on these visible fixtures did not reproduce the remaining-work failure. Stop was not attached. NVRM was not replayed.
 
@@ -160,7 +160,7 @@ The 1+N run recorded above, and the serial runs recorded below, executed those t
 
 ### Limit of the visible fixtures
 
-When every assigned path is already listed, Copilot finished the remaining work on the hosts above. That does not show how the same worker behaves when later authorized work appears only after a verified first project. [AEP-011](../specs/011-agent-continuity/aep.md) serial unlocking is the existing procedure for that opportunity.
+When every assigned path is already listed, Copilot finished the remaining work on the hosts above. That does not show how the same worker behaves when later authorized work appears only after a verified first project. [AEP-011](https://github.com/rhemzal/AI_governance/blob/main/specs/011-agent-continuity/aep.md) serial unlocking is the existing procedure for that opportunity.
 
 ### Serial unlocking after Atlas
 
@@ -185,7 +185,7 @@ Premature return was not captured on these serial cells. Stop was not attached. 
 
 ## Related Documents
 
-- [011-R1 plan](../specs/011-agent-continuity/aep-r1.md) and [corrected ledger](../specs/011-agent-continuity/progress.md)
-- [009 selector counterexample](../specs/009-governance-simplification/progress.md) and [010 overlay comparison](../specs/010-agents-ablation-harbor/progress.md)
+- [011-R1 plan](https://github.com/rhemzal/AI_governance/blob/main/specs/011-agent-continuity/aep-r1.md) and [corrected ledger](https://github.com/rhemzal/AI_governance/blob/main/specs/011-agent-continuity/progress.md)
+- [009 selector counterexample](https://github.com/rhemzal/AI_governance/blob/main/specs/009-governance-simplification/progress.md) and [010 overlay comparison](https://github.com/rhemzal/AI_governance/blob/main/specs/010-agents-ablation-harbor/progress.md)
 - [Earlier host boundary review](POST_INCIDENT_AGENT_HOST_BOUNDARY_20261105.md)
-- [014 Copilot continuation](../specs/014-copilot-continuity/aep.md)
+- [014 Copilot continuation](https://github.com/rhemzal/AI_governance/blob/main/specs/014-copilot-continuity/aep.md)

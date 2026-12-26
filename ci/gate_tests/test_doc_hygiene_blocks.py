@@ -544,6 +544,53 @@ class DocHygieneBlocks(unittest.TestCase):
                 )
                 self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
+    def test_copied_markdown_local_links_resolve(self):
+        """Every local Markdown target in a delivered copy must exist in that copy."""
+        yq, _, _ = pinned_yq()
+        manifest = self.root / "manifest.json"
+        manifest.write_bytes(subprocess.check_output(
+            [str(yq), "-o=json", ".", "kit-manifest.yml"], cwd=ROOT, timeout=15,
+        ))
+        link = re.compile(r"(?<!!)\[[^\]]*\]\(([^)\s]+)\)")
+        fence = re.compile(r"```.*?```", re.S)
+        selections = (
+            ("minimal",),
+            ("minimal", "architecture"),
+            ("minimal", "research"),
+            ("minimal", "architecture", "research"),
+            ("standard",),
+            ("standard", "architecture"),
+            ("standard", "research"),
+            ("standard", "architecture", "research"),
+            ("full",),
+        )
+        for selection in selections:
+            with self.subTest(selection=selection):
+                dest = self.root / ("copy-" + "-".join(selection))
+                args = [arg for name in selection for arg in ("--bundle", name)]
+                subprocess.run(
+                    [sys.executable, "ci/import_bundle.py", "--manifest-json", str(manifest),
+                     "--source", ".", "--destination", str(dest), *args],
+                    cwd=ROOT, check=True, capture_output=True, timeout=15,
+                )
+                missing = []
+                for path in sorted(dest.rglob("*.md")):
+                    relative = path.relative_to(dest).as_posix()
+                    text = fence.sub("", path.read_text(encoding="utf-8"))
+                    for match in link.finditer(text):
+                        target = match.group(1).split("#", 1)[0]
+                        if not target or target.startswith(("http://", "https://", "mailto:")):
+                            continue
+                        resolved = (path.parent / target).resolve()
+                        try:
+                            resolved.relative_to(dest.resolve())
+                        except ValueError:
+                            missing.append(f"{relative} -> {target}")
+                            continue
+                        if not resolved.exists():
+                            missing.append(f"{relative} -> {target}")
+                self.assertEqual(missing, [])
+
     def _coupling_repo(self):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.name", "Gate fixture")
