@@ -313,6 +313,9 @@ environment or projected verifier is a blocking gap. The default and `--strict`
 checks both report an incomplete Tier C install and exit 1. On that same Tier C
 host, a preserved `governed-work` entry is incomplete until every Superpowers
 path, the version string and the pin commit match `vendor/superpowers/v7.1.0`.
+Keep at least one path to that pin and the complete version and commit on
+one line in the [shipped format](../../../usage/HOW_TO_IMPORT.md). The check
+ignores unrelated project commits and rejects conflicting pin declarations.
 A failed or missing Superpowers `SHA256SUMS` check is also blocking there.
 The checker does not rewrite that local file. Profile-switch reminders and
 unverified native dispatch stay advisory.

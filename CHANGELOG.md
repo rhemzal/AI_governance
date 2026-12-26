@@ -14,8 +14,8 @@ until a signed tag exists. These entries are the candidate delta from that pin.
   or a stale editor pin. Existing users of the experimental installer should
   re-run the two-call upgrade from this revision. After an upgrade from
   `v1.0.1-manifest`, retarget every Superpowers path, the version string and
-  the pin commit in a preserved `governed-work` entry. A failed Superpowers
-  checksum is a blocking completeness gap. Tier A and B defaults are
+  the pin commit in a preserved `governed-work` entry. Missing or conflicting
+  pin data and failed or missing checksums block Tier C. Tier A and B defaults are
   unchanged. Hook integrations remain experimental.
 - [Tier C] Offer a manual Copilot settings check with profile-switch reminders.
   Preserve existing tasks and refuse conflicting snapshot or submodule layouts

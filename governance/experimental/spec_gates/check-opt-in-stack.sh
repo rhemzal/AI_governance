@@ -70,6 +70,13 @@ else
   fail "no $PIN_DIR — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
 fi
 
+TIER_C_REQUIRED=0
+if [[ -f ci/adopter_task_acceptance_cmd.sh ]] \
+  || [[ -f governance/experimental/spec_gates/install-opt-in-stack.sh ]] \
+  || [[ -x .specify/gates/verify.sh ]]; then
+  TIER_C_REQUIRED=1
+fi
+
 skill_route_status() {
   local file="$1"
   local label="$2"
@@ -78,10 +85,10 @@ skill_route_status() {
     warn "$missing_hint"
     return 0
   fi
-  local mentioned=""
-  local stale=""
+  local mentioned="" stale="" saw_path=0
   while IFS= read -r mentioned; do
     [[ -z "$mentioned" ]] && continue
+    saw_path=1
     if [[ "$mentioned" != "$PIN_DIR" ]]; then
       stale="$mentioned"
       break
@@ -95,17 +102,20 @@ skill_route_status() {
     fail "$label points at $stale while $PIN_DIR is present — keep the local file and retarget path, version and commit to $PIN_DIR"
     return 0
   fi
-  local named_version=""
-  named_version="$(grep -oE 'Superpowers v[0-9]+\.[0-9]+\.[0-9]+' "$file" | head -n 1 || true)"
-  named_version="${named_version:-}"
-  if [[ -n "$named_version" && "$named_version" != "Superpowers $PIN_VERSION" ]]; then
-    fail "$label names $named_version while the current pin is Superpowers $PIN_VERSION — keep the local file and retarget path, version and commit"
-    return 0
-  fi
-  local named_commit=""
-  named_commit="$(grep -oE 'commit `[0-9a-f]{40}`' "$file" | head -n 1 | grep -oE '[0-9a-f]{40}' || true)"
-  if [[ -n "$named_commit" && "$named_commit" != "$PIN_COMMIT" ]]; then
-    fail "$label names commit $named_commit while the current pin is $PIN_COMMIT — keep the local file and retarget path, version and commit"
+  # Only the Superpowers pin declaration identifies this dependency. Other
+  # project commits may appear before it in a preserved host entry.
+  local identity="" saw_pin=0
+  local expected="Superpowers $PIN_VERSION, commit \`$PIN_COMMIT\`"
+  while IFS= read -r identity; do
+    if [[ "$identity" == "$expected" ]]; then
+      saw_pin=1
+    elif [[ "$identity" != "Superpowers $PIN_VERSION" ]]; then
+      fail "$label has a conflicting Superpowers pin — keep the local file and use $expected"
+      return 0
+    fi
+  done < <(grep -oE 'Superpowers v[0-9]+\.[0-9]+\.[0-9]+(, commit `[^`]*`)?' "$file" || true)
+  if (( TIER_C_REQUIRED && (!saw_path || !saw_pin) )); then
+    fail "$label needs a path under $PIN_DIR and a complete pin declaration — keep the local file and use $expected"
     return 0
   fi
   note "$label"
@@ -151,12 +161,6 @@ if [[ -f .specify/workflows/ai-governance/workflow.yml ]]; then
   note "ai-governance workflow (verify-acceptance step)"
 else
   warn "no .specify/workflows/ai-governance/workflow.yml"
-fi
-TIER_C_REQUIRED=0
-if [[ -f ci/adopter_task_acceptance_cmd.sh ]] \
-  || [[ -f governance/experimental/spec_gates/install-opt-in-stack.sh ]] \
-  || [[ -x .specify/gates/verify.sh ]]; then
-  TIER_C_REQUIRED=1
 fi
 if [[ -x .tools/specify-venv/bin/specify ]]; then
   note "specify CLI venv (.tools/specify-venv)"

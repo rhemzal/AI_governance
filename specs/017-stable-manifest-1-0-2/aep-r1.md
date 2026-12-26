@@ -24,6 +24,10 @@ Work stays on `fix/017-r1-tierc-completeness`. Evidence stays outside any
 later tested release tree. After this branch is complete the release
 decision remains **HOLD** until the repair is on `main` and re-verified.
 
+The [v1.0.1 governed-work test input](fixtures/governed-work-v1.0.1-SKILL.txt)
+is a byte-for-byte copy of the signed release’s Cursor entry. Keep it under
+this plan so the historical instructions stay outside every import bundle.
+
 ## Execution declaration
 
 ```aep
@@ -45,7 +49,8 @@ decision remains **HOLD** until the repair is on `main` and re-verified.
       "governance/experimental/spec_gates/OPT_IN_STACK.md",
       "ci/gate_tests/test_tier_c_profile.py",
       "ci/gate_tests/test_doc_hygiene_blocks.py",
-      "ci/gate_tests/fixtures/governed-work-v1.0.1-SKILL.md",
+      "specs/017-stable-manifest-1-0-2/fixtures/governed-work-v1.0.1-SKILL.txt",
+      "CONTRIBUTING.md",
       "usage/HOW_TO_IMPORT.md",
       "CHANGELOG.md",
       "DEVELOPMENT.md",
@@ -65,7 +70,7 @@ decision remains **HOLD** until the repair is on `main` and re-verified.
     {
       "paths": [
         "ci/gate_tests/test_tier_c_profile.py",
-        "ci/gate_tests/fixtures/governed-work-v1.0.1-SKILL.md",
+        "specs/017-stable-manifest-1-0-2/fixtures/governed-work-v1.0.1-SKILL.txt",
         "governance/experimental/spec_gates/check-opt-in-stack.sh"
       ],
       "action": "Add failing regressions for incomplete v1.0.1 skill identity and a tampered pin checksum, then repair the checker.",
@@ -86,12 +91,13 @@ decision remains **HOLD** until the repair is on `main` and re-verified.
     },
     {
       "paths": [
+        "CONTRIBUTING.md",
         "usage/HOW_TO_IMPORT.md",
         "governance/experimental/spec_gates/OPT_IN_STACK.md",
         "CHANGELOG.md",
         "specs/017-stable-manifest-1-0-2/progress.md"
       ],
-      "action": "Document full pin identity repair, blocking checksum failure, and the HOLD until main is re-verified.",
+      "action": "Index R1 from CONTRIBUTING, document pin repair and checksum failures, and keep HOLD until main is re-verified.",
       "reason": "Adopters and maintainers need the repaired completeness contract."
     }
   ],
@@ -111,7 +117,8 @@ decision remains **HOLD** until the repair is on `main` and re-verified.
   ],
   "acceptance": [
     "A real v1.0.1 governed-work file fails the default checker after only the first path, after all paths, and after paths plus version, until the commit also matches v7.1.0.",
-    "A tampered Superpowers file makes the default checker exit 1.",
+    "For both editors a missing path, missing version, missing or short commit, or conflicting second pin fails on Tier C. A separate host commit reference leaves a valid entry usable.",
+    "A tampered Superpowers file or missing checksum list makes the default Tier C checker exit 1.",
     "All nine copied selections have resolving local Markdown links.",
     "The branch is not signed, tagged, merged or published. Release decision stays HOLD pending main."
   ],

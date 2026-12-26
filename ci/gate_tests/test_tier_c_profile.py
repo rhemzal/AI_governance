@@ -251,16 +251,26 @@ class TierCProfile(unittest.TestCase):
         cursor, vscode = self._skill_paths()
         current = (ROOT / ".cursor/skills/governed-work/SKILL.md").read_text(encoding="utf-8")
         original = (
-            Path(__file__).resolve().parent / "fixtures/governed-work-v1.0.1-SKILL.md"
+            ROOT / "specs/017-stable-manifest-1-0-2/fixtures/governed-work-v1.0.1-SKILL.txt"
         ).read_text(encoding="utf-8")
         first_path = original.replace("vendor/superpowers/v7.0.2", "vendor/superpowers/v7.1.0", 1)
         all_paths = original.replace("vendor/superpowers/v7.0.2", "vendor/superpowers/v7.1.0")
         paths_and_version = all_paths.replace("Superpowers v7.0.2", "Superpowers v7.1.0")
+        pin_line = next(line for line in current.splitlines() if "The pin is Superpowers" in line)
+        old_line = next(line for line in original.splitlines() if "The pin is Superpowers" in line)
+        pin_sha = pin_line.split("`")[1]
+        host_note = "Host reference at commit `" + "a" * 40 + "`.\n"
         incomplete = (
             ("original", original),
             ("first-path", first_path),
             ("all-paths", all_paths),
             ("paths-and-version", paths_and_version),
+            ("missing-paths", current.replace("vendor/superpowers/v7.1.0", "local")),
+            ("missing-version", current.replace("Superpowers v7.1.0, ", "")),
+            ("missing-commit", current.replace(f", commit `{pin_sha}`", "")),
+            ("short-commit", current.replace(pin_sha, "22f0b46")),
+            ("second-old-pin", current + "\n" + old_line + "\n"),
+            ("second-wrong-commit", current + "\n" + pin_line.replace(pin_sha, "0" * 40) + "\n"),
         )
         for editor, target, other in (
             ("Cursor", cursor, vscode),
@@ -288,13 +298,16 @@ class TierCProfile(unittest.TestCase):
                     self.assertIn("incomplete", summary.casefold())
                     self.assertNotIn("install usable", summary.casefold())
                     self.assertEqual(target.read_text(encoding="utf-8"), text)
-            target.write_text(current, encoding="utf-8")
-            matched = self._check()
-            self.assertEqual(matched.returncode, 0, matched.stdout + matched.stderr)
-            self.assertIn(ok_line, matched.stdout)
-            self.assertIn("install usable", matched.stdout.casefold())
-            self.assertNotIn("v7.0.2", matched.stdout)
-            self.assertNotIn("22f0b463e7a5e579904dd6211a520321035526f7", matched.stdout)
+            for state, entry in (("current", current), ("unrelated-host-commit", host_note + current)):
+                with self.subTest(editor=editor, state=state):
+                    target.write_text(entry, encoding="utf-8")
+                    matched = self._check()
+                    self.assertEqual(target.read_text(encoding="utf-8"), entry)
+                    self.assertEqual(matched.returncode, 0, matched.stdout + matched.stderr)
+                    self.assertIn(ok_line, matched.stdout)
+                    self.assertIn("install usable", matched.stdout.casefold())
+                    self.assertNotIn("v7.0.2", matched.stdout)
+                    self.assertNotIn("22f0b463e7a5e579904dd6211a520321035526f7", matched.stdout)
 
     def test_tampered_superpowers_pin_fails_default_check(self):
         """Catch a default checker that treats a failed pin checksum as usable."""
@@ -316,3 +329,7 @@ class TierCProfile(unittest.TestCase):
         self.assertNotIn("[gap] Superpowers SHA256SUMS failed", summary)
         self.assertIn("incomplete", summary.casefold())
         self.assertNotIn("install usable", summary.casefold())
+        (pin / "SHA256SUMS").unlink()
+        missing = self._check()
+        self.assertEqual(missing.returncode, 1, missing.stdout + missing.stderr)
+        self.assertIn("[missing] no SHA256SUMS", missing.stdout)
