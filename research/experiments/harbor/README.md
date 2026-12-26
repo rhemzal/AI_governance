@@ -6,7 +6,7 @@ Optional scenarios for a maintainer host with Docker. They are not a required
 CI gate and they do not install Harbor for adopters. The assessment and the
 limits live in
 [Automated control scenarios](../../EXTERNAL_PROJECT_EVALUATIONS.md#automated-control-scenarios-2026-11-05).
-The executable boundary is [ADR 0018](../../../adr/ADR_0018_Optional_Harbor_Result_Gate.md).
+The executable boundary is [ADR 0018](https://github.com/rhemzal/AI_governance/blob/main/adr/ADR_0018_Optional_Harbor_Result_Gate.md).
 
 ## What is graded
 
@@ -101,7 +101,7 @@ Harbor removes them (`--rmi local` on early runs dropped digests from maintainer
 records). **Agent install:** Harbor 0.25.0 downloads the current Cursor CLI; record
 `cursor-agent --version` per trial; `skip_install` is not available in 0.25.0.
 
-**Maintainer CI:** optional [`workflow_dispatch`](../../../.github/workflows/governance-scenarios.yml)
+**Maintainer CI:** optional [`workflow_dispatch`](https://github.com/rhemzal/AI_governance/blob/main/.github/workflows/governance-scenarios.yml)
 (`oracle-nop` only — free Docker path). Paid `cursor-cli` stays local. Overview:
 [`research/experiments/governance-scenarios/README.md`](../governance-scenarios/README.md).
 
@@ -110,7 +110,7 @@ Rebuild the task trees with `build_tasks.py` after changing the fixture or
 
 ## Last Docker qualification (maintainer)
 
-Recorded in [`specs/005-harbor-docker-qualification/progress.md`](../../../specs/005-harbor-docker-qualification/progress.md)
+Recorded in [`specs/005-harbor-docker-qualification/progress.md`](https://github.com/rhemzal/AI_governance/blob/main/specs/005-harbor-docker-qualification/progress.md)
 (2026-11-05): oracle mean reward 1.0 on **eight** tasks (`jobs/c1-c4-oracle`), result gate ACCEPT;
 nop mean reward 0.0 (`jobs/c1-c4-nop`), gate REJECT when checked against `expect-oracle.json`.
 Earlier four-task runs used `jobs/c1-c2-oracle`. Harbor CLI exit 0 on nop is expected and is not acceptance. No `cursor-cli`

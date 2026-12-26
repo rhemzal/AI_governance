@@ -108,9 +108,10 @@ matrix, trigger map, README, DEVELOPMENT and CHANGELOG. No generated documentati
 
 ## References
 
-- [Evidence review](../research/AI_ENGINEERING_METHODS_EVIDENCE.md)
+- [Evidence review](https://github.com/rhemzal/AI_governance/blob/main/research/AI_ENGINEERING_METHODS_EVIDENCE.md)
 
 ## Related Documents
+
 - [Adoption and comparator contract](../usage/ENGINEERING_METHODS_ADOPTION.md)
 - [Adaptive governance](../constitution/ADAPTIVE_GOVERNANCE.md)
 - [ADR-0010 safe import](ADR_0010_Safe_Bundle_Import.md)

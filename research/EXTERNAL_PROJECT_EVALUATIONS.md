@@ -247,7 +247,7 @@ demonstrated improvement in the relevant task.
 
 ##### What the new tiers change
 
-The [scope and host rules](../usage/ADOPTION_SCOPE_AND_HOSTS.md) define A as the
+The [scope and host rules](https://github.com/rhemzal/AI_governance/blob/main/usage/ADOPTION_SCOPE_AND_HOSTS.md) define A as the
 agnostic snapshot, B as optional work procedures/preset, and C as the specific
 experimental Spec Kit/spec-gates/Cursor stack. They are not a ranking of quality
 and are separate from Governance Level and CI Maturity.
@@ -368,7 +368,7 @@ Kit upstream **Experiment B** (2026-11-04, `specs/004-fresh-context-review-trial
 
 ##### How to qualify the short list without a new evaluation platform
 
-Use the existing task record and [evaluation guidance](../usage/AGENT_EVALUATION.md).
+Use the existing task record and [evaluation guidance](https://github.com/rhemzal/AI_governance/blob/main/usage/AGENT_EVALUATION.md).
 There are two decisions, not a score based on stars:
 
 1. **Does it work in the intended host?** Deterministic positive/negative controls,
@@ -942,11 +942,11 @@ sessions, exercise governance variants, or grade their actual behavior.
 
 The latest useful screening work should be preserved, with its limits:
 
-- [Experiment A](../specs/003-task-scoped-overlay-trial/progress.md) reports a
+- [Experiment A](https://github.com/rhemzal/AI_governance/blob/main/specs/003-task-scoped-overlay-trial/progress.md) reports a
   partial PASS. C2 is a read-only check, C3 an explanation, and B0 an in-session
   proxy. These are not repeated, isolated task executions. Fewer cited overlay
   rows in C4 do not establish less context loaded or lower token use.
-- [Experiment B](../specs/004-fresh-context-review-trial/progress.md) labels B0
+- [Experiment B](https://github.com/rhemzal/AI_governance/blob/main/specs/004-fresh-context-review-trial/progress.md) labels B0
   simulated. Its symlink regression follow-up is a real improvement, but the
   record does not establish the incremental benefit of fresh-context review.
 - Superpowers 7.0.2 and content-aware dirty-tree identity are already implemented;
@@ -1146,11 +1146,11 @@ pre-installed-agent support (documented `skip_install` is not available in 0.25.
 
 - Local commands and merge helper: [`research/experiments/harbor/README.md`](experiments/harbor/README.md)
 - Optional overlay row filter: `ci/select_overlay_rows.py`
-- Maintainer `workflow_dispatch`: [`.github/workflows/governance-scenarios.yml`](../.github/workflows/governance-scenarios.yml) (`oracle-nop` only; paid `cursor-cli` stays local)
+- Maintainer `workflow_dispatch`: [`.github/workflows/governance-scenarios.yml`](https://github.com/rhemzal/AI_governance/blob/main/.github/workflows/governance-scenarios.yml) (`oracle-nop` only; paid `cursor-cli` stays local)
 - Experiment B scaffold: [`research/experiments/fresh-context-review/README.md`](experiments/fresh-context-review/README.md)
 - Native Stop scaffold: [`research/experiments/cursor-stop/README.md`](experiments/cursor-stop/README.md)
 
-Closure ledger: [`specs/007-automated-scenarios-closure/progress.md`](../specs/007-automated-scenarios-closure/progress.md).
+Closure ledger: [`specs/007-automated-scenarios-closure/progress.md`](https://github.com/rhemzal/AI_governance/blob/main/specs/007-automated-scenarios-closure/progress.md).
 
 ### C1/C2 preparation on a Docker host (2026-11-05, superseded table)
 
@@ -1160,7 +1160,7 @@ retained for historical context.
 
 `research/experiments/harbor/` initially held four tasks, the oracle and nop job
 files, and the unpaid `job.cursor.yaml`. `ci/check_harbor_results.py` is the
-candidate matrix gate from [ADR 0018](../adr/ADR_0018_Optional_Harbor_Result_Gate.md).
+candidate matrix gate from [ADR 0018](https://github.com/rhemzal/AI_governance/blob/main/adr/ADR_0018_Optional_Harbor_Result_Gate.md).
 It is not a required workflow. Each task verifier runs with
 `environment_mode = "separate"` and `network_mode = "no-network"`. Harbor lint
 accepted all four tasks after `artifacts` was set at the top level of

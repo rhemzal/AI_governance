@@ -15,7 +15,7 @@ See `ci/DOC_GATES.md` for gate principles, `usage/ENFORCEMENT_MATRIX.md` for wha
 | Checklist item                               | Kit CI (`doc-hygiene`)                                                               | Manual / other CI                              |
 | -------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------- |
 | 1. Manifest paths and selected import safety | Yes (upstream catalog + bundle regression fixtures)                                  | Adopters compare only their declared selection |
-| 1b. Bundle public neutrality                 | Yes (all nine selections, with an explicit `full` scan)                               | —                                              |
+| 1b. Bundle public neutrality                 | Yes (all nine selections, with an explicit `full` scan)                              | —                                              |
 | 2. Hub links                                 | Yes (lychee)                                                                         | —                                              |
 | 3. Bundled cross-refs                        | Yes (inline shell; respects `exclude`)                                               | —                                              |
 | 4. Provenance                                | Yes                                                                                  | —                                              |
@@ -55,7 +55,7 @@ timeout 60s python3 -m unittest discover -s ci/gate_tests -v
 ```
 
 For full Spec Kit coverage, run discovery with the pinned interpreter.
-Both maintainer jobs [prepare Spec Kit](.github/scripts/prepare-spec-kit-tests.sh)
+Both maintainer jobs [prepare Spec Kit](https://github.com/rhemzal/AI_governance/blob/main/.github/scripts/prepare-spec-kit-tests.sh)
 before starting the test timer. The resume test uses the path below directly.
 The engine probe uses the active Python. A missing or broken installation
 must fail setup in CI. Check the test summary for skips on a local run.
@@ -151,7 +151,7 @@ scanner coverage or actual agent effectiveness. No adopter workflow is activated
 Complete all steps; record **PASS / FAIL** and any failed paths.
 
 1. **Manifest paths** — In the upstream kit, every explicit catalog path exists and the import regression suite passes. In an adopter, verify only its declared selection against the recorded source SHA; do not require absent optional bundles.
-2. **Navigation** — Follow the three entry links on the root README. Check that the homepage fragment opens the navigation heading. Use D5 in `ci/DOC_GATES.md` for new pages. The doc-hygiene regression runs offline Lychee on copied `usage/*.md` and the included CI and research indexes. Review remote references separately at the selected revision.
+2. **Navigation** — Follow the three entry links on the root README. Check that the homepage fragment opens the navigation heading. Use D5 in `ci/DOC_GATES.md` for new pages. The doc-hygiene regression runs offline Lychee on copied `usage/*.md` and the included CI and research indexes, and checks that every local Markdown target in all nine copied selections exists in that copy. Review remote references separately at the selected revision.
 3. **Bundled cross-refs** — For each bundle (`minimal`, `standard`, `full`), every root-level `.md` file referenced from bundled `usage/*.md` is included in that bundle’s resolved path set (or the doc says “read from upstream kit repo only”).
 4. **Provenance** — Import-target files under `constitution/`, `ci/`, `adr/`, `usage/`, `architecture/`, `governance/LOCAL_OVERLAY_TEMPLATE.md`, `AGENTS.md`, and `.github/copilot-instructions.md` include a Provenance banner in the first ~500 characters.
 5. **Terminology** — New or changed acronyms in normative docs match `architecture/TERMINOLOGY_GLOSSARY.md` or are expanded on first use.

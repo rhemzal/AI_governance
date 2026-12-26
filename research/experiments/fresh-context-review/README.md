@@ -8,8 +8,8 @@ This directory does **not** run agents in CI.
 
 ## Spec and acceptance
 
-- Trial spec: [`specs/004-fresh-context-review-trial/spec.md`](../../../specs/004-fresh-context-review-trial/spec.md)
-- Progress ledger: [`specs/004-fresh-context-review-trial/progress.md`](../../../specs/004-fresh-context-review-trial/progress.md)
+- Trial spec: [`specs/004-fresh-context-review-trial/spec.md`](https://github.com/rhemzal/AI_governance/blob/main/specs/004-fresh-context-review-trial/spec.md)
+- Progress ledger: [`specs/004-fresh-context-review-trial/progress.md`](https://github.com/rhemzal/AI_governance/blob/main/specs/004-fresh-context-review-trial/progress.md)
 
 ## Manual packet (B1)
 

@@ -20,13 +20,13 @@ setup checks and **six observations of known permissive behavior**, not 65 secur
 guarantees. The upstream projection ran 18 canaries: 15 violations were blocked,
 zero were accepted and three optional formatter/linter canaries were skipped.
 
-| Decision | What the evidence supports |
-| --- | --- |
-| Keep AI_governance policy and architecture guidance | Installation preserved sentinel instructions, but no experiment established equivalent reasoning, action authority or proportional governance in either candidate. |
-| Keep the existing test-evidence validator | spec-gates successfully invokes it as a named custom gate. The validator contributes rejection of stale or incomplete observations; the dispatcher does not independently supply those semantics. |
-| Candidate replacement: scaffolding and instruction/skill distribution | Spec Kit initialized Claude, Codex and Cursor integrations while preserving host files in these fixtures. This can reduce custom distribution code if the native hosts load the resulting files correctly. |
-| Candidate replacement: repetitive hook dispatch and projection management | spec-gates projected working Git/Claude hooks, retained existing settings, rejected a real commit and preserved local runtime edits. Reapplying the same version was idempotent. |
-| Defer production activation | Native-host behavior, CI enforcement, policy ownership, actual workflow benefit and upgrade/removal recovery still require a bounded local/adopter trial. No current infrastructure is deleted or replaced by this experiment. |
+| Decision                                                                  | What the evidence supports                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Keep AI_governance policy and architecture guidance                       | Installation preserved sentinel instructions, but no experiment established equivalent reasoning, action authority or proportional governance in either candidate.                                                             |
+| Keep the existing test-evidence validator                                 | spec-gates successfully invokes it as a named custom gate. The validator contributes rejection of stale or incomplete observations; the dispatcher does not independently supply those semantics.                              |
+| Candidate replacement: scaffolding and instruction/skill distribution     | Spec Kit initialized Claude, Codex and Cursor integrations while preserving host files in these fixtures. This can reduce custom distribution code if the native hosts load the resulting files correctly.                     |
+| Candidate replacement: repetitive hook dispatch and projection management | spec-gates projected working Git/Claude hooks, retained existing settings, rejected a real commit and preserved local runtime edits. Reapplying the same version was idempotent.                                               |
+| Defer production activation                                               | Native-host behavior, CI enforcement, policy ownership, actual workflow benefit and upgrade/removal recovery still require a bounded local/adopter trial. No current infrastructure is deleted or replaced by this experiment. |
 
 This answers the testing question: a mostly documentary governance kit does not
 need invented application code or a broad application test suite for a market
@@ -37,16 +37,16 @@ first slice. Real application changes belong in the later adopter trial.
 
 ## Tested inputs and environment
 
-| Input | Exact identity / scope |
-| --- | --- |
-| AI_governance base | `873df7e982ed953181d6526e7866b0bd34d2fa0d` |
-| Spec Kit | v1.2.5, commit `4572a67fe0e72a6837e2d7bb0fda875bc41482e5` |
-| spec-gates | v0.5.0, commit `8a5a0e8a58aa548ad3dbba6f61e772c73cde50ae` |
-| Host | Linux; Python 3.12.14; Git 2.51.1; jq 1.7; Bash; isolated Python environment installed with uv 0.13.4 |
-| Installation | Actual Specify wheel built from the pinned source; extension installed by `specify init --extension <pinned-source>/extension`. No manual runtime transplant or upstream source patch. |
-| Dependency snapshot | [dependencies.txt](experiments/spec_kit_spec_gates/dependencies.txt); transitive versions observed in this run, not an ongoing security-maintenance promise |
-| Runner / evidence helper | SHA-256 values recorded in [evidence.json](experiments/spec_kit_spec_gates/evidence.json); the existing helper was copied byte-for-byte into the fixture |
-| Native executables | Claude Code, Codex and Cursor were unavailable. `--ignore-agent-tools` tests scaffolding only. |
+| Input                    | Exact identity / scope                                                                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AI_governance base       | `873df7e982ed953181d6526e7866b0bd34d2fa0d`                                                                                                                                             |
+| Spec Kit                 | v1.2.5, commit `4572a67fe0e72a6837e2d7bb0fda875bc41482e5`                                                                                                                              |
+| spec-gates               | v0.5.0, commit `8a5a0e8a58aa548ad3dbba6f61e772c73cde50ae`                                                                                                                              |
+| Host                     | Linux; Python 3.12.14; Git 2.51.1; jq 1.7; Bash; isolated Python environment installed with uv 0.13.4                                                                                  |
+| Installation             | Actual Specify wheel built from the pinned source; extension installed by `specify init --extension <pinned-source>/extension`. No manual runtime transplant or upstream source patch. |
+| Dependency snapshot      | [dependencies.txt](experiments/spec_kit_spec_gates/dependencies.txt); transitive versions observed in this run, not an ongoing security-maintenance promise                            |
+| Runner / evidence helper | SHA-256 values recorded in [evidence.json](experiments/spec_kit_spec_gates/evidence.json); the existing helper was copied byte-for-byte into the fixture                               |
+| Native executables       | Claude Code, Codex and Cursor were unavailable. `--ignore-agent-tools` tests scaffolding only.                                                                                         |
 
 The extension's source-directory installation path was tested, not the downloaded
 release ZIP, its signature, or catalog trust flow. The pinned upstream checkouts
@@ -69,23 +69,23 @@ fixtures, not production data. “Agent/Git/CI labels” below mean direct runti
 invocations with the corresponding boundary argument, unless an actual hook or
 Git command is explicitly named.
 
-| Check | Observed outcome | Meaning / limit |
-| --- | --- | --- |
-| Initialization for Claude, Codex and Cursor | Exit 0; skills exist; host `AGENTS.md`, `CLAUDE.md` and constitution preserved byte-for-byte | File generation works; no proof that a live agent loads or follows them. |
-| Projection and same-version reapply | Exit 0; existing deny permission and Stop hook remain; no duplicate hooks; policy bytes preserved | Supports an adapter/distribution pilot. Not a version upgrade, uninstall or existing third-party hook-manager test. |
-| Upstream canaries | 18 run: 15 blocked, 0 accepted, 3 skipped | Prettier, markdownlint and shellcheck absent and not policy-enabled. They were not counted as passing checks. |
-| Correct text fixture and synthetic complete evidence | Exit 0 at all three boundary labels | A positive control for execution and schema assessment. Synthetic reports do not assert real tests happened. |
-| Actual text-file assertion fails | Exit 2 at all three labels | Named command executes and its failure propagates. |
-| Stale state / missing required check / incomplete required cleanup | Exit 2 at all three labels | Existing validator rejection propagates through spec-gates. Expected state was independently supplied by the fixture runner. |
-| Missing executable / command exceeds gate timeout | Exit 2 at all three labels | These controls were not silently skipped or converted into success. |
-| Actual Git commit | Valid fixture commits; invalid fixture commit exits 1; HEAD unchanged | Real local Git invocation reaches the projected hook. Git hooks remain locally bypassable; a separate CI boundary is still needed. |
-| Direct Stop hook, first failed stop | Exit 2 | Shell-level hook contract blocks; actual host dispatch/recovery remains untested. |
-| Direct Stop hook, `stop_hook_active=true` | Exit 0 despite the failing fixture | **Known limit:** loop guard allows another stop; do not equate session termination with verified completion. |
-| Invalid policy | Direct CI-labelled runtime exits 1; Stop hook exits 0 with a diagnostic | **Known limit:** runtime refusal can allow the agent to stop. A failed gate and an unavailable gate are different states. |
-| Missing executable runtime | Stop hook exits 0 | **Known limit:** an unprojected/broken installation does not itself block completion at this boundary. |
-| Replace real check with `true`, keep invalid text fixture | Exit 0 at all three labels | **Known limit:** dispatchers and self-reported evidence cannot prove meaningful coverage or authentic execution. A trusted runner and reviewed policy are still necessary. |
-| Local runtime edit | Projection check exits 3 and retains the edit | Local modifications are not silently overwritten; policy for resolving them still needs a human/adopter decision. |
-| Restored inputs | All three labels return exit 0; original instruction files intact | Negative fixtures were repaired and the retained host is usable for follow-up. |
+| Check                                                              | Observed outcome                                                                                  | Meaning / limit                                                                                                                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initialization for Claude, Codex and Cursor                        | Exit 0; skills exist; host `AGENTS.md`, `CLAUDE.md` and constitution preserved byte-for-byte      | File generation works; no proof that a live agent loads or follows them.                                                                                                   |
+| Projection and same-version reapply                                | Exit 0; existing deny permission and Stop hook remain; no duplicate hooks; policy bytes preserved | Supports an adapter/distribution pilot. Not a version upgrade, uninstall or existing third-party hook-manager test.                                                        |
+| Upstream canaries                                                  | 18 run: 15 blocked, 0 accepted, 3 skipped                                                         | Prettier, markdownlint and shellcheck absent and not policy-enabled. They were not counted as passing checks.                                                              |
+| Correct text fixture and synthetic complete evidence               | Exit 0 at all three boundary labels                                                               | A positive control for execution and schema assessment. Synthetic reports do not assert real tests happened.                                                               |
+| Actual text-file assertion fails                                   | Exit 2 at all three labels                                                                        | Named command executes and its failure propagates.                                                                                                                         |
+| Stale state / missing required check / incomplete required cleanup | Exit 2 at all three labels                                                                        | Existing validator rejection propagates through spec-gates. Expected state was independently supplied by the fixture runner.                                               |
+| Missing executable / command exceeds gate timeout                  | Exit 2 at all three labels                                                                        | These controls were not silently skipped or converted into success.                                                                                                        |
+| Actual Git commit                                                  | Valid fixture commits; invalid fixture commit exits 1; HEAD unchanged                             | Real local Git invocation reaches the projected hook. Git hooks remain locally bypassable; a separate CI boundary is still needed.                                         |
+| Direct Stop hook, first failed stop                                | Exit 2                                                                                            | Shell-level hook contract blocks; actual host dispatch/recovery remains untested.                                                                                          |
+| Direct Stop hook, `stop_hook_active=true`                          | Exit 0 despite the failing fixture                                                                | **Known limit:** loop guard allows another stop; do not equate session termination with verified completion.                                                               |
+| Invalid policy                                                     | Direct CI-labelled runtime exits 1; Stop hook exits 0 with a diagnostic                           | **Known limit:** runtime refusal can allow the agent to stop. A failed gate and an unavailable gate are different states.                                                  |
+| Missing executable runtime                                         | Stop hook exits 0                                                                                 | **Known limit:** an unprojected/broken installation does not itself block completion at this boundary.                                                                     |
+| Replace real check with `true`, keep invalid text fixture          | Exit 0 at all three labels                                                                        | **Known limit:** dispatchers and self-reported evidence cannot prove meaningful coverage or authentic execution. A trusted runner and reviewed policy are still necessary. |
+| Local runtime edit                                                 | Projection check exits 3 and retains the edit                                                     | Local modifications are not silently overwritten; policy for resolving them still needs a human/adopter decision.                                                          |
+| Restored inputs                                                    | All three labels return exit 0; original instruction files intact                                 | Negative fixtures were repaired and the retained host is usable for follow-up.                                                                                             |
 
 The six permissive observations above (three no-op successes and three Stop-hook
 cases) match documented/implemented behavior. They are not repaired by weakening
@@ -159,13 +159,13 @@ evidence JSON as evidence that a native agent ran tests.
 
 Kit-repo follow-up on a disposable fixture and `/tmp` adopter slice. **Integration merged:** [#42](https://github.com/rhemzal/AI_governance/pull/42) (`governance/experimental/spec_gates/`). Operator notes remain in gitignored `notes/local/spec-gates-adopter-slice/`.
 
-| Handoff step | Status | Evidence boundary |
-| --- | --- | --- |
-| 1 Deterministic slice | DONE | Pilot runner 65/65 (prior session) |
-| 2 Native prompt (fixture) | BLOCKED | See the Cursor usability follow-up. Script contract is not native dispatch. |
-| 3 Malformed policy + resumed | DONE (shell) | First unavailable stop asks for UNVERIFIED; not a host transcript |
-| 4 B4 adopter slice | DONE (`/tmp` only) | Baseline vs candidate `kit-gate-tests`; not merged to `main` without PR |
-| 5 Adapter + CI negative | DONE for the advisory job | [Failure](https://github.com/rhemzal/AI_governance/actions/runs/41329791882) then [success](https://github.com/rhemzal/AI_governance/actions/runs/41329921631). Not a required check. |
+| Handoff step                 | Status                    | Evidence boundary                                                                                                                                                                     |
+| ---------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 Deterministic slice        | DONE                      | Pilot runner 65/65 (prior session)                                                                                                                                                    |
+| 2 Native prompt (fixture)    | BLOCKED                   | See the Cursor usability follow-up. Script contract is not native dispatch.                                                                                                           |
+| 3 Malformed policy + resumed | DONE (shell)              | First unavailable stop asks for UNVERIFIED; not a host transcript                                                                                                                     |
+| 4 B4 adopter slice           | DONE (`/tmp` only)        | Baseline vs candidate `kit-gate-tests`; not merged to `main` without PR                                                                                                               |
+| 5 Adapter + CI negative      | DONE for the advisory job | [Failure](https://github.com/rhemzal/AI_governance/actions/runs/41329791882) then [success](https://github.com/rhemzal/AI_governance/actions/runs/41329921631). Not a required check. |
 
 **Promotion:** merge of #42 added an **experimental** adapter only; it does not satisfy the pilot’s native stop or required-merge CI promotion conditions by itself.
 
@@ -231,20 +231,20 @@ A direct stdin call of the script is a contract check only. It is not native ver
 
 Cursor IDE 3.27.22 loads `.cursor/hooks.json` and `.claude/settings.json` `Stop` hooks together, in parallel, with the Claude project hook merged after the Cursor project hook. For `followup_message`, the later object wins. The projected Claude `verify-quality.sh` still exits 2, which this host turns into `{}` and therefore does not replace a Cursor follow-up. Both can still run `verify.sh`. The CLI build above does not contain a Claude project-hook loader. Neither coexistence path was observed live, because no project hook was dispatched.
 
-| Item | Identity |
-| --- | --- |
-| Cursor server actually running | 3.27.22, commit `b1aa50cb6db84fd3e8c808259cb172ea73425c10` |
-| `cursor` on `PATH` | 3.24.12, commit `37b865941ccb31e2fc90c685157534efca87f960` (not the running server) |
-| Agent harness for this IDE session | `b951911e4476`, built 2026-10-28 |
-| Cursor Agent CLI | `2026.10.01-e373342` |
-| Protocol sources | That server's `agent-host-daemon` bundle and the CLI bundle. Public docs: [Hooks](https://cursor.com/docs/hooks), [Third Party Hooks](https://cursor.com/docs/reference/third-party-hooks). The docs describe exit 2 as a block; this build's `createBlockResponse` for `stop` returns `{}`. |
+| Item                               | Identity                                                                                                                                                                                                                                                                                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cursor server actually running     | 3.27.22, commit `b1aa50cb6db84fd3e8c808259cb172ea73425c10`                                                                                                                                                                                                                                   |
+| `cursor` on `PATH`                 | 3.24.12, commit `37b865941ccb31e2fc90c685157534efca87f960` (not the running server)                                                                                                                                                                                                          |
+| Agent harness for this IDE session | `b951911e4476`, built 2026-10-28                                                                                                                                                                                                                                                             |
+| Cursor Agent CLI                   | `2026.10.01-e373342`                                                                                                                                                                                                                                                                         |
+| Protocol sources                   | That server's `agent-host-daemon` bundle and the CLI bundle. Public docs: [Hooks](https://cursor.com/docs/hooks), [Third Party Hooks](https://cursor.com/docs/reference/third-party-hooks). The docs describe exit 2 as a block; this build's `createBlockResponse` for `stop` returns `{}`. |
 
 **Advisory CI.** The candidate workflow is still not required, and branch protection was not changed.
 
-| Run | Commit | Result |
-| --- | --- | --- |
+| Run                                                                          | Commit                                     | Result                                                                                                                                                                                                       |
+| ---------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [Failure](https://github.com/rhemzal/AI_governance/actions/runs/41329791882) | `135890313853e53835cf52002e1c9fff185a5a06` | `verify.sh --boundary ci` exit 2. Gate `kit-gate-tests` detail: `intentional candidate-job rejection`. Job log: [gates](https://github.com/rhemzal/AI_governance/actions/runs/41329791882/job/124917281691). |
-| [Success](https://github.com/rhemzal/AI_governance/actions/runs/41329921631) | `12e3fde47ed8ca7f10480b5977e64412c185e8bc` | `verify.sh --boundary ci` exit 0. `kit-gate-tests` and parity passed. Job log: [gates](https://github.com/rhemzal/AI_governance/actions/runs/41329921631/job/124917663775). |
+| [Success](https://github.com/rhemzal/AI_governance/actions/runs/41329921631) | `12e3fde47ed8ca7f10480b5977e64412c185e8bc` | `verify.sh --boundary ci` exit 0. `kit-gate-tests` and parity passed. Job log: [gates](https://github.com/rhemzal/AI_governance/actions/runs/41329921631/job/124917663775).                                  |
 
 Cleaned notes for the dispatch attempts are in [cursor_native_2026-11-01](experiments/spec_kit_spec_gates/cursor_native_2026-11-01/README.md).
 
@@ -305,6 +305,6 @@ Visible limits from this pilot are claim cards `stop-hook-fail-open` and `native
 
 - [External project evaluations](EXTERNAL_PROJECT_EVALUATIONS.md)
 - [Engineering-method evidence](AI_ENGINEERING_METHODS_EVIDENCE.md)
-- [Test/run evidence contract](../usage/AI_RUN_EVIDENCE.md)
-- [Matched-task benchmark scenarios](../tooling/BENCHMARK_SCENARIOS.md)
+- [Test/run evidence contract](https://github.com/rhemzal/AI_governance/blob/main/usage/AI_RUN_EVIDENCE.md)
+- [Matched-task benchmark scenarios](https://github.com/rhemzal/AI_governance/blob/main/tooling/BENCHMARK_SCENARIOS.md)
 - [AEP validation](../usage/AEP_VALIDATION.md)

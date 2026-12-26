@@ -50,20 +50,24 @@ if [[ -d vendor/AI_governance.next ]]; then
 fi
 
 echo
+PIN_DIR="vendor/superpowers/v7.1.0"
+PIN_VERSION="v7.1.0"
+PIN_COMMIT="522986dabe61efd8bee711a6ffe30df679cf6195"
+
 echo "Phase B — Superpowers pin (required for executing-plans / governed procedures)"
-if [[ -d vendor/superpowers/v7.1.0 ]]; then
-  note "vendor/superpowers/v7.1.0 present"
-  if [[ -f vendor/superpowers/v7.1.0/SHA256SUMS ]]; then
-    if ( cd vendor/superpowers/v7.1.0 && sha256sum -c SHA256SUMS >/dev/null 2>&1 ); then
+if [[ -d "$PIN_DIR" ]]; then
+  note "$PIN_DIR present"
+  if [[ -f "$PIN_DIR/SHA256SUMS" ]]; then
+    if ( cd "$PIN_DIR" && sha256sum -c SHA256SUMS >/dev/null 2>&1 ); then
       note "Superpowers SHA256SUMS verify"
     else
-      warn "Superpowers SHA256SUMS failed — pin may be corrupt; re-copy from kit HOW_TO_IMPORT"
+      fail "Superpowers SHA256SUMS failed — pin may be corrupt; re-copy from kit HOW_TO_IMPORT"
     fi
   else
-    warn "no SHA256SUMS in pin"
+    fail "no SHA256SUMS in pin — re-copy from kit HOW_TO_IMPORT"
   fi
 else
-  fail "no vendor/superpowers/v7.1.0 — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
+  fail "no $PIN_DIR — copy pin per usage/HOW_TO_IMPORT.md § Opt-in work procedures (install-opt-in-stack does not copy it)"
 fi
 
 skill_route_status() {
@@ -75,13 +79,33 @@ skill_route_status() {
     return 0
   fi
   local mentioned=""
-  mentioned="$(grep -oE 'vendor/superpowers/v[0-9]+\.[0-9]+\.[0-9]+' "$file" | head -n 1 || true)"
-  if [[ -n "$mentioned" && ! -d "$mentioned" && -d vendor/superpowers ]]; then
-    fail "$label points at missing $mentioned — keep the local file and retarget it to vendor/superpowers/v7.1.0"
+  local stale=""
+  while IFS= read -r mentioned; do
+    [[ -z "$mentioned" ]] && continue
+    if [[ "$mentioned" != "$PIN_DIR" ]]; then
+      stale="$mentioned"
+      break
+    fi
+  done < <(grep -oE 'vendor/superpowers/v[0-9]+\.[0-9]+\.[0-9]+' "$file" || true)
+  if [[ -n "$stale" && ! -d "$stale" && -d vendor/superpowers ]]; then
+    fail "$label points at missing $stale — keep the local file and retarget path, version and commit to $PIN_DIR"
     return 0
   fi
-  if [[ -d vendor/superpowers/v7.1.0 && -n "$mentioned" && "$mentioned" != "vendor/superpowers/v7.1.0" ]]; then
-    fail "$label points at $mentioned while vendor/superpowers/v7.1.0 is present — keep the local file and retarget it to vendor/superpowers/v7.1.0"
+  if [[ -d "$PIN_DIR" && -n "$stale" ]]; then
+    fail "$label points at $stale while $PIN_DIR is present — keep the local file and retarget path, version and commit to $PIN_DIR"
+    return 0
+  fi
+  local named_version=""
+  named_version="$(grep -oE 'Superpowers v[0-9]+\.[0-9]+\.[0-9]+' "$file" | head -n 1 || true)"
+  named_version="${named_version:-}"
+  if [[ -n "$named_version" && "$named_version" != "Superpowers $PIN_VERSION" ]]; then
+    fail "$label names $named_version while the current pin is Superpowers $PIN_VERSION — keep the local file and retarget path, version and commit"
+    return 0
+  fi
+  local named_commit=""
+  named_commit="$(grep -oE 'commit `[0-9a-f]{40}`' "$file" | head -n 1 | grep -oE '[0-9a-f]{40}' || true)"
+  if [[ -n "$named_commit" && "$named_commit" != "$PIN_COMMIT" ]]; then
+    fail "$label names commit $named_commit while the current pin is $PIN_COMMIT — keep the local file and retarget path, version and commit"
     return 0
   fi
   note "$label"

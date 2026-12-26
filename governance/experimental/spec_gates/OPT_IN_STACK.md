@@ -310,10 +310,12 @@ bash governance/experimental/spec_gates/check-opt-in-stack.sh --strict   # exit 
 
 When a Tier C wrapper or copied installer is present, a missing Spec Kit
 environment or projected verifier is a blocking gap. The default and `--strict`
-checks both report an incomplete Tier C install and exit 1. A preserved
-`governed-work` entry that still names a missing earlier Superpowers pin is
-reported with the correction; the checker does not rewrite that local file.
-Profile-switch reminders and unverified native dispatch stay advisory.
+checks both report an incomplete Tier C install and exit 1. On that same Tier C
+host, a preserved `governed-work` entry is incomplete until every Superpowers
+path, the version string and the pin commit match `vendor/superpowers/v7.1.0`.
+A failed or missing Superpowers `SHA256SUMS` check is also blocking there.
+The checker does not rewrite that local file. Profile-switch reminders and
+unverified native dispatch stay advisory.
 
 | Gap                                                                     | Typical symptom                                                                 |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |

@@ -42,8 +42,8 @@ incident matches that limit.
 
 ## Lessons for kit maintainers
 
-1. **Label tier C honestly** — [ADOPTION_SCOPE_AND_HOSTS.md](../usage/ADOPTION_SCOPE_AND_HOSTS.md)
-   and [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md) must state
+1. **Label tier C honestly** — [ADOPTION_SCOPE_AND_HOSTS.md](https://github.com/rhemzal/AI_governance/blob/main/usage/ADOPTION_SCOPE_AND_HOSTS.md)
+   and [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md) must state
    that tier C is **commit/workflow governance**, not **agent sandboxing**.
 2. **`check-opt-in-stack` scope** — Document explicit **non-goals**: Chrono/conda trees,
    PyPI homonyms, vendor pin freshness vs `KIT_SOURCE`, agent shell allowlists.
@@ -60,9 +60,9 @@ incident matches that limit.
 
 ## Related kit documents
 
-- [ADOPTION_SCOPE_AND_HOSTS.md](../usage/ADOPTION_SCOPE_AND_HOSTS.md) — tier C limits
-- [OPT_IN_STACK.md](../governance/experimental/spec_gates/OPT_IN_STACK.md) — completeness vs containment
-- [LOCAL_OVERLAY_TEMPLATE.md](../governance/LOCAL_OVERLAY_TEMPLATE.md) — host write boundary
+- [ADOPTION_SCOPE_AND_HOSTS.md](https://github.com/rhemzal/AI_governance/blob/main/usage/ADOPTION_SCOPE_AND_HOSTS.md) — tier C limits
+- [OPT_IN_STACK.md](https://github.com/rhemzal/AI_governance/blob/main/governance/experimental/spec_gates/OPT_IN_STACK.md) — completeness vs containment
+- [LOCAL_OVERLAY_TEMPLATE.md](https://github.com/rhemzal/AI_governance/blob/main/governance/LOCAL_OVERLAY_TEMPLATE.md) — host write boundary
 - [EXTERNAL_PROJECT_EVALUATIONS.md](./EXTERNAL_PROJECT_EVALUATIONS.md) — named downstream dogfood record
 
 ## Status

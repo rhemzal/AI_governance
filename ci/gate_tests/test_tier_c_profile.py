@@ -2,6 +2,7 @@
 
 Provenance: AI_governance kit (https://github.com/rhemzal/AI_governance).
 """
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -158,7 +159,10 @@ class TierCProfile(unittest.TestCase):
     def test_stale_governed_work_pin_is_reported_per_editor(self):
         pin = self.host / "vendor/superpowers/v7.1.0"
         pin.mkdir(parents=True)
-        (pin / "SHA256SUMS").write_text("", encoding="utf-8")
+        payload = pin / "PIN.md"
+        payload.write_text("fixture pin\n", encoding="utf-8")
+        digest = hashlib.sha256(payload.read_bytes()).hexdigest()
+        (pin / "SHA256SUMS").write_text(f"{digest}  PIN.md\n", encoding="utf-8")
         stale = (
             "The pin path is `vendor/superpowers/v7.0.2/` from the project root.\n"
         )
@@ -203,3 +207,112 @@ class TierCProfile(unittest.TestCase):
         )
         self.assertNotIn("v7.0.2", matched.stdout)
         self.assertIn("governed-work skill entry", matched.stdout)
+
+    def _verified_pin(self):
+        pin = self.host / "vendor/superpowers/v7.1.0"
+        pin.mkdir(parents=True)
+        payload = pin / "PIN.md"
+        payload.write_text("fixture pin\n", encoding="utf-8")
+        digest = hashlib.sha256(payload.read_bytes()).hexdigest()
+        (pin / "SHA256SUMS").write_text(f"{digest}  PIN.md\n", encoding="utf-8")
+        wrapper = self.host / "ci/adopter_task_acceptance_cmd.sh"
+        wrapper.parent.mkdir(exist_ok=True)
+        wrapper.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        wrapper.chmod(0o755)
+        specify = self.host / ".tools/specify-venv/bin/specify"
+        specify.parent.mkdir(parents=True)
+        specify.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        specify.chmod(0o755)
+        gates = self.host / ".specify/gates/verify.sh"
+        gates.parent.mkdir(parents=True)
+        gates.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        gates.chmod(0o755)
+        return pin
+
+    def _skill_paths(self):
+        cursor = self.host / ".cursor/skills/governed-work/SKILL.md"
+        vscode = self.host / ".github/skills/governed-work/SKILL.md"
+        cursor.parent.mkdir(parents=True, exist_ok=True)
+        vscode.parent.mkdir(parents=True, exist_ok=True)
+        return cursor, vscode
+
+    def _check(self):
+        return subprocess.run(
+            ["bash", str(STACK / "check-opt-in-stack.sh")],
+            cwd=self.host,
+            text=True,
+            capture_output=True,
+            timeout=15,
+        )
+
+    def test_v101_skill_identity_must_be_complete_per_editor(self):
+        """Catch a first-path or path-only repair of the signed v1.0.1 skill."""
+        self._verified_pin()
+        cursor, vscode = self._skill_paths()
+        current = (ROOT / ".cursor/skills/governed-work/SKILL.md").read_text(encoding="utf-8")
+        original = (
+            Path(__file__).resolve().parent / "fixtures/governed-work-v1.0.1-SKILL.md"
+        ).read_text(encoding="utf-8")
+        first_path = original.replace("vendor/superpowers/v7.0.2", "vendor/superpowers/v7.1.0", 1)
+        all_paths = original.replace("vendor/superpowers/v7.0.2", "vendor/superpowers/v7.1.0")
+        paths_and_version = all_paths.replace("Superpowers v7.0.2", "Superpowers v7.1.0")
+        incomplete = (
+            ("original", original),
+            ("first-path", first_path),
+            ("all-paths", all_paths),
+            ("paths-and-version", paths_and_version),
+        )
+        for editor, target, other in (
+            ("Cursor", cursor, vscode),
+            ("VS Code", vscode, cursor),
+        ):
+            other.write_text(current, encoding="utf-8")
+            ok_line = (
+                "[ok] governed-work skill entry"
+                if editor == "Cursor"
+                else "[ok] VS Code governed-work skill entry"
+            )
+            missing_label = (
+                "governed-work skill entry"
+                if editor == "Cursor"
+                else "VS Code governed-work skill entry"
+            )
+            for label, text in incomplete:
+                with self.subTest(editor=editor, state=label):
+                    target.write_text(text, encoding="utf-8")
+                    result = self._check()
+                    summary = result.stdout + result.stderr
+                    self.assertNotEqual(result.returncode, 0, summary)
+                    self.assertNotIn(ok_line, summary)
+                    self.assertIn(f"[missing] {missing_label}", summary)
+                    self.assertIn("incomplete", summary.casefold())
+                    self.assertNotIn("install usable", summary.casefold())
+                    self.assertEqual(target.read_text(encoding="utf-8"), text)
+            target.write_text(current, encoding="utf-8")
+            matched = self._check()
+            self.assertEqual(matched.returncode, 0, matched.stdout + matched.stderr)
+            self.assertIn(ok_line, matched.stdout)
+            self.assertIn("install usable", matched.stdout.casefold())
+            self.assertNotIn("v7.0.2", matched.stdout)
+            self.assertNotIn("22f0b463e7a5e579904dd6211a520321035526f7", matched.stdout)
+
+    def test_tampered_superpowers_pin_fails_default_check(self):
+        """Catch a default checker that treats a failed pin checksum as usable."""
+        pin = self._verified_pin()
+        cursor, vscode = self._skill_paths()
+        current = (ROOT / ".cursor/skills/governed-work/SKILL.md").read_text(encoding="utf-8")
+        cursor.write_text(current, encoding="utf-8")
+        vscode.write_text(current, encoding="utf-8")
+        intact = self._check()
+        self.assertEqual(intact.returncode, 0, intact.stdout + intact.stderr)
+        self.assertIn("Superpowers SHA256SUMS verify", intact.stdout)
+        self.assertIn("install usable", intact.stdout.casefold())
+        payload = pin / "PIN.md"
+        payload.write_text("tampered pin\n", encoding="utf-8")
+        broken = self._check()
+        summary = broken.stdout + broken.stderr
+        self.assertNotEqual(broken.returncode, 0, summary)
+        self.assertIn("[missing] Superpowers SHA256SUMS failed", summary)
+        self.assertNotIn("[gap] Superpowers SHA256SUMS failed", summary)
+        self.assertIn("incomplete", summary.casefold())
+        self.assertNotIn("install usable", summary.casefold())
