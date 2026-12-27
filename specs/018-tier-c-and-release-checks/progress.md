@@ -79,6 +79,9 @@
 
 - Task R1-01: complete
 - Task A-55: repair 3 of 3 implemented; local acceptance checks above passed
-- Open questions (post-run): PR #115 is merged, so updating that pull request and observing pull-request CI on a new commit needs an operator decision if GitHub does not accept the update
-- Commit: pending this follow-up
-- CI: last recorded green run remains the merged `118a055` checks
+- Commit: `45cf81514926834454ab994cbc2d55f8dd0cf538`
+- Push: recreated `origin/fix/018-tier-c-and-release-checks` at that commit. The remote branch had been deleted after the earlier merge.
+- PR: #115 remains MERGED. Body updated. Pull-request checks after the body edit ran on merged head `118a055` / merge `51c914e` and passed after the D5 section was restored.
+- CI on `45cf815`: `workflow_dispatch` of existing `doc-hygiene` and `spec-gates-kit-advisory` succeeded. Pull-request workflows did not attach to the new commit because #115 is merged.
+- Open questions (post-run): landing `45cf815` on `main` needs a new pull request or another operator-authorized merge path. This follow-up did not open a new pull request.
+- Hook: local `prepare-commit-msg` remains until the last authorized commit of this follow-up. Spec-gates `pre-commit`, `commit-msg` and `pre-merge-commit` stay in place.
