@@ -173,27 +173,55 @@ Existing users of each tier:
 - Tier A and B: review the `v1.0.2-manifest` changelog section. Copy adopters refresh selected files from the signed tag, then read the published pin from current `main` because the signed snapshot still contains candidate-status wording. No new default integration.
 - Tier C: re-run the two-call upgrade, keep a real acceptance command, and install `cosign`, `unzip` and `jq` before a projecting install. After an upgrade from `v1.0.1-manifest`, retarget every Superpowers path, the version string and the pin commit in a preserved `governed-work` entry. After the installer, run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. Hook integrations stay experimental.
 
-## v1.0.3-manifest cut (prepared)
+## v1.0.3-manifest cut (published 2026-12-27)
 
-This snapshot identifies `v1.0.3-manifest`. Confirm publication on GitHub Releases.
+The published signed pin is [`v1.0.3-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.3-manifest)
+at commit `5659a9b33cb1498acdef5f08fe1f997083e767bc`, tree
+`e9711d165f3cc6b05b1ced7f78e3aa1041d978aa`. The GitHub Release
+`published_at` value is `2026-12-27T15:17:56Z`. The immutable tag keeps its
+prepared-status documentation; this follow-up records the published pin
+after verification. Previous signed pin
+[`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest)
+remains at `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. Do not rewrite either
+tag.
 
-Check the [release list](https://github.com/rhemzal/AI_governance/releases)
-for this exact tag and verify the maintainer signature and target commit.
-The prepared declaration is frozen at signing. The publication record on
-`main` is updated after release. Earlier dated cuts describe their own files.
+- [x] Manifest schema stays `1.0`. `kit-manifest.yml` is byte-identical to the previous signed pin.
+- [x] Default adoption stays `standard`, G2, CM0 and Tier A.
+- [x] R1-01 installer completeness repair and A-55 copied-document checks are recorded in `usage/AUDIT_REPORT.md`.
+- [x] Clean candidate suites, nine import/update combinations, isolated Tier C install, neutrality and the release audit are recorded in `usage/AUDIT_REPORT.md`.
+- [x] `CHANGELOG.md` **Unreleased** entries for this cut moved into dated `v1.0.3-manifest`.
+- [x] `VERSIONING.md` maps `v1.0.3-manifest` to manifest `1.0` and the published commit.
+- [x] Create **signed** annotated tag `v1.0.3-manifest` (`git tag -s`) at
+      commit `5659a9b33cb1498acdef5f08fe1f997083e767bc`; verify with
+      `git tag -v v1.0.3-manifest`.
+- [x] Publish the non-draft, non-prerelease
+      [GitHub Release for `v1.0.3-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.3-manifest).
+- [x] Record Wave 8 / release evidence in the upstream audit ledger.
 
-- **Distribution.** Manifest `1.0`, bundle names, defaults and integration
-  versions are unchanged. Standard selections and full carry this guidance.
-  Minimal selections omit all three release documents.
-- **Tier A and B.** Review the changes since the previous pin and refresh
-  selected files through the normal import or update procedure.
-- **Tier C.** Use the [two-step upgrade](FULL_OPT_IN_ADOPTION_PLAYBOOK.md)
-  from a verified upstream checkout. Staging and activation have separate
-  outcomes. If the final check blocks after activation, repair the gaps in
-  place. Preserve `.prev`. From the adopter root, run
-  `bash "$KIT_SOURCE/governance/experimental/spec_gates/check-opt-in-stack.sh"`
-  and `bash ci/run_task_acceptance_check.sh` with the saved command.
-  Hook dispatch and autonomous completion still require separate evidence.
+**Selected snapshot sizes at the published tip:** `minimal` 16;
+`standard` 143; `standard`+`architecture` 178; `full` 345.
+
+**Signing status (2026-12-27):** `v1.0.3-manifest` is a signed annotated tag.
+`git tag -v v1.0.3-manifest` reported a good maintainer signature, and GitHub
+reported the tag verification as valid. Wave 8 technical checks passed on
+the exact signed tag. Do not publish key uids, fingerprints, or private
+material in kit docs.
+
+**Documentation closeout:** This `main` follow-up records the published pin.
+The signed tag is not rewritten. Copies of `standard` and `full` from that
+tag still contain the prepared changelog, version mapping and readiness
+text. Minimal selections omit those three files. After publication, read
+the current pin from `main` or from a later signed tag.
+
+**Limits.** Offline Stop tests cover scripted decisions. Native editor
+dispatch and autonomous completion need separate evidence. The previous
+signed tag remains unchanged and still carries its historical A-55 and
+R1-01 limitations.
+
+Existing users of each tier:
+
+- Tier A and B: review the `v1.0.3-manifest` changelog section. Copy adopters refresh selected files from the signed tag, then read the published pin from current `main` because the signed snapshot still contains prepared-status wording. No new default integration.
+- Tier C: use the [two-step upgrade](FULL_OPT_IN_ADOPTION_PLAYBOOK.md) from a verified upstream checkout. If activation already happened, keep the current files and the previous snapshot, repair the gaps and rerun `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. Do not repeat the switch. Hook integrations stay experimental.
 
 ## Explicitly deferred past 1.0
 

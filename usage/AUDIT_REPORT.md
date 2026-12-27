@@ -2,6 +2,41 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Signed stable manifest 1.0.3 release closure — 2026-12-27
+
+**Scope:** Wave 8 release closure against the exact signed tag `v1.0.3-manifest`, following `usage/RELEASE_READINESS.md`. Waves 0–7 remain covered by the 27 December 2026 pre-sign review of the integrated tree at commit `5659a9b33cb1498acdef5f08fe1f997083e767bc`. This pass did not repeat the full theory-corpus review. Historical HOLD rows below stay unchanged.
+
+**Audit basis:** Signed annotated OpenPGP tag `v1.0.3-manifest` (tag object `3ca34793029e650bcbada6d5eae7a2a2b811725e`) resolves to commit `5659a9b33cb1498acdef5f08fe1f997083e767bc`, tree `e9711d165f3cc6b05b1ced7f78e3aa1041d978aa`. The tag tree matches the tested `main` tree at that commit. PR #117 head, tested merge and the signed commit shared that tree. `git tag -v v1.0.3-manifest` reported a good maintainer signature. GitHub tag verification reported `verified: true`. The published [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.3-manifest) is non-draft, non-prerelease, and marked latest. Release ID `499687741`. `published_at` is `2026-12-27T15:17:56Z`. Historical `v1.0.0-manifest` remains unsigned. Previous signed pin `v1.0.2-manifest` remains at tag object `70b993568f4e5c3785afc878e1d7e62cfad95420` and commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`.
+
+**Outcome:** The signed follow-up stable cut was published without changing the manifest schema version or bundle names. Wave 8 technical checks passed. No open High finding was identified. The signed snapshot keeps its prepared-status changelog, version mapping and readiness text; this `main` follow-up records the published pin and does not rewrite the tag. R1-01 is repaired in the signed 1.0.3 installer. The previous signed tag retains its historical A-55 and R1-01 limitations. A downstream adoption cycle on this signed tag is not claimed.
+
+**Exact-tag verification:**
+
+- Fresh detached checkout of the signed tag resolved to commit `5659a9b33cb1498acdef5f08fe1f997083e767bc` and tree `e9711d165f3cc6b05b1ced7f78e3aa1041d978aa`.
+- `git diff --exit-code v1.0.2-manifest HEAD -- kit-manifest.yml` — identical; parsed manifest `version` is `1.0`.
+- Targeted suite: `test_local_links`, `test_tier_c_profile`, `test_install_opt_in_stack`, and `test_copied_markdown_local_links_resolve` — 36 tests passed, no skips.
+- Both [readiness blocks](RELEASE_READINESS.md#signing-required-for-stable-tags-after-v100-manifest) passed for `v1.0.3-manifest`: 54 bundle tests and full neutrality, then 17 real-manifest tests. The previous tag failed in the five `standard`/`full` selections.
+- Offline Stop probe — six scripted decisions, zero native sessions, expected baseline reproduced.
+- Environment: Linux, Git 2.47.3, Python 3.13.5, mikefarah yq 4.44.3.
+
+| Wave 8 criterion        | Evidence                                                                                                                                                                                   | Result                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| Audit clean             | Pre-sign review recorded no open High finding. Exact-tag Wave 8 checks below passed.                                                                                                       | Met for this release closure; scope distinction retained |
+| Changelog section cut   | The signed tag contains a versioned `v1.0.3-manifest` section. This follow-up dates that section with the UTC publication date. The immutable tag keeps its prepared-status documentation. | Met in the follow-up change; not part of the tag         |
+| Version mapping updated | The signed tag maps `v1.0.3-manifest` as prepared schema `1.0`. This follow-up maps the same tag as the signed published pin.                                                              | Met in the follow-up change; not part of the tag         |
+
+**Playbook Steps 1–5 (light):**
+
+| Step             | Path and evidence                                                                                                                                                                                                                                                      | Result                                  | Limit                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
+| 1 Findability    | High-risk boundary work: `constitution/AI_RULES.md`, `ci/ARCHITECTURE_GATES.md`. ADR fields: `adr/ADR_TEMPLATE.md`. Hybrid rules: `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` §6a. Versioning: `VERSIONING.md`. Timeouts: `constitution/AI_ENFORCEMENT.md` §2.1. | Found                                   | Link and content review; no timed visitor study |
+| 2 Consistency    | Tagged `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` identify the prepared cut and direct readers to confirm publication. Follow-up mapping uses schema `1.0`, unchanged bundle names, defaults `standard`, G2, CM0, Tier A.                        | Met with authorized tag/follow-up split | Tag is not rewritten                            |
+| 3 Enforceability | Kit CI, local Wave 8 suites, and the independent Tier C completeness check remain separate. The signed 1.0.3 installer returns a blocking checker status.                                                                                                              | Met                                     | Native IDE dispatch not observed                |
+| 4 Architecture   | Framework still requires measurable scenarios, risks, trade-offs and optional-integration boundaries. Offline Stop does not prove live IDE dispatch or autonomous model continuation.                                                                                  | Met                                     | No live IDE session                             |
+| 5 Drift controls | `test_v101_skill_identity_must_be_complete_per_editor`; `test_tampered_superpowers_pin_fails_default_check`; `test_incomplete_tier_c_runtime_fails_default_and_strict_checks`; `test_copied_markdown_local_links_resolve`.                                             | Passed                                  | Negative tests are not a live adopter install   |
+
+**Limitations:** Waves 0–7 were not repeated at this tag. External hub URL health and native adopter IDE skill/hook activation were not retested. Offline Stop checks do not establish live IDE dispatch or autonomous model continuation. The immutable tag preserves its pre-publication prepared-status documentation; the follow-up change records the published state without retagging.
+
 ## Manifest 1.0.3 release audit
 
 **Scope.** Verify the patch from the signed `v1.0.2-manifest` snapshot to
@@ -13,7 +48,8 @@ from the exact-tag audit and publication. The signed 1.0.2 snapshot stays intact
 
 **Decision.** No open High finding in this release review. R1-01 and A-55
 are addressed in the proposed distribution. Wave 8, signing and publication
-remain pending. The previous tag retains both limitations.
+were pending at this pre-sign review. The later exact-tag closure is
+recorded above. The previous tag retains both limitations.
 
 **Basis.** Compared `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155` with
 `8bd64992382bdb45913f0e046829aaceea7f9e8d`, tree
@@ -21,17 +57,17 @@ remain pending. The previous tag retains both limitations.
 ledger-only edit. Compare the PR and merge trees before signing. Test host
 used Linux, Git 2.56.1, Python 3.12.16 and mikefarah yq 4.44.3.
 
-| Wave | Review and result |
-| --- | --- |
-| 0 | Found all five routes from the README and indexes. Boundary work leads to `constitution/AI_RULES.md` and `ci/ARCHITECTURE_GATES.md`. ADR fields are in `adr/ADR_TEMPLATE.md`, hybrid boundaries in `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` §6a, schema and pin policy in `VERSIONING.md`, and time limits in `constitution/AI_RULES.md` §6.2. The pin ambiguity is recorded below. |
-| 1 | `constitution/ADAPTIVE_GOVERNANCE.md`, `architecture/TERMINOLOGY_GLOSSARY.md` and the adopter contract retain separate G and CM scales. The legacy level labels in gate guidance warn against using them. |
-| 2 | `ci/*_GATES.md` and `usage/ADOPTION_ENFORCEMENT_CONTRACT.md` still refer to the gate and maturity mapping in `usage/ENFORCEMENT_MATRIX.md`. No new adopter gate or maturity requirement. |
-| 3 | All nine fresh imports and staged upgrades passed. Both licenses were present. The audit, fix plan and AEP remained outside the copies. Tracked and copied Markdown links resolved. See the counts below. |
-| 4 | `AGENTS.md`, `.github/copilot-instructions.md` and the daily enforcement rules match the previous release. Bundle scope, authority and completion checks are unchanged. |
-| 5 | The only workflow change since 1.0.2 extends the kit gate suite timeout in `.github/workflows/doc-hygiene.yml` to 120 seconds. Ordinary CI runs development checks. Maintainers still supply the intended tag separately. Adopter acceptance and native hook delivery require separate evidence. |
-| 6 | Reviewed the unchanged architecture index, decision framework §6a, style matrix, solution taxonomy and RAG index against the activation boundary. Keeping the reviewed snapshot after a failed check trades automatic rollback for recoverability. The trial below measures that outcome. No new theory gap identified. No full reread of the unchanged corpus. |
-| 7 | Reproduced the four controls below. The installer reported the incomplete activation and the saved check detected an actual failing test. No open High found. |
-| 8 | Pending a signed tag on the reviewed merge commit. The section cut and prepared mapping alone cannot establish publication. |
+| Wave | Review and result                                                                                                                                                                                                                                                                                                                                                                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Found all five routes from the README and indexes. Boundary work leads to `constitution/AI_RULES.md` and `ci/ARCHITECTURE_GATES.md`. ADR fields are in `adr/ADR_TEMPLATE.md`, hybrid boundaries in `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` §6a, schema and pin policy in `VERSIONING.md`, and time limits in `constitution/AI_RULES.md` §6.2. The pin ambiguity is recorded below. |
+| 1    | `constitution/ADAPTIVE_GOVERNANCE.md`, `architecture/TERMINOLOGY_GLOSSARY.md` and the adopter contract retain separate G and CM scales. The legacy level labels in gate guidance warn against using them.                                                                                                                                                                                    |
+| 2    | `ci/*_GATES.md` and `usage/ADOPTION_ENFORCEMENT_CONTRACT.md` still refer to the gate and maturity mapping in `usage/ENFORCEMENT_MATRIX.md`. No new adopter gate or maturity requirement.                                                                                                                                                                                                     |
+| 3    | All nine fresh imports and staged upgrades passed. Both licenses were present. The audit, fix plan and AEP remained outside the copies. Tracked and copied Markdown links resolved. See the counts below.                                                                                                                                                                                    |
+| 4    | `AGENTS.md`, `.github/copilot-instructions.md` and the daily enforcement rules match the previous release. Bundle scope, authority and completion checks are unchanged.                                                                                                                                                                                                                      |
+| 5    | The only workflow change since 1.0.2 extends the kit gate suite timeout in `.github/workflows/doc-hygiene.yml` to 120 seconds. Ordinary CI runs development checks. Maintainers still supply the intended tag separately. Adopter acceptance and native hook delivery require separate evidence.                                                                                             |
+| 6    | Reviewed the unchanged architecture index, decision framework §6a, style matrix, solution taxonomy and RAG index against the activation boundary. Keeping the reviewed snapshot after a failed check trades automatic rollback for recoverability. The trial below measures that outcome. No new theory gap identified. No full reread of the unchanged corpus.                              |
+| 7    | Reproduced the four controls below. The installer reported the incomplete activation and the saved check detected an actual failing test. No open High found.                                                                                                                                                                                                                                |
+| 8    | Pending at this pre-sign review. Exact-tag Wave 8 and publication are recorded in the closure section above.                                                                                                                                                                                                                                                                                 |
 
 **Distribution.** `kit-manifest.yml` is byte-identical. Counts are base,
 plus architecture, plus research, then both. Minimal has 16 / 51 / 178 / 213
@@ -143,7 +179,7 @@ continuation, production adoption or signed-tag run is claimed.
 - **Impact**: A caller that trusts installer exit alone can enable a partially migrated project. The independent completeness check and saved acceptance command remain required after installation.
 - **Fix proposal**: In a separate follow-up, propagate the blocking result and distinguish an activated snapshot that still needs manual migration from a finished installation. This documentation closeout does not implement that repair.
 - **Verification**: Add an end-to-end stale-entry switch case. Until then, run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh` after the installer.
-- **Status**: Open on the signed `v1.0.2-manifest` snapshot. The installer on `main` propagates the checker status after PR #115. The signed installer is unchanged.
+- **Status**: Open on the signed `v1.0.2-manifest` snapshot. The installer on `main` and in signed `v1.0.3-manifest` propagates the checker status after PR #115. The signed 1.0.2 installer is unchanged.
 - **Repair evidence (AEP-018)**: `test_switch_with_stale_skill_propagates_checker_failure` reproduced installer exit 0 with one blocking gap, then required the installer to return the checker status, keep `.prev` and the stale skill, omit the success banner, and recover by retargeting the skill without a second switch. `test_stack_refresh_propagates_blocking_gaps_and_keeps_advisory_success` covers `--stack-only`, full install, a preserved invalid skill and advisory-only success. A failing boundary gate or saved acceptance command still stops the installer.
 
 ### R1-02 — Maintainer log reference

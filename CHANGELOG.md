@@ -4,7 +4,17 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-## v1.0.3-manifest
+## v1.0.3-manifest — 2026-12-27
+
+Stable follow-up cut of manifest contract `1.0`, published as signed tag
+`v1.0.3-manifest` at commit `5659a9b33cb1498acdef5f08fe1f997083e767bc`.
+The date is the UTC `published_at` date of the GitHub Release. Bundle names
+and the manifest schema version are unchanged. These entries are the delta
+from signed
+[`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest).
+The immutable tag keeps its prepared-status documentation. Wave 8 technical
+checks passed on the signed tag, and the public release was verified as
+stable and Latest.
 
 This patch fixes an incorrect success signal during optional Tier C installs.
 It also makes release guidance checkable in the files an adopter actually
