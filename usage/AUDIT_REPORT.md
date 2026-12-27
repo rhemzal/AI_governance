@@ -2,6 +2,13 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Manifest 1.0.3 release audit
+
+**Scope.** Verify the patch from the signed `v1.0.2-manifest` snapshot to
+`v1.0.3-manifest` under the [release playbook](AUDIT_PLAYBOOK.md).
+[AEP-019](../specs/019-stable-manifest-1-0-3/aep.md) separates preparation
+from the exact-tag audit and publication. The signed 1.0.2 snapshot stays intact.
+
 ## Signed stable manifest 1.0.2 release closure — 2026-12-26
 
 **Scope:** Wave 8 release closure against the exact signed tag `v1.0.2-manifest`, following `usage/RELEASE_READINESS.md`. Waves 0–7 remain covered by the 26 December 2026 independent audit of the integrated tree at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. This pass did not repeat the full theory-corpus review. Historical HOLD rows below stay unchanged.

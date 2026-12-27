@@ -47,6 +47,7 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
   [Publication and remaining limitations](specs/017-stable-manifest-1-0-2/progress.md#publication).
 - [AEP-018 · Tier C installation results and release documentation](specs/018-tier-c-and-release-checks/aep.md) covers installer failures and version guidance in copied bundles.
   [Repair evidence](specs/018-tier-c-and-release-checks/progress.md) and [acceptance-run record](specs/018-tier-c-and-release-checks/acceptance-run-evidence.md).
+- [AEP-019 · Sign and verify the 1.0.3 patch](specs/019-stable-manifest-1-0-3/aep.md) contains the maintainer handoff and release notes.
 
 ## Study plans and handoffs
 

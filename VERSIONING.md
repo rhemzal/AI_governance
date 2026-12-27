@@ -19,12 +19,18 @@ The kit version is recorded in:
 
 Record **all three** in your import ADR when they differ (common on `main` between tags).
 
-Use the first **published** row in the [release mapping](#current-release-mapping) for a stable import. A **prepared** row identifies the target under review. Confirm publication on [GitHub Releases](https://github.com/rhemzal/AI_governance/releases) before adopting it.
+For a tagged copy, verify its signed tag and commit against the matching
+[GitHub Release](https://github.com/rhemzal/AI_governance/releases).
+A **prepared** row is the record frozen before signing. It can remain in
+a published snapshot. Check the matching release before selecting a pin.
+For a new installation, find the [latest stable release](https://github.com/rhemzal/AI_governance/releases/latest)
+and verify its tag. Earlier rows record prior cuts.
 
 ## Current release mapping
 
 | Git tag                                  | Manifest `version`   | Adoption contract    | Notes                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ---------------------------------------- | -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v1.0.3-manifest` (prepared) | `1.0` | Stable | Tier C propagates blocking failures. Verify publication and the tag target on [GitHub Releases](https://github.com/rhemzal/AI_governance/releases). |
 | `v1.0.2-manifest` (published 2026-12-26) | `1.0`                | Stable               | Signed follow-up cut; tag commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. Manifest schema unchanged. `standard` + `architecture` = 178 files. [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest). The signed snapshot still contains candidate-status mapping; current `main` records the published pin. Do not rewrite this tag, `v1.0.0-manifest` or `v1.0.1-manifest`. |
 | `v1.0.1-manifest` (published 2026-12-21) | `1.0`                | Stable               | Signed follow-up cut; tag commit `bca99da0ee8b33d6b3c75b353beead84637d78eb`. Public-neutral bundles + license selection; `standard` + `architecture` = 174 files. [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest). Do not rewrite `v1.0.0-manifest`.                                                                                                                      |
 | `v1.0.0-manifest` (published 2026-12-02) | `1.0`                | Stable               | Non-breaking promotion; tag commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7`; downstream `standard` + `architecture` copy verified (170 files). [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest); **unsigned** annotated tag (historical; unchanged). audit: [AUDIT_REPORT](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md).                    |
@@ -34,7 +40,7 @@ Use the first **published** row in the [release mapping](#current-release-mappin
 | `v0.3.1` (published 2026-11-30)          | `0.2`                | Experimental (`0.x`) | Documentation-only correction to `v0.3.0` release status; the downstream adopter cycle remains open.                                                                                                                                                                                                                                                                                                              |
 | `v0.3.2` (tag pushed 2026-12-02)         | `0.2`                | Experimental (`0.x`) | Main snapshot at `bdf606c`; release metadata correction and tagged adopter cycle follow in `v0.3.3`.                                                                                                                                                                                                                                                                                                              |
 | `v0.3.3` (2026-12-02)                    | `0.2`                | Experimental (`0.x`) | The tagged downstream adopter cycle is complete; the post-adopter audit is recorded in the [upstream AUDIT_REPORT](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md). No GitHub Release or stable manifest promotion has been made.                                                                                                                                                       |
-| `main`                                   | `1.0`                | Stable               | Development branch. Use the first published row for a stable contract. |
+| `main`                                   | `1.0`                | Stable               | Development branch. Use a verified release for stable imports. |
 
 **Rule:** Pin imports by **git tag and/or commit SHA**. Read `kit-manifest.yml` `version` from the **same** commit you copy or submodule-pin. Do not mix a release tag with a manifest from a newer branch.
 

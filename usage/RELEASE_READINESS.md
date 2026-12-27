@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). See the first published row of the [release mapping](../VERSIONING.md#current-release-mapping) for the stable pin. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). For a stable import, follow the [versioning policy](../VERSIONING.md#version-scheme) and verify the tag against its GitHub Release. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -172,6 +172,28 @@ Existing users of each tier:
 
 - Tier A and B: review the `v1.0.2-manifest` changelog section. Copy adopters refresh selected files from the signed tag, then read the published pin from current `main` because the signed snapshot still contains candidate-status wording. No new default integration.
 - Tier C: re-run the two-call upgrade, keep a real acceptance command, and install `cosign`, `unzip` and `jq` before a projecting install. After an upgrade from `v1.0.1-manifest`, retarget every Superpowers path, the version string and the pin commit in a preserved `governed-work` entry. After the installer, run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. Hook integrations stay experimental.
+
+## v1.0.3-manifest cut (prepared)
+
+This snapshot identifies `v1.0.3-manifest`. Confirm publication on GitHub Releases.
+
+Check the [release list](https://github.com/rhemzal/AI_governance/releases)
+for this exact tag and verify the maintainer signature and target commit.
+The prepared declaration is frozen at signing. The publication record on
+`main` is updated after release. Earlier dated cuts describe their own files.
+
+- **Distribution.** Manifest `1.0`, bundle names, defaults and integration
+  versions are unchanged. Standard selections and full carry this guidance.
+  Minimal selections omit all three release documents.
+- **Tier A and B.** Review the changes since the previous pin and refresh
+  selected files through the normal import or update procedure.
+- **Tier C.** Use the [two-step upgrade](FULL_OPT_IN_ADOPTION_PLAYBOOK.md)
+  from a verified upstream checkout. Staging and activation have separate
+  outcomes. If the final check blocks after activation, repair the gaps in
+  place. Preserve `.prev`. From the adopter root, run
+  `bash "$KIT_SOURCE/governance/experimental/spec_gates/check-opt-in-stack.sh"`
+  and `bash ci/run_task_acceptance_check.sh` with the saved command.
+  Hook dispatch and autonomous completion still require separate evidence.
 
 ## Explicitly deferred past 1.0
 

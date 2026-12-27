@@ -2,6 +2,14 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Manifest 1.0.3
+
+[AEP-019](../specs/019-stable-manifest-1-0-3/aep.md) carries the release
+handoff for R1-01 and A-55. The versioned changelog and prepared mapping
+belong in the signed tree. Record the verified publication separately on
+`main`. See the [release audit](AUDIT_REPORT.md#manifest-103-release-audit).
+The previous tag and its historical limitations remain unchanged.
+
 ## Release state 2026-12-26
 
 **[`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest) is the signed published pin** at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. Wave 8 technical checks passed on that tag. An independent post-release audit confirmed the signature, publication and those technical checks. This `main` follow-up records the published pin. The signed tag is not rewritten and still contains the candidate-status wording that was present at signing. Historical hold rows below stay unchanged.
