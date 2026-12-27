@@ -41,9 +41,17 @@
 - RED: copied-document negative tests failed while the checker stub returned no diagnostics.
 - GREEN: ordinary discover ran 46 bundle tests. Release mode with `KIT_RELEASE_TAG=v1.0.2-manifest` passed `RealManifestTests`. A wrong tag and an empty tag failed.
 - Historical replay: signed `v1.0.2-manifest` copies kept `--check` green; the new check failed in five `standard`/`full` selections and omitted four `minimal` selections. `91426ea` produced nine correct outcomes.
-- Task A-55: verified, commit next
+- Task A-55: complete
+- Commit: `f904b299ac291b6d6606204607b2c899cd1ae2df`
+
+## CI repair
+
+- Observation: doc-hygiene job `hygiene` failed with exit 124 on `timeout 60s python3 -m unittest discover -s ci/gate_tests -v`. The suite reached the last workflow-acceptance tests and was killed. Local run: 302 tests in 58.867s.
+- Ruling: raise that existing job timeout to 120s, matching `ci/kit_maintenance_acceptance_cmd.sh` and the `kit-gate-tests` command already documented in `governance/experimental/spec_gates/README.md`. Cost if wrong: the hygiene job may run longer.
+- Repair attempt: 1 of 3.
 
 ## Status
 
 - Task R1-01: complete
-- Task A-55: verified, commit next
+- Task A-55: complete
+- CI: hygiene timeout under repair

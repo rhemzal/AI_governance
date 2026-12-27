@@ -51,7 +51,7 @@ timeout 60s python3 -m unittest discover -s ci/tests -v
 The AEP suite uses the Python standard library only. Changes to the boundary recipes, ADR workflow or their starters also require the executable reference fixtures (Python 3.9+, Bash and Git):
 
 ```bash
-timeout 60s python3 -m unittest discover -s ci/gate_tests -v
+timeout 120s python3 -m unittest discover -s ci/gate_tests -v
 ```
 
 For full Spec Kit coverage, run discovery with the pinned interpreter.

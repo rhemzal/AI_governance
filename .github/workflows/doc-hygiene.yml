@@ -72,7 +72,7 @@ jobs:
         run: timeout 120s bash .github/scripts/prepare-spec-kit-tests.sh
 
       - name: Reference boundary, ADR and test evidence regressions
-        run: timeout 60s python3 -m unittest discover -s ci/gate_tests -v
+        run: timeout 120s python3 -m unittest discover -s ci/gate_tests -v
 
       - name: Legacy finding comparison regressions
         run: timeout 60s python3 -m unittest discover -s ci/ratchet_tests -v

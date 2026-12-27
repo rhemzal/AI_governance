@@ -13,6 +13,8 @@ This project follows a lightweight changelog intended for governance-kit consume
   `usage/RELEASE_READINESS.md` against an operator-supplied tag before signing.
   `import_bundle.py --check` still verifies bytes only. The signed
   `v1.0.2-manifest` copies remain a documented A-55 limitation.
+- [CI] Align the doc-hygiene gate-suite timeout with the existing 120-second
+  kit maintenance command so the installer regressions can finish.
 - [Docs] Record the published `v1.0.2-manifest` pin on `main`. The signed
   tag is unchanged and still contains the candidate-status wording that was
   present at signing. Copy users of `standard` and `full` selections should
