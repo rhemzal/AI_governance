@@ -1180,6 +1180,61 @@ Cursor comparison remains on demand: set `model_name` in `job.cursor.yaml`,
 keep the repository and Docker socket out of the task container, and require one
 recorded `cursor-agent` version across required trials.
 
+## Rule and skill evaluation tools
+
+### Comparing instruction variants across models — 2026-12-14
+
+**Maintainer research. Decision revisited on 2026-12-27.** The
+[pinned review from #88](https://github.com/rhemzal/AI_governance/blob/f2b6029ac216e6b3d73374a5d9eb571ba09a4410/research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
+contains the data revision, calculations, tool versions, source links and
+scripted trial procedure. The results below come from that review. No live
+coding agent was tested in the tool comparison. Keep this entry advisory.
+
+**Decision.** Share permissions, project constraints, stopping rules and
+acceptance across models. A missed step on one model is a reason to test
+one targeted instruction on another task. It does not justify separate
+policies by model. Keep the existing editor observer for first-return evidence.
+For command-line comparisons measure the same outcome outside the worker.
+
+#### What carried over to held-out trials?
+
+The review reanalysed 1,272 balanced task/configuration combinations from
+SkillsBench, covering 82 tasks and 28 configurations. For each combination
+it chose whether to supply a skill using two attempts per condition, kept
+the skill on ties and scored the choice on the remaining attempts. Both
+gains are relative to **always supplying the skill** on a 0–100 scale.
+
+| Sample | Combinations | Gain on selection trials | Gain on held-out attempts |
+|---|---:|---:|---:|
+| All balanced combinations | 1,272 | +5.64 | +0.61 |
+| Excluding OpenHands | 645 | +5.12 | −0.04 |
+
+The nine splits share observations. The second row changes the sample mix.
+Neither comparison measures transfer to unseen tasks or the effect of this
+kit. On 57 common tasks the average gains from adding a skill varied across
+three Claude Code configurations, with the largest gain on Opus. A capability
+label alone is poor grounds for deciding how much guidance to provide.
+Preserve separate counts for gains and regressions, even if they cancel.
+
+#### What is worth reusing?
+
+| Project in the pinned review | Observation and decision |
+|---|---|
+| agentsmd-cli 0.5.0 | A scripted worker produced both directions of disagreement and both ties. A run with two failing repairs still exited zero. Defer live use until model, authority, isolation and hidden condition labels are verified. Inspect each verifier result. |
+| agenteval 0.9.0 | The default baseline removed a shared restriction. The reviewed Cursor adapter supplied a force flag. Retain the idea of explicitly supplied paired files. |
+| Alibaba skill-up 0.17.0 | The custom judge distinguished planted outcomes. Revisit when several studies need a common catalog. |
+| NVIDIA SkillEvaluator 1.4.0 | A net tie hid a win and a loss. Borrow the paired counts. Reserve interaction tests for recurring conflicts. |
+| Skill Transfer | A trace exposed a missing step. Try one cue and retest on new work before rewriting a procedure. |
+| agents-md-evals | Reject the observed aggregate for scoring. Unequal samples distorted a tie, and absent token usage was replaced by character counts. |
+| Vercel agent-eval and Cursor SDK evals | Defer until a comparison preserves operator permissions and the required editor observations. |
+
+The old selector exercise stays useful for testing the grader and Stop
+dispatch. A shipped `standard` bundle includes the clean selector source.
+Giving that bundle to just one worker in a selector repair would also give
+that worker an answer. Use an unrelated synthetic fault for the first
+comparison. Keep calibration cases, instructions and solutions separate.
+For future work see the [research priorities](README.md#current-research-priority).
+
 ## Related Documents
 
 - `research/PROFESSIONAL_STANDARDS_AND_REFERENCES.md`

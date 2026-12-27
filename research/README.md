@@ -6,6 +6,24 @@ These studies inform design decisions. Their findings apply to the tasks,
 hosts and checks that each study actually observed. Importing the research
 bundle adds no project requirements.
 
+## Current research priority
+
+Use the [signed 1.0.3 release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.3-manifest)
+as a fixed baseline. Pause expansion of shared rules and internal gates while
+we test four questions.
+
+1. Does a worker finish the whole assignment on its first return without rescue?
+2. Can a lower-cost model deliver more accepted work within the same limits?
+3. Does guidance cause a capable model to regress, over-edit or repeat checks?
+4. Does the result carry over to another host and provider without private chat state?
+
+Start with the [rule and skill review](EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
+and the [evaluation method](https://github.com/rhemzal/AI_governance/blob/v1.0.3-manifest/usage/AGENT_EVALUATION.md).
+The upstream contributor guide lists AEP-020 under **Study plans and handoffs**.
+Its first comparison holds the project AEP and local constraints constant,
+then adds Tier A. Only the coordinator sees the evaluation materials. Keep
+null results, harms, missing evidence and cost alongside successes.
+
 ## Which tools are worth trying?
 
 - [Compare external projects](EXTERNAL_PROJECT_EVALUATIONS.md) and [review the choices by adoption tier](EXTERNAL_PROJECT_EVALUATIONS.md#re-evaluation-tier-aware-adoption-2026-11-04).
