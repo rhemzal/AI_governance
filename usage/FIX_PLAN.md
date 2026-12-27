@@ -12,6 +12,8 @@ _Provenance: This document originates from the AI_governance kit (https://github
 | R1-01 | Open                         | Installer failure must not look like a finished Tier C install.            | Separate repair. After installation, run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. This closeout does not implement the installer change. |
 | R1-02 | Closed in this follow-up     | Replace the workstation evidence path with a portable revision identifier. | The progress ledger no longer names a local path.                                                                                                              |
 
+Follow [AEP-018](../specs/018-tier-c-and-release-checks/aep.md) for R1-01 and prevention of A-55 in future releases. The signed 1.0.2 snapshot stays unchanged.
+
 ## Release blockers 2026-12-25
 
 **Repairs verified on the AEP-016 branch. Candidate evidence is recorded; signing remains on hold.**
