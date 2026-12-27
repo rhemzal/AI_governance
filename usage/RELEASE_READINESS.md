@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). The current signed stable pin is [`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest) (same manifest schema `1.0`; public-neutral selected content). See **v1.0.1-manifest cut** and **v1.0.2-manifest cut** below. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). See the first published row of the [release mapping](../VERSIONING.md#current-release-mapping) for the stable pin. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -42,42 +42,52 @@ or the equivalent Sigstore policy check and record the method with the release.
 Before signing, import the candidate selections and check the copied
 `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` against the
 intended tag. `import_bundle.py --check` still verifies bytes only. Supply the
-tag independently of those files. The tag must be the active changelog section,
-the first mapping row, the exact schema `1.0` and the latest readiness cut
-heading. The active readiness section must name that same pin. Historical
-sections for earlier pins stay allowed and do not satisfy a different operator
-target. An ordinary development run does not authorize signing. Keep the
-publication date, final commit and Latest confirmation for the follow-up. A
-prepared snapshot may name its target and point to GitHub Releases; it must
-not predict a successful publication.
+intended tag independently of the files. Check the first versioned changelog
+heading after Unreleased and the first row in the [release mapping](../VERSIONING.md#current-release-mapping).
+The row must name that tag once and use manifest schema `1.0`.
 
-Development run. This does not authorize signing:
+The last versioned cut below uses the same tag and state as the row. Its first
+nonblank line is the declaration. Substitute the tag for `TAG` in these forms.
+
+- Before signing use `(prepared)` in both places. Start the cut with
+  “This snapshot identifies `TAG`. Confirm publication on GitHub Releases.”
+- After publication use `(published YYYY-MM-DD)` in both places. Start with
+  “The published signed pin is” followed by the linked tag in backticks, as
+  in the published cut below. Both that link and the mapping's GitHub Release
+  link must point to `https://github.com/rhemzal/AI_governance/releases/tag/TAG`.
+
+Earlier cuts remain historical. The offline check compares fields. Verify the
+signature and live release separately. Record the date, final commit and Latest
+status only after publication.
+
+Development checks leave the operator's tag intact. They grant no signing authority.
 
 ```bash
-set -euo pipefail
-m=$(mktemp)
-trap 'rm -f "$m"' EXIT
-yq -o=json '.' kit-manifest.yml > "$m"
-export KIT_MANIFEST_JSON="$m"
-unset KIT_RELEASE_TAG
-timeout 60s python3 -B -m unittest discover -s ci/bundle_tests -v
-timeout 60s python3 -B -m ci.check_bundle_neutrality --source . --manifest-json "$m" --bundles full
+(
+  set -euo pipefail
+  m=$(mktemp)
+  trap 'rm -f "$m"' EXIT
+  yq -o=json '.' kit-manifest.yml > "$m"
+  export KIT_MANIFEST_JSON="$m"
+  env -u KIT_RELEASE_TAG timeout 60s python3 -B -m unittest discover -s ci/bundle_tests -v
+  timeout 60s python3 -B -m ci.check_bundle_neutrality --source . --manifest-json "$m" --bundles full
+)
 ```
 
-Rehearsal of the intended tag. Export a non-empty `KIT_RELEASE_TAG` before
-running the block. The procedure keeps that operator value and fails if it is
-missing or empty. Substitute the intended tag during a future release cut.
-For the current published pin, export `KIT_RELEASE_TAG=v1.0.2-manifest`.
+For the pre-sign rehearsal, set `KIT_RELEASE_TAG` to the intended tag in your
+shell. The command rejects an unset or empty value.
 
 ```bash
-set -euo pipefail
-: "${KIT_RELEASE_TAG:?KIT_RELEASE_TAG must be the intended signed tag}"
-m=$(mktemp)
-trap 'rm -f "$m"' EXIT
-yq -o=json '.' kit-manifest.yml > "$m"
-export KIT_MANIFEST_JSON="$m"
-timeout 60s python3 -B -m unittest -v \
-  ci.bundle_tests.test_import_bundle.RealManifestTests
+(
+  set -euo pipefail
+  : "${KIT_RELEASE_TAG:?KIT_RELEASE_TAG must be the intended signed tag}"
+  export KIT_RELEASE_TAG
+  m=$(mktemp)
+  trap 'rm -f "$m"' EXIT
+  yq -o=json '.' kit-manifest.yml > "$m"
+  export KIT_MANIFEST_JSON="$m"
+  timeout 60s python3 -B -m unittest -v ci.bundle_tests.test_import_bundle.RealManifestTests
+)
 ```
 
 **Historical:** `v1.0.0-manifest` is an annotated tag **without** a signature
@@ -153,8 +163,8 @@ readiness text. Minimal selections omit those three files. See A-55. After
 publication, read the current pin from `main` or from a later signed tag.
 
 **Open follow-up:** On the signed `v1.0.2-manifest` snapshot, R1-01 remains
-Medium: that installer can exit 0 with an incomplete installation. The AEP-018
-working branch returns the completeness checker status. After either installer,
+Medium: that installer can exit 0 with an incomplete installation. The installer on
+`main` now returns the completeness checker status (#115). After either installer,
 run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. The signed
 tag is unchanged.
 

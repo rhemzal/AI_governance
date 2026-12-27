@@ -75,7 +75,7 @@
 - Other checks: neutrality `full` passed; `ci.gate_tests.test_local_links` passed; `git diff --check 91426ea` passed; `kit-manifest.yml` unchanged from `91426ea`; kit maintenance ran 302 gate tests in 52.562s; ratchet tests 13 passed; provenance banners on import-target Markdown passed.
 - Repair attempt: 3 of 3.
 
-## Status
+## Status at repair 3 of 3
 
 - Task R1-01: complete
 - Task A-55: repair 3 of 3 implemented; local acceptance checks above passed
@@ -85,3 +85,25 @@
 - CI on `45cf815`: `workflow_dispatch` of existing `doc-hygiene` and `spec-gates-kit-advisory` succeeded. Pull-request workflows did not attach to the new commit because #115 is merged.
 - Open questions (post-run): landing `45cf815` on `main` needs a new pull request or another operator-authorized merge path. This follow-up did not open a new pull request.
 - Hook: local `prepare-commit-msg` remains until the last authorized commit of this follow-up. Spec-gates `pre-commit`, `commit-msg` and `pre-merge-commit` stay in place.
+
+## A-55 revision 1
+
+The operator authorized a limited follow-up after the 3/3 review. Clean branch
+`a8b5da35a6bafdc20507ef41391cdd3356ab89b7`, tree
+`45f350979c4250b4086a4c9309c261901af736b1`. The two manual workflows
+[doc-hygiene](https://github.com/rhemzal/AI_governance/actions/runs/52089073249)
+and [spec-gates](https://github.com/rhemzal/AI_governance/actions/runs/52089075823)
+passed there. The branch still needed a follow-up PR.
+
+Independent controls on that tree found that the wrong link destination passed
+both 54 bundle and 17 rehearsal tests. Stale introductory guidance passed the
+rehearsal. A historical quotation alone produced exit 1. Check these three
+cases in copies and keep the active instruction as a negative control.
+The existing importer and Python suite can test the visible release fields offline.
+Free-form historical prose and the live status of GitHub Releases remain outside
+this check. See the [bounded revision](aep.md#a-55-revision-1).
+
+- RED on the original checker with the three new tests, then all three passed.
+- Correction 1 of 2. Forcing a local clone failed with Git exit 128 (cross-device
+  link) when the checkout and temporary directory were on separate filesystems.
+  The same clone succeeded with `--no-hardlinks`. Use that option in the fixture.

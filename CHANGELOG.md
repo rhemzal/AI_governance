@@ -11,10 +11,10 @@ This project follows a lightweight changelog intended for governance-kit consume
   `v1.0.2-manifest` installer is unchanged. See R1-01.
 - [Docs] Check copied `CHANGELOG.md`, `VERSIONING.md` and
   `usage/RELEASE_READINESS.md` against an operator-supplied tag before signing.
-  The tag must be the active pin, the mapping schema must be exactly `1.0`,
-  and the active readiness section must name that same pin. Historical
-  mentions of an earlier cut stay allowed. The documented rehearsal keeps the
-  operator `KIT_RELEASE_TAG` and rejects an empty value.
+  Check the active mapping, exact schema `1.0` and matching readiness
+  declaration. Published links must point to the named tag. Historical
+  instructions stay scoped to their cut. The rehearsal requires a nonempty
+  `KIT_RELEASE_TAG`. Development checks preserve that shell variable.
   `import_bundle.py --check` still verifies bytes only. The signed
   `v1.0.2-manifest` copies remain a documented A-55 limitation.
 - [CI] Align the doc-hygiene gate-suite timeout with the existing 120-second

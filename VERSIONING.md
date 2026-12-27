@@ -19,7 +19,7 @@ The kit version is recorded in:
 
 Record **all three** in your import ADR when they differ (common on `main` between tags).
 
-**Release sequence:** Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest) (unsigned annotated tag; **left unchanged**). The current stable pin is signed [`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest): same manifest schema version `1.0`, with public-neutral import scope (licenses selected; maintainer ledgers excluded; neutrality gate over all nine selections). The existing `v1.0.0` is a pre-bundle baseline, not the stable manifest release.
+Use the first **published** row in the [release mapping](#current-release-mapping) for a stable import. A **prepared** row identifies the target under review. Confirm publication on [GitHub Releases](https://github.com/rhemzal/AI_governance/releases) before adopting it.
 
 ## Current release mapping
 
@@ -34,11 +34,11 @@ Record **all three** in your import ADR when they differ (common on `main` betwe
 | `v0.3.1` (published 2026-11-30)          | `0.2`                | Experimental (`0.x`) | Documentation-only correction to `v0.3.0` release status; the downstream adopter cycle remains open.                                                                                                                                                                                                                                                                                                              |
 | `v0.3.2` (tag pushed 2026-12-02)         | `0.2`                | Experimental (`0.x`) | Main snapshot at `bdf606c`; release metadata correction and tagged adopter cycle follow in `v0.3.3`.                                                                                                                                                                                                                                                                                                              |
 | `v0.3.3` (2026-12-02)                    | `0.2`                | Experimental (`0.x`) | The tagged downstream adopter cycle is complete; the post-adopter audit is recorded in the [upstream AUDIT_REPORT](https://github.com/rhemzal/AI_governance/blob/main/usage/AUDIT_REPORT.md). No GitHub Release or stable manifest promotion has been made.                                                                                                                                                       |
-| `main`                                   | `1.0`                | Stable               | Development branch; may include unreleased changes. Pin `v1.0.2-manifest` for the current stable contract (or an older signed pin only when required); do not treat an untagged branch as a release.                                                                                                                                                                                                              |
+| `main`                                   | `1.0`                | Stable               | Development branch. Use the first published row for a stable contract. |
 
 **Rule:** Pin imports by **git tag and/or commit SHA**. Read `kit-manifest.yml` `version` from the **same** commit you copy or submodule-pin. Do not mix a release tag with a manifest from a newer branch.
 
-The signed `v1.0.2-manifest` tag is the current stable pin for selected bytes. Its copied `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` still describe the candidate, because those files were frozen at signing. Use this `main` mapping for the published status. A later `main` edit cannot change the signed snapshot. See A-55 in `usage/AUDIT_REPORT.md`.
+**Historical exception (A-55).** The signed `v1.0.2-manifest` snapshot contains candidate wording in `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md`. The table on `main` records publication. Later edits cannot change signed bytes.
 
 A future snapshot can name its intended tag and point to GitHub Releases for verification. Keep the publication date, final commit and Latest confirmation for the follow-up. Do not treat a prepared mapping as proof that the tag was signed or published.
 

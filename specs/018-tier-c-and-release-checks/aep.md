@@ -1,12 +1,38 @@
 # AEP-018 · Tier C installation results and release documentation
 
-**Autonomous Execution Plan · 27 December 2026 · READY for local implementation on assignment.**
+**Autonomous Execution Plan · 27 December 2026 · Original execution followed by a bounded A-55 revision.**
 
 [PR #114](https://github.com/rhemzal/AI_governance/pull/114) closed the AEP-017 publication record on
 `91426ea25b7944b151af0306dad9fd1a3bf863c2`. The [signed release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest)
 remains at `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. This plan grants no release authority.
 
-## Local handoff
+## A-55 revision 1
+
+**READY.** The operator approved this follow-up after the original three attempts. Those attempts
+remain recorded in [progress](progress.md). Start from `a8b5da3` on
+`fix/018-tier-c-and-release-checks` with `main` at `51c914e` (#115).
+R1-01 is complete. Keep the installer, importer, workflows and signed objects unchanged.
+
+1. Reproduce the two false passes and one false rejection in disposable copies. A
+   version label can point to an older release, an introductory pin can contradict
+   the mapping, and a quotation in an earlier cut can block the active one.
+2. Use the existing bundle tests, one mapping row and a short readiness declaration.
+   Check the link destination offline. Remove duplicate current-pin guidance. Keep
+   prepared cuts distinct from publications and preserve earlier release records.
+3. Require both defects to fail with selection and filename. Allow the same retired
+   instruction in history and reject it in the active cut. Replay all nine imports
+   for the signed snapshot and its documentation follow-up. Run the operator
+   rehearsal on the present and a simulated next cut, including wrong targets.
+4. Update this plan, progress, ADR-0010, the changelog, versioning, readiness, audit
+   and fix plan with the test change. Push the branch, open a follow-up PR, and
+   merge the reviewed head only after green PR checks. Verify the resulting tree.
+
+This revision allows one implementation and up to two evidence-based corrections
+within that scope. Stop the affected step if exhausted. No tag, signing, release,
+consumer, profile or local hook changes. The original declaration below records
+the initial assignment. The follow-up PR carries the narrower declaration.
+
+## Original local handoff
 
 Start from the branch containing this plan. Read `AGENTS.md` and the matching overlay rows.
 Record the actual commit, tree and worktree state. Recheck changes since `91426ea`.
@@ -77,29 +103,15 @@ the destination exists. Read the actual copied `CHANGELOG.md`, `VERSIONING.md` a
   outcomes on the newer source. Keep Git history out of permanent fixtures. Record this as
   prevention on the branch. A-55 remains a limitation of the signed 1.0.2 copies.
 
-Use the following from the kit root after implementing the check. The explicit target here
-rehearses the published version. Substitute the intended tag during a future release cut.
-
-```bash
-set -euo pipefail
-m=$(mktemp)
-trap 'rm -f "$m"' EXIT
-yq -o=json '.' kit-manifest.yml > "$m"
-export KIT_MANIFEST_JSON="$m"
-unset KIT_RELEASE_TAG
-timeout 60s python3 -B -m unittest discover -s ci/bundle_tests -v
-KIT_RELEASE_TAG=v1.0.2-manifest timeout 60s python3 -B -m unittest -v \
-  ci.bundle_tests.test_import_bundle.RealManifestTests
-timeout 60s python3 -B -m ci.check_bundle_neutrality --source . --manifest-json "$m" --bundles full
-```
-
-Use mikefarah yq 4.44.3. Show that the second invocation actually checks the requested
-target by repeating it with a deliberately wrong tag and requiring a diagnostic failure.
+From the kit root, use mikefarah yq 4.44.3 and the two
+[release checks](../../usage/RELEASE_READINESS.md#signing-required-for-stable-tags-after-v100-manifest).
+Supply the intended `KIT_RELEASE_TAG` externally for the rehearsal. Repeat with a
+deliberately wrong tag and require a diagnostic failure.
 Keep deliberate failures outside the normal green run. Report commands, actual results,
 commit and tree, skips, limitations and the last CI run in the PR. Fixture success
 does not establish a native editor session or a live installation.
 
-## Execution declaration
+## Original execution declaration
 
 ```aep
 {
