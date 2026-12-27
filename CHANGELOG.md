@@ -4,26 +4,29 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
-- [Tier C] Return the completeness checker status from the opt-in installer.
-  A blocking gap after snapshot activation is no longer reported as success.
-  Keep `.prev`, local edits and a preserved skill, then repair without another
-  switch. Advisory profile gaps still succeed by default. The signed
-  `v1.0.2-manifest` installer is unchanged. See R1-01.
-- [Docs] Check copied `CHANGELOG.md`, `VERSIONING.md` and
-  `usage/RELEASE_READINESS.md` against an operator-supplied tag before signing.
-  Check the active mapping, exact schema `1.0` and matching readiness
-  declaration. Published links must point to the named tag. Historical
-  instructions stay scoped to their cut. The rehearsal requires a nonempty
-  `KIT_RELEASE_TAG`. Development checks preserve that shell variable.
-  `import_bundle.py --check` still verifies bytes only. The signed
-  `v1.0.2-manifest` copies remain a documented A-55 limitation.
-- [CI] Align the doc-hygiene gate-suite timeout with the existing 120-second
-  kit maintenance command so the installer regressions can finish.
-- [Docs] Record the published `v1.0.2-manifest` pin on `main`. The signed
-  tag is unchanged and still contains the candidate-status wording that was
-  present at signing. Copy users of `standard` and `full` selections should
-  treat that snapshot wording as pre-publication status and use the current
-  `main` mapping, or a later signed tag, for the published pin. See A-55.
+## v1.0.3-manifest
+
+This patch fixes an incorrect success signal during optional Tier C installs.
+It also makes release guidance checkable in the files an adopter actually
+receives. The manifest stays at `1.0`. The default remains `standard`, G2, CM0
+and Tier A. Confirm this tag on [GitHub Releases](https://github.com/rhemzal/AI_governance/releases)
+before adopting it.
+
+- **Tier A and B.** Refresh the selected files or advance the pinned checkout
+  after review. No new tools or editor hooks are required.
+- **Tier C (R1-01).** A blocking final check now returns its nonzero status
+  and suppresses the completion message. A successful staging call still
+  means the proposed snapshot awaits review. If the switch already happened,
+  keep the active snapshot, `.prev` and your local edits. Repair the gaps,
+  then run the source checkout's `check-opt-in-stack.sh` from the adopter
+  root and run `bash ci/run_task_acceptance_check.sh`. Do not switch twice.
+  Advisory profile gaps still pass in default mode.
+- **Release documentation (A-55).** The copied changelog, version mapping
+  and readiness declaration identify this cut. The pre-sign rehearsal checks
+  the operator's tag, exact schema, active status and published links.
+  Historical sections remain available. Byte verification stays separate.
+- **Maintainers.** The existing hygiene job allows 120 seconds for the kit
+  gate suite. No workflow or integration is enabled in adopters by default.
 
 ## v1.0.2-manifest — 2026-12-26
 

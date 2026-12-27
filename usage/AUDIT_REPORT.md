@@ -2,6 +2,81 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Manifest 1.0.3 release audit
+
+**Scope.** Verify the patch from the signed `v1.0.2-manifest` snapshot to
+`v1.0.3-manifest` under the [release playbook](AUDIT_PLAYBOOK.md).
+[AEP-019](../specs/019-stable-manifest-1-0-3/aep.md) separates preparation
+from the exact-tag audit and publication. The signed 1.0.2 snapshot stays intact.
+
+### Pre-sign review · 27 December 2026
+
+**Decision.** No open High finding in this release review. R1-01 and A-55
+are addressed in the proposed distribution. Wave 8, signing and publication
+remain pending. The previous tag retains both limitations.
+
+**Basis.** Compared `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155` with
+`8bd64992382bdb45913f0e046829aaceea7f9e8d`, tree
+`9805093e9989df2c370c1630458020133254cc47`. This report is a subsequent
+ledger-only edit. Compare the PR and merge trees before signing. Test host
+used Linux, Git 2.56.1, Python 3.12.16 and mikefarah yq 4.44.3.
+
+| Wave | Review and result |
+| --- | --- |
+| 0 | Found all five routes from the README and indexes. Boundary work leads to `constitution/AI_RULES.md` and `ci/ARCHITECTURE_GATES.md`. ADR fields are in `adr/ADR_TEMPLATE.md`, hybrid boundaries in `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` §6a, schema and pin policy in `VERSIONING.md`, and time limits in `constitution/AI_RULES.md` §6.2. The pin ambiguity is recorded below. |
+| 1 | `constitution/ADAPTIVE_GOVERNANCE.md`, `architecture/TERMINOLOGY_GLOSSARY.md` and the adopter contract retain separate G and CM scales. The legacy level labels in gate guidance warn against using them. |
+| 2 | `ci/*_GATES.md` and `usage/ADOPTION_ENFORCEMENT_CONTRACT.md` still refer to the gate and maturity mapping in `usage/ENFORCEMENT_MATRIX.md`. No new adopter gate or maturity requirement. |
+| 3 | All nine fresh imports and staged upgrades passed. Both licenses were present. The audit, fix plan and AEP remained outside the copies. Tracked and copied Markdown links resolved. See the counts below. |
+| 4 | `AGENTS.md`, `.github/copilot-instructions.md` and the daily enforcement rules match the previous release. Bundle scope, authority and completion checks are unchanged. |
+| 5 | The only workflow change since 1.0.2 extends the kit gate suite timeout in `.github/workflows/doc-hygiene.yml` to 120 seconds. Ordinary CI runs development checks. Maintainers still supply the intended tag separately. Adopter acceptance and native hook delivery require separate evidence. |
+| 6 | Reviewed the unchanged architecture index, decision framework §6a, style matrix, solution taxonomy and RAG index against the activation boundary. Keeping the reviewed snapshot after a failed check trades automatic rollback for recoverability. The trial below measures that outcome. No new theory gap identified. No full reread of the unchanged corpus. |
+| 7 | Reproduced the four controls below. The installer reported the incomplete activation and the saved check detected an actual failing test. No open High found. |
+| 8 | Pending a signed tag on the reviewed merge commit. The section cut and prepared mapping alone cannot establish publication. |
+
+**Distribution.** `kit-manifest.yml` is byte-identical. Counts are base,
+plus architecture, plus research, then both. Minimal has 16 / 51 / 178 / 213
+files and standard has 143 / 178 / 305 / 340. Full has 345. No paths were added
+or removed. Eight files changed in each standard selection and full. Minimal
+copies were unchanged. Each clean `--readopt` staged the same bytes and
+executable bits as a fresh import. Host-owned files and the active copy
+were unchanged during staging.
+
+**Reproduction and controls.** Run the two [readiness blocks](RELEASE_READINESS.md#signing-required-for-stable-tags-after-v100-manifest)
+and use disposable adopters for the [two-step procedure](FULL_OPT_IN_ADOPTION_PLAYBOOK.md).
+
+1. **A-55.** At `20ae3f4`, `VERSIONING.md` said “Use the first **published** row”
+   and the readiness introduction repeated the instruction. In a prepared
+   signed copy that would select the previous release. Both now direct readers
+   to verify the matching tag. The old copies failed the current field checks
+   in all five selections carrying these documents. The new copies passed for
+   `v1.0.3-manifest` and failed in all five for `v1.0.2-manifest`. A separate
+   disposable edit using a synthetic publication date and matching links also
+   passed both blocks. It establishes format compatibility only.
+2. **R1-01.** Installed `standard` plus `research` from the old tag. Preserved
+   a local marker and changed the Cursor skill path to `v7.0.0` while the
+   installed Superpowers pin was `v7.1.0`. Staging exited 0 and verified 305
+   files. After one reviewed switch, both installer and checker exited 1.
+   No completion message appeared. The active files matched the reviewed
+   snapshot, `.prev` matched the old copy, and both the report and local edit
+   survived. Correcting the skill entry restored checker and saved acceptance
+   exits to 0 without another switch.
+3. **Acceptance.** On a separate clean installation, a saved unittest compared
+   a file to `6 * 7`. Changing 42 to 41 and restoring 42 produced exits
+   0 → 1 → 0 both directly and via `ci/run_task_acceptance_check.sh`.
+   Each record left task outcome at `NOT ASSESSED`.
+4. **Conflict.** In a standard plus architecture copy, a local change to
+   `VERSIONING.md` and deletion of `usage/AI_ENGINEERING_METHODS.md` survived
+   staging. The report flagged the competing change and preserved deletion.
+   The active copy stayed untouched.
+
+**Coverage and limits.** The kit maintenance suite passed 302 tests, bundle
+suite 54, AEP validator 18 and ratchet 13. The 17 release checks are a subset
+of the 54. Full neutrality passed. The clean install and upgrade used Spec Kit
+1.5.1 and verified spec-gates 0.7.1. The clean checker returned 0 by default
+and 1 in strict mode for unobserved native VS Code Copilot dispatch. Six
+scripted Stop decisions matched their baseline. No live IDE, autonomous
+continuation, production adoption or signed-tag run is claimed.
+
 ## Signed stable manifest 1.0.2 release closure — 2026-12-26
 
 **Scope:** Wave 8 release closure against the exact signed tag `v1.0.2-manifest`, following `usage/RELEASE_READINESS.md`. Waves 0–7 remain covered by the 26 December 2026 independent audit of the integrated tree at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. This pass did not repeat the full theory-corpus review. Historical HOLD rows below stay unchanged.
