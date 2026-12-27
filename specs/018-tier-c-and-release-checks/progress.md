@@ -107,3 +107,31 @@ this check. See the [bounded revision](aep.md#a-55-revision-1).
 - Correction 1 of 2. Forcing a local clone failed with Git exit 128 (cross-device
   link) when the checkout and temporary directory were on separate filesystems.
   The same clone succeeded with `--no-hardlinks`. Use that option in the fixture.
+
+### Revision verification
+
+Tested tree `cb2bcba12fc8bcf38d89791b363f1e6f8d98c21d`
+([implementation](https://github.com/rhemzal/AI_governance/commit/12acbc30692a2056ca84df96cb3bdaa6975df238)).
+Linux, Python 3.12.16, Git 2.56.1, yq 4.44.3, Spec Kit 1.5.1.
+
+- The [documented development and rehearsal blocks](../../usage/RELEASE_READINESS.md#signing-required-for-stable-tags-after-v100-manifest)
+  passed on the current cut and an independent disposable checkout with a prepared
+  `v1.0.3-manifest` and previous history. Each ran 54 bundle tests and repeated
+  the 17 real-manifest tests in release mode. Full neutrality passed. An unset
+  or empty target exited 1. Selecting the preceding pin on either tree exited
+  1 with diagnostics for all five affected selections.
+- Independent `standard` and `full` copy mutations rejected the wrong label,
+  wrong URL, stale introduction, wrong schema and original signed candidate
+  text under the published heading. An earlier cut could quote the retired
+  instruction. The active cut could not. All mutations stayed in temporary copies.
+- Nine-selection replay with the new check matched the original baseline.
+  On `b677f8f`, byte checks passed, five copies failed the release check and
+  four correctly omitted the files. Both `91426ea` and the revised source
+  produced nine expected outcomes.
+- `bash ci/kit_maintenance_acceptance_cmd.sh` passed 302 tests. All 13
+  `ci/ratchet_tests`, the local links test and `git diff --check` passed.
+  The manifest is unchanged. The PR records the final head checks.
+- **VERIFIED** for R1-01 and prevention of A-55 in future cuts. A-55 remains a
+  property of the frozen signed snapshot. No tag or published bytes changed.
+  The operator's checkout is separate. Confirm removal of the temporary
+  trailer filter there without changing unrelated hooks.
