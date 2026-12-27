@@ -4,6 +4,11 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Tier C] Return the completeness checker status from the opt-in installer.
+  A blocking gap after snapshot activation is no longer reported as success.
+  Keep `.prev`, local edits and a preserved skill, then repair without another
+  switch. Advisory profile gaps still succeed by default. The signed
+  `v1.0.2-manifest` installer is unchanged. See R1-01.
 - [Docs] Record the published `v1.0.2-manifest` pin on `main`. The signed
   tag is unchanged and still contains the candidate-status wording that was
   present at signing. Copy users of `standard` and `full` selections should

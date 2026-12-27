@@ -84,6 +84,15 @@ repeat switch, an unrelated leftover report on a new readopt, and an occupied
 `.prev`. If the second rename fails, the installer restores the previous active
 tree when it can, or leaves `.prev` in place for recovery.
 
+Activating the snapshot and finishing the installation are separate outcomes.
+After `--stack-only` or a full install, the installer runs the completeness
+check and returns that check's status. A blocking gap leaves the reviewed tree
+active, keeps `.prev`, local edits and a preserved `governed-work` entry, and
+prints no success banner. Do not run `--switch-snapshot` again. Repair the
+reported gaps, then run `check-opt-in-stack.sh` and
+`ci/run_task_acceptance_check.sh` with the saved command. Advisory profile gaps
+still succeed by default. `--strict` remains opt-in on the checker.
+
 Rollback after a completed switch, only when `.prev` is present:
 
 ```bash
@@ -332,8 +341,10 @@ unverified native dispatch stay advisory.
 | No valid `.github/hooks/ai-governance.json` or hook script              | VS Code Copilot `agentStop` adapter is not configured                           |
 | No acceptance wrapper in `ci/`                                          | Workflow `verify-acceptance` and gates `adopter-verify` fail                    |
 
-The installer runs this check after a successful `--stack-only` / full install (non-strict).
-Treat **`[missing]`** lines before expecting production-like governance UX.
+The installer runs this check after `--stack-only` and a full install
+(non-strict) and returns the checker's status. A blocking `[missing]` line makes
+the installer fail. Advisory `[gap]` lines do not. Treat remaining `[missing]`
+lines as an incomplete install even when the snapshot is already active.
 
 ### What this check does not prove
 

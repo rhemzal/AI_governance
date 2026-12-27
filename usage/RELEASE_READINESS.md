@@ -111,10 +111,11 @@ tag still contain the candidate-status changelog, version mapping and
 readiness text. Minimal selections omit those three files. See A-55. After
 publication, read the current pin from `main` or from a later signed tag.
 
-**Open follow-up:** R1-01 remains Medium. The Tier C installer can exit 0
-with an incomplete installation. After the installer, run
-`check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. This closeout
-does not implement that installer repair.
+**Open follow-up:** On the signed `v1.0.2-manifest` snapshot, R1-01 remains
+Medium: that installer can exit 0 with an incomplete installation. The AEP-018
+working branch returns the completeness checker status. After either installer,
+run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. The signed
+tag is unchanged.
 
 Existing users of each tier:
 

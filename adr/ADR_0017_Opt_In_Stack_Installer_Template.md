@@ -63,6 +63,13 @@ spec-gates experimental and outside import bundles.
    host writes. `--bootstrap` and `--import-only` stay usable without those
    projection tools. The checker reports an incomplete Tier C runtime and a
    stale `governed-work` pin without rewriting local instructions.
+8. **Amendment (2026-12-27).** After `--stack-only` or a full install, the
+   installer returns the completeness checker's status. A blocking gap is not a
+   finished install. Snapshot activation can still succeed while the installer
+   fails: keep `.prev`, the report, local edits and a preserved skill, skip the
+   success banner, and tell the operator to repair the gaps without switching
+   again. Earlier boundary-gate and saved-acceptance failures still stop the
+   installer. Advisory profile gaps remain non-blocking by default.
 
 Out of scope: mandatory adopter adoption, changing import bundles, promoting
 spec-gates to required checks, or claiming downstream trial outcomes.

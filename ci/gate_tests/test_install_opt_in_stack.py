@@ -684,11 +684,20 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
                 "HOST-WORKFLOW-SENTINEL",
             )
             self.assertIn("ai-governance", registry["workflows"])
+            self.assertIn(
+                "HOST-SKILL-SENTINEL",
+                (adopter / ".cursor/skills/governed-work/SKILL.md").read_text(
+                    encoding="utf-8"
+                ),
+            )
             self.assertEqual(
                 (adopter / ".cursor/skills/governed-work/SKILL.md").read_text(
                     encoding="utf-8"
                 ),
-                "HOST-SKILL-SENTINEL\n",
+                (ROOT / ".cursor/skills/governed-work/SKILL.md").read_text(
+                    encoding="utf-8"
+                )
+                + "\n<!-- HOST-SKILL-SENTINEL -->\n",
             )
             self.assertEqual(
                 (adopter / ".cursor/rules/autonomous-aep-execution.mdc").read_text(
@@ -1024,7 +1033,9 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             self._seed_host_configuration(adopter)
         gates = adopter / ".specify/gates"
         gates.mkdir(parents=True)
-        (gates / "verify.sh").write_text("exit 0\n", encoding="utf-8")
+        verify = gates / "verify.sh"
+        verify.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        verify.chmod(0o755)
         env = os.environ.copy()
         env["PATH"] = f"{self._command_stubs(adopter.parent / f'{adopter.name}-bin', agent_log)}:{env['PATH']}"
         env["KIT_SOURCE"] = str(kit)
@@ -1087,7 +1098,11 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
         )
         skill = adopter / ".cursor/skills/governed-work"
         skill.mkdir(parents=True)
-        (skill / "SKILL.md").write_text("HOST-SKILL-SENTINEL\n", encoding="utf-8")
+        (skill / "SKILL.md").write_text(
+            (ROOT / ".cursor/skills/governed-work/SKILL.md").read_text(encoding="utf-8")
+            + "\n<!-- HOST-SKILL-SENTINEL -->\n",
+            encoding="utf-8",
+        )
         rules = adopter / ".cursor/rules"
         rules.mkdir()
         (rules / "autonomous-aep-execution.mdc").write_text(
@@ -1122,7 +1137,19 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
             f"#!/bin/sh\nprintf '%s\\n' \"$*\" >> {quoted}\nexit 7\n",
             encoding="utf-8",
         )
-        (directory / "uv").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        (directory / "uv").write_text(
+            "#!/bin/sh\n"
+            "set -eu\n"
+            "if [ \"${1:-}\" = venv ]; then\n"
+            "  dest=\n"
+            "  for arg in \"$@\"; do dest=$arg; done\n"
+            "  mkdir -p \"$dest/bin\"\n"
+            "  printf '#!/bin/sh\\nexit 0\\n' > \"$dest/bin/specify\"\n"
+            "  chmod +x \"$dest/bin/specify\"\n"
+            "fi\n"
+            "exit 0\n",
+            encoding="utf-8",
+        )
         (directory / "curl").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         for name in ("agent", "uv", "curl"):
             (directory / name).chmod(0o755)
@@ -1672,3 +1699,358 @@ Path(out).write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
                 (adopter / "AGENTS.md").read_text(encoding="utf-8"),
                 "HOST-OWNED-INSTRUCTIONS\n",
             )
+
+    def _old_skill_with_sentinel(self):
+        original = (
+            ROOT
+            / "specs/017-stable-manifest-1-0-2/fixtures/governed-work-v1.0.1-SKILL.txt"
+        ).read_text(encoding="utf-8")
+        return "<!-- HOST-SKILL-SENTINEL -->\n" + original
+
+    def _align_skill_pin(self, text):
+        aligned = text.replace(
+            "vendor/superpowers/v7.0.2", "vendor/superpowers/v7.1.0"
+        )
+        aligned = aligned.replace("Superpowers v7.0.2", "Superpowers v7.1.0")
+        return aligned.replace(
+            "22f0b463e7a5e579904dd6211a520321035526f7",
+            "522986dabe61efd8bee711a6ffe30df679cf6195",
+        )
+
+    def _seed_stale_cursor_skill(self, adopter):
+        skill = adopter / ".cursor/skills/governed-work/SKILL.md"
+        skill.parent.mkdir(parents=True, exist_ok=True)
+        skill.write_text(self._old_skill_with_sentinel(), encoding="utf-8")
+        return skill
+
+    def _run_checker(self, kit, adopter):
+        return subprocess.run(
+            [
+                "bash",
+                str(kit / "governance/experimental/spec_gates/check-opt-in-stack.sh"),
+            ],
+            cwd=adopter,
+            text=True,
+            capture_output=True,
+            timeout=30,
+        )
+
+    def _complete_stack_fixture(self, adopter):
+        gates = adopter / ".specify/gates"
+        gates.mkdir(parents=True, exist_ok=True)
+        verify = gates / "verify.sh"
+        verify.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        verify.chmod(0o755)
+        specify = adopter / ".tools/specify-venv/bin/specify"
+        specify.parent.mkdir(parents=True, exist_ok=True)
+        specify.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        specify.chmod(0o755)
+
+    def test_switch_with_stale_skill_propagates_checker_failure(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            adopter = root / "adopter"
+            _clone_kit_under_test(kit)
+            self._stub_projection_boundary(kit)
+            cloned_installer = (
+                kit / "governance/experimental/spec_gates/install-opt-in-stack.sh"
+            )
+            self.assertEqual(
+                cloned_installer.read_bytes(),
+                (
+                    ROOT / "governance/experimental/spec_gates/install-opt-in-stack.sh"
+                ).read_bytes(),
+            )
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+            self._init_adopter(adopter)
+            self._import_snapshot(kit, adopter)
+            rules = adopter / "vendor/AI_governance/constitution/AI_RULES.md"
+            rules.write_text(
+                rules.read_text(encoding="utf-8") + "\n# LOCAL POLICY SENTINEL\n"
+            )
+            deleted = adopter / "vendor/AI_governance/usage/AI_ENGINEERING_METHODS.md"
+            deleted.unlink()
+            skill = self._seed_stale_cursor_skill(adopter)
+            stale_bytes = skill.read_bytes()
+            subprocess.run(["git", "add", "-A"], cwd=adopter, check=True, timeout=15)
+            subprocess.run(
+                ["git", "commit", "-qm", "seed snapshot"],
+                cwd=adopter,
+                check=True,
+                timeout=15,
+            )
+            env = os.environ.copy()
+            env["PATH"] = f"{self._projection_stubs(root / 'bin')}:{env['PATH']}"
+            env["KIT_SOURCE"] = str(kit)
+            env["KIT_REVISION"] = revision
+            env["PREVIOUS_KIT_SHA"] = revision
+            env["ADOPTER_BUNDLES"] = "standard research"
+            env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+            env["HOME"] = str(root / "home")
+            Path(env["HOME"]).mkdir()
+            env.pop("TASK_ACCEPTANCE_CMD", None)
+            before = self._tree_inventory(adopter / "vendor/AI_governance")
+            staged = subprocess.run(
+                ["bash", str(cloned_installer)],
+                cwd=adopter,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=120,
+            )
+            self.assertEqual(staged.returncode, 0, staged.stdout + staged.stderr)
+            self.assertTrue((adopter / "vendor/AI_governance.next").is_dir())
+            report = adopter / "vendor/AI_governance.readopt-report.md"
+            self.assertTrue(report.is_file())
+            report_bytes = report.read_bytes()
+            self.assertEqual(
+                self._tree_inventory(adopter / "vendor/AI_governance"), before
+            )
+            self.assertIn("LOCAL POLICY SENTINEL", rules.read_text(encoding="utf-8"))
+            self.assertFalse(deleted.exists())
+            self.assertEqual(skill.read_bytes(), stale_bytes)
+            candidate = self._tree_inventory(adopter / "vendor/AI_governance.next")
+            switched = subprocess.run(
+                ["bash", str(cloned_installer), "--switch-snapshot"],
+                cwd=adopter,
+                env=env,
+                text=True,
+                capture_output=True,
+                timeout=180,
+            )
+            combined = switched.stdout + switched.stderr
+            checker = self._run_checker(kit, adopter)
+            self.assertNotEqual(checker.returncode, 0, checker.stdout + checker.stderr)
+            self.assertIn("[missing]", checker.stdout)
+            self.assertNotEqual(switched.returncode, 0, combined)
+            self.assertEqual(switched.returncode, checker.returncode, combined)
+            self.assertNotIn("install-opt-in-stack: done", combined)
+            self.assertIn("already active", combined.casefold())
+            self.assertIn("do not switch again", combined.casefold())
+            self.assertFalse((adopter / "vendor/AI_governance.next").exists())
+            self.assertEqual(
+                self._tree_inventory(adopter / "vendor/AI_governance"), candidate
+            )
+            self.assertEqual(
+                self._tree_inventory(adopter / "vendor/AI_governance.prev"), before
+            )
+            self.assertEqual(report.read_bytes(), report_bytes)
+            self.assertEqual(skill.read_bytes(), stale_bytes)
+            self.assertIn(
+                "LOCAL POLICY SENTINEL",
+                (adopter / "vendor/AI_governance/constitution/AI_RULES.md").read_text(
+                    encoding="utf-8"
+                ),
+            )
+            self.assertFalse(
+                (
+                    adopter / "vendor/AI_governance/usage/AI_ENGINEERING_METHODS.md"
+                ).exists()
+            )
+            skill.write_text(
+                self._align_skill_pin(skill.read_text(encoding="utf-8")),
+                encoding="utf-8",
+            )
+            self.assertIn("HOST-SKILL-SENTINEL", skill.read_text(encoding="utf-8"))
+            recovered = self._run_checker(kit, adopter)
+            self.assertEqual(recovered.returncode, 0, recovered.stdout + recovered.stderr)
+            acceptance_env = env.copy()
+            acceptance_env.pop("TASK_ACCEPTANCE_CMD", None)
+            acceptance = subprocess.run(
+                ["bash", "ci/run_task_acceptance_check.sh"],
+                cwd=adopter,
+                env=acceptance_env,
+                text=True,
+                capture_output=True,
+                timeout=60,
+            )
+            self.assertEqual(
+                acceptance.returncode, 0, acceptance.stdout + acceptance.stderr
+            )
+            self.assertFalse((adopter / "vendor/AI_governance.next").exists())
+            self.assertTrue((adopter / "vendor/AI_governance.prev").is_dir())
+            self.assertEqual(
+                self._tree_inventory(adopter / "vendor/AI_governance"), candidate
+            )
+
+    def test_stack_refresh_propagates_blocking_gaps_and_keeps_advisory_success(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            _clone_kit_under_test(kit)
+            self._stub_projection_boundary(kit)
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+
+            def install(adopter, extra_env=None, args=("--stack-only",)):
+                env = os.environ.copy()
+                env["PATH"] = (
+                    f"{self._projection_stubs(root / f'{adopter.name}-bin')}:"
+                    f"{env['PATH']}"
+                )
+                env["KIT_SOURCE"] = str(kit)
+                env["KIT_REVISION"] = revision
+                env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+                env["HOME"] = str(root / f"{adopter.name}-home")
+                Path(env["HOME"]).mkdir()
+                env["SKIP_SPEC_GATES"] = "1"
+                env.pop("TASK_ACCEPTANCE_CMD", None)
+                if extra_env:
+                    env.update(extra_env)
+                return subprocess.run(
+                    ["bash", str(INSTALLER), *args],
+                    cwd=adopter,
+                    env=env,
+                    text=True,
+                    capture_output=True,
+                    timeout=180,
+                )
+
+            blocked = root / "blocked"
+            self._init_adopter(blocked)
+            self._import_snapshot(kit, blocked)
+            self._complete_stack_fixture(blocked)
+            skill = self._seed_stale_cursor_skill(blocked)
+            stale_bytes = skill.read_bytes()
+            blocked_stack = install(blocked)
+            blocked_out = blocked_stack.stdout + blocked_stack.stderr
+            blocked_check = self._run_checker(kit, blocked)
+            self.assertNotEqual(
+                blocked_check.returncode, 0, blocked_check.stdout + blocked_check.stderr
+            )
+            self.assertNotEqual(blocked_stack.returncode, 0, blocked_out)
+            self.assertEqual(blocked_stack.returncode, blocked_check.returncode)
+            self.assertEqual(skill.read_bytes(), stale_bytes)
+            self.assertNotIn("install-opt-in-stack: done", blocked_out)
+
+            invalid = root / "invalid-preserved"
+            self._init_adopter(invalid)
+            self._import_snapshot(kit, invalid)
+            self._complete_stack_fixture(invalid)
+            invalid_skill = invalid / ".cursor/skills/governed-work/SKILL.md"
+            invalid_skill.parent.mkdir(parents=True, exist_ok=True)
+            invalid_skill.write_text("HOST-SKILL-SENTINEL\n", encoding="utf-8")
+            invalid_run = install(invalid)
+            self.assertNotEqual(
+                invalid_run.returncode, 0, invalid_run.stdout + invalid_run.stderr
+            )
+            self.assertEqual(
+                invalid_skill.read_text(encoding="utf-8"), "HOST-SKILL-SENTINEL\n"
+            )
+
+            blocked_full = root / "blocked-full"
+            self._init_adopter(blocked_full)
+            self._seed_stale_cursor_skill(blocked_full)
+            full = install(blocked_full, extra_env={"SKIP_SPEC_GATES": "0"}, args=())
+            full_out = full.stdout + full.stderr
+            self.assertNotEqual(full.returncode, 0, full_out)
+            self.assertNotIn("install-opt-in-stack: done", full_out)
+
+            advisory = root / "advisory"
+            self._init_adopter(advisory)
+            self._import_snapshot(kit, advisory)
+            self._complete_stack_fixture(advisory)
+            advisory_stack = install(advisory)
+            advisory_out = advisory_stack.stdout + advisory_stack.stderr
+            advisory_check = self._run_checker(kit, advisory)
+            self.assertEqual(advisory_stack.returncode, 0, advisory_out)
+            self.assertEqual(
+                advisory_check.returncode,
+                0,
+                advisory_check.stdout + advisory_check.stderr,
+            )
+            self.assertIn("advisory gap", advisory_check.stdout)
+
+    def test_failing_boundary_or_acceptance_stops_even_if_checker_would_pass(self):
+        with tempfile.TemporaryDirectory(dir=str(ROOT.parent)) as tmp:
+            root = Path(tmp)
+            kit = root / "kit"
+            _clone_kit_under_test(kit)
+            self._stub_projection_boundary(kit)
+            revision = subprocess.check_output(
+                ["git", "-C", str(kit), "rev-parse", "HEAD"],
+                text=True,
+                timeout=15,
+            ).strip()
+
+            def prepare(name):
+                adopter = root / name
+                self._init_adopter(adopter)
+                self._import_snapshot(kit, adopter)
+                self._complete_stack_fixture(adopter)
+                env = os.environ.copy()
+                env["PATH"] = (
+                    f"{self._projection_stubs(root / f'{name}-bin')}:{env['PATH']}"
+                )
+                env["KIT_SOURCE"] = str(kit)
+                env["KIT_REVISION"] = revision
+                env["ADOPTER_VERIFY_COMMAND"] = "python3 -m unittest -q test_ok"
+                env["HOME"] = str(root / f"{name}-home")
+                Path(env["HOME"]).mkdir()
+                env["SKIP_SPEC_GATES"] = "1"
+                env.pop("TASK_ACCEPTANCE_CMD", None)
+                return adopter, env
+
+            gate_host, gate_env = prepare("gate-fail")
+            verify = gate_host / ".specify/gates/verify.sh"
+            verify.write_text("#!/bin/sh\nexit 9\n", encoding="utf-8")
+            verify.chmod(0o755)
+            gate_result = subprocess.run(
+                ["bash", str(INSTALLER), "--stack-only"],
+                cwd=gate_host,
+                env=gate_env,
+                text=True,
+                capture_output=True,
+                timeout=180,
+            )
+            self.assertNotEqual(
+                gate_result.returncode, 0, gate_result.stdout + gate_result.stderr
+            )
+            verify.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            gate_check = self._run_checker(kit, gate_host)
+            self.assertEqual(
+                gate_check.returncode, 0, gate_check.stdout + gate_check.stderr
+            )
+
+            accept_host, accept_env = prepare("accept-fail")
+            accept_env["ADOPTER_VERIFY_COMMAND"] = "python3 -c 'raise SystemExit(7)'"
+            accept_result = subprocess.run(
+                ["bash", str(INSTALLER), "--stack-only"],
+                cwd=accept_host,
+                env=accept_env,
+                text=True,
+                capture_output=True,
+                timeout=180,
+            )
+            self.assertNotEqual(
+                accept_result.returncode,
+                0,
+                accept_result.stdout + accept_result.stderr,
+            )
+            accept_check_env = accept_env.copy()
+            accept_check_env["ADOPTER_VERIFY_COMMAND"] = (
+                "python3 -m unittest -q test_ok"
+            )
+            repaired = subprocess.run(
+                ["bash", str(INSTALLER), "--stack-only"],
+                cwd=accept_host,
+                env=accept_check_env,
+                text=True,
+                capture_output=True,
+                timeout=180,
+            )
+            checker_after = self._run_checker(kit, accept_host)
+            self.assertEqual(
+                checker_after.returncode,
+                0,
+                checker_after.stdout + checker_after.stderr,
+            )
+            self.assertEqual(repaired.returncode, 0, repaired.stdout + repaired.stderr)
