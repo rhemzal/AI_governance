@@ -62,5 +62,6 @@
 ## Status
 
 - Task R1-01: complete
-- Task A-55: active-pin repair in progress
-- CI: pending after the active-pin commit
+- Task A-55: complete, including the active-pin repair
+- Commit: `2aa7166a7e67a334522e08f19557cbb6007f7461`
+- CI: hygiene, aep, doc-delta, adr and gates passed on `2aa7166`
