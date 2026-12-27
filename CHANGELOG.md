@@ -9,6 +9,10 @@ This project follows a lightweight changelog intended for governance-kit consume
   Keep `.prev`, local edits and a preserved skill, then repair without another
   switch. Advisory profile gaps still succeed by default. The signed
   `v1.0.2-manifest` installer is unchanged. See R1-01.
+- [Docs] Check copied `CHANGELOG.md`, `VERSIONING.md` and
+  `usage/RELEASE_READINESS.md` against an operator-supplied tag before signing.
+  `import_bundle.py --check` still verifies bytes only. The signed
+  `v1.0.2-manifest` copies remain a documented A-55 limitation.
 - [Docs] Record the published `v1.0.2-manifest` pin on `main`. The signed
   tag is unchanged and still contains the candidate-status wording that was
   present at signing. Copy users of `standard` and `full` selections should

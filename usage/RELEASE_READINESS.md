@@ -39,6 +39,29 @@ Annotated stable tags **must** carry a cryptographic signature (GPG or Sigstore)
 before the matching GitHub Release is published. Verify with `git tag -v <tag>`
 or the equivalent Sigstore policy check and record the method with the release.
 
+Before signing, import the candidate selections and check the copied
+`CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` against the
+intended tag. `import_bundle.py --check` still verifies bytes only. Supply the
+tag independently of those files. An ordinary development run does not
+authorize signing. Keep the publication date, final commit and Latest
+confirmation for the follow-up. A prepared snapshot may name its target and
+point to GitHub Releases; it must not predict a successful publication.
+
+```bash
+set -euo pipefail
+m=$(mktemp)
+trap 'rm -f "$m"' EXIT
+yq -o=json '.' kit-manifest.yml > "$m"
+export KIT_MANIFEST_JSON="$m"
+unset KIT_RELEASE_TAG
+timeout 60s python3 -B -m unittest discover -s ci/bundle_tests -v
+KIT_RELEASE_TAG=v1.0.2-manifest timeout 60s python3 -B -m unittest -v \
+  ci.bundle_tests.test_import_bundle.RealManifestTests
+```
+
+Substitute the intended tag during a future release cut. The
+`v1.0.2-manifest` value above rehearses the current published pin.
+
 **Historical:** `v1.0.0-manifest` is an annotated tag **without** a signature
 (`git tag -v v1.0.0-manifest` → `error: no signature found`). Leave it unchanged.
 Do not re-sign or move that tag.

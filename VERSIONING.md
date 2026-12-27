@@ -40,6 +40,8 @@ Record **all three** in your import ADR when they differ (common on `main` betwe
 
 The signed `v1.0.2-manifest` tag is the current stable pin for selected bytes. Its copied `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` still describe the candidate, because those files were frozen at signing. Use this `main` mapping for the published status. A later `main` edit cannot change the signed snapshot. See A-55 in `usage/AUDIT_REPORT.md`.
 
+A future snapshot can name its intended tag and point to GitHub Releases for verification. Keep the publication date, final commit and Latest confirmation for the follow-up. Do not treat a prepared mapping as proof that the tag was signed or published.
+
 When the branch you consume is ahead of the latest tag, treat **Unreleased** changelog entries as the delta from the last tag until a new tag is published.
 
 ## After you import

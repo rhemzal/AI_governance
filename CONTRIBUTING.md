@@ -46,6 +46,7 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
   [AEP-017-R1 · Check preserved Superpowers entries and links in copied bundles](specs/017-stable-manifest-1-0-2/aep-r1.md).
   [Publication and remaining limitations](specs/017-stable-manifest-1-0-2/progress.md#publication).
 - [AEP-018 · Tier C installation results and release documentation](specs/018-tier-c-and-release-checks/aep.md) covers installer failures and version guidance in copied bundles.
+  [Repair evidence](specs/018-tier-c-and-release-checks/progress.md).
 
 ## Study plans and handoffs
 

@@ -51,7 +51,8 @@ _Provenance: This document originates from the AI_governance kit (https://github
 - **Impact**: All four `standard` selections and `full` copied the three candidate-status documents `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md`. The four `minimal` selections omitted them. File integrity and neutrality do not validate release status. A later `main` change cannot change the contents of the signed snapshot.
 - **Fix proposal**: Complete the publication record on `main`, including `usage/FIX_PLAN.md` and the N-01 pin row. Keep the signed tag unchanged. Direct readers of the signed copy to current `main` or a later signed tag for published-status wording. For future cuts, check the selected version documents in a staged `standard` copy before signing, and keep facts known only after publication in the follow-up.
 - **Verification**: Review this documentation diff and PR CI. After merge, read back the current pin, dated changelog, audit entry, readiness and fix plan from `main`. Compare with GitHub Latest and confirm the signed object still matches.
-- **Status**: Open for the signed `v1.0.2-manifest` snapshot. The `main` follow-up repairs current pin documentation and does not rewrite the tag.
+- **Status**: Open for the signed `v1.0.2-manifest` snapshot. The `main` follow-up repairs current pin documentation and does not rewrite the tag. AEP-018 adds a pre-sign check on copied documents for future cuts.
+- **Prevention evidence (AEP-018)**: Import `--check` still passed on the signed tag. The new copied-document check failed in the five `standard`/`full` selections and omitted the four `minimal` selections. The same check passed on all nine selections from `91426ea`. A deliberately wrong `KIT_RELEASE_TAG` failed with a named diagnostic.
 
 ### R1-01 — Installer exit can mislead automation
 
