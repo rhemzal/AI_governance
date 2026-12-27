@@ -72,10 +72,11 @@ and mode comparison. After a destination exists, the bundle suite also reads the
 copied `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` when the
 selection includes them. Release mode takes `KIT_RELEASE_TAG` from the operator
 and rejects an empty target. The operator tag must be the active changelog
-section, the first mapping row and the latest readiness cut heading. A previous
-published tag that remains only as history does not satisfy the check. Minimal
-selections must omit those three files. This check does not change import write
-behavior or authorize signing.
+section, the first mapping row, the exact schema `1.0` and the latest readiness
+cut heading. The active readiness section must name that same pin and must not
+describe the cut as a candidate. A previous published tag that remains only as
+history does not satisfy the check. Minimal selections must omit those three
+files. This check does not change import write behavior or authorize signing.
 
 ## Documentation Impact
 

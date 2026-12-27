@@ -59,9 +59,26 @@
 - GREEN: ordinary discover ran 47 bundle tests. Release mode with `v1.0.2-manifest` passed 10 `RealManifestTests`. `v1.0.1-manifest`, `v9.9.9-not-a-release` and an empty tag failed. Historical replay stayed at five signed failures, four omissions and nine correct outcomes on `91426ea`.
 - Repair attempt: 2 of 3.
 
+## A-55 active-body and rehearsal repair
+
+- Follow-up start: `118a055eb43d93f26a3f1a9be8dc45313c160b58` on `fix/018-tier-c-and-release-checks`.
+- Observation: PR #115 was already merged at `2026-12-27T09:12:42Z` as `51c914e74ebcb16560f2630227211f5447308512`. The remote feature branch was deleted after merge. This follow-up continues on the local branch. No merge, sign, publish or tag change.
+- Ruling: keep AEP-018 active and reopen only A-55. Do not open a new pull request without operator authorization. Cost if wrong: GitHub may not re-run pull-request CI for the merged PR after a later push.
+- External review gaps at `118a055`: a correct readiness heading still passed when the active body named `v1.0.1-manifest` or candidate text; schema `1.0.1` passed because the check used substring `"1.0"`; the documented pre-sign block unset and then overwrote `KIT_RELEASE_TAG`.
+- RED on `118a055` plus the new tests: `test_readiness_body_wrong_published_pin_fails`, `test_readiness_body_candidate_text_fails` and `test_mapping_schema_must_be_exact_1_0` failed because the checker returned `[]`. Historical mention, `standard`/`full` presence and `minimal` absence already passed.
+- Ruling: check the active readiness body for the target pin and a small set of published-pin and candidate phrases, and require the mapping schema cell to equal `1.0`. Do not add a Markdown parser. Cost if wrong: a future readiness sentence that names the published pin with different wording would need that phrase list extended.
+- Ruling: keep a permanent future-checkout regression that derives the current pin, and also run the full suites once in a disposable `v1.0.3-manifest` checkout. Nested full-suite execution inside CI is avoided so the existing 60-second bundle timeout stays intact. Cost if wrong: a future-checkout suite failure is recorded in the disposable run rather than in every CI job.
+- Review within this attempt found that a published heading still passed when the body restored the signed wording `published signed pin remains` plus `is a candidate only`. RED: `test_readiness_signed_candidate_body_under_published_heading_fails` returned `[]`. This stayed inside repair 3 of 3 because the attempt was still open.
+- GREEN: current ordinary discover ran 54 bundle tests in 11.064s. Documented development run passed. Rehearsal with `KIT_RELEASE_TAG=v1.0.2-manifest` passed `RealManifestTests`. Empty and unset tags exited 1. Wrong tag `v1.0.1-manifest` exited 1.
+- Future checkout: disposable clone kept `v1.0.2-manifest` history, named `v1.0.3-manifest` as the prepared pin, and passed 54 bundle tests plus 17 `RealManifestTests`. Rehearsal with `v1.0.2-manifest` on that checkout exited 1.
+- Historical replay: signed `b677f8f` kept `--check` green; five `standard`/`full` selections failed and four `minimal` selections omitted the three documents. `91426ea` produced nine correct outcomes.
+- Other checks: neutrality `full` passed; `ci.gate_tests.test_local_links` passed; `git diff --check 91426ea` passed; `kit-manifest.yml` unchanged from `91426ea`; kit maintenance ran 302 gate tests in 52.562s; ratchet tests 13 passed; provenance banners on import-target Markdown passed.
+- Repair attempt: 3 of 3.
+
 ## Status
 
 - Task R1-01: complete
-- Task A-55: complete, including the active-pin repair
-- Commit: `2aa7166a7e67a334522e08f19557cbb6007f7461`
-- CI: hygiene, aep, doc-delta, adr and gates passed on `2aa7166`
+- Task A-55: repair 3 of 3 implemented; local acceptance checks above passed
+- Open questions (post-run): PR #115 is merged, so updating that pull request and observing pull-request CI on a new commit needs an operator decision if GitHub does not accept the update
+- Commit: pending this follow-up
+- CI: last recorded green run remains the merged `118a055` checks

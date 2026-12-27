@@ -43,12 +43,15 @@ Before signing, import the candidate selections and check the copied
 `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` against the
 intended tag. `import_bundle.py --check` still verifies bytes only. Supply the
 tag independently of those files. The tag must be the active changelog section,
-the first mapping row and the latest readiness cut heading. Historical sections
-for earlier pins stay allowed and do not satisfy a different operator target.
-An ordinary development run does not authorize signing. Keep the publication
-date, final commit and Latest confirmation for the follow-up. A prepared
-snapshot may name its target and point to GitHub Releases; it must not predict
-a successful publication.
+the first mapping row, the exact schema `1.0` and the latest readiness cut
+heading. The active readiness section must name that same pin. Historical
+sections for earlier pins stay allowed and do not satisfy a different operator
+target. An ordinary development run does not authorize signing. Keep the
+publication date, final commit and Latest confirmation for the follow-up. A
+prepared snapshot may name its target and point to GitHub Releases; it must
+not predict a successful publication.
+
+Development run. This does not authorize signing:
 
 ```bash
 set -euo pipefail
@@ -58,12 +61,24 @@ yq -o=json '.' kit-manifest.yml > "$m"
 export KIT_MANIFEST_JSON="$m"
 unset KIT_RELEASE_TAG
 timeout 60s python3 -B -m unittest discover -s ci/bundle_tests -v
-KIT_RELEASE_TAG=v1.0.2-manifest timeout 60s python3 -B -m unittest -v \
-  ci.bundle_tests.test_import_bundle.RealManifestTests
+timeout 60s python3 -B -m ci.check_bundle_neutrality --source . --manifest-json "$m" --bundles full
 ```
 
-Substitute the intended tag during a future release cut. The
-`v1.0.2-manifest` value above rehearses the current published pin.
+Rehearsal of the intended tag. Export a non-empty `KIT_RELEASE_TAG` before
+running the block. The procedure keeps that operator value and fails if it is
+missing or empty. Substitute the intended tag during a future release cut.
+For the current published pin, export `KIT_RELEASE_TAG=v1.0.2-manifest`.
+
+```bash
+set -euo pipefail
+: "${KIT_RELEASE_TAG:?KIT_RELEASE_TAG must be the intended signed tag}"
+m=$(mktemp)
+trap 'rm -f "$m"' EXIT
+yq -o=json '.' kit-manifest.yml > "$m"
+export KIT_MANIFEST_JSON="$m"
+timeout 60s python3 -B -m unittest -v \
+  ci.bundle_tests.test_import_bundle.RealManifestTests
+```
 
 **Historical:** `v1.0.0-manifest` is an annotated tag **without** a signature
 (`git tag -v v1.0.0-manifest` → `error: no signature found`). Leave it unchanged.
