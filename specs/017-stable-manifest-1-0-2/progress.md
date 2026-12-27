@@ -64,11 +64,21 @@ observation above attached to `f9843e1`.
 
 Independent re-audit of that main tree reproduced an incomplete Superpowers identity passing the default checker, a failed pin checksum remaining advisory, and remaining broken local Markdown links in copied bundles.
 
-Local repair on this branch: the default checker now inspects every Superpowers path plus the version string and pin commit, and treats a failed pin checksum as blocking. Copied-tree Markdown links in all nine selections resolve. Suites on the uncommitted repair tree: 18 + 299 + 39 + 13 = 369, no skips. Both Spec Kit engine tests ran. `kit-manifest.yml` is unchanged. Evidence: `/home/risa/.cache/aep017-r1-repair/`. Signing stays unauthorized. The release decision stays **HOLD** until this repair is on `main` and re-verified.
+Local repair on this branch: the default checker now inspects every Superpowers path plus the version string and pin commit, and treats a failed pin checksum as blocking. Copied-tree Markdown links in all nine selections resolve. Suites on the uncommitted repair tree: 18 + 299 + 39 + 13 = 369, no skips. Both Spec Kit engine tests ran. `kit-manifest.yml` is unchanged. Evidence: local repair logs bound to revision `e5ed7a4beaca614afd8518038317030bc23b4a97`. Signing stays unauthorized. The release decision stays **HOLD** until this repair is on `main` and re-verified.
 
 Ruling: keep the existing default exit policy. A `[missing]` gap still exits 1 on a Tier C host or with `--strict`. The isolated upgrade host has those markers. Changing the non-Tier-C default exit would widen this repair past the audited install path.
 
 Review: R1 repair diff. Re-graded the reviewer's Important exit-code notes as the existing Tier C contract. Deferred minors: no dedicated missing-`SHA256SUMS` fixture; only the first version and commit match in a skill file; pin constants duplicated in the checker and HOW_TO_IMPORT.
+
+## Publication
+
+Signed annotated tag `v1.0.2-manifest` (object `70b993568f4e5c3785afc878e1d7e62cfad95420`) points at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`, tree `4c36949c3f30c76573e40b6397ac0a3a2b6f82b6`. Local `git tag -v` reported a good maintainer signature. GitHub reported `verified: true`. Wave 8 on the exact tag passed: 12 targeted tests, 39 bundle tests, full neutrality, and six offline Stop decisions. The [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest) is public, non-draft, non-prerelease and Latest. `published_at` is `2026-12-26T22:42:10Z`. Status: **PUBLISHED / VERIFIED**. Historical HOLD rows above stay unchanged.
+
+An independent post-release audit confirmed the public release, signed tag object, commit, tree, and Wave 8 technical checks. It does not certify the timing of the original operator Wave 8 run.
+
+A-55 remains open for the signed snapshot: `standard` and `full` copies from `v1.0.2-manifest` still contain candidate-status changelog, version mapping and readiness text. This `main` follow-up repairs the current pin wording and does not rewrite the tag.
+
+R1-01 remains an open Medium repair: installer exit 0 can still accompany an incomplete Tier C install. This closeout does not implement that repair. R1-02 is closed in this follow-up by replacing the workstation path with a portable evidence identifier bound to the repair revision. The ledger no longer contains a local path.
 
 ## Related Documents
 

@@ -6,7 +6,7 @@ Checklist for promoting `kit-manifest.yml` from experimental `0.x` to stable ado
 
 ## Release sequence
 
-Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). The current signed stable pin is [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest) (same manifest schema `1.0`; public-neutral selected content). See **v1.0.1-manifest cut** below. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
+Stable manifest `1.0` was first published at [`v1.0.0-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.0-manifest), commit `ce6abbaca58df9fa5a63291865a2e701acf3e2a7` (**unsigned** annotated tag; **do not rewrite**). The current signed stable pin is [`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest) (same manifest schema `1.0`; public-neutral selected content). See **v1.0.1-manifest cut** and **v1.0.2-manifest cut** below. Downstream repository and commit identifiers are omitted from this public kit documentation. Do not treat experimental tags as stable-contract evidence or reuse the historical pre-bundle `v1.0.0` tag.
 
 ## Preconditions (all required)
 
@@ -70,26 +70,56 @@ reported the tag verification as valid. Do not publish key uids, fingerprints,
 or private material in kit docs. Historical `v1.0.0-manifest` remains unsigned
 and unchanged.
 
-## v1.0.2-manifest candidate (unpublished)
+## v1.0.2-manifest cut (published 2026-12-26)
 
-The published signed pin remains [`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)
-at `bca99da0ee8b33d6b3c75b353beead84637d78eb`. The proposed tag
-`v1.0.2-manifest` is a candidate only. Do not treat this checklist as a
-publication record.
+The published signed pin is [`v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest)
+at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`, tree
+`4c36949c3f30c76573e40b6397ac0a3a2b6f82b6`. The GitHub Release
+`published_at` value is `2026-12-26T22:42:10Z`. The immutable tag keeps its
+candidate-status documentation; this follow-up records the published pin
+after independent verification. Previous signed pin
+[`v1.0.1-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.1-manifest)
+remains at `bca99da0ee8b33d6b3c75b353beead84637d78eb`. Do not rewrite either
+tag.
 
-- [x] Manifest schema stays `1.0`. `kit-manifest.yml` is byte-identical to the signed pin.
+- [x] Manifest schema stays `1.0`. `kit-manifest.yml` is byte-identical to the previous signed pin.
 - [x] Default adoption stays `standard`, G2, CM0 and Tier A.
 - [x] AEP-016 repairs for snapshot activation, no-op acceptance, prerequisite checks and install reporting are recorded on the repair branch.
 - [x] Clean candidate suites, nine import/update combinations, isolated Tier C install, neutrality and the release audit are recorded in `usage/AUDIT_REPORT.md`.
-- [ ] Maintainer signing, tag push and GitHub Release publication remain separate authorized steps.
+- [x] `CHANGELOG.md` **Unreleased** entries for this cut moved into dated `v1.0.2-manifest`.
+- [x] `VERSIONING.md` maps `v1.0.2-manifest` to manifest `1.0` and the published commit.
+- [x] Create **signed** annotated tag `v1.0.2-manifest` (`git tag -s`) at
+      commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`; verify with
+      `git tag -v v1.0.2-manifest`.
+- [x] Publish the non-draft, non-prerelease
+      [GitHub Release for `v1.0.2-manifest`](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest).
+- [x] Record Wave 8 / release evidence in the upstream audit ledger.
 
-The candidate decision stays **HOLD** until the repair and candidate revisions
-are on `main` and the required GitHub jobs match that tree.
+**Selected snapshot sizes at the published tip:** `minimal` 16;
+`standard` 143; `standard`+`architecture` 178; `full` 345.
+
+**Signing status (2026-12-26):** `v1.0.2-manifest` is a signed annotated tag.
+`git tag -v v1.0.2-manifest` reported a good maintainer signature, and GitHub
+reported the tag verification as valid. An independent post-release audit
+confirmed the same tag object, commit, tree, publication time and Wave 8
+technical checks. Do not publish key uids, fingerprints, or private material
+in kit docs.
+
+**Documentation closeout:** This `main` follow-up records the published pin.
+The signed tag is not rewritten. Copies of `standard` and `full` from that
+tag still contain the candidate-status changelog, version mapping and
+readiness text. Minimal selections omit those three files. See A-55. After
+publication, read the current pin from `main` or from a later signed tag.
+
+**Open follow-up:** R1-01 remains Medium. The Tier C installer can exit 0
+with an incomplete installation. After the installer, run
+`check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. This closeout
+does not implement that installer repair.
 
 Existing users of each tier:
 
-- Tier A and B: review the Unreleased changelog. Copy adopters refresh selected files from the candidate revision. No new default integration.
-- Tier C: re-run the two-call upgrade, keep a real acceptance command, and install `cosign`, `unzip` and `jq` before a projecting install. After an upgrade from `v1.0.1-manifest`, retarget a preserved Cursor skill that still names `v7.0.2`. Hook integrations stay experimental.
+- Tier A and B: review the `v1.0.2-manifest` changelog section. Copy adopters refresh selected files from the signed tag, then read the published pin from current `main` because the signed snapshot still contains candidate-status wording. No new default integration.
+- Tier C: re-run the two-call upgrade, keep a real acceptance command, and install `cosign`, `unzip` and `jq` before a projecting install. After an upgrade from `v1.0.1-manifest`, retarget every Superpowers path, the version string and the pin commit in a preserved `governed-work` entry. After the installer, run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. Hook integrations stay experimental.
 
 ## Explicitly deferred past 1.0
 

@@ -2,6 +2,79 @@
 
 _Provenance: This document originates from the AI_governance kit (https://github.com/rhemzal/AI_governance)._
 
+## Signed stable manifest 1.0.2 release closure — 2026-12-26
+
+**Scope:** Wave 8 release closure against the exact signed tag `v1.0.2-manifest`, following `usage/RELEASE_READINESS.md`. Waves 0–7 remain covered by the 26 December 2026 independent audit of the integrated tree at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. This pass did not repeat the full theory-corpus review. Historical HOLD rows below stay unchanged.
+
+**Audit basis:** Signed annotated OpenPGP tag `v1.0.2-manifest` (tag object `70b993568f4e5c3785afc878e1d7e62cfad95420`) resolves to commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`, tree `4c36949c3f30c76573e40b6397ac0a3a2b6f82b6`. The tag tree matches the tested `main` tree at that commit. `git tag -v v1.0.2-manifest` reported a good maintainer signature. GitHub tag verification reported `verified: true`. The published [GitHub Release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.2-manifest) is non-draft, non-prerelease, and marked latest. `published_at` is `2026-12-26T22:42:10Z`. Historical `v1.0.0-manifest` remains unsigned. Previous signed pin `v1.0.1-manifest` remains at `bca99da0ee8b33d6b3c75b353beead84637d78eb`.
+
+**Outcome:** The signed follow-up stable cut was published without changing the manifest schema version or bundle names. Wave 8 technical checks passed. An independent post-release audit confirmed the public release, signed tag, source commit and tree, unchanged manifest contract, and the same Wave 8 technical results. No open High finding was identified. A-55 is a new Medium contradiction: the signed `standard` and `full` copies still contain candidate-status documentation. This `main` follow-up repairs the current pin wording and does not rewrite the tag. R1-01 remains a separate open Medium repair: the Tier C installer can exit 0 with an incomplete installation. R1-02 is closed in this follow-up by replacing the workstation path with a portable evidence identifier. A downstream adoption cycle on this signed tag is not claimed.
+
+**Independent post-release verification:** Anonymous GitHub API queries returned release ID `498936543`, published `2026-12-26T22:42:10Z`, draft false, prerelease false, and Latest. The release notes disclose the Tier C installer limitation. Tag object `70b993568f4e5c3785afc878e1d7e62cfad95420` points at commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155`. GitHub reported `verified: true`. Local tag verification passed with the maintainer key; the primary key matched the verified `v1.0.1-manifest` tag. The remote ref and peeled target matched before and after the independent checks. Manifest `1.0` and the `kit-manifest.yml` blob match `v1.0.1-manifest`. Defaults remain standard, G2, CM0 and Tier A. PR #113 head, tested merge and final `main` shared tree `4c36949c3f30c76573e40b6397ac0a3a2b6f82b6`. Five applicable jobs passed; the waiver job was skipped. No separate push run was found for the release commit. The independent Wave 8 reproduction used Linux, Git 2.56.1, Python 3.12.16 and mikefarah yq 4.44.3: 12 focused tests and 39 bundle tests passed with zero skips, full neutrality passed, and six offline Stop decisions reproduced the expected baseline. Three additional P0.1–P0.3 regressions passed and are separate from those 51 tests. Earlier real-host trials were not repeated. This independent pass does not certify the timing of the operator’s original Wave 8 run.
+
+**Independent findability and consistency notes:** High-risk planning is in `usage/AEP_VALIDATION.md` and `usage/PROACTIVE_TRIGGER_MAP.md`. Timeouts are also stated in `constitution/AI_RULES.md`. Fresh import and independent `--check` passed for all nine selections. Both licenses were present. Maintainer ledgers stayed out of the copies. File integrity and neutrality do not validate release status.
+
+| Wave 8 criterion        | Evidence                                                                                                                                                                                                                                | Result                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Audit clean             | Independent 26 December 2026 audit of the integrated tree recorded no open High finding. Exact-tag Wave 8 checks below passed.                                                                                                          | Met for this release closure; scope distinction retained |
+| Changelog section cut   | At independent review, remote `main` still listed this release under Unreleased. This follow-up dates `v1.0.2-manifest` with the UTC publication date. The immutable tag keeps its candidate-status documentation and is not rewritten. | Met in the follow-up change; not part of the tag         |
+| Version mapping updated | At independent review, remote `VERSIONING.md` and `usage/RELEASE_READINESS.md` still directed readers to `v1.0.1-manifest`. This follow-up maps `v1.0.2-manifest` to manifest `1.0` as the signed published pin.                        | Met in the follow-up change; not part of the tag         |
+
+**Exact-tag verification:**
+
+- Clean detached checkout of the signed tag resolved to commit `b677f8f77f38f4acc3fa61d4ab3c188e58f3d155` and tree `4c36949c3f30c76573e40b6397ac0a3a2b6f82b6`.
+- `git diff --exit-code bca99da0ee8b33d6b3c75b353beead84637d78eb HEAD -- kit-manifest.yml` — identical; parsed manifest `version` is `1.0`.
+- Targeted suite: `test_local_links`, `test_tier_c_profile`, and `test_copied_markdown_local_links_resolve` — 12 tests passed, no skips.
+- `KIT_MANIFEST_JSON=… timeout 60s python3 -B -m unittest discover -s ci/bundle_tests -v` — 39 tests passed; the two `FAIL: disk full` lines are expected negative-path fixture output.
+- `python3 -B -m ci.check_bundle_neutrality --bundles full` — PASS.
+- Offline Stop probe — six scripted decisions, zero native sessions, expected baseline reproduced.
+- Playbook Steps 1–5 on the tagged tree: findability routes present; tagged docs still describe the candidate pin, which is the authorized tag state; CI, local tests and the independent Tier C completeness check remain distinct; architecture framework still requires measurable scenarios and hybrid boundaries; negative tests cover incomplete Superpowers identity, tampered pin checksum, missing Tier C runtime, and copied-tree local links. `test_tracked_markdown_links_resolve` checks existing repository links and is not the copied-tree negative control.
+
+**Playbook Steps 1–5 (light):**
+
+| Step             | Path and evidence                                                                                                                                                                                                                                                                                                | Result                                  | Limit                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------- |
+| 1 Findability    | High-risk boundary work: `constitution/AI_RULES.md`, `ci/ARCHITECTURE_GATES.md`. ADR fields: `adr/ADR_TEMPLATE.md`. Hybrid rules: `architecture/ARCHITECTURE_DECISION_FRAMEWORK.md` §6a. Versioning: `VERSIONING.md` and `architecture/DATA_MODELING_GUIDE.md`. Timeouts: `constitution/AI_ENFORCEMENT.md` §2.1. | Found                                   | Link and content review; no timed visitor study |
+| 2 Consistency    | Tagged `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` still describe the candidate. Follow-up mapping uses schema `1.0`, unchanged bundle names, defaults `standard`, G2, CM0, Tier A.                                                                                                         | Met with authorized tag/follow-up split | Tag is not rewritten                            |
+| 3 Enforceability | Kit CI, local Wave 8 suites, and manual Tier C completeness remain separate. Installer exit 0 is not sufficient; see R1-01.                                                                                                                                                                                      | Met with recorded Medium follow-up      | Native IDE dispatch not observed                |
+| 4 Architecture   | Framework still requires measurable scenarios, risks, trade-offs and optional-integration boundaries. Offline Stop does not prove live IDE dispatch or autonomous model continuation.                                                                                                                            | Met                                     | No live IDE session                             |
+| 5 Drift controls | `test_v101_skill_identity_must_be_complete_per_editor`; `test_tampered_superpowers_pin_fails_default_check`; `test_incomplete_tier_c_runtime_fails_default_and_strict_checks`; `test_copied_markdown_local_links_resolve`.                                                                                       | Passed                                  | Negative tests are not a live adopter install   |
+
+**Limitations:** Waves 0–7 were not repeated at this tag. External hub URL health and native adopter IDE skill/hook activation were not retested. The earlier real-host Tier C trials were not repeated in the independent post-release pass. Offline Stop checks do not establish live IDE dispatch or autonomous model continuation. The immutable tag preserves its pre-publication candidate-status documentation; the follow-up change records the published state without retagging.
+
+### A-55 — Signed copies still describe the candidate pin
+
+- **ID**: A-55
+- **Severity**: Medium
+- **Category**: contradiction
+- **Evidence**: On the signed commit, `VERSIONING.md` still said “Keep using `v1.0.1-manifest` until then.” `CHANGELOG.md` still listed the cut under Unreleased. `usage/RELEASE_READINESS.md` still described `v1.0.2-manifest` as an unpublished candidate. `usage/FIX_PLAN.md` still said signing remains on hold. The public signed release already existed. The same kind of inconsistency appeared in historical A-54.
+- **Impact**: All four `standard` selections and `full` copied the three candidate-status documents `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md`. The four `minimal` selections omitted them. File integrity and neutrality do not validate release status. A later `main` change cannot change the contents of the signed snapshot.
+- **Fix proposal**: Complete the publication record on `main`, including `usage/FIX_PLAN.md` and the N-01 pin row. Keep the signed tag unchanged. Direct readers of the signed copy to current `main` or a later signed tag for published-status wording. For future cuts, check the selected version documents in a staged `standard` copy before signing, and keep facts known only after publication in the follow-up.
+- **Verification**: Review this documentation diff and PR CI. After merge, read back the current pin, dated changelog, audit entry, readiness and fix plan from `main`. Compare with GitHub Latest and confirm the signed object still matches.
+- **Status**: Open for the signed `v1.0.2-manifest` snapshot. The `main` follow-up repairs current pin documentation and does not rewrite the tag.
+
+### R1-01 — Installer exit can mislead automation
+
+- **ID**: R1-01
+- **Severity**: Medium
+- **Category**: enforceability
+- **Evidence**: `governance/experimental/spec_gates/install-opt-in-stack.sh` runs the completeness checker and ignores a blocking failure. An upgrade can report an incomplete install and still exit 0.
+- **Impact**: A caller that trusts installer exit alone can enable a partially migrated project. The independent completeness check and saved acceptance command remain required after installation.
+- **Fix proposal**: In a separate follow-up, propagate the blocking result and distinguish an activated snapshot that still needs manual migration from a finished installation. This documentation closeout does not implement that repair.
+- **Verification**: Add an end-to-end stale-entry switch case. Until then, run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh` after the installer.
+- **Status**: Open. Not implemented in this closeout.
+
+### R1-02 — Maintainer log reference
+
+- **ID**: R1-02
+- **Severity**: Low
+- **Category**: security
+- **Evidence**: The AEP-017 progress ledger previously named a workstation evidence path. The path is omitted here. All nine manifest copies exclude that ledger.
+- **Impact**: The full public source contained a local path.
+- **Fix proposal**: Replace the workstation location with a portable evidence identifier and the tested revision.
+- **Verification**: The follow-up ledger uses a portable revision identifier. Selected-copy neutrality remains required.
+- **Status**: Closed in this follow-up.
+
 ## v1.0.2-manifest candidate audit 2026-12-26
 
 **HOLD.** Candidate checks below ran on the unpublished branch
