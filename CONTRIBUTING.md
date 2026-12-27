@@ -53,7 +53,9 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
-- **Current priority after the [1.0.3 release](usage/AUDIT_REPORT.md#signed-stable-manifest-103-release-closure--2026-12-27)** — [AEP-020 · Does Tier A help agents finish?](specs/020-agent-effectiveness/aep.md) and [offline coordinator handoff](specs/020-agent-effectiveness/aep.md#local-coordinator-handoff). Read the [rule and skill review](research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools) before selecting tools.
+- **After the [1.0.3 release](usage/AUDIT_REPORT.md#signed-stable-manifest-103-release-closure--2026-12-27)** — [AEP-020 · Check the evaluator](specs/020-agent-effectiveness/aep.md) and [offline coordinator handoff](specs/020-agent-effectiveness/aep.md#local-coordinator-handoff).
+- **First desktop study** — [AEP-021 · Calibrate independent work in Cursor with Composer 2.5](specs/021-autonomy-calibration/aep.md) and [local coordinator handoff](specs/021-autonomy-calibration/aep.md#local-coordinator-handoff).
+- **Later comparison** — [AEP-022 · Separate the plan from Tier A on unseen tasks](specs/022-guidance-comparison/aep.md). See the [rule and skill review](research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools) before selecting tools.
 - **Research handoffs** — [015 isolated sessions](specs/015-research-handoff/aep.md).
 - **Task completion** — [013 acceptance and stopping](specs/013-task-completion/aep.md) and [one Cursor observation](research/experiments/cursor-stop/host-2026-12-16/OBSERVATION.md).
 - **Autonomy** — [012-R1 evidence correction](specs/012-agent-autonomy/aep-r1.md) and [coordinator handoff](specs/012-agent-autonomy/aep-r1.md#local-coordinator-handoff). See the [original scenarios](specs/012-agent-autonomy/aep.md) and [CLI comparison limits](specs/012-agent-autonomy/aep.md#2026-12-15--authorized-composer-25-cli-comparison).

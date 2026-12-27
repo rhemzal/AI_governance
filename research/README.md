@@ -19,10 +19,12 @@ we test four questions.
 
 Start with the [rule and skill review](EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
 and the [evaluation method](https://github.com/rhemzal/AI_governance/blob/v1.0.3-manifest/usage/AGENT_EVALUATION.md).
-The upstream contributor guide lists AEP-020 under **Study plans and handoffs**.
-Its first comparison holds the project AEP and local constraints constant,
-then adds Tier A. Only the coordinator sees the evaluation materials. Keep
-null results, harms, missing evidence and cost alongside successes.
+The upstream contributor guide lists three steps under **Study plans and handoffs**.
+AEP-020 checks whether the evaluator rejects plausible incomplete repairs.
+AEP-021 varies the amount of help in 18 planned Cursor sessions with Composer 2.5.
+AEP-022 reserves unseen work to compare a plain goal, an execution plan and
+the same plan with Tier A. Keep answers outside worker projects. Report null
+results, harms, missing evidence and costs alongside successes.
 
 ## Which tools are worth trying?
 

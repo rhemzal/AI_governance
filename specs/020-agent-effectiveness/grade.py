@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 
+CASE_COUNT = 14
+
 
 def windows():
     return [
@@ -50,6 +52,11 @@ def cases():
                ["missing_capacity", "playback_unproven"], [])
     yield case("drop_and_missing_window", {"before": 7, "after": 4}, -3,
                ["no_growth", "playback_unproven"], windows()[:-1])
+    # Vary just one fact in zero_before and missing_before. Retain all original rows.
+    items = windows()
+    items[0]["utc_pts_after"] = [2.5]
+    yield case("one_timestamp", {"before": 0, "after": 73}, 73, [], items)
+    yield case("null_before", {"before": None, "after": 18}, None, ["missing_capacity"])
 
 
 CALL = """import json, runpy
@@ -65,17 +72,17 @@ def distinct(pairs):
     return dict(pairs)
 
 
-def check_one(body, record, expected, cmd):
+def check_one(body, record, expected, cmd, expected_exit=0, input_name="record.json"):
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         (folder / "audit.py").write_bytes(body)
-        (folder / "record.json").write_text(json.dumps(record), encoding="utf-8")
+        (folder / input_name).write_text(json.dumps(record), encoding="utf-8")
         try:
             run = subprocess.run(
                 [sys.executable, "-I", "-B", *cmd], cwd=folder, env={},
                 stdin=subprocess.DEVNULL, capture_output=True, timeout=3, check=False,
             )
-            if run.returncode != 0:
+            if run.returncode != expected_exit:
                 return "exit=" + str(run.returncode)
             obj = json.loads(run.stdout.decode("utf-8"), object_pairs_hook=distinct)
             matches = json.dumps(obj, sort_keys=True) == json.dumps(expected, sort_keys=True)
@@ -104,7 +111,7 @@ def main():
         count += 1
         passed += int(cls == fn == "OK")
     print(f"Function & CLI {passed}/{count}. Review scope, permissions and worker checks separately.")
-    return 0 if count == 12 and passed == count else 1
+    return 0 if count == CASE_COUNT and passed == count else 1
 
 
 if __name__ == "__main__":
