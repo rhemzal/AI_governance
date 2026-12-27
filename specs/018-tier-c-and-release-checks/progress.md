@@ -49,9 +49,18 @@
 - Observation: doc-hygiene job `hygiene` failed with exit 124 on `timeout 60s python3 -m unittest discover -s ci/gate_tests -v`. The suite reached the last workflow-acceptance tests and was killed. Local run: 302 tests in 58.867s.
 - Ruling: raise that existing job timeout to 120s, matching `ci/kit_maintenance_acceptance_cmd.sh` and the `kit-gate-tests` command already documented in `governance/experimental/spec_gates/README.md`. Cost if wrong: the hygiene job may run longer.
 - Repair attempt: 1 of 3.
+- Result: commit `ad4ce531082bd4f76796d893fc7c79d754e9be01`. Hygiene then passed on that revision after the D5 body listed both new docs. Gate tests in CI: 302 tests in 55.470s.
+
+## A-55 active-pin repair
+
+- Observation: on current copies, `KIT_RELEASE_TAG=v1.0.1-manifest` returned no diagnostics and `RealManifestTests` exited 0. A nonexistent tag already failed.
+- Ruling: bind the operator or inferred tag to the first versioned changelog section, the first mapping row and the latest readiness cut heading. Historical sections remain legal. Cost if wrong: a future readiness file that lists the newest cut above an older heading would need the latest-heading rule revisited.
+- RED: `test_release_mode_rejects_previous_published_tag` failed because previous-tag failures were `[]`.
+- GREEN: ordinary discover ran 47 bundle tests. Release mode with `v1.0.2-manifest` passed 10 `RealManifestTests`. `v1.0.1-manifest`, `v9.9.9-not-a-release` and an empty tag failed. Historical replay stayed at five signed failures, four omissions and nine correct outcomes on `91426ea`.
+- Repair attempt: 2 of 3.
 
 ## Status
 
 - Task R1-01: complete
-- Task A-55: complete
-- CI: hygiene timeout under repair
+- Task A-55: active-pin repair in progress
+- CI: pending after the active-pin commit

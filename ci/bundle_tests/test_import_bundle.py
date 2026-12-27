@@ -69,19 +69,37 @@ def infer_release_target(destination):
     return _row_tag(rows[0][0])
 
 
-def _changelog_heading_for(text, tag):
-    in_unreleased = False
+def _first_versioned_changelog_heading(text):
     for line in text.splitlines():
         if not line.startswith("## "):
             continue
         heading = line[3:].strip()
-        in_unreleased = heading.casefold() == "unreleased"
-        if in_unreleased:
+        if heading.casefold() == "unreleased":
             continue
-        token = heading.split()[0]
-        if token == tag:
-            return heading
+        return heading
     return None
+
+
+def _changelog_heading_for(text, tag):
+    heading = _first_versioned_changelog_heading(text)
+    if heading is None:
+        return None
+    token = heading.split()[0]
+    if token == tag:
+        return heading
+    return None
+
+
+def _readiness_cut_headings(text):
+    headings = []
+    for line in text.splitlines():
+        if not line.startswith("## "):
+            continue
+        heading = line[3:].strip()
+        token = heading.split()[0] if heading else ""
+        if token.startswith("v") and "-manifest" in token:
+            headings.append(heading)
+    return headings
 
 
 def copied_release_failures(destination, selected, target):
@@ -114,14 +132,24 @@ def copied_release_failures(destination, selected, target):
     readiness = (destination / "usage/RELEASE_READINESS.md").read_text(encoding="utf-8")
 
     heading = _changelog_heading_for(changelog, target)
+    first_heading = _first_versioned_changelog_heading(changelog)
     if heading is None:
-        failures.append(
-            _release_fail(
-                selected,
-                "CHANGELOG.md",
-                f"missing versioned section for {target} outside Unreleased",
+        if first_heading is None:
+            failures.append(
+                _release_fail(
+                    selected,
+                    "CHANGELOG.md",
+                    f"missing versioned section for {target} outside Unreleased",
+                )
             )
-        )
+        else:
+            failures.append(
+                _release_fail(
+                    selected,
+                    "CHANGELOG.md",
+                    f"active section is {first_heading.split()[0]}, not {target}",
+                )
+            )
     elif "candidate" in heading.casefold() or "unpublished" in heading.casefold():
         failures.append(
             _release_fail(
@@ -131,9 +159,17 @@ def copied_release_failures(destination, selected, target):
             )
         )
 
-    matching = [
-        row for row in _mapping_rows(versioning) if _row_tag(row[0]) == target
-    ]
+    rows = _mapping_rows(versioning)
+    matching = [row for row in rows if _row_tag(row[0]) == target]
+    active_tag = _row_tag(rows[0][0]) if rows else ""
+    if active_tag != target:
+        failures.append(
+            _release_fail(
+                selected,
+                "VERSIONING.md",
+                f"active mapping row is {active_tag or 'missing'}, not {target}",
+            )
+        )
     if len(matching) != 1:
         failures.append(
             _release_fail(
@@ -173,30 +209,25 @@ def copied_release_failures(destination, selected, target):
                 )
             )
 
-    readiness_headings = [
-        line[3:].strip()
-        for line in readiness.splitlines()
-        if line.startswith("## ")
-    ]
-    active = [heading for heading in readiness_headings if heading.startswith(target)]
-    if not active:
+    cut_headings = _readiness_cut_headings(readiness)
+    latest = cut_headings[-1] if cut_headings else ""
+    latest_tag = latest.split()[0] if latest else ""
+    if latest_tag != target:
         failures.append(
             _release_fail(
                 selected,
                 "usage/RELEASE_READINESS.md",
-                f"missing active readiness heading for {target}",
+                f"active readiness heading is {latest_tag or 'missing'}, not {target}",
             )
         )
-    for heading in active:
-        lowered = heading.casefold()
-        if "candidate" in lowered or "unpublished" in lowered:
-            failures.append(
-                _release_fail(
-                    selected,
-                    "usage/RELEASE_READINESS.md",
-                    f"active readiness heading for {target} is candidate-only",
-                )
+    elif "candidate" in latest.casefold() or "unpublished" in latest.casefold():
+        failures.append(
+            _release_fail(
+                selected,
+                "usage/RELEASE_READINESS.md",
+                f"active readiness heading for {target} is candidate-only",
             )
+        )
     lowered_ready = readiness.casefold()
     if "keep using" in lowered_ready and "until then" in lowered_ready:
         failures.append(
@@ -207,6 +238,8 @@ def copied_release_failures(destination, selected, target):
             )
         )
     return failures
+
+
 spec = importlib.util.spec_from_file_location("import_bundle", TOOL)
 bundle = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(bundle)
@@ -951,6 +984,21 @@ class RealManifestTests(unittest.TestCase):
             failures = copied_release_failures(destination, ("standard",), "")
             self.assertTrue(failures, failures)
             self.assertIn("KIT_RELEASE_TAG", "\n".join(failures))
+
+    def test_release_mode_rejects_previous_published_tag(self):
+        with tempfile.TemporaryDirectory() as temp:
+            destination = self._import_selection(("standard",), temp)
+            failures = copied_release_failures(
+                destination, ("standard",), "v1.0.1-manifest"
+            )
+            self.assertTrue(failures, failures)
+            joined = "\n".join(failures)
+            self.assertIn("standard", joined)
+            self.assertIn("v1.0.1-manifest", joined)
+            current = copied_release_failures(
+                destination, ("standard",), "v1.0.2-manifest"
+            )
+            self.assertEqual(current, [], current)
 
     def test_historical_references_alone_do_not_fail_current_guidance(self):
         with tempfile.TemporaryDirectory() as temp:

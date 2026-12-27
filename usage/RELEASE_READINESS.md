@@ -42,10 +42,13 @@ or the equivalent Sigstore policy check and record the method with the release.
 Before signing, import the candidate selections and check the copied
 `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` against the
 intended tag. `import_bundle.py --check` still verifies bytes only. Supply the
-tag independently of those files. An ordinary development run does not
-authorize signing. Keep the publication date, final commit and Latest
-confirmation for the follow-up. A prepared snapshot may name its target and
-point to GitHub Releases; it must not predict a successful publication.
+tag independently of those files. The tag must be the active changelog section,
+the first mapping row and the latest readiness cut heading. Historical sections
+for earlier pins stay allowed and do not satisfy a different operator target.
+An ordinary development run does not authorize signing. Keep the publication
+date, final commit and Latest confirmation for the follow-up. A prepared
+snapshot may name its target and point to GitHub Releases; it must not predict
+a successful publication.
 
 ```bash
 set -euo pipefail
