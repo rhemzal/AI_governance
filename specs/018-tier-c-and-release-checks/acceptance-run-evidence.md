@@ -1,0 +1,29 @@
+### AI RUN EVIDENCE
+- Model/tooling context (high level, no secrets):
+  - Assistant/tool: native shell acceptance runner (`ci/run_task_acceptance_check.sh`)
+  - Execution mode: direct invocation
+  - Key constraints/rules consulted: task mandate acceptance command (pre-selected)
+- Task outcome: NOT ASSESSED
+- Acceptance criteria: not evaluated by this runner; map agreed criteria to separate evidence
+- Tested state:
+  - Repository remote (sanitized): ssh://github.com
+  - Exact commit: bddc89163858c4d09c0e19b0db1d70ec98614e00
+  - Uncommitted source identity: c924439e44155ea22d809919d643fafa74d799fd9445a868dece464df5fabcea
+  - Additional acceptance input identity: not declared
+  - Runtime environment: Linux/x86_64; Python 3.13.5
+- Checks run:
+  - Command source: saved adopter command
+  - Command fingerprint (SHA-256): 7182b3a5bbcff05aefb2b6272e491ee8e0b34ae777337457241788b3f320cf34
+  - Acceptance command status: PASS
+  - Result: exit 0
+- Artifacts/logs:
+  - Local log: execution status only; command text and output are not retained
+- Assumptions:
+  - Command selection and sufficiency are not authenticated by this runner
+- Known limitations:
+  - A passing command does not establish that the task's acceptance criteria are met
+  - The command fingerprint does not authenticate the command or its inputs
+- Unverified or stale checks, and why:
+  - Evidence is historical if the source tree or declared inputs change after this run
+- Merge/deployment authorization (separate from verification):
+  - Not recorded here

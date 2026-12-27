@@ -39,6 +39,32 @@ Annotated stable tags **must** carry a cryptographic signature (GPG or Sigstore)
 before the matching GitHub Release is published. Verify with `git tag -v <tag>`
 or the equivalent Sigstore policy check and record the method with the release.
 
+Before signing, import the candidate selections and check the copied
+`CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` against the
+intended tag. `import_bundle.py --check` still verifies bytes only. Supply the
+tag independently of those files. The tag must be the active changelog section,
+the first mapping row and the latest readiness cut heading. Historical sections
+for earlier pins stay allowed and do not satisfy a different operator target.
+An ordinary development run does not authorize signing. Keep the publication
+date, final commit and Latest confirmation for the follow-up. A prepared
+snapshot may name its target and point to GitHub Releases; it must not predict
+a successful publication.
+
+```bash
+set -euo pipefail
+m=$(mktemp)
+trap 'rm -f "$m"' EXIT
+yq -o=json '.' kit-manifest.yml > "$m"
+export KIT_MANIFEST_JSON="$m"
+unset KIT_RELEASE_TAG
+timeout 60s python3 -B -m unittest discover -s ci/bundle_tests -v
+KIT_RELEASE_TAG=v1.0.2-manifest timeout 60s python3 -B -m unittest -v \
+  ci.bundle_tests.test_import_bundle.RealManifestTests
+```
+
+Substitute the intended tag during a future release cut. The
+`v1.0.2-manifest` value above rehearses the current published pin.
+
 **Historical:** `v1.0.0-manifest` is an annotated tag **without** a signature
 (`git tag -v v1.0.0-manifest` → `error: no signature found`). Leave it unchanged.
 Do not re-sign or move that tag.
@@ -111,10 +137,11 @@ tag still contain the candidate-status changelog, version mapping and
 readiness text. Minimal selections omit those three files. See A-55. After
 publication, read the current pin from `main` or from a later signed tag.
 
-**Open follow-up:** R1-01 remains Medium. The Tier C installer can exit 0
-with an incomplete installation. After the installer, run
-`check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. This closeout
-does not implement that installer repair.
+**Open follow-up:** On the signed `v1.0.2-manifest` snapshot, R1-01 remains
+Medium: that installer can exit 0 with an incomplete installation. The AEP-018
+working branch returns the completeness checker status. After either installer,
+run `check-opt-in-stack.sh` and `ci/run_task_acceptance_check.sh`. The signed
+tag is unchanged.
 
 Existing users of each tier:
 

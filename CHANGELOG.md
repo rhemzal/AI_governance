@@ -4,6 +4,18 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- [Tier C] Return the completeness checker status from the opt-in installer.
+  A blocking gap after snapshot activation is no longer reported as success.
+  Keep `.prev`, local edits and a preserved skill, then repair without another
+  switch. Advisory profile gaps still succeed by default. The signed
+  `v1.0.2-manifest` installer is unchanged. See R1-01.
+- [Docs] Check copied `CHANGELOG.md`, `VERSIONING.md` and
+  `usage/RELEASE_READINESS.md` against an operator-supplied tag before signing.
+  The tag must be the active pin, not a historical section for an earlier cut.
+  `import_bundle.py --check` still verifies bytes only. The signed
+  `v1.0.2-manifest` copies remain a documented A-55 limitation.
+- [CI] Align the doc-hygiene gate-suite timeout with the existing 120-second
+  kit maintenance command so the installer regressions can finish.
 - [Docs] Record the published `v1.0.2-manifest` pin on `main`. The signed
   tag is unchanged and still contains the candidate-status wording that was
   present at signing. Copy users of `standard` and `full` selections should

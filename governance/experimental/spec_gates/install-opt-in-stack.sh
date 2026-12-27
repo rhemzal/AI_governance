@@ -525,7 +525,18 @@ verify_stack() {
   ( cd "$ROOT" && timeout 180s bash .specify/gates/verify.sh --boundary git )
   ( cd "$ROOT" && export TASK_ACCEPTANCE_CMD="bash ci/adopter_task_acceptance_cmd.sh" && bash ci/run_task_acceptance_check.sh )
   echo
-  bash "$SCRIPT_DIR/check-opt-in-stack.sh" || true
+  local checker_status=0
+  bash "$SCRIPT_DIR/check-opt-in-stack.sh" || checker_status=$?
+  if [[ "$checker_status" -ne 0 ]]; then
+    echo "install-opt-in-stack: completeness check failed with status ${checker_status}." >&2
+    if [[ -d "$ROOT/vendor/AI_governance.prev" ]]; then
+      echo "install-opt-in-stack: the reviewed snapshot is already active; vendor/AI_governance.prev holds the previous tree." >&2
+      echo "install-opt-in-stack: do not switch again. Repair the reported gaps, then run check-opt-in-stack.sh and ci/run_task_acceptance_check.sh." >&2
+    else
+      echo "install-opt-in-stack: repair the reported gaps, then run check-opt-in-stack.sh and ci/run_task_acceptance_check.sh." >&2
+    fi
+    return "$checker_status"
+  fi
 }
 
 MODE=full
