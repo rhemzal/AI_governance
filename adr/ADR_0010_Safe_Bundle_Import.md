@@ -67,15 +67,17 @@ Minimal gains three documents/catalog entries; standard/full inherit them and in
 
 Run the dedicated bundle suite using a JSON conversion of the real manifest. Exercise empty and existing host projects, all supported bundle combinations, existing destinations, missing/tampered/extra files, exclusions, cycles, unknown selections, traversal, symlinks, spaces and executable bits. Retain all existing AEP, ADR and doc-hygiene controls while this decision is reviewed.
 
-**Amendment (2026-12-27).** `import_bundle.py --check` remains a byte, inventory
-and mode comparison. After a destination exists, the bundle suite also reads the
-copied `CHANGELOG.md`, `VERSIONING.md` and `usage/RELEASE_READINESS.md` when the
-selection includes them. Release mode takes `KIT_RELEASE_TAG` from the operator
-and rejects an empty target. The operator tag must be the active changelog
-section, the first mapping row and the latest readiness cut heading. A previous
-published tag that remains only as history does not satisfy the check. Minimal
-selections must omit those three files. This check does not change import write
-behavior or authorize signing.
+**Amendment (2026-12-27, AEP-018).** Keep `import_bundle.py --check` about
+bytes, inventory and modes. The bundle suite checks the three release documents
+in each copied standard or full selection. Every minimal selection omits them.
+
+The operator supplies `KIT_RELEASE_TAG` for pre-sign verification. Development
+may infer a target from the first mapping row. Compare that row (exact schema
+`1.0`), the first versioned changelog heading and the latest readiness cut.
+[Release readiness](../usage/RELEASE_READINESS.md) defines the short prepared
+and published declarations. For a publication the tag label and both GitHub
+Release destinations must match the intended tag. Earlier cuts are history.
+This offline check cannot establish a live publication or authorize signing.
 
 ## Documentation Impact
 

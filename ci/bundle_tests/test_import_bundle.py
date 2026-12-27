@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -18,226 +19,122 @@ RELEASE_DOCS = (
     "VERSIONING.md",
     "usage/RELEASE_READINESS.md",
 )
+CHANGELOG, VERSIONING, READINESS = RELEASE_DOCS
+RELEASES = "https://github.com/rhemzal/AI_governance/releases"
+SELECTIONS = [
+    (base, *extra)
+    for base in ("minimal", "standard")
+    for extra in ((), ("architecture",), ("research",), ("architecture", "research"))
+] + [("full",)]
 
 
-def selection_name(selected):
-    return "+".join(selected)
+def _mapping_rows(text):
+    section = text.partition("## Current release mapping\n")[2].split("\n## ", 1)[0]
+    return [[cell.strip() for cell in line.strip("|").split("|")]
+            for line in section.splitlines() if line.startswith("| `")]
 
 
-def release_target_from_operator():
-    if "KIT_RELEASE_TAG" not in os.environ:
-        return None
-    return os.environ.get("KIT_RELEASE_TAG", "")
-
-
-def _release_fail(selected, filename, message):
-    return f"{selection_name(selected)}: {filename}: {message}"
-
-
-def _mapping_rows(versioning_text):
-    rows = []
-    in_table = False
-    for line in versioning_text.splitlines():
-        if line.startswith("## Current release mapping"):
-            in_table = True
-            continue
-        if in_table and line.startswith("## "):
-            break
-        if not in_table or not line.startswith("|"):
-            continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if not cells or cells[0].startswith("---") or cells[0] == "Git tag":
-            continue
-        rows.append(cells)
-    return rows
-
-
-def _row_tag(cell):
-    text = cell.strip()
-    if text.startswith("`") and "`" in text[1:]:
-        return text.split("`")[1]
-    return text.split()[0] if text else ""
+def _row_tag(row):
+    return row[0].split("`")[1]
 
 
 def infer_release_target(destination):
-    versioning = destination / "VERSIONING.md"
-    if not versioning.is_file():
-        return ""
-    rows = _mapping_rows(versioning.read_text(encoding="utf-8"))
-    if not rows:
-        return ""
-    return _row_tag(rows[0][0])
+    rows = _mapping_rows((destination / VERSIONING).read_text(encoding="utf-8"))
+    return _row_tag(rows[0]) if rows else ""
 
 
-def _first_versioned_changelog_heading(text):
-    for line in text.splitlines():
-        if not line.startswith("## "):
-            continue
-        heading = line[3:].strip()
-        if heading.casefold() == "unreleased":
-            continue
-        return heading
-    return None
+def _pin_link(tag):
+    return f"[`{tag}`]({RELEASES}/tag/{tag})"
 
 
-def _changelog_heading_for(text, tag):
-    heading = _first_versioned_changelog_heading(text)
-    if heading is None:
+def _retired_instruction(text):
+    text = text.casefold()
+    return "keep using" in text and "until then" in text
+
+
+def _check_mapping(text, target, fail):
+    rows = _mapping_rows(text)
+    if not rows or _row_tag(rows[0]) != target:
+        fail(VERSIONING, f"first mapping must name {target}")
         return None
-    token = heading.split()[0]
-    if token == tag:
-        return heading
-    return None
+    if sum(_row_tag(row) == target for row in rows) != 1:
+        fail(VERSIONING, f"expected one mapping for {target}")
+    row = rows[0]
+    if len(row) != 4 or row[1] not in ("1.0", "`1.0`"):
+        fail(VERSIONING, f"mapping for {target} must keep exact schema 1.0")
+        return None
+    state = row[0].removeprefix(f"`{target}` ")
+    if not re.fullmatch(r"\((prepared|published \d{4}-\d{2}-\d{2})\)", state):
+        fail(VERSIONING, f"expected a prepared or dated published mapping for {target}")
+        return None
+    if state != "(prepared)" and f"[GitHub Release]({RELEASES}/tag/{target})" not in row[3]:
+        fail(VERSIONING, f"published mapping must link to the release for {target}")
+    if _retired_instruction(row[3]):
+        fail(VERSIONING, f"active row for {target} recommends an older pin")
+
+    # Older snapshots repeated the signed pin above the table. A prepared cut
+    # can coexist with the last published pin. Earlier rows are historical.
+    intro = text.partition("## Current release mapping")[0]
+    published = next((_row_tag(r) for r in rows if "(published " in r[0]), None)
+    for claim in intro.split("The current stable pin is signed ")[1:]:
+        if not published or not claim.startswith(_pin_link(published)):
+            fail(VERSIONING, f"introductory pin disagrees with published row {published}")
+    return state
 
 
-def _readiness_cut_headings(text):
-    headings = []
-    for line in text.splitlines():
-        if not line.startswith("## "):
-            continue
-        heading = line[3:].strip()
-        token = heading.split()[0] if heading else ""
-        if token.startswith("v") and "-manifest" in token:
-            headings.append(heading)
-    return headings
+def _check_readiness(text, target, state, fail):
+    cuts = [part for part in re.split(r"(?m)^## ", text)[1:]
+            if re.match(r"v\S+-manifest\b", part)]
+    heading, _, body = (cuts[-1] if cuts else "").partition("\n")
+    if heading != f"{target} cut {state}":
+        fail(READINESS, f"latest cut must identify {target} {state}")
+        return
+    first = body.strip().partition("\n")[0]
+    if state == "(prepared)":
+        prepared = f"This snapshot identifies `{target}`. Confirm publication on GitHub Releases."
+        if not first.startswith(prepared):
+            fail(READINESS, f"expected prepared declaration for {target}")
+    elif first != f"The published signed pin is {_pin_link(target)}":
+        fail(READINESS, f"published label and release URL must both identify {target}")
+    if _retired_instruction(body):
+        fail(READINESS, f"active cut for {target} recommends an older pin")
 
 
 def copied_release_failures(destination, selected, target):
-    destination = Path(destination)
-    present = {name: (destination / name).is_file() for name in RELEASE_DOCS}
-    if not any(present.values()):
-        return []
+    """Check only the adopter's copied release fields. None selects development mode."""
     failures = []
-    for name, exists in present.items():
-        if not exists:
-            failures.append(
-                _release_fail(selected, name, "copied release document is missing")
-            )
-    if failures:
+
+    def fail(name, message):
+        failures.append(f"{'+'.join(selected)}: {name}: {message}")
+
+    requires_docs = selected[0] != "minimal"
+    for name in RELEASE_DOCS:
+        if (destination / name).is_file() != requires_docs:
+            fail(name, "missing from copy" if requires_docs else "unexpected in minimal")
+    if not requires_docs or failures:
         return failures
+
     if target is None:
         target = infer_release_target(destination)
-    target = "" if target is None else str(target).strip()
+    target = target.strip()
     if not target:
-        return [
-            _release_fail(
-                selected,
-                "KIT_RELEASE_TAG",
-                "release target is empty",
-            )
-        ]
+        fail("KIT_RELEASE_TAG", "release target is empty")
+        return failures
 
-    changelog = (destination / "CHANGELOG.md").read_text(encoding="utf-8")
-    versioning = (destination / "VERSIONING.md").read_text(encoding="utf-8")
-    readiness = (destination / "usage/RELEASE_READINESS.md").read_text(encoding="utf-8")
-
-    heading = _changelog_heading_for(changelog, target)
-    first_heading = _first_versioned_changelog_heading(changelog)
-    if heading is None:
-        if first_heading is None:
-            failures.append(
-                _release_fail(
-                    selected,
-                    "CHANGELOG.md",
-                    f"missing versioned section for {target} outside Unreleased",
-                )
-            )
-        else:
-            failures.append(
-                _release_fail(
-                    selected,
-                    "CHANGELOG.md",
-                    f"active section is {first_heading.split()[0]}, not {target}",
-                )
-            )
-    elif "candidate" in heading.casefold() or "unpublished" in heading.casefold():
-        failures.append(
-            _release_fail(
-                selected,
-                "CHANGELOG.md",
-                f"active section for {target} is candidate-only",
-            )
-        )
-
-    rows = _mapping_rows(versioning)
-    matching = [row for row in rows if _row_tag(row[0]) == target]
-    active_tag = _row_tag(rows[0][0]) if rows else ""
-    if active_tag != target:
-        failures.append(
-            _release_fail(
-                selected,
-                "VERSIONING.md",
-                f"active mapping row is {active_tag or 'missing'}, not {target}",
-            )
-        )
-    if len(matching) != 1:
-        failures.append(
-            _release_fail(
-                selected,
-                "VERSIONING.md",
-                f"expected one mapping row for {target}, found {len(matching)}",
-            )
-        )
-    else:
-        row = matching[0]
-        tag_cell = row[0].casefold()
-        schema = row[1] if len(row) > 1 else ""
-        notes = " ".join(row[3:] if len(row) > 3 else row)
-        if "1.0" not in schema:
-            failures.append(
-                _release_fail(
-                    selected,
-                    "VERSIONING.md",
-                    f"mapping row for {target} does not keep schema 1.0",
-                )
-            )
-        if "candidate" in tag_cell or "unpublished" in tag_cell:
-            failures.append(
-                _release_fail(
-                    selected,
-                    "VERSIONING.md",
-                    f"mapping row for {target} is candidate-only",
-                )
-            )
-        lowered = notes.casefold()
-        if "keep using" in lowered and "until then" in lowered:
-            failures.append(
-                _release_fail(
-                    selected,
-                    "VERSIONING.md",
-                    f"mapping for {target} still directs readers to an older pin",
-                )
-            )
-
-    cut_headings = _readiness_cut_headings(readiness)
-    latest = cut_headings[-1] if cut_headings else ""
-    latest_tag = latest.split()[0] if latest else ""
-    if latest_tag != target:
-        failures.append(
-            _release_fail(
-                selected,
-                "usage/RELEASE_READINESS.md",
-                f"active readiness heading is {latest_tag or 'missing'}, not {target}",
-            )
-        )
-    elif "candidate" in latest.casefold() or "unpublished" in latest.casefold():
-        failures.append(
-            _release_fail(
-                selected,
-                "usage/RELEASE_READINESS.md",
-                f"active readiness heading for {target} is candidate-only",
-            )
-        )
-    lowered_ready = readiness.casefold()
-    if "keep using" in lowered_ready and "until then" in lowered_ready:
-        failures.append(
-            _release_fail(
-                selected,
-                "usage/RELEASE_READINESS.md",
-                f"readiness for {target} still directs readers to an older pin",
-            )
-        )
+    changelog = (destination / CHANGELOG).read_text(encoding="utf-8")
+    headings = re.findall(r"(?m)^## (.+)$", changelog)
+    first = next((h for h in headings if h.casefold() != "unreleased"), "")
+    if not re.fullmatch(re.escape(target) + r"(?: — \d{4}-\d{2}-\d{2})?", first):
+        fail(CHANGELOG, f"first versioned section must identify {target}")
+    state = _check_mapping((destination / VERSIONING).read_text(encoding="utf-8"), target, fail)
+    if state:
+        _check_readiness((destination / READINESS).read_text(encoding="utf-8"), target, state, fail)
     return failures
+
+
+def _next_tag(tag):
+    series, patch = tag.removesuffix("-manifest").rsplit(".", 1)
+    return f"{series}.{int(patch) + 1}-manifest"
 
 
 spec = importlib.util.spec_from_file_location("import_bundle", TOOL)
@@ -805,11 +702,7 @@ class RealManifestTests(unittest.TestCase):
         cls.manifest = json.loads(Path(manifest_path).read_text())
 
     def test_all_supported_selections_are_complete_and_preserve_existing_host(self):
-        selections = [("minimal",), ("standard",), ("minimal", "architecture"),
-                      ("minimal", "research"), ("minimal", "architecture", "research"),
-                      ("standard", "architecture"),
-                      ("standard", "research"), ("standard", "architecture", "research"), ("full",)]
-        for selected in selections:
+        for selected in SELECTIONS:
             with self.subTest(selected=selected), tempfile.TemporaryDirectory() as temp:
                 project = Path(temp)
                 for name in ["AGENTS.md", ".github/copilot-instructions.md", "CHANGELOG.md", "DEVELOPMENT.md", "VERSIONING.md"]:
@@ -821,14 +714,9 @@ class RealManifestTests(unittest.TestCase):
                 destination = project / "vendor/AI_governance"
                 bundle.import_copy(REPO, destination, files, excludes)
                 bundle.verify_copy(destination, files, excludes)
-                operator_target = release_target_from_operator()
-                if operator_target is not None and not str(operator_target).strip():
+                target = os.environ.get("KIT_RELEASE_TAG")
+                if target is not None and not target.strip():
                     self.fail("KIT_RELEASE_TAG is set but empty")
-                target = (
-                    operator_target.strip()
-                    if operator_target is not None
-                    else None
-                )
                 failures = copied_release_failures(destination, selected, target)
                 self.assertEqual(failures, [], failures)
                 for name in ["AGENTS.md", ".github/copilot-instructions.md", "CHANGELOG.md", "DEVELOPMENT.md", "VERSIONING.md"]:
@@ -864,157 +752,212 @@ class RealManifestTests(unittest.TestCase):
         ]
         self.assertEqual(tier_c_paths, [])
 
-    def _import_selection(self, selected, destination_parent):
-        files, excludes = bundle.snapshot(REPO, self.manifest, selected)
-        destination = Path(destination_parent) / "vendor/AI_governance"
-        bundle.import_copy(REPO, destination, files, excludes)
+    def _import_selection(self, selected, parent, source=REPO):
+        files, excludes = bundle.snapshot(source, self.manifest, selected)
+        destination = Path(parent) / "vendor/AI_governance"
+        bundle.import_copy(source, destination, files, excludes)
         bundle.verify_copy(destination, files, excludes)
         return destination
 
+    def _release_copy(self, selected=("standard",)):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = self._import_selection(selected, temp.name)
+        target = infer_release_target(root)
+        self.assertTrue(target)
+        self.assertEqual(copied_release_failures(root, selected, target), [])
+        return root, target
+
+    def _reject(self, root, target, name, changed, selected=("standard",)):
+        file = root / name
+        original = file.read_text(encoding="utf-8")
+        self.assertNotEqual(original, changed, f"seed did not change {name}")
+        try:
+            file.write_text(changed, encoding="utf-8")
+            errors = copied_release_failures(root, selected, target)
+            self.assertIn(f"{'+'.join(selected)}: {name}:", "\n".join(errors))
+        finally:
+            file.write_text(original, encoding="utf-8")
+
+    def _add_cut(self, root, published=False):
+        """Keep the original history and insert an independently written synthetic cut."""
+        previous = infer_release_target(root)
+        target = _next_tag(previous)
+        state = "published 2030-01-02" if published else "prepared"
+        url = f"https://github.com/rhemzal/AI_governance/releases/tag/{target}"
+        note = f"[GitHub Release]({url})" if published else "Verify on GitHub Releases."
+        declaration = (f"The published signed pin is [`{target}`]({url})" if published else
+                       f"This snapshot identifies `{target}`. Confirm publication on GitHub Releases.")
+        for name, anchor, text in [
+            (CHANGELOG, f"## {previous}", f"## {target}\n\nSynthetic cut.\n\n"),
+            (VERSIONING, f"| `{previous}` ", f"| `{target}` ({state}) | `1.0` | Stable | {note} |\n"),
+            (READINESS, None, f"\n## {target} cut ({state})\n\n{declaration}\n"),
+        ]:
+            path = root / name
+            original = path.read_text(encoding="utf-8")
+            updated = original.replace(anchor, text + anchor, 1) if anchor else original + text
+            self.assertNotEqual(original, updated, name)
+            self.assertIn(previous, updated)
+            path.write_text(updated, encoding="utf-8")
+        return target
+
+    def test_wrong_release_link_with_correct_label_fails(self):
+        root, _ = self._release_copy()
+        target = self._add_cut(root, published=True)
+        self.assertEqual(copied_release_failures(root, ("standard",), target), [])
+        for name in (READINESS, VERSIONING):
+            with self.subTest(name=name):
+                original = (root / name).read_text(encoding="utf-8")
+                wrong = original.replace("/tag/" + target, "/tag/v0.0.0-manifest", 1)
+                self._reject(root, target, name, wrong)
+
+    def test_stale_intro_cannot_override_the_mapping(self):
+        root, target = self._release_copy()
+        old = "v0.0.0-manifest"
+        claim = (f"The current stable pin is signed [`{old}`]"
+                 f"(https://github.com/rhemzal/AI_governance/releases/tag/{old}).")
+        self._reject(root, target, VERSIONING, claim + "\n\n" + (root / VERSIONING).read_text())
+
+    def test_old_instruction_is_scoped_to_its_cut(self):
+        root, target = self._release_copy()
+        path = root / READINESS
+        text = path.read_text(encoding="utf-8")
+        phrase = "Keep using `v0.0.0-manifest` until then."
+        offset = text.index(f"## {target} cut")
+        past = f"## v0.0.1-manifest cut (published)\n\nHistorical advice: {phrase}\n\n"
+        path.write_text(text[:offset] + past + text[offset:], encoding="utf-8")
+        self.assertEqual(copied_release_failures(root, ("standard",), target), [])
+        path.write_text(text, encoding="utf-8")
+        end = text.find("\n## ", offset)
+        end = len(text) if end < 0 else end
+        self._reject(root, target, READINESS, text[:end] + "\n" + phrase + "\n" + text[end:])
+
     def test_copied_release_guidance_rejects_contradictory_standard_copy(self):
-        with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("standard",), temp)
-            versioning = destination / "VERSIONING.md"
-            versioning.write_text(
-                versioning.read_text(encoding="utf-8").replace(
-                    "`v1.0.2-manifest` (published 2026-12-26)",
-                    "`v1.0.2-manifest` (candidate, unpublished)",
-                )
-                + "\nKeep using `v1.0.1-manifest` until then.\n",
-                encoding="utf-8",
-            )
-            failures = copied_release_failures(
-                destination, ("standard",), "v1.0.2-manifest"
-            )
-            self.assertTrue(failures, failures)
-            joined = "\n".join(failures)
-            self.assertIn("standard", joined)
-            self.assertIn("VERSIONING.md", joined)
+        root, target = self._release_copy()
+        text = (root / VERSIONING).read_text(encoding="utf-8")
+        row = next(line for line in text.splitlines() if line.startswith(f"| `{target}` "))
+        for bad in (row.replace("(", "(candidate, unpublished) ", 1),
+                    row[:-1] + "Keep using an older pin until then. |", row + "\n" + row):
+            with self.subTest(row=bad):
+                self._reject(root, target, VERSIONING, text.replace(row, bad, 1))
 
     def test_copied_release_guidance_rejects_missing_changelog_section(self):
-        with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("standard",), temp)
-            changelog = destination / "CHANGELOG.md"
-            changelog.write_text(
-                changelog.read_text(encoding="utf-8").replace(
-                    "## v1.0.2-manifest — 2026-12-26",
-                    "## Unreleased candidate notes",
-                ),
-                encoding="utf-8",
-            )
-            failures = copied_release_failures(
-                destination, ("standard",), "v1.0.2-manifest"
-            )
-            self.assertTrue(failures, failures)
-            self.assertIn("CHANGELOG.md", "\n".join(failures))
+        root, target = self._release_copy()
+        text = (root / CHANGELOG).read_text(encoding="utf-8")
+        self._reject(root, target, CHANGELOG, text.replace(f"## {target}", "## Unreleased notes", 1))
 
     def test_copied_release_guidance_rejects_candidate_readiness(self):
-        with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("full",), temp)
-            readiness = destination / "usage/RELEASE_READINESS.md"
-            readiness.write_text(
-                readiness.read_text(encoding="utf-8").replace(
-                    "## v1.0.2-manifest cut (published 2026-12-26)",
-                    "## v1.0.2-manifest candidate (unpublished)",
-                ),
-                encoding="utf-8",
-            )
-            failures = copied_release_failures(
-                destination, ("full",), "v1.0.2-manifest"
-            )
-            self.assertTrue(failures, failures)
-            joined = "\n".join(failures)
-            self.assertIn("full", joined)
-            self.assertIn("RELEASE_READINESS.md", joined)
+        root, target = self._release_copy(("full",))
+        text = (root / READINESS).read_text(encoding="utf-8")
+        bad = text.replace(f"## {target} cut", f"## {target} candidate (unpublished)", 1)
+        self._reject(root, target, READINESS, bad, ("full",))
 
-    def test_minimal_selection_omits_release_documents(self):
-        with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("minimal",), temp)
-            for name in RELEASE_DOCS:
-                self.assertFalse((destination / name).exists(), name)
-            self.assertEqual(
-                copied_release_failures(destination, ("minimal",), "v1.0.2-manifest"),
-                [],
-            )
+    def test_readiness_rejects_wrong_or_missing_active_declarations(self):
+        root, target = self._release_copy()
+        text = (root / READINESS).read_text(encoding="utf-8")
+        start = text.index("\n", text.index(f"## {target} cut"))
+        tail = text.find("\n## ", start)
+        for body in ("", "This cut is a candidate and remains unpublished.",
+                     f"The published signed pin is [`v0.0.0-manifest`]. See `{target}`.",
+                     f"The published signed pin remains [`v0.0.0-manifest`]. The proposed tag "
+                     f"`{target}` is a candidate only."):
+            with self.subTest(body=body):
+                bad = text[:start] + "\n\n" + body + (text[tail:] if tail >= 0 else "")
+                self._reject(root, target, READINESS, bad)
+
+    def test_mapping_schema_must_be_exact_1_0(self):
+        root, target = self._release_copy()
+        text = (root / VERSIONING).read_text(encoding="utf-8")
+        row = next(line for line in text.splitlines() if line.startswith(f"| `{target}` "))
+        self._reject(root, target, VERSIONING, text.replace(row, row.replace(" `1.0`", " `1.0.1`", 1), 1))
+
+    def test_release_documents_required_only_outside_minimal(self):
+        for selected in (("minimal",), ("standard",), ("full",)):
+            with self.subTest(selected=selected), tempfile.TemporaryDirectory() as temp:
+                root = self._import_selection(selected, temp)
+                for name in RELEASE_DOCS:
+                    path = root / name
+                    self.assertEqual(path.is_file(), selected[0] != "minimal")
+                    if path.exists():
+                        path.unlink()
+                    else:
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_text("Unexpected", encoding="utf-8")
+                errors = copied_release_failures(root, selected, None)
+                for name in RELEASE_DOCS:
+                    self.assertIn(f"{selected[0]}: {name}:", "\n".join(errors))
 
     def test_future_prepared_snapshot_names_its_target_without_publication_claims(self):
+        root, _ = self._release_copy()
+        future = self._add_cut(root)
+        self.assertEqual(copied_release_failures(root, ("standard",), future), [])
+        text = (root / READINESS).read_text(encoding="utf-8")
+        bad = text.replace(f"This snapshot identifies `{future}`", f"Already published `{future}`")
+        self._reject(root, future, READINESS, bad)
+
+    def test_future_release_checkout_keeps_history(self):
         with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("standard",), temp)
-            for relative in RELEASE_DOCS:
-                path = destination / relative
-                text = path.read_text(encoding="utf-8")
-                text = text.replace("v1.0.2-manifest", "v1.0.3-manifest")
-                text = text.replace("published 2026-12-26", "prepared")
-                text = text.replace("published as signed tag", "prepared as")
-                path.write_text(text, encoding="utf-8")
-            (destination / "CHANGELOG.md").write_text(
-                "# Changelog\n\n## Unreleased\n\n- Next notes stay unrelated.\n\n"
-                "## v1.0.3-manifest\n\n"
-                "Prepared snapshot for `v1.0.3-manifest`. Verify publication on "
-                "GitHub Releases before treating this copy as the published pin.\n",
-                encoding="utf-8",
-            )
-            (destination / "VERSIONING.md").write_text(
-                "# Kit Versioning Policy\n\n## Current release mapping\n\n"
-                "| Git tag | Manifest `version` | Adoption contract | Notes |\n"
-                "| --- | --- | --- | --- |\n"
-                "| `v1.0.3-manifest` (prepared) | `1.0` | Stable | "
-                "Prepared cut. Confirm the GitHub Release before treating this "
-                "copy as published. |\n"
-                "| `v1.0.2-manifest` (published 2026-12-26) | `1.0` | Stable | "
-                "Previous pin. |\n",
-                encoding="utf-8",
-            )
-            (destination / "usage/RELEASE_READINESS.md").write_text(
-                "# Release Readiness\n\n## v1.0.3-manifest cut (prepared)\n\n"
-                "This snapshot identifies `v1.0.3-manifest`. Confirm publication "
-                "on GitHub Releases. Do not treat an unpublished tree as signed.\n",
-                encoding="utf-8",
-            )
-            self.assertEqual(
-                copied_release_failures(
-                    destination, ("standard",), "v1.0.3-manifest"
-                ),
-                [],
-            )
+            checkout = Path(temp) / "kit"
+            git(REPO, "clone", "--quiet", "--no-hardlinks", str(REPO), str(checkout))
+            # The importer uses the tracked inventory and reads worktree bytes.
+            for name in RELEASE_DOCS:
+                (checkout / name).write_bytes((REPO / name).read_bytes())
+            previous = infer_release_target(checkout)
+            future = self._add_cut(checkout)
+            git(checkout, "add", *RELEASE_DOCS)
+            git(checkout, "-c", "user.name=kit", "-c", "user.email=kit@example.test",
+                "commit", "--quiet", "-m", "future snapshot")
+            for selected in SELECTIONS:
+                with self.subTest(selected=selected):
+                    root = self._import_selection(selected, Path(temp) / "+".join(selected), checkout)
+                    self.assertEqual(copied_release_failures(root, selected, future), [])
+                    for name in RELEASE_DOCS:
+                        if selected[0] == "minimal":
+                            self.assertFalse((root / name).exists())
+                        else:
+                            self.assertIn(previous, (root / name).read_text(encoding="utf-8"))
+                    if selected[0] != "minimal":
+                        self.assertTrue(copied_release_failures(root, selected, previous))
 
     def test_release_mode_rejects_empty_target(self):
-        with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("standard",), temp)
-            failures = copied_release_failures(destination, ("standard",), "")
-            self.assertTrue(failures, failures)
-            self.assertIn("KIT_RELEASE_TAG", "\n".join(failures))
+        root, _ = self._release_copy()
+        self.assertIn("KIT_RELEASE_TAG", "\n".join(copied_release_failures(root, ("standard",), "")))
 
     def test_release_mode_rejects_previous_published_tag(self):
-        with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("standard",), temp)
-            failures = copied_release_failures(
-                destination, ("standard",), "v1.0.1-manifest"
-            )
-            self.assertTrue(failures, failures)
-            joined = "\n".join(failures)
-            self.assertIn("standard", joined)
-            self.assertIn("v1.0.1-manifest", joined)
-            current = copied_release_failures(
-                destination, ("standard",), "v1.0.2-manifest"
-            )
-            self.assertEqual(current, [], current)
+        root, target = self._release_copy()
+        previous = _row_tag(_mapping_rows((root / VERSIONING).read_text())[1])
+        self.assertNotEqual(previous, target)
+        self.assertIn(previous, "\n".join(copied_release_failures(root, ("standard",), previous)))
 
     def test_historical_references_alone_do_not_fail_current_guidance(self):
-        with tempfile.TemporaryDirectory() as temp:
-            destination = self._import_selection(("standard",), temp)
-            changelog = destination / "CHANGELOG.md"
-            changelog.write_text(
-                changelog.read_text(encoding="utf-8")
-                + "\n## v1.0.1-manifest — 2026-12-21\n\nPrevious pin remains listed.\n",
-                encoding="utf-8",
-            )
-            self.assertEqual(
-                copied_release_failures(
-                    destination, ("standard",), "v1.0.2-manifest"
-                ),
-                [],
-            )
+        root, target = self._release_copy()
+        path = root / CHANGELOG
+        text = path.read_text(encoding="utf-8")
+        text = text.replace("## Unreleased", "## Unreleased\n\n- Future work.", 1)
+        path.write_text(text + "\n## v0.0.0-manifest\n\nPrevious pin.\n", encoding="utf-8")
+        self.assertEqual(copied_release_failures(root, ("standard",), target), [])
+
+    def test_documented_pre_sign_rehearsal_requires_operator_tag(self):
+        if os.environ.get("KIT_DOCUMENTED_REHEARSAL") == "1":
+            self.skipTest("inside the documented rehearsal")
+        text = (REPO / READINESS).read_text(encoding="utf-8")
+        blocks = re.findall(r"```bash\n(.*?)```", text, re.DOTALL)
+        self.assertTrue(any("env -u KIT_RELEASE_TAG" in b for b in blocks))
+        script, = [b for b in blocks if "RealManifestTests" in b]
+        self.assertIn("KIT_RELEASE_TAG:?", script)
+        self.assertNotRegex(script, r"KIT_RELEASE_TAG=v[0-9]")
+        previous = _row_tag(_mapping_rows((REPO / VERSIONING).read_text())[1])
+        for tag in (None, "", previous):
+            with self.subTest(tag=tag):
+                env = dict(os.environ, KIT_DOCUMENTED_REHEARSAL="1")
+                env.pop("KIT_RELEASE_TAG", None)
+                if tag is not None:
+                    env["KIT_RELEASE_TAG"] = tag
+                result = subprocess.run(["bash", "-c", script], cwd=REPO, env=env,
+                                        capture_output=True, text=True, timeout=90)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"first mapping must name {previous}" if tag else "KIT_RELEASE_TAG",
+                              result.stderr)
 
 
 if __name__ == "__main__":
