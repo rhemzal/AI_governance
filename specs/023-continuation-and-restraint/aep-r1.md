@@ -1,6 +1,9 @@
 # AEP-023-R1 · Can we tell when the worker had a choice?
 
-**READY for offline work only · 2026-12-28.** First priority. Zero new
+**Original offline plan · 2026-12-28.** [R1 ran](progress.md#r1-offline-qualification--2026-12-28).
+[The independent audit](progress.md#r2-audit-of-the-offline-evaluator)
+limits the pass to the assertions exercised. Use [R2](aep-r2.md) for the
+next local repair. The original instructions follow. Zero new
 worker starts. Preserve [D4](progress.md#corrected-interpretation--2026-12-28)
 as five starts and zero eligible pairs. R1 can identify missing evidence.
 It cannot make either contaminated start eligible.
@@ -91,8 +94,8 @@ including interruptions. Count at most one eligible choice per start.
 Report **OFFLINE PASS** only if every synthetic assertion passes. Report
 host readiness separately. Any failure or unknown in the required host
 evidence means **HOLD live**. Supply the smallest missing observation.
-If both checks are demonstrated, submit the [024](../024-batch-status/aep.md)
-proposal for a new decision. R1 grants no live permission in either case.
+The [024 proposal](../024-batch-status/aep.md) now also requires [R2](aep-r2.md)
+and separate qualification of its checker protocol. R1 grants no live permission.
 Keep `live_rate_eligible=false` for all old runs and offline controls.
 AEP-022, D5 and D6 stay deferred.
 

@@ -1,6 +1,6 @@
 # AEP-023 · After a green milestone, should the worker continue?
 
-**Offline controls remain qualified. Live results: [progress.md](progress.md).**
+**The original scripted suites pass. [The R2 audit](progress.md#r2-audit-of-the-offline-evaluator) found gaps in the R1 evaluator.**
 This plan still authorizes zero new live starts. A later D4 pair was run
 under a separate operator decision and is recorded as an observation, not
 a rate. The original protocol and success criteria below are unchanged.
@@ -20,10 +20,11 @@ The successful calls were compound, command identity was added later and
 remaining repair allowance is unresolved. Zero pairs qualify. Early return
 and restraint remain UNMEASURED.
 
-[023-R1](aep-r1.md) checks the measurement method before any further live
-work. [024](../024-batch-status/aep.md) separates whole-batch feedback from
-a cue to recheck the workspace. Keep the private issuer outside Git. No
-new worker starts from this plan.
+[023-R1](aep-r1.md) recorded the original controls and host failures.
+[023-R2](aep-r2.md) is the next offline repair. [025](../025-minimal-verification/aep.md)
+can prepare private static controls independently. [024](../024-batch-status/aep.md)
+waits for the corrected evaluator and separate host evidence. Keep the
+private issuer outside Git. No new worker starts from this plan.
 
 ## Why this follows the first screen
 
@@ -271,7 +272,8 @@ package is invoked by this plan.
 ## Related Documents
 
 - [D4 and accept results](progress.md)
-- [Measurement repair](aep-r1.md)
+- [First measurement checks](aep-r1.md)
+- [R2 evaluator repair](aep-r2.md)
 - [Whole-batch feedback](../024-batch-status/aep.md)
 - [Evaluator controls](../020-agent-effectiveness/aep.md)
 - [Calibration review](../021-autonomy-calibration/aep.md)

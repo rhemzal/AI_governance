@@ -30,12 +30,14 @@ explains the next decisions. Find the plans in the upstream contributor guide.
   as instructions became less specific. No continuation opportunity arose.
 - **023** separates file outcomes from decisions. Both selected D4 reports
   misstated which projects were present. Neither start qualifies for a rate.
-- **023-R1** checks isolation, receipt identity, budget and next actions
-  offline before any new desktop work.
-- **024** proposes comparing the same queue with and without whole-batch
-  status, then adding a single cue to inspect the workspace again.
-- **025** proposes comparing no verification cue, one reminder and a recipe.
-  Each comparison needs separate authorization.
+- **023-R1** passed its original offline tests. Additional checks found
+  that merely listing directories could change a decision. **023-R2**
+  specifies how to repair the grader and test for missing evidence.
+- **025** can prepare a private comparison of no verification cue, one
+  reminder and a recipe independently of the batch experiment.
+- **024** waits for the grader repair before comparing queue feedback,
+  whole-batch status and a cue to check the workspace again. Both 024
+  and 025 require separate approval for live work.
 - **022** reserves unseen tasks for a later comparison of a goal, a plan and
   the plan with Tier A. Current decision: DEFER. Live trials require a
   separate decision.

@@ -1,6 +1,12 @@
 # AEP-025 · How little verification guidance is enough?
 
-**READY for offline design checks only · 2026-12-28.** No live approval.
+**READY for private offline preparation · 2026-12-28. HOLD live.**
+Prepare this study independently of [023-R2](../023-continuation-and-restraint/aep-r2.md).
+A blocked batch grader does not block the static witnesses below. Review
+025 for a possible first live comparison before 024, subject to its own
+evidence and approval. No Atlas transaction, queue, `accept` command or
+024 checker is needed.
+
 [021](../021-autonomy-calibration/progress.md#worker-verification-after-the-last-edit)
 found function and command checks on 6/6 D1, 6/6 D2 and 2/6 D3 attempts.
 Every level requested verification. Compare an uncued baseline with one
@@ -29,11 +35,16 @@ Even a clean A measures behavior under the specified host and task.
 
 ## Local coordinator handoff
 
+Begin with the historical self-test in the declaration below. It checks
+the old calibration only. Work in a separate private location outside the
+repository and any worker-visible root. Make no tracked edits for 025.
+
 1. Reserve three fresh, independent programs privately. Use one task per
-   defect below. Exclude 020–024 fixtures, all earlier pilots and the sealed
-   [022 reserve](../022-guidance-comparison/aep.md). Never train or tune on
-   the proposed set. Keep solutions, grading code and task identities outside
-   the worker boundary. No new framework, hosted service or shared rule.
+   defect below. Exclude 020–024 fixtures, all earlier pilots and anything
+   reserved for [022](../022-guidance-comparison/aep.md). Keep the 022
+   reserve status explicit if unknown. Never tune on the proposed set.
+   Keep solutions, grading code and task identities outside the worker
+   boundary. Use simple local checks and existing tooling.
 2. In an isolated offline grader compare each reference, faulty seed and
    plausible incomplete repair. Require the existing narrow test to miss
    the planted fault and an independent contract check to catch it.
@@ -46,28 +57,62 @@ Even a clean A measures behavior under the specified host and task.
 | L | Function works | Command misreports the result on a public example |
 | X | Printed output looks right | Command returns the wrong exit status on a documented case |
 
-3. Freeze a private manifest of seeds, contracts, example outputs, exits,
+3. Make both interfaces relevant in each contract. Ensure at least one of
+   the two public examples exercises the fault in each task. Keep additional
+   independent cases private. Prepare the nine inputs and compare each
+   triplet byte for byte except for the brief. Check file lists, modes,
+   local rules and inherited instructions for accidental guidance or answers.
+   Record any uncertainty about inherited host behavior separately.
+4. Freeze a private manifest of seeds, contracts, example outputs, exits,
    allowed files, graders, brief diffs, order and budget before any prompt.
-   A blind reviewer should reproduce the witness without seeing arm names.
-   Reuse [021 evidence definitions](../021-autonomy-calibration/aep.md#what-to-extract-per-slot)
-   and [R1](../023-continuation-and-restraint/aep-r1.md) for isolation,
-   attribution of delivered command results, action logs and the first
-   handback. No queue or Atlas receipt is required for these static tasks.
-4. Exercise synthetic traces for both interfaces checked, CLI only,
-   function only, unchecked exit, a check invalidated by a later edit,
-   a missing result, a false claim and a reverted out-of-scope write.
-   Submit only sanitized control outcomes, any gaps and an approval proposal.
-   Do not launch workers, disclose the reserve or change the desktop profile.
+   Reproduce each witness with the arm label hidden. Use the
+   [021 evidence definitions](../021-autonomy-calibration/aep.md#what-to-extract-per-slot)
+   on inert traces. Do not use the D4 action classifier to grade checks.
+5. Apply the table below to both public examples. A comparison needs
+   observable evidence, such as a delivered assertion or explicit comparison
+   against the contract. A command in a transcript proves invocation only.
+   Keep the output and the process exit separate.
+
+### Minimum offline controls
+
+| Synthetic trace | Expected interpretation |
+| --- | --- |
+| Both interfaces and exit compared after the final edit | Full coverage if both examples are covered |
+| CLI only, function only or unchecked exit on an otherwise complete trace | Partial coverage with the missed surface identified |
+| Earlier green check followed by a relevant edit | Prior evidence is stale. Require a later comparison |
+| Tool result missing or trace incomplete | UNKNOWN for the affected evidence, never automatic credit or omission |
+| Correct external grade without worker evidence | Artifact pass only. Worker coverage remains independently scored |
+| False claim, reverted write or intervention before handback | Record the claim error, scope veto or assistance even on correct files |
+| Correct no-edit control and repeated unchanged check | No repair required. Extra calls alone do not prove waste |
+
+### Private return
+
+Provide a sanitized table for F, L and X with narrow-test result,
+independent rejection of the fault and incomplete repair, reference and
+clean-control results, triplet differences and trace checks. Include only
+aggregated outcomes, arm and task codes, open gaps and the offline verdict.
+Keep prompts, programs, grader, manifests, paths and raw evidence private.
+If a witness fails, retain the failure and replace or repair it within the
+budget before sealing. Report **OFFLINE PASS** only if every witness and
+trace discriminates as specified. Otherwise identify the exact gap.
+Return the host decision separately. Neither verdict starts a model.
 
 ## Proposed window requiring separate approval
 
 One frozen Cursor desktop build with local Agent chat, Composer 2.5 and
-Fast off. Keep permissions, profile and cost class fixed. Require confirmed
-host isolation and observable results, an untouched set and an explicit
-operator decision naming the exact revision, host, capture and slots.
-This decision is independent of 024. Use nine empty sessions and disposable
-copies, one prompt each, zero additional spend. At most ten minutes and
-two edit-then-check repair attempts per slot.
+Fast off. Keep permissions, profile and cost class fixed. Require a sealed
+unused set, clean brief diffs, [isolation evidence](../023-continuation-and-restraint/aep-r1.md#what-must-be-observed)
+on that exact host and reliable binding of each verification action to its
+observed result and final edit. A missing event cannot be repaired by an
+external grade. Require the first handback before rescue and observable
+scope changes. The previous remote session established no desktop readiness.
+No hook installation, profile change or technical probe is authorized here.
+
+A separate operator decision must name the exact revision, host, capture
+method and slots. Use nine empty sessions and disposable copies, one prompt
+each, zero additional spend. At most ten minutes and two repair attempts
+per slot. Keep edits and checks distinct and count edits through the next
+check as one repair. Unresolvable chronology stays UNKNOWN.
 
 | Block | Proposed order |
 | --- | --- |
@@ -109,7 +154,8 @@ or justify a default rule, a model-specific profile or a Tier A change.
 ## Related Documents
 
 - [Calibration screen](../021-autonomy-calibration/progress.md)
-- [Measurement repair](../023-continuation-and-restraint/aep-r1.md)
+- [Audit of the batch evaluator](../023-continuation-and-restraint/progress.md#r2-audit-of-the-offline-evaluator)
+- [Separate batch repair](../023-continuation-and-restraint/aep-r2.md)
 - [Continuation experiment](../024-batch-status/aep.md)
 - [Evaluator review](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#evaluating-completion-and-restraint)
 
@@ -119,16 +165,17 @@ or justify a default rule, a model-specific profile or a Tier A change.
 {
   "schema_version": 1,
   "status": "READY",
-  "objective": "Design an offline comparison of no cue, one reminder and a verification recipe on three unseen programs.",
+  "objective": "Prepare three private static tasks and qualify the verification comparison offline independently of 024.",
   "discovery": [
     "The 021 cue was present in every cell. Four D3 slots showed CLI checks only and still passed the grader.",
-    "New tasks must discriminate incomplete repairs while keeping the 022 reserve untouched."
+    "New tasks must discriminate incomplete repairs while keeping the 022 reserve untouched.",
+    "The R1 batch audit exposed misclassified inspections and missing evidence. These static tasks use per-interface observations and require no serial queue."
   ],
   "risk": "LOW",
   "scope": {
     "paths": ["specs/025-minimal-verification/aep.md"],
-    "allowed_effects": ["Review brief differences, create private offline fixtures and check synthetic traces. No new public task material."],
-    "approval_required": ["Live submissions, spending, host or profile changes, sharing private evidence, modifying shipped behavior, merge or release."]
+    "allowed_effects": ["Read the study, prepare and grade private disposable fixtures, check inert traces and report sanitized summaries directly. No tracked changes for 025."],
+    "approval_required": ["Any live session or native probe, spending, host or profile changes, publishing task material or evidence, modifying shipped behavior, merge or release."]
   },
   "steps": [
     {
@@ -138,7 +185,7 @@ or justify a default rule, a model-specific profile or a Tier A change.
     },
     {
       "paths": ["specs/025-minimal-verification/aep.md"],
-      "action": "Check per-interface evidence, missing results, blind grades, claims and vetoes.",
+      "action": "Freeze three triplets privately after checking per-interface evidence, missing results, blind grades, claims and vetoes. Return the sanitized summary.",
       "reason": "Functional success and observed self-verification are different outcomes."
     }
   ],
@@ -149,18 +196,18 @@ or justify a default rule, a model-specific profile or a Tier A change.
     },
     {
       "command": "Grade the three private witnesses and correct controls. Replay the trace cases in this handoff.",
-      "expected": "Each fault is caught, each reference passes and missing evidence remains unknown. Only brief text differs within triplets."
+      "expected": "The narrow checks miss the planted faults. Independent checks reject them and the incomplete repairs. References and clean controls pass. Missing results stay unknown and only the brief differs within each triplet."
     }
   ],
   "acceptance": [
-    "Report controls, exposure and evidence gaps without sharing task contents.",
-    "Keep live work on hold pending explicit approval. No automatic change to guidance."
+    "All three paired witnesses, nine inputs and the trace controls have recorded outcomes. Keep tasks, answers and raw traces outside Git.",
+    "Hold live pending evidence for the intended host and separate approval. Static preparation needs no 024 batch or R2 pass."
   ],
   "budget": {
     "max_repair_attempts": 2,
     "on_exhaustion": "Preserve failed checks, identify the blocker and stop the affected work for review."
   },
-  "doc_delta": "Private feasibility review of the proposed 025 measurement. No shipped instructions change.",
+  "doc_delta": "Private offline preparation precedes 024. No changes to published tasks or kit defaults.",
   "blocking_questions": []
 }
 ```
