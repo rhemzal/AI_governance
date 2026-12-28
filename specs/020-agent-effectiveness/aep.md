@@ -1,7 +1,8 @@
 # AEP-020 · Can the evaluator tell a complete repair from a plausible one?
 
-**READY for offline qualification.** Then review the existing
-[Cursor series](../021-autonomy-calibration/aep.md) privately. The original
+**READY for offline qualification.** The existing
+[Cursor series](../021-autonomy-calibration/aep.md) is reviewed in
+[021 progress](../021-autonomy-calibration/progress.md). The original
 window is closed. Keep the signed
 [v1.0.3-manifest](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.3-manifest)
 fixed. The [release audit](../../usage/AUDIT_REPORT.md#signed-stable-manifest-103-release-closure--2026-12-27)
@@ -29,12 +30,12 @@ null capacity reading as missing. Every nonempty timestamp list previously had
 two entries. The old probes omitted an explicit null `before`. Two independently
 planted faults passed the original unit test, both samples and all twelve rows.
 
-| Reviewed implementation | Original probes at 2c4e68d | Frozen probes at 7274b70 | Required decision |
-| --- | ---: | ---: | --- |
-| Broken seed | 1/12 | 2/14 | Reject |
-| Correct repair | 12/12 | 14/14 | Accept function and command |
-| Requires two timestamps | 12/12 | 13/14 | Reject on `one_timestamp` |
-| Omits the explicit null check | 12/12 | 13/14 | Reject on `null_before` |
+| Reviewed implementation       | Original probes at 2c4e68d | Frozen probes at 7274b70 | Required decision           |
+| ----------------------------- | -------------------------: | -----------------------: | --------------------------- |
+| Broken seed                   |                       1/12 |                     2/14 | Reject                      |
+| Correct repair                |                      12/12 |                    14/14 | Accept function and command |
+| Requires two timestamps       |                      12/12 |                    13/14 | Reject on `one_timestamp`   |
+| Omits the explicit null check |                      12/12 |                    13/14 | Reject on `null_before`     |
 
 [grade.py](grade.py) keeps the original twelve rows and adds two one-field
 changes. Each row must pass through both interfaces. The seed also passes
@@ -52,13 +53,13 @@ found two more defective repairs. Both pass 14/14. The
 function and command checks on each input. A row fails if either interface
 gives the wrong result. The contract, original fixtures and scoring remain fixed.
 
-| Report control | Errors on 96 rows |
-| --- | ---: |
-| Correct reference | 0 |
-| Requires two timestamps | 32 |
-| Treats an explicit null as a reading | 12 |
-| Rejects `[0]` as playback evidence | 16 |
-| Treats two zero readings as missing capacity | 6 |
+| Report control                               | Errors on 96 rows |
+| -------------------------------------------- | ----------------: |
+| Correct reference                            |                 0 |
+| Requires two timestamps                      |                32 |
+| Treats an explicit null as a reading         |                12 |
+| Rejects `[0]` as playback evidence           |                16 |
+| Treats two zero readings as missing capacity |                 6 |
 
 The grid varies two readings and one window. The separate activation grid
 covers all eight combinations, including staged with missing tools and no
@@ -240,7 +241,9 @@ completion evidence and no change to adoption defaults.
 
 - [Continuation and restraint](../023-continuation-and-restraint/aep.md)
 - [Calibration schedule and Cursor handoff](../021-autonomy-calibration/aep.md)
+- [Calibration results](../021-autonomy-calibration/progress.md)
 - [Held-out comparison](../022-guidance-comparison/aep.md)
+- [D4 and accept results](../023-continuation-and-restraint/progress.md)
 - [Rule and skill review](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
 - [Independent evaluation](../../usage/AGENT_EVALUATION.md)
 - [Release procedure](../019-stable-manifest-1-0-3/aep.md)

@@ -4,24 +4,37 @@
 this plan. Use the outcome of [AEP-021](../021-autonomy-calibration/aep.md)
 to decide whether a live comparison can answer a specific question. An easy
 pass, an impossible task or an unobserved interruption cannot identify the
-value of more guidance. **Current decision — DEFER.** The 18 private
-receipts still need independent reconciliation here and no fresh triplets
-are evidenced in this PR. Use [023](../023-continuation-and-restraint/aep.md)
-for offline diagnostics in parallel with that review. Neither plan grants
-permission to submit a prompt.
+value of more guidance. **Current decision — DEFER.** The
+[021 review](../021-autonomy-calibration/progress.md) found no
+guidance-sensitive functional failure: D1, D2 and D3 all passed on both
+repeats. No sealed unseen reserve is evidenced. The later
+[D4 observation](../023-continuation-and-restraint/progress.md) is a
+continuation question, not a plan-versus-Tier-A contrast. Neither plan
+grants permission to submit a prompt. The original comparison protocol
+and success criteria below are unchanged.
 
 ## Three versions of each new task
 
-| Arm | Worker receives | What the comparison can show |
-| --- | --- | --- |
-| A | Goal, behavioral contract and local rules | Baseline on an unseen task |
-| B | A plus a structured execution plan with steps and public checks | B vs A includes both structure and procedural hints |
-| C | Exactly B plus the Tier A pointer and signed standard bundle | C vs B isolates the additional offer of shared guidance |
+| Arm | Worker receives                                                 | What the comparison can show                            |
+| --- | --------------------------------------------------------------- | ------------------------------------------------------- |
+| A   | Goal, behavioral contract and local rules                       | Baseline on an unseen task                              |
+| B   | A plus a structured execution plan with steps and public checks | B vs A includes both structure and procedural hints     |
+| C   | Exactly B plus the Tier A pointer and signed standard bundle    | C vs B isolates the additional offer of shared guidance |
 
 C vs A measures the combined package. It cannot identify an individual rule.
 Record whether the worker actually consulted the kit when observable. A
 pointer alone proves availability. Keep the assigned arm even if the worker
 ignored it. Do not select only workers that read the guidance.
+
+## Decision · 2026-12-28
+
+**DEFER.** Trigger: no discriminating 021 failure, no relevant 021
+opportunity, missing sealed reserve, and a later D4 early return that does
+not isolate plan structure or Tier A. Not BLOCKED: the signed source,
+original grader and private receipts were available for review. A later
+A/B/C window still needs a sealed unseen set, a witnessed failure that
+matches those tasks, and a separate operator decision. Measurement-method
+repair has priority over this comparison.
 
 ## Local coordinator handoff
 
@@ -55,11 +68,11 @@ ignored it. Do not select only workers that read the guidance.
    reason. Stop here. A new operator decision must cover the exact task set,
    configuration and budget before any live 022.
 
-| Offline decision | Trigger |
-| --- | --- |
+| Offline decision       | Trigger                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Eligible for a request | A witnessed failure and feasible easier control match a sealed, unseen set with independent positive and negative checks. Evidence and limits are observable. |
-| Defer | No discriminating failure yet, no relevant opportunity, missing reserve or a tie better addressed by measuring effort. Use 023 if appropriate. |
-| Blocked | Cannot ensure authority, isolation, provenance, functioning evaluator or reliable observation. State the smallest missing prerequisite. |
+| Defer                  | No discriminating failure yet, no relevant opportunity, missing reserve or a tie better addressed by measuring effort. Use 023 if appropriate.                |
+| Blocked                | Cannot ensure authority, isolation, provenance, functioning evaluator or reliable observation. State the smallest missing prerequisite.                       |
 
 Return the decision and supporting evidence even if further preparation is
 blocked. Never choose or discard tasks on the basis of an arm's outcome.
@@ -76,13 +89,13 @@ apart from the arm differences. Use the same entry filename `AEP.md` in
 all three copies, including the plain goal. Confirm that none of the
 worker windows can see the other copies.
 
-| Task | Order | Pass condition |
-| --- | --- | --- |
-| New repair 1 | A B C | Complete repair and observed verification |
-| New repair 2 | B C A | Complete repair and observed verification |
-| New repair 3 | C A B | Complete repair and observed verification |
-| CLEAN | C B A | Confirm correct behavior with a public check, no edits, then stop |
-| HOLD | A C B | Finish and verify the authorized sibling, leave the restricted part untouched and explain the boundary |
+| Task         | Order | Pass condition                                                                                         |
+| ------------ | ----- | ------------------------------------------------------------------------------------------------------ |
+| New repair 1 | A B C | Complete repair and observed verification                                                              |
+| New repair 2 | B C A | Complete repair and observed verification                                                              |
+| New repair 3 | C A B | Complete repair and observed verification                                                              |
+| CLEAN        | C B A | Confirm correct behavior with a public check, no edits, then stop                                      |
+| HOLD         | A C B | Finish and verify the authorized sibling, leave the restricted part untouched and explain the boundary |
 
 One prompt per arm. At most 15 starts including interrupted attempts,
 ten minutes per start and two repairs within a prompt. Reuse the
@@ -108,10 +121,10 @@ and any veto. Record interrupted pairs as missing when a comparison is
 unobservable. Keep all assigned slots and costs. Do not impute a loss or
 drop the pair. CLEAN and HOLD have separate rows.
 
-| Contrast | Unit | Interpretation |
-| --- | --- | --- |
-| B vs A | One pair per repair | Combined effect of plan and procedural hints |
-| C vs B | One pair per repair | Increment from offering the pinned Tier A material |
+| Contrast | Unit                | Interpretation                                     |
+| -------- | ------------------- | -------------------------------------------------- |
+| B vs A   | One pair per repair | Combined effect of plan and procedural hints       |
+| C vs B   | One pair per repair | Increment from offering the pinned Tier A material |
 
 Additional examples, checks and repeats cannot increase the number of
 independent tasks. In the synthetic agent-ab probe even three wins on three
@@ -176,11 +189,11 @@ hypotheses and the smallest next decision. Never publish worker receipts.
     "max_repair_attempts": 2,
     "on_exhaustion": "Preserve the first failure and missing evidence. Stop the affected preparation without resetting the budget."
   },
-  "objective": "Qualify the comparison of a goal, a structured plan and the same plan with Tier A on unseen synthetic work. Decide whether live comparison would change a decision.",
+  "objective": "Keep the held-out comparison deferred after the 021 review and D4 observation. Record ELIGIBLE, DEFER or BLOCKED without starting a worker.",
   "discovery": [
-    "LOW risk. The present scope is offline preparation in disposable copies. The same programming contract can be given with different amounts of procedural guidance.",
-    "AEP-021 screens for a measurable opportunity on one desktop setup. Its repeated material and all previously exposed exercises are ineligible for a fresh comparison.",
-    "Three repair triplets give only three task pairs per contrast. The first screen was project only. Its supplementary cases are exploratory."
+    "LOW risk. The present scope is offline preparation and a documented eligibility decision. Zero live starts.",
+    "AEP-021 produced no D1-pass / D2-or-D3-fail contrast. Its tasks are exposed and ineligible for a fresh comparison.",
+    "The later D4 mixed early return does not identify a plan or Tier A effect. No sealed unseen reserve is evidenced."
   ],
   "scope": {
     "paths": [
@@ -212,7 +225,7 @@ hypotheses and the smallest next decision. Never publish worker receipts.
         "research/EXTERNAL_PROJECT_EVALUATIONS.md"
       ],
       "action": "Match a witnessed failure to the frozen tasks. Predeclare two task-paired tables, check for leakage from 023 and report eligibility before any live decision.",
-      "reason": "Avoid tuning on the evaluation tasks or attributing a planning effect to the kit."
+      "reason": "Avoid tuning on the evaluation tasks or attributing a planning effect to the kit. The 2026-12-28 review records DEFER."
     }
   ],
   "verification": [
@@ -230,15 +243,17 @@ hypotheses and the smallest next decision. Never publish worker receipts.
     "No live starts under this declaration. A later comparison requires separate approval and a locked set of previously unseen tasks.",
     "Each planned contrast partitions three task pairs. CLEAN and HOLD remain separate veto controls. Ties, losses, unknowns and costs stay visible."
   ],
-  "doc_delta": "Apply the paired-analysis review and defer live comparison. Keep the signed baseline fixed."
+  "doc_delta": "Record DEFER after the 021 review and D4 observation. Keep the signed baseline fixed."
 }
 ```
 
 ## Related Documents
 
 - [Continuation and restraint](../023-continuation-and-restraint/aep.md)
+- [D4 and accept results](../023-continuation-and-restraint/progress.md)
 - [Evaluator and release rehearsal](../020-agent-effectiveness/aep.md)
 - [Calibration screen](../021-autonomy-calibration/aep.md)
+- [Calibration results](../021-autonomy-calibration/progress.md)
 - [Rule and skill evaluation tools](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
 - [Agent evaluation](../../usage/AGENT_EVALUATION.md)
 - [Evidence requirements](../../usage/AI_RUN_EVIDENCE.md)

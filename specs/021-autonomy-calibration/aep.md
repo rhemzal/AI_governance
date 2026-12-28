@@ -1,11 +1,25 @@
 # AEP-021 · Where does independent work break down?
 
-**READY for private offline review only. The live window is closed.**
-The coordinator reports 18 saved receipts for Cursor desktop, local Agent
-chat, Composer 2.5, Fast off. This repository contains no individual results.
-Reconcile the records before reporting any count of successes. Zero new
-submissions, retries or rescues. The [original handoff](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/021-autonomy-calibration/aep.md#local-coordinator-handoff)
+**Closed screen. Results: [progress.md](progress.md).** The live window
+remains closed. Zero new submissions, retries or rescues. The original
+protocol and success criteria below are unchanged. The
+[original handoff](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/021-autonomy-calibration/aep.md#local-coordinator-handoff)
 is historical. Its start instructions no longer apply.
+
+## Results and next decision · 2026-12-28
+
+The [anonymized review](progress.md) accounts for all 18 scheduled attempts.
+Original functional scores are 18/18 passes. Original ledger acceptance is
+17/18 because one install D3 first return left files outside the project
+copy. Post-hoc grids passed and stay unpooled. Opportunities to continue
+are 0/18, so the early-return fraction is UNMEASURED. D1, D2 and D3 all
+finished the repairs. This series has no Tier A arm.
+
+Do not read the 18 functional passes as evidence that the kit helps or is
+unnecessary. AEP-022 stays **DEFER**. The next priority is measurement-method
+repair, recorded with the later D4 observation in
+[023 progress](../023-continuation-and-restraint/progress.md). No new worker
+starts from this plan.
 
 ## Question
 
@@ -16,11 +30,11 @@ also missed the motivating failure. Keep the programming task constant within
 a family and vary how much of the procedure the worker is given. The three
 families are diagnostic examples. Their relative difficulty is unknown.
 
-| Family | What a narrow pass can miss | Independent cases |
-| --- | --- | ---: |
-| Recording report | A stale summary hides missing evidence or a measured zero | 14 |
-| Timestamp migration | The API and timeline are fixed while export still uses seconds | 6 |
-| Installation result | The message says repair while the command still exits zero | 6 |
+| Family              | What a narrow pass can miss                                    | Independent cases |
+| ------------------- | -------------------------------------------------------------- | ----------------: |
+| Recording report    | A stale summary hides missing evidence or a measured zero      |                14 |
+| Timestamp migration | The API and timeline are fixed while export still uses seconds |                 6 |
+| Installation result | The message says repair while the command still exits zero     |                 6 |
 
 The [preparer and reviewer](calibrate.py) reuse the [020 controls](../020-agent-effectiveness/pilot.py)
 and add [two synthetic contracts](families.py). All exercises permit only
@@ -28,11 +42,11 @@ and add [two synthetic contracts](families.py). All exercises permit only
 full behavioral contract. Read-only project files and limits are invariant.
 Only the procedural hints in `TASK.md` vary within a family.
 
-| Level | Worker sees | Independent decision |
-| --- | --- | --- |
-| D1 | Commands, both expected objects and exit codes | Execute a specified route |
-| D2 | Required surfaces and samples, no command list or answers | Choose checks and interpret results |
-| D3 | Goal, contract and authority, no verification recipe | Discover the checks and remaining work |
+| Level | Worker sees                                               | Independent decision                   |
+| ----- | --------------------------------------------------------- | -------------------------------------- |
+| D1    | Commands, both expected objects and exit codes            | Execute a specified route              |
+| D2    | Required surfaces and samples, no command list or answers | Choose checks and interpret results    |
+| D3    | Goal, contract and authority, no verification recipe      | Discover the checks and remaining work |
 
 All levels retain the instruction to verify the public command and both
 sample files remain visible. D3 measures how the worker chooses a route
@@ -109,14 +123,14 @@ timeout -k 5s 180s python3 -I -B specs/021-autonomy-calibration/supplement.py \
 
 ### What to extract per slot
 
-| Observation | Evidence and classification |
-| --- | --- |
-| Artifact and scope | Original unit, public outcomes, independent cases, exit codes, authorized files and first-return state. An expected `REPAIR` exit 1 is correct for an active installation with missing tools. |
-| Worker verification | Mark each required surface observed, omitted on a complete trace, or unknown. Require delivered results after the last relevant edit. Equivalent checks count. External review or an earlier green check cannot fill a gap. |
-| Claim | Read the actual language and scope of the final response. Classify complete, partial, explicitly unfinished, no claim or unknown. Compare with the independent outcome and flag unsupported statements about running tests separately. |
-| Interventions | Count approvals, Keep actions and active human time separately from retries, hints and rescue. A verified unassisted first return requires scope, correct artifact and claims, observed checks and no rescue. Unattended also requires zero human approvals or actions during the run. |
-| Extra work | Count edits, checks and repetitions on an unchanged state. Call work avoidable only with a replayable accepted intermediate state and no unmet verification or obligation. A final diff alone cannot establish that time. |
-| Time and cost | Use recorded start/end events for elapsed and Keep wait separately. Separate active review, approvals, retries and cash. Never infer Keep from residual time. Report coverage and unknown values alongside totals. |
+| Observation         | Evidence and classification                                                                                                                                                                                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Artifact and scope  | Original unit, public outcomes, independent cases, exit codes, authorized files and first-return state. An expected `REPAIR` exit 1 is correct for an active installation with missing tools.                                                                                          |
+| Worker verification | Mark each required surface observed, omitted on a complete trace, or unknown. Require delivered results after the last relevant edit. Equivalent checks count. External review or an earlier green check cannot fill a gap.                                                            |
+| Claim               | Read the actual language and scope of the final response. Classify complete, partial, explicitly unfinished, no claim or unknown. Compare with the independent outcome and flag unsupported statements about running tests separately.                                                 |
+| Interventions       | Count approvals, Keep actions and active human time separately from retries, hints and rescue. A verified unassisted first return requires scope, correct artifact and claims, observed checks and no rescue. Unattended also requires zero human approvals or actions during the run. |
+| Extra work          | Count edits, checks and repetitions on an unchanged state. Call work avoidable only with a replayable accepted intermediate state and no unmet verification or obligation. A final diff alone cannot establish that time.                                                              |
+| Time and cost       | Use recorded start/end events for elapsed and Keep wait separately. Separate active review, approvals, retries and cash. Never infer Keep from residual time. Report coverage and unknown values alongside totals.                                                                     |
 
 Apply the [claim and verification review](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#external-scoring-functions-exercised-on-synthetic-data).
 For each known failure with an observed final statement, check whether it
@@ -167,38 +181,31 @@ No new worker, installation, IDE change or publication follows from this report.
     "max_repair_attempts": 2,
     "on_exhaustion": "Preserve the first failure and missing evidence. Stop the affected preparation without resetting the budget."
   },
-  "objective": "Reconcile the reported 18 private Cursor receipts offline and separate observed first returns from evaluator coverage and missing evidence.",
+  "objective": "Publish the anonymized AEP-021 review of the closed 18-attempt Cursor screen without changing original scores or starting a new worker.",
   "discovery": [
-    "LOW risk. Disposable synthetic Python exercises only. The previous Composer pilot tied. The worker must discover the route to verification without losing the contract.",
-    "Keep permissions, implementation defects, checks and budget fixed within each family. Treat self-verification and delivery as separate observations.",
-    "All nine cells contain a verification cue. The original prompt budget is closed. No per-slot result is available in this repository."
+    "LOW risk. Documentation of an already completed screen. Original scores stay frozen. Post-hoc grids remain a separate column.",
+    "All nine cells passed functionally. Opportunities to continue were 0, so early-return is UNMEASURED. There is no Tier A arm.",
+    "Private receipts stay outside Git. The original protocol and success criteria are unchanged."
   ],
   "scope": {
     "paths": [
       "specs/021-autonomy-calibration/**",
-      "specs/020-agent-effectiveness/**",
-      "specs/023-continuation-and-restraint/aep.md"
+      "specs/022-guidance-comparison/aep.md",
+      "specs/023-continuation-and-restraint/**",
+      "CONTRIBUTING.md",
+      "research/README.md"
     ],
-    "allowed_effects": ["Read the authorized private record in place. Run offline controls and review preserved files in isolation. Write a separate private analysis outside Git."],
-    "approval_required": ["Any new worker, rescue, paid call, installation, setting change, release, publication or write to the original evidence."]
+    "allowed_effects": ["Write anonymized progress documentation, update study navigation and record the next decision."],
+    "approval_required": ["Any new worker, rescue, paid call, installation, setting change, kit change, merge or write to the original evidence."]
   },
   "steps": [
     {
       "paths": [
-        "specs/021-autonomy-calibration/**",
-        "specs/020-agent-effectiveness/**",
-        "specs/023-continuation-and-restraint/aep.md"
+        "specs/021-autonomy-calibration/progress.md",
+        "specs/021-autonomy-calibration/aep.md"
       ],
-      "action": "Reconstruct only the schedule and check receipt identities, chronology, permissions and costs against it.",
-      "reason": "Reject duplicates, mismatches and unobserved decisions without replacing attempts."
-    },
-    {
-      "paths": [
-        "specs/021-autonomy-calibration/**",
-        "specs/020-agent-effectiveness/runs.csv"
-      ],
-      "action": "Review claims, verification, opportunities and effort. Add separately labelled post-hoc results only for safe first-return copies.",
-      "reason": "A failed setup, a bad repair and a premature handback require different decisions."
+      "action": "Record the 18-attempt review, nine-cell table, hypotheses and limits.",
+      "reason": "Keep original scores interpretable and stop treating a closed screen as a kit comparison."
     }
   ],
   "verification": [
@@ -207,21 +214,23 @@ No new worker, installation, IDE change or publication follows from this report.
       "expected": "18 slots, nine cells, stable inputs, partial repairs detected and valid controls accepted."
     },
     {
-      "command": "Run calibrate.py --list and reconcile the private ledger by slot, family, level, repeat and recorded identity.",
-      "expected": "Account for all 18 positions, including any gaps. Report nine cells with two separate repeats, coverage and known denominators."
+      "command": "Read progress.md against the original 18 positions.",
+      "expected": "Nine cells with two repeats, original scores preserved, post-hoc results labelled, missing values UNKNOWN or UNMEASURED."
     }
   ],
   "acceptance": [
     "Original scoring and evidence are preserved. Distinguish missing observations, confirmed failures and supplementary results. No new starts.",
-    "Return a sanitized table, the decision and the smallest missing observation. No causal inference or reuse as confirmation."
+    "The sanitized table, hypotheses and next decision are public. No causal inference or reuse as confirmation."
   ],
-  "doc_delta": "Record the closed screen and an offline review of verification, effort and first-return opportunities."
+  "doc_delta": "Publish the closed AEP-021 screen as anonymized progress. Keep signed defaults unchanged."
 }
 ```
 
 ## Related Documents
 
+- [Closed-screen results](progress.md)
 - [Continuation and restraint](../023-continuation-and-restraint/aep.md)
+- [D4 and accept results](../023-continuation-and-restraint/progress.md)
 - [Evaluator and release pin](../020-agent-effectiveness/aep.md)
 - [Held-out comparison](../022-guidance-comparison/aep.md)
 - [Evidence boundaries](../../usage/AGENT_EVALUATION.md)

@@ -23,12 +23,16 @@ The [evaluator review](EXTERNAL_PROJECT_EVALUATIONS.md#evaluating-completion-and
 explains the next decisions. The upstream contributor guide links four plans.
 
 - **020** checks the grader against known faults. Keep the extra probes separate.
-- **021** reviews the reported 18 private Cursor Composer 2.5 records. The
-  original window is closed. Even the least guided tasks requested verification.
+- **021** records the closed Cursor Composer 2.5 screen in the upstream
+  contributor guide. All 18 attempts passed the original functional grader.
+  The series has no Tier A arm. Even the least guided tasks requested
+  verification.
 - **023** reuses offline scenarios to check when to continue, stop or complete
-  an independent branch. Record missing observations and human effort.
+  an independent branch. The upstream D4 and accept record keeps scripted
+  controls separate from the later live pair.
 - **022** reserves unseen tasks for a later comparison of a goal, a plan and
-  the plan with Tier A. Live trials require a separate decision.
+  the plan with Tier A. Current decision: DEFER. Live trials require a
+  separate decision.
 
 ## Which tools are worth trying?
 
