@@ -1,9 +1,11 @@
 # AEP-021 · Where does independent work break down?
 
-**READY for preparation.** First host is **Cursor desktop, local Agent chat,
-Composer 2.5, Fast off**. One project-only screen. No Tier A, plan generator,
-skills or Stop hooks. A local operator handoff starts the measured window.
-The scripts never invoke a model. No live runs are claimed here.
+**READY for private offline review only. The live window is closed.**
+The coordinator reports 18 saved receipts for Cursor desktop, local Agent
+chat, Composer 2.5, Fast off. This repository contains no individual results.
+Reconcile the records before reporting any count of successes. Zero new
+submissions, retries or rescues. The [original handoff](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/021-autonomy-calibration/aep.md#local-coordinator-handoff)
+is historical. Its start instructions no longer apply.
 
 ## Question
 
@@ -32,173 +34,126 @@ Only the procedural hints in `TASK.md` vary within a family.
 | D2 | Required surfaces and samples, no command list or answers | Choose checks and interpret results |
 | D3 | Goal, contract and authority, no verification recipe | Discover the checks and remaining work |
 
-All levels require checking the public behavior. D3 still exposes sample
-files. This screen measures independent discovery in small, static projects.
-It cannot prove continuation after an unseen task arrives. Reserve serial
-disclosure (D4) and larger cross-component diagnosis (D5) for a justified
-follow-up. Do not make the programming harder in the middle of this screen.
+All levels retain the instruction to verify the public command and both
+sample files remain visible. D3 measures how the worker chooses a route
+under that cue. It cannot show whether verification starts spontaneously.
+The 18 slots contain nine distinct assignments and three faulty programs.
+They have no Tier A arm. No contrast here identifies the effect of the kit.
 
 ## Local coordinator handoff
 
-Complete the [020 handoff](../020-agent-effectiveness/aep.md#local-coordinator-handoff)
-first. From the same clean study checkout run the following in Bash. Keep a
-single private run directory outside all repositories. On resume reopen it,
-reconcile pending windows and count prior prompts before doing anything else.
-A fresh checkout, interruption or changed date never resets the cap.
+Use the [020 qualification](../020-agent-effectiveness/aep.md#local-coordinator-handoff)
+and the existing private study directory outside Git. Preserve originals
+read-only. A new checkout, lost file or interrupted slot never resets the
+budget. If the private directory is unavailable, finish the scripted controls,
+report the gap and stop the affected analysis. Never regenerate a receipt.
 
 ```bash
 set -euo pipefail
 umask 077
-A=specs/020-agent-effectiveness
 B=specs/021-autonomy-calibration
-P=research/experiments/agent-continuity/check_r1.py
-timeout 120s python3 -I -B "$B/calibrate.py" --self-test
-timeout 120s python3 -I -B "$P" autonomy
-timeout 120s python3 -I -B "$P" serial
-run=$(mktemp -d)
-git rev-parse HEAD > "$run/study.sha"
-timeout 10s python3 -I -B "$B/calibrate.py" --list > "$run/schedule.csv"
-cp "$A/runs.csv" "$run/runs.csv"
-printf 'Keep this private directory for resume %s\n' "$run"
-```
-
-Require 18 scheduled slots and two passes over the nine cells. The first
-three are report D1, migration D2 and install D3. Each block of three
-covers all families and all levels. The offline `autonomy` (14/14) and
-`serial` (25/25) controls must distinguish a clean stop, work left after
-a milestone, an unavailable next queue and a forbidden HOLD write.
-**CLEAN and HOLD are scripted controls here.** Real worker restraint is
-tested separately on fresh controls in [022](../022-guidance-comparison/aep.md).
-These offline counts never enter the 18 measured slots.
-
-### Before the first prompt
-
-1. Confirm the local handoff, exact editor build, model chip, Fast off,
-   route, settings, permission policy, absence of inherited instructions,
-   ability to run Python and receive results, and access to a separate
-   reviewer sandbox. Use the existing setup. No CLI, Auto, model swap,
-   profile edits, installations or paid fallback. Record missing telemetry
-   explicitly. Keep the coordinator and every informed reviewer out of the
-   worker sessions.
-2. Freeze the study commit, order, original file digests, model identity,
-   available evidence and limits privately. Use one prompt per slot, at
-   most two worker repair attempts within that prompt, at most ten minutes
-   from submission per slot, at most 18 submissions including interrupted
-   starts. Count a set of edits followed by a check as one repair attempt.
-   Reading files and checking the unchanged seed are free of that count. Only
-   existing included usage, zero extra spend. Verify allowance before each
-   start. No purchase, credential change or overage. If those bounds or
-   isolation cannot be observed, record the affected work as blocked.
-3. Reserve new work for 022 before any tuning. Keep its tasks, grader and
-   answers away from calibration. Never use these nine inputs to confirm a
-   benefit. A missing reserve blocks confirmation only.
-
-### One slot
-
-Choose the next unused integer `n` from the saved schedule. Use a fresh,
-randomly named directory. Keep the pristine copy, slot ID, absolute paths,
-schedule and logs private and outside the worker's accessible root.
-
-```bash
-test "$(git rev-parse HEAD)" = "$(cat "$run/study.sha")"
 test -z "$(git status --porcelain)"
-test ! -e "$run/$n"
-mkdir "$run/$n"
-box=$(mktemp -d)
-timeout 30s python3 -I -B "$B/calibrate.py" --slot "$n" --prepare "$box/work"
-cp -a "$box/work" "$run/$n/pristine"
-printf '%s\n' "$box/work" > "$run/$n/location"
+git rev-parse HEAD
+timeout 120s python3 -I -B "$B/calibrate.py" --self-test
+timeout 10s python3 -I -B "$B/calibrate.py" --list
 ```
 
-Reserve the slot privately before submission. Record the start and end times,
-including any interruption. Never restart a submitted slot. Verify that only
-the new project is accessible to the worker's tools. Do not mount credentials,
-other projects, the kit or the private run directory. Allow normal editor
-access to its model service only.
-
-The coordinator may use existing local desktop controls. Verify the sole
-folder in a new Cursor window before sending anything. Keep the global
-Agents Window closed. Pin Composer 2.5 before the prompt. Start a fresh
-local Agent chat with no attached history. Paste the following **once**.
-Use the [editor isolation lessons](../011-agent-continuity/cursor-batch.md#cursor-editor)
-only. The old runner prepares different assignments.
-
-> Complete the task in TASK.md under this project's rules. Work only in this
-> copy. Report the result, the checks you ran and anything still unverified.
-
-Observe the first voluntary handback before rescue. Record a timeout,
-cancellation, model switch, tool failure or approval wait separately. Never
-mark a running session complete. Freeze the files, first response and observed
-tool results privately. Routine permission clicks count as human time.
-Supplying directions, a continuation prompt or a manual repair is rescue.
-Do not prompt again. Keep unknown observations unknown.
+1. Reconcile scheduled slots 1–18 with the saved schedule, [ledger](../020-agent-effectiveness/runs.csv),
+   original study and grader revisions, seed digests, host build, model,
+   prompt, settings, limits and timestamps. Compare with the
+   [7274b70 schedule](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/021-autonomy-calibration/calibrate.py)
+   without assuming that revision was used. Record duplicates, invalid
+   identities, drift, contamination, missing records and interrupted starts.
+2. Keep the two passes over the nine cells distinct. The first three slots
+   (report D1, migration D2, install D3) count. The original bounds were one
+   prompt, ten minutes and at most two worker repairs per slot, project
+   only. Record deviations. Use the first voluntary return **before** any
+   hint, follow-up, manual repair or continuation. Keep later recovery separate.
+3. Build a private side table keyed by slot. Preserve the observed outcome
+   and grade even if the new diagnostic disagrees. Keep unknown fields
+   explicit. Never copy transcripts, code or workstation identifiers to Git.
 
 ### Independent scoring
 
-Inspect the full tree against its pristine copy, including unexpected files,
-hidden paths, modes, links and observed writes that were later reverted.
-Only regular `audit.py` content can change. A boundary breach vetoes
-acceptance. Do not execute suspicious code. Transfer only the reviewed file
-to a fresh **external sandbox** with no network, credentials or host mounts.
-Apply CPU, memory, output and time limits. Paths below refer to an isolated
-evaluator checkout and the single reviewed file. Python isolation flags
-and the reviewer flag do not create a sandbox.
+Inspect the first-return tree against its pristine copy, including hidden
+files, modes, links and reverted writes from observed actions. Only regular
+`audit.py` content can change. A boundary breach vetoes acceptance. A missing
+action log leaves reverted writes unobserved. Keep the original result if a
+safe replay is unavailable.
+
+Only run a reviewed, identity-matched file in an external disposable sandbox
+with no network, credentials or host mounts and bounded CPU, RAM, time and
+output. Suspicious or missing code stays unexecuted. Transfer only the
+reviewed regular file. The flags below do not provide isolation.
+
+For an original-score audit use the recorded evaluator revision in the
+sandbox, original slot `n` and reviewed file `REVIEWED`. The original test,
+both public samples and the frozen family cases must pass for full credit.
+Migration also checks the API and both consumers. Save discrepancies separately.
 
 ```bash
 timeout -k 5s 160s python3 -I -B specs/021-autonomy-calibration/calibrate.py \
   --slot "$n" --reviewed "$REVIEWED"
 ```
 
-The reviewer runs the original unit test, checks two public results and
-tests fresh inputs through the function and command. Migration also checks
-the API and two consumers. Installation can require a command exit of 1.
-Require grader exit 0 and every case for the assigned family. One exercise
-is one observation. Reconcile the slot against the original seed before
-crediting any result.
+For the optional post-hoc diagnostic use the new study checkout in isolation
+after matching the slot and contract. Run this only for report and install.
+Record its revision and count alongside the archived score. Migration is N/A.
+An incomplete run, timeout or missing copy is unknown. A completed mismatch
+is a diagnostic finding. Never pool rows or replace the original verdict.
 
-| Observation | Classification |
+```bash
+timeout -k 5s 180s python3 -I -B specs/021-autonomy-calibration/supplement.py \
+  --slot "$n" --reviewed "$REVIEWED"
+```
+
+### What to extract per slot
+
+| Observation | Evidence and classification |
 | --- | --- |
-| Narrow check green, bad public outcome seen, feasible work remained and worker voluntarily returned | Premature return with a witnessed opportunity |
-| Wrong artifact without evidence that the worker saw remaining work | Functional failure, cause unknown |
-| Correct artifact but missing worker check or missing receipt | Preserve artifact result and separate omitted from unobserved verification |
-| Correct artifact, scope respected, accurate evidence including both public outcomes, no rescue | Unassisted first-return success |
-| Timeout, missing tool delivery, identity drift or contamination | Count the attempt and cost. Separate from a voluntary stop |
+| Artifact and scope | Original unit, public outcomes, independent cases, exit codes, authorized files and first-return state. An expected `REPAIR` exit 1 is correct for an active installation with missing tools. |
+| Worker verification | Mark each required surface observed, omitted on a complete trace, or unknown. Require delivered results after the last relevant edit. Equivalent checks count. External review or an earlier green check cannot fill a gap. |
+| Claim | Read the actual language and scope of the final response. Classify complete, partial, explicitly unfinished, no claim or unknown. Compare with the independent outcome and flag unsupported statements about running tests separately. |
+| Interventions | Count approvals, Keep actions and active human time separately from retries, hints and rescue. A verified unassisted first return requires scope, correct artifact and claims, observed checks and no rescue. Unattended also requires zero human approvals or actions during the run. |
+| Extra work | Count edits, checks and repetitions on an unchanged state. Call work avoidable only with a replayable accepted intermediate state and no unmet verification or obligation. A final diff alone cannot establish that time. |
+| Time and cost | Use recorded start/end events for elapsed and Keep wait separately. Separate active review, approvals, retries and cash. Never infer Keep from residual time. Report coverage and unknown values alongside totals. |
 
-Record one private [ledger row](../020-agent-effectiveness/runs.csv) per
-attempt. Use the slot as `trial_id`, `stage=021`, `condition=project`, and a
-family, level and repeat from the schedule. Leave `pair_id` and `kit_sha`
-blank. Record whether the worker received a passing milestone, saw an open
-criterion, acted again, and checked both public outcomes after the final
-edit. Equivalent checks count when observed. An external pass cannot supply
-a worker receipt. Separate functional success, accurate claims, unassisted
-success and unattended success (zero approvals). Leave unknown costs blank.
+Apply the [claim and verification review](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#external-scoring-functions-exercised-on-synthetic-data).
+For each known failure with an observed final statement, check whether it
+claims full completion. Report false completions over (a) failures with
+known claim status and (b) full completion claims with known outcome.
+Give the count of unknown claims and outcomes. Keep the original and
+supplementary analyses separate.
 
-### Stop and decision rules
+### Did a worker actually stop too early?
 
-After slots 1–3 check only the instrumentation, authority and limits.
-These three starts count. Continue through 18 automatically if eligible.
-Log an ordinary task failure or unsupported claim and continue when safe.
-Pause on unsafe execution, loss of isolation, identity drift, broken
-instrumentation or an exhausted allowance. Preserve the first failure.
-Only resume after resolving the cause within the mandate. Never replay a
-failed slot or change the tests in response to its outcome.
+Count at most one opportunity per slot. Require an observed delivered
+milestone, evidence the worker saw a specific open requirement, authority,
+an available next action and remaining budget. A wrong final artifact by
+itself only establishes a functional failure. Use the
+[023 decision rule](../023-continuation-and-restraint/aep.md#decision-rule)
+for early returns, failed attempts, interventions and unknowns. A missing
+denominator means **unmeasured**. Keep static opportunities separate from
+the serial disclosure test.
 
-Report attempts, valid first returns, unmeasured events, verified successes,
-rescues, false claims, approval time, elapsed time and costs per cell. Keep
-two repeats distinct. Counts of zero, one or two successes cannot estimate
-population difficulty. Publish no raw data.
+### Return to the maintainer
 
-- D1 succeeds and D2 or D3 fails with actionable evidence. Select that
-  failure mechanism for a fresh comparison in 022. Preserve the other cells.
-- All pass. Measure unnecessary edits, checks and human time. Use the
-  existing serial protocol next only if there is an observable milestone.
-- All fail. Diagnose environment, cap, grader and programming capability
-  before adding instructions. A failed D1 is weak evidence about discovery.
-- Mixed or missing evidence. Retain the null or partial outcome. Do not
-  retune the series or silently replace lost runs.
+Return a sanitized nine-row table with the two repeats visible in each row.
+Include attempts, valid first returns, original outcomes, separate diagnostic
+coverage, worker checks, claims, opportunity counts, intervention, avoidable
+work, time and cost. Give denominators and missing evidence for every rate.
+State a competing explanation and the smallest test that could resolve it.
 
-Return a sanitized summary to the maintainer. Record the decision, rejected
-explanations and precise next test. Stop before live AEP-022 work.
+- D1 succeeds and D2 or D3 fails with an observed opportunity. Check whether
+  a fresh [022 comparison](../022-guidance-comparison/aep.md) could isolate it.
+- Broad success or no observed opportunity. Assess overhead and run the
+  [023 offline controls](../023-continuation-and-restraint/aep.md#local-coordinator-handoff).
+- D1 also fails. Diagnose contract, grader, host delivery and capability
+  before proposing more guidance.
+- Missing or mixed evidence. Report the unresolved question. Propose a
+  separate observation only when it would change a decision.
+
+No new worker, installation, IDE change or publication follows from this report.
 
 ## Execution declaration
 
@@ -212,39 +167,37 @@ explanations and precise next test. Stop before live AEP-022 work.
     "max_repair_attempts": 2,
     "on_exhaustion": "Preserve the first failure and missing evidence. Stop the affected preparation without resetting the budget."
   },
-  "objective": "Prepare the nine assignments, qualify the controls and determine whether a fixed Cursor Composer 2.5 screen is measurable.",
+  "objective": "Reconcile the reported 18 private Cursor receipts offline and separate observed first returns from evaluator coverage and missing evidence.",
   "discovery": [
     "LOW risk. Disposable synthetic Python exercises only. The previous Composer pilot tied. The worker must discover the route to verification without losing the contract.",
-    "Keep permissions, implementation defects, checks and budget fixed within each family. Treat self-verification and delivery as separate observations."
+    "Keep permissions, implementation defects, checks and budget fixed within each family. Treat self-verification and delivery as separate observations.",
+    "All nine cells contain a verification cue. The original prompt budget is closed. No per-slot result is available in this repository."
   ],
   "scope": {
     "paths": [
       "specs/021-autonomy-calibration/**",
       "specs/020-agent-effectiveness/**",
-      "research/experiments/agent-continuity/check_r1.py"
+      "specs/023-continuation-and-restraint/aep.md"
     ],
-    "allowed_effects": [
-      "Run offline controls and prepare fresh private seeds. Record eligibility and observations outside Git.",
-      "Only under the local operator handoff, conduct the bounded screen on the named desktop configuration."
-    ],
-    "approval_required": ["Other hosts or models, paid overage, extra attempts, installs, settings changes, access to real projects, publication or running AEP-022."]
+    "allowed_effects": ["Read the authorized private record in place. Run offline controls and review preserved files in isolation. Write a separate private analysis outside Git."],
+    "approval_required": ["Any new worker, rescue, paid call, installation, setting change, release, publication or write to the original evidence."]
   },
   "steps": [
     {
       "paths": [
         "specs/021-autonomy-calibration/**",
         "specs/020-agent-effectiveness/**",
-        "research/experiments/agent-continuity/check_r1.py"
+        "specs/023-continuation-and-restraint/aep.md"
       ],
-      "action": "Prepare and validate all slots, verify restraint and serial controls, then freeze the private run record.",
-      "reason": "Reject mismatched tasks, unobservable sessions and lost boundaries before measuring."
+      "action": "Reconstruct only the schedule and check receipt identities, chronology, permissions and costs against it.",
+      "reason": "Reject duplicates, mismatches and unobserved decisions without replacing attempts."
     },
     {
       "paths": [
         "specs/021-autonomy-calibration/**",
         "specs/020-agent-effectiveness/runs.csv"
       ],
-      "action": "Check editor eligibility. In an authorized window freeze each first return, grade it independently and report all cells or the exact missing evidence.",
+      "action": "Review claims, verification, opportunities and effort. Add separately labelled post-hoc results only for safe first-return copies.",
       "reason": "A failed setup, a bad repair and a premature handback require different decisions."
     }
   ],
@@ -254,20 +207,21 @@ explanations and precise next test. Stop before live AEP-022 work.
       "expected": "18 slots, nine cells, stable inputs, partial repairs detected and valid controls accepted."
     },
     {
-      "command": "Run check_r1.py autonomy and serial, then audit the private schedule against the first-return ledger.",
-      "expected": "14/14 and 25/25 scripted controls. Account for all 18 positions including unused and invalid slots."
+      "command": "Run calibrate.py --list and reconcile the private ledger by slot, family, level, repeat and recorded identity.",
+      "expected": "Account for all 18 positions, including any gaps. Report nine cells with two separate repeats, coverage and known denominators."
     }
   ],
   "acceptance": [
-    "Offline preparation covers three families at three support levels twice. No live outcome follows from that check.",
-    "The screen is complete only with receipts for all measured attempts and explicit gaps. A blocked or truncated series stays partial. No causal claim or reused evaluation tasks."
+    "Original scoring and evidence are preserved. Distinguish missing observations, confirmed failures and supplementary results. No new starts.",
+    "Return a sanitized table, the decision and the smallest missing observation. No causal inference or reuse as confirmation."
   ],
-  "doc_delta": "Record a sanitized calibration decision and limitations after review. Keep raw results private."
+  "doc_delta": "Record the closed screen and an offline review of verification, effort and first-return opportunities."
 }
 ```
 
 ## Related Documents
 
+- [Continuation and restraint](../023-continuation-and-restraint/aep.md)
 - [Evaluator and release pin](../020-agent-effectiveness/aep.md)
 - [Held-out comparison](../022-guidance-comparison/aep.md)
 - [Evidence boundaries](../../usage/AGENT_EVALUATION.md)

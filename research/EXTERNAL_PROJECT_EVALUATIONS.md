@@ -1235,6 +1235,103 @@ that worker an answer. Use an unrelated synthetic fault for the first
 comparison. Keep calibration cases, instructions and solutions separate.
 For future work see the [research priorities](README.md#current-research-priority).
 
+## Evaluating completion and restraint
+
+**2026-12-28 · Decision for AEP-020 through AEP-023.** Keep the contract,
+permission boundary, evidence of delivery and first-return decision here.
+Reuse the existing serial controls. Among the tools reviewed, none demonstrated
+the whole test in a local Cursor desktop session with Composer 2.5, unchanged
+permissions and a single initial prompt. Avoid another runner, database,
+model judge or dependency in the distributed kit.
+
+At [7274b70](https://github.com/rhemzal/AI_governance/commit/7274b70f690d2be368e6ebb7b57993ac4ff73989)
+the continuity experiments already had 11 Python files and 7,150 lines
+including tests. Four files at the roots of 020 and 021 added 653 lines
+including templates. The [021 schedule](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/021-autonomy-calibration/calibrate.py)
+yielded 18 positions, nine distinct projects and three faulty programs.
+Even D3 retained the [public verification cue](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/020-agent-effectiveness/pilot.py#L21-L28).
+The operator reports 18 private receipts. This review used synthetic inputs
+only. Individual worker outcomes are unknown here.
+The [study PR](https://github.com/rhemzal/AI_governance/pull/119) links
+the AEP-023 source register with the exact code revisions. It stays in the
+maintainer plans outside imported bundles.
+
+### What the evaluator missed
+
+All five controls passed both public samples. The [14 fixed cases](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/020-agent-effectiveness/grade.py)
+left two blind spots. Count a wrong result or exception on valid input once per row.
+
+| Synthetic report implementation | Fixed cases passed | Errors in 96 combinations | Searches finding a counterexample, initial / targeted |
+| --- | ---: | ---: | ---: |
+| Correct reference | 14/14 | 0 | 0/3 · 0/3 |
+| Requires two timestamps | 13/14 | 32 | 3/3 · 3/3 |
+| Checks key presence instead of explicit null | 13/14 | 12 | 3/3 · 3/3 |
+| Tests timestamp truthiness, rejects `[0]` | 14/14 | 16 | 3/3 · 3/3 |
+| Treats two zero readings as missing | 14/14 | 6 | 2/3 · 3/3 |
+
+Use [itertools.product](https://docs.python.org/3/library/itertools.html#itertools.product)
+on the [report contract](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/020-agent-effectiveness/case/AEP.md.in).
+Cross absent, null, 0 and 1 independently for each reading with absent,
+null, `[]`, `[0]`, `[1]` and `[1,2]` in the first of six windows.
+Hold the other five fixed and set `summary=COMPLETE`. Keep the older cases
+for missing windows and stale summaries. Eight [activation examples](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/021-autonomy-calibration/families.py)
+cover seven of eight phase × missing tools × warnings states. Add staged
+with missing tools and no warnings (`REVIEW`, exit 0) in a separate diagnostic.
+Preserve the original scores and the multi-tool example.
+
+The exploratory sweep exercised trusted functions and confirmed each fault's
+first failing row against both interfaces and the reference. The repeatable
+021 supplement runs both interfaces throughout. For a wider space, the
+[Hypothesis](https://hypothesis.readthedocs.io/en/latest/tutorial/introduction.html)
+probe used CPython 3.12.16, Hypothesis 6.179.0, `find`, seeds 42, 212 and
+735, up to 500 examples each, no database or per-example deadline and an
+outer timeout. Optional readings were null or integers 0–10,000. One series
+was null or 0–4 integers 0–100. Both summaries were possible. Separating zero
+from positive values in both generators raised detections from 11/12 to
+12/12 on the **same four faults**. This tuning estimates no discovery rate
+for unseen bugs. [Freeze counterexamples](https://hypothesis.readthedocs.io/en/latest/tutorial/replaying-failures.html)
+before comparison. Keep Hypothesis optional during study design. Revisit
+[mutmut](https://mutmut.readthedocs.io/en/latest/) only if maintaining the
+small set of known faults becomes costly.
+
+### External scoring functions exercised on synthetic data
+
+| Source | Observation and decision |
+| --- | --- |
+| Overclaim claims and evidence (`6e003b5`) | Three English claims were classified as intended. All three Czech equivalents yielded `none`. Moving a passing pytest before the last edit correctly removed credit. The detector missed `audit.py` by default. A custom matcher marked an expected `REPAIR` exit 1 as failed. Review claims in context and check each expected output and exit. |
+| RigorBench scorer (`72f38e6`) · [paper](https://arxiv.org/abs/2606.22678) | Existing tests run successfully scored 0/100 on verification. Four `test_written` events without execution scored 100/100. Declared abstention scored 100/100 with READY left and with HOLD only. Judge the public outcome and authority directly. Writing a new test file even violates the 021 scope. |
+| agent-ab statistics (`7d1bdb9`) | Six repeats on each of three tasks still produced three pairs. Exact two-sided sign flips under within-pair exchangeability gave `p = 0.50` for two wins and one tie, `p = 0.25` for three wins. These are illustrative inputs. Use paired tables for 022 and replicate any signal on fresh tasks. |
+
+### Designs to borrow
+
+These are method and documentation reviews. No comparative worker trial was run.
+
+| Question | Apply locally |
+| --- | --- |
+| Did the worker hand back early? | [PushBench](https://arxiv.org/abs/2605.23574) counts distinct completed units. [AvaBench](https://arxiv.org/abs/2612.17897) relates feasibility to the first finish decision. Use the [serial queue](POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md#serial-unlocking-after-atlas) and require observed delivery. A reminder is rescue. |
+| Should the worker stop? | AgentAbstain uses 263 pairs. Vary one permission or availability condition at a time. [ImpasseBench](https://arxiv.org/abs/2610.31895) and its implementation (`e4062a4`) motivate a first sufficient blocker observation. Separate transient failure, persistent obstruction and missing verification. Check the independent sibling too. |
+| What did the worker discover? | Multi-step SWE offers 69 tasks with 574 steps. Borrow dependencies while keeping a single prompt. Following [AdhereBench](https://arxiv.org/abs/2612.12229), change a single verification cue only in a separate comparison. |
+| Did the worker keep going unnecessarily? | [Done, But Still Working](https://arxiv.org/abs/2611.22901) uses intermediate replay. Require independently checked snapshots to label work past a correct repair. Repeated commands alone establish repetition. |
+
+[CursorBench](https://cursor.com/blog/cursorbench) describes an internal benchmark.
+Consider Trajectory desktop capture (`99d8d91`)
+only after documenting a specific missing signal and obtaining separate
+approval for hook and MCP changes. Imported transcripts can lack timestamps.
+Leave Keep time unknown when events are absent. For future CLI studies reuse
+the [Harbor 0.25.0 pilot](experiments/harbor/ablation/README.md). Check
+[verifier](https://docs.harborframework.com/tasks/verifier) and
+[multi-step](https://docs.harborframework.com/tasks/multi-step) support on the
+chosen version. A separate instruction per step would supply the missing
+guidance. Defer Coder Eval,
+agenteval and
+[Inspect Scout imports](https://meridianlabs-ai.github.io/inspect_scout/db_importing.html)
+until a concrete volume or evidence gap justifies them.
+
+**Next decision.** Audit the existing receipts privately, retain the original
+denominators and report missing signals. Use 023 to qualify continuation and
+restraint offline. Reserve 022 for a separately authorized test on unseen
+work. Shared guidance stays fixed pending independent replication.
+
 ## Related Documents
 
 - `research/PROFESSIONAL_STANDARDS_AND_REFERENCES.md`

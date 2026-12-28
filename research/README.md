@@ -19,12 +19,16 @@ we test four questions.
 
 Start with the [rule and skill review](EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
 and the [evaluation method](https://github.com/rhemzal/AI_governance/blob/v1.0.3-manifest/usage/AGENT_EVALUATION.md).
-The upstream contributor guide lists three steps under **Study plans and handoffs**.
-AEP-020 checks whether the evaluator rejects plausible incomplete repairs.
-AEP-021 varies the amount of help in 18 planned Cursor sessions with Composer 2.5.
-AEP-022 reserves unseen work to compare a plain goal, an execution plan and
-the same plan with Tier A. Keep answers outside worker projects. Report null
-results, harms, missing evidence and costs alongside successes.
+The [evaluator review](EXTERNAL_PROJECT_EVALUATIONS.md#evaluating-completion-and-restraint)
+explains the next decisions. The upstream contributor guide links four plans.
+
+- **020** checks the grader against known faults. Keep the extra probes separate.
+- **021** reviews the reported 18 private Cursor Composer 2.5 records. The
+  original window is closed. Even the least guided tasks requested verification.
+- **023** reuses offline scenarios to check when to continue, stop or complete
+  an independent branch. Record missing observations and human effort.
+- **022** reserves unseen tasks for a later comparison of a goal, a plan and
+  the plan with Tier A. Live trials require a separate decision.
 
 ## Which tools are worth trying?
 

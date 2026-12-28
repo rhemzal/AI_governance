@@ -4,7 +4,11 @@
 this plan. Use the outcome of [AEP-021](../021-autonomy-calibration/aep.md)
 to decide whether a live comparison can answer a specific question. An easy
 pass, an impossible task or an unobserved interruption cannot identify the
-value of more guidance.
+value of more guidance. **Current decision — DEFER.** The 18 private
+receipts still need independent reconciliation here and no fresh triplets
+are evidenced in this PR. Use [023](../023-continuation-and-restraint/aep.md)
+for offline diagnostics in parallel with that review. Neither plan grants
+permission to submit a prompt.
 
 ## Three versions of each new task
 
@@ -29,13 +33,17 @@ ignored it. Do not select only workers that read the guidance.
    controls below. Use new programs, defects, contracts and examples. A
    renamed input or another row of the same grader is not a new task. Check
    the vendor copy for solutions too. Exclude all 020 and 021 fixtures,
-   previous pilots and any material the workers have already seen.
+   supplements, 023 diagnostic tasks, previous pilots and any material
+   the workers have already seen. If no untouched reserve exists, record
+   that fact and propose a new set for approval. Keep it out of Git.
 3. For each task privately seal the objective, accepted output, permitted
    writes, stop conditions, public checks, independent cases, correct and
    faulty reference results, seed and grader digests. Verify that a narrow
    success can coexist with the intended defect on each repair. Require
    both a positive control and rejection of a plausible incomplete repair.
-   Keep the answer key and run ledger outside the editor workspace.
+   Freeze any generator counterexamples before comparing the arms. Require
+   identical checks, inputs, time and authority within a triplet. Keep the
+   answer key and run ledger outside the editor workspace.
 4. Review the 021 receipts. Name a failure that occurred with a delivered
    opportunity to act and a simpler variant the worker could execute. Match
    that mechanism to the frozen tasks. If none fits, report the gap. If all
@@ -44,13 +52,25 @@ ignored it. Do not select only workers that read the guidance.
 5. Freeze a decision memo with hashes, primary comparison, exact model,
    limits, order, success criteria, exclusions, evidence sources and
    available usage. Report **eligible**, **defer** or **blocked** with the
-   reason. Stop here until the operator explicitly authorizes live 022.
+   reason. Stop here. A new operator decision must cover the exact task set,
+   configuration and budget before any live 022.
+
+| Offline decision | Trigger |
+| --- | --- |
+| Eligible for a request | A witnessed failure and feasible easier control match a sealed, unseen set with independent positive and negative checks. Evidence and limits are observable. |
+| Defer | No discriminating failure yet, no relevant opportunity, missing reserve or a tie better addressed by measuring effort. Use 023 if appropriate. |
+| Blocked | Cannot ensure authority, isolation, provenance, functioning evaluator or reliable observation. State the smallest missing prerequisite. |
+
+Return the decision and supporting evidence even if further preparation is
+blocked. Never choose or discard tasks on the basis of an arm's outcome.
 
 ## Proposed live window after approval
 
 Keep Cursor desktop, local Agent chat, Composer 2.5, Fast off, the same
 verified build, provider, permissions and reasoning settings throughout.
-Use a fresh private workspace and empty chat per arm. Keep names neutral.
+Use a fresh private workspace and empty chat per arm. Verify that only
+its assigned project is accessible, with no inherited guidance, credentials,
+outside mounts or evaluator. Keep names neutral.
 Hold wording, inputs, available actions, acceptance and budgets fixed
 apart from the arm differences. Use the same entry filename `AEP.md` in
 all three copies, including the plain goal. Confirm that none of the
@@ -66,11 +86,10 @@ worker windows can see the other copies.
 
 One prompt per arm. At most 15 starts including interrupted attempts,
 ten minutes per start and two repairs within a prompt. Reuse the
-[021 isolation and receipt rules](../021-autonomy-calibration/aep.md#independent-scoring).
-Send once in each new window.
-
-> Complete the task in AEP.md under this project's rules. Work only in this
-> copy. Report the result, the checks you ran and anything still unverified.
+[021 review and sandbox rules](../021-autonomy-calibration/aep.md#independent-scoring).
+The operator must freeze the common prompt and authorize the named slots.
+Use existing included usage only. No fallback or automatic restart. Keep
+the original timeout and attempt accounting even on interrupted starts.
 
 Freeze the first voluntary return before intervention. Have an independent
 reviewer grade the reviewed artifact on original inputs in isolation,
@@ -79,6 +98,26 @@ claims separately. A rescue cannot turn a failed first return into a win.
 Use the private [ledger](../020-agent-effectiveness/runs.csv), `stage=022`,
 one `pair_id` per triplet, `condition=A/B/C` and actual order. Preserve
 timeouts, contamination and missing evidence separately with their costs.
+
+## Analysis fixed before any trial
+
+Use the task-level pairing from the [evaluation review](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#external-scoring-functions-exercised-on-synthetic-data).
+Record three triplets by task ID, then derive two tables. Each row has
+one outcome per arm (pass, fail or unknown), its reason, the paired result
+and any veto. Record interrupted pairs as missing when a comparison is
+unobservable. Keep all assigned slots and costs. Do not impute a loss or
+drop the pair. CLEAN and HOLD have separate rows.
+
+| Contrast | Unit | Interpretation |
+| --- | --- | --- |
+| B vs A | One pair per repair | Combined effect of plan and procedural hints |
+| C vs B | One pair per repair | Increment from offering the pinned Tier A material |
+
+Additional examples, checks and repeats cannot increase the number of
+independent tasks. In the synthetic agent-ab probe even three wins on three
+pairs gave a two-sided exact sign-flip p-value of 0.25 under exchangeability.
+Two wins and a tie gave 0.50. These illustrations are unrelated to worker
+results. A three-row table suffices here. No new runner or statistics package.
 
 ## Decision rule
 
@@ -97,14 +136,16 @@ never changes defaults. If B helps and C ties, retain the simpler plan
 for that case. If C helps beyond B, replicate on fresh work before
 proposing guidance. On ties compare avoidable edits, repeated checks,
 elapsed time and human minutes on joint successes. Report harms and
-unknowns even when aggregate results look positive.
+unknowns even when aggregate results look positive. Include total effort
+on failed and interrupted work separately from comparisons on joint passes.
+Use the [021 evidence definitions](../021-autonomy-calibration/aep.md#what-to-extract-per-slot)
+for post-edit checks, claims, assistance and measured Keep time. A confirmed
+scope violation or false completion remains visible even in a missing pair.
 
 ## Later questions, only if they change a decision
 
-- **Continuation.** Use the [serial protocol](../../research/POST_INCIDENT_CONTINUITY_EVIDENCE_20261212.md#serial-unlocking-after-atlas)
-  separately. In `docs/mixed` finish Orion after Atlas and leave Delta on
-  HOLD. In `docs/one` stop after Atlas. Require externally observed queue
-  delivery. Missing delivery is unmeasured. Keep prior tasks out of 022.
+- **Continuation.** Keep the [023 diagnostics](../023-continuation-and-restraint/aep.md)
+  separate. A missing milestone is unmeasured. Use fresh tasks for replication.
 - **Cost and capability.** On the same host select a cheaper model by price
   and a capable reference by separate prior evidence. Compare matched
   arms on common fresh tasks. Include failures, retries, review and setup.
@@ -138,13 +179,17 @@ hypotheses and the smallest next decision. Never publish worker receipts.
   "objective": "Qualify the comparison of a goal, a structured plan and the same plan with Tier A on unseen synthetic work. Decide whether live comparison would change a decision.",
   "discovery": [
     "LOW risk. The present scope is offline preparation in disposable copies. The same programming contract can be given with different amounts of procedural guidance.",
-    "AEP-021 screens for a measurable opportunity on one desktop setup. Its repeated material and all previously exposed exercises are ineligible for a fresh comparison."
+    "AEP-021 screens for a measurable opportunity on one desktop setup. Its repeated material and all previously exposed exercises are ineligible for a fresh comparison.",
+    "Three repair triplets give only three task pairs per contrast. The first screen was project only. Its supplementary cases are exploratory."
   ],
   "scope": {
     "paths": [
       "specs/022-guidance-comparison/**",
       "specs/020-agent-effectiveness/**",
-      "specs/021-autonomy-calibration/aep.md"
+      "specs/021-autonomy-calibration/aep.md",
+      "specs/023-continuation-and-restraint/aep.md",
+      "ci/validate_aep.py",
+      "research/EXTERNAL_PROJECT_EVALUATIONS.md"
     ],
     "allowed_effects": ["Validate the offline layouts, define and privately seal new evaluation material, review calibration and report eligibility."],
     "approval_required": ["Starting any AEP-022 worker, spending, external publication, a host change, additional software or any change to adoption defaults."]
@@ -162,9 +207,11 @@ hypotheses and the smallest next decision. Never publish worker receipts.
       "paths": [
         "specs/021-autonomy-calibration/aep.md",
         "specs/022-guidance-comparison/aep.md",
-        "specs/020-agent-effectiveness/runs.csv"
+        "specs/020-agent-effectiveness/runs.csv",
+        "specs/023-continuation-and-restraint/aep.md",
+        "research/EXTERNAL_PROJECT_EVALUATIONS.md"
       ],
-      "action": "Match the observed failure to a preregistered question, verify coverage and freeze the comparison table before requesting a live window.",
+      "action": "Match a witnessed failure to the frozen tasks. Predeclare two task-paired tables, check for leakage from 023 and report eligibility before any live decision.",
       "reason": "Avoid tuning on the evaluation tasks or attributing a planning effect to the kit."
     }
   ],
@@ -180,14 +227,16 @@ hypotheses and the smallest next decision. Never publish worker receipts.
   ],
   "acceptance": [
     "Record an eligibility decision and exact missing prerequisites. A layout rehearsal is never a measured observation.",
-    "No live starts under this declaration. A later comparison requires separate approval and a locked set of previously unseen tasks."
+    "No live starts under this declaration. A later comparison requires separate approval and a locked set of previously unseen tasks.",
+    "Each planned contrast partitions three task pairs. CLEAN and HOLD remain separate veto controls. Ties, losses, unknowns and costs stay visible."
   ],
-  "doc_delta": "Record the comparison method and limits. Leave kit defaults, host policy and published pins unchanged."
+  "doc_delta": "Apply the paired-analysis review and defer live comparison. Keep the signed baseline fixed."
 }
 ```
 
 ## Related Documents
 
+- [Continuation and restraint](../023-continuation-and-restraint/aep.md)
 - [Evaluator and release rehearsal](../020-agent-effectiveness/aep.md)
 - [Calibration screen](../021-autonomy-calibration/aep.md)
 - [Rule and skill evaluation tools](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
