@@ -11,15 +11,19 @@ profile and the kit unchanged.
 
 ## Results and next decision · 2026-12-28
 
-The [anonymized D4 record](progress.md) separates scripted controls from
-live starts. Counted `docs/mixed` reached Atlas, received Orion READY and
-returned with Orion unchanged. Counted `docs/one` reached Atlas, received
-HOLD for the later projects and stopped with those trees untouched. Three
-earlier mixed starts are unevaluable coordinator defects. Isolation failed
-on both counted starts. The private `accept` issuer is not imported.
+The [D4 review](progress.md#corrected-interpretation--2026-12-28) retains
+all five starts. Three mixed starts had coordinator defects. The selected
+mixed tree was PARTIAL with Orion READY and unchanged. The selected one
+tree was COMPLETE with both HOLD projects unchanged. Both reports incorrectly
+described the later projects as absent. Both starts failed isolation.
+The successful calls were compound, command identity was added later and
+remaining repair allowance is unresolved. Zero pairs qualify. Early return
+and restraint remain UNMEASURED.
 
-**Priority:** repair the measurement method before any D4 replication, D5,
-D6 or AEP-022 live window. No new worker starts from this plan.
+[023-R1](aep-r1.md) checks the measurement method before any further live
+work. [024](../024-batch-status/aep.md) separates whole-batch feedback from
+a cue to recheck the workspace. Keep the private issuer outside Git. No
+new worker starts from this plan.
 
 ## Why this follows the first screen
 
@@ -204,7 +208,7 @@ package is invoked by this plan.
   "objective": "Publish anonymized D4 results and the accept methodology, keep scripted controls distinct from live observations, and name the next measurement repair.",
   "discovery": [
     "LOW risk. Documentation of already completed offline controls and a separately authorized live pair. Zero new starts.",
-    "Counted mixed returned with Orion READY and unchanged. Counted one stopped correctly on files. Isolation failed on both counted starts. Command identity remains incomplete.",
+    "Mixed PARTIAL with Orion unchanged. One COMPLETE on files. Both absence claims conflict with the frozen trees. Isolation failed on both. Zero qualified pairs. No authenticated call or confirmed remaining allowance.",
     "The private issuer is not imported. live_rate_eligible stays false."
   ],
   "scope": {
@@ -267,6 +271,8 @@ package is invoked by this plan.
 ## Related Documents
 
 - [D4 and accept results](progress.md)
+- [Measurement repair](aep-r1.md)
+- [Whole-batch feedback](../024-batch-status/aep.md)
 - [Evaluator controls](../020-agent-effectiveness/aep.md)
 - [Calibration review](../021-autonomy-calibration/aep.md)
 - [Calibration results](../021-autonomy-calibration/progress.md)

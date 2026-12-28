@@ -28,13 +28,14 @@ ignored it. Do not select only workers that read the guidance.
 
 ## Decision · 2026-12-28
 
-**DEFER.** Trigger: no discriminating 021 failure, no relevant 021
-opportunity, missing sealed reserve, and a later D4 early return that does
-not isolate plan structure or Tier A. Not BLOCKED: the signed source,
-original grader and private receipts were available for review. A later
-A/B/C window still needs a sealed unseen set, a witnessed failure that
-matches those tasks, and a separate operator decision. Measurement-method
-repair has priority over this comparison.
+**DEFER.** The 021 functional screen gave no contrast and no opportunity
+to continue. Its verification coverage varied under different instructions.
+The selected D4 mixed tree was PARTIAL, with no qualifying pair. Neither
+series can identify a plan or Tier A effect. The signed source and original
+grader were available for the earlier review. A live window still needs a
+sealed unseen set, an observed failure that matches those tasks and a
+separate operator decision. No sealed reserve is evidenced.
+[023-R1](../023-continuation-and-restraint/aep-r1.md) takes priority.
 
 ## Local coordinator handoff
 
@@ -46,7 +47,7 @@ repair has priority over this comparison.
    controls below. Use new programs, defects, contracts and examples. A
    renamed input or another row of the same grader is not a new task. Check
    the vendor copy for solutions too. Exclude all 020 and 021 fixtures,
-   supplements, 023 diagnostic tasks, previous pilots and any material
+   supplements, 023–025 diagnostic tasks, previous pilots and any material
    the workers have already seen. If no untouched reserve exists, record
    that fact and propose a new set for approval. Keep it out of Git.
 3. For each task privately seal the objective, accepted output, permitted
@@ -192,8 +193,8 @@ hypotheses and the smallest next decision. Never publish worker receipts.
   "objective": "Keep the held-out comparison deferred after the 021 review and D4 observation. Record ELIGIBLE, DEFER or BLOCKED without starting a worker.",
   "discovery": [
     "LOW risk. The present scope is offline preparation and a documented eligibility decision. Zero live starts.",
-    "AEP-021 produced no D1-pass / D2-or-D3-fail contrast. Its tasks are exposed and ineligible for a fresh comparison.",
-    "The later D4 mixed early return does not identify a plan or Tier A effect. No sealed unseen reserve is evidenced."
+    "AEP-021 produced no functional D1-pass / D2-or-D3-fail contrast. Verification coverage differed. Exposed tasks are ineligible.",
+    "The D4 mixed file grade is PARTIAL. No qualified pair, plan or Tier A comparison, or sealed unseen reserve is evidenced."
   ],
   "scope": {
     "paths": [

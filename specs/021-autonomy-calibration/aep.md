@@ -12,14 +12,15 @@ The [anonymized review](progress.md) accounts for all 18 scheduled attempts.
 Original functional scores are 18/18 passes. Original ledger acceptance is
 17/18 because one install D3 first return left files outside the project
 copy. Post-hoc grids passed and stay unpooled. Opportunities to continue
-are 0/18, so the early-return fraction is UNMEASURED. D1, D2 and D3 all
-finished the repairs. This series has no Tier A arm.
+are 0/18, so the early-return fraction is UNMEASURED. All levels passed
+functionally. There is no Tier A arm.
 
-Do not read the 18 functional passes as evidence that the kit helps or is
-unnecessary. AEP-022 stays **DEFER**. The next priority is measurement-method
-repair, recorded with the later D4 observation in
-[023 progress](../023-continuation-and-restraint/progress.md). No new worker
-starts from this plan.
+[Both interfaces](progress.md#worker-verification-after-the-last-edit)
+were checked after the last edit on 6/6 D1, 6/6 D2 and 2/6 D3 attempts.
+D3 retained a command cue. Spontaneous verification is UNMEASURED.
+[025](../025-minimal-verification/aep.md) proposes testing a minimal cue.
+[023-R1](../023-continuation-and-restraint/aep-r1.md) comes first. AEP-022
+stays **DEFER**. No new worker starts from this plan.
 
 ## Question
 
@@ -184,7 +185,7 @@ No new worker, installation, IDE change or publication follows from this report.
   "objective": "Publish the anonymized AEP-021 review of the closed 18-attempt Cursor screen without changing original scores or starting a new worker.",
   "discovery": [
     "LOW risk. Documentation of an already completed screen. Original scores stay frozen. Post-hoc grids remain a separate column.",
-    "All nine cells passed functionally. Opportunities to continue were 0, so early-return is UNMEASURED. There is no Tier A arm.",
+    "All nine cells passed functionally. Both-interface coverage was 6/6, 6/6 and 2/6. All levels requested verification. Zero opportunities. Early returns and the effect of Tier A are UNMEASURED.",
     "Private receipts stay outside Git. The original protocol and success criteria are unchanged."
   ],
   "scope": {

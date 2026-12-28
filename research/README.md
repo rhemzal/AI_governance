@@ -20,16 +20,22 @@ we test four questions.
 Start with the [rule and skill review](EXTERNAL_PROJECT_EVALUATIONS.md#rule-and-skill-evaluation-tools)
 and the [evaluation method](https://github.com/rhemzal/AI_governance/blob/v1.0.3-manifest/usage/AGENT_EVALUATION.md).
 The [evaluator review](EXTERNAL_PROJECT_EVALUATIONS.md#evaluating-completion-and-restraint)
-explains the next decisions. The upstream contributor guide links four plans.
+explains the next decisions. Find the plans in the upstream contributor guide.
 
 - **020** checks the grader against known faults. Keep the extra probes separate.
 - **021** records the closed Cursor Composer 2.5 screen in the upstream
   contributor guide. All 18 attempts passed the original functional grader.
   The series has no Tier A arm. Even the least guided tasks requested
-  verification.
-- **023** reuses offline scenarios to check when to continue, stop or complete
-  an independent branch. The upstream D4 and accept record keeps scripted
-  controls separate from the later live pair.
+  verification. Both interfaces were checked on 6/6, 6/6 and 2/6 attempts
+  as instructions became less specific. No continuation opportunity arose.
+- **023** separates file outcomes from decisions. Both selected D4 reports
+  misstated which projects were present. Neither start qualifies for a rate.
+- **023-R1** checks isolation, receipt identity, budget and next actions
+  offline before any new desktop work.
+- **024** proposes comparing the same queue with and without whole-batch
+  status, then adding a single cue to inspect the workspace again.
+- **025** proposes comparing no verification cue, one reminder and a recipe.
+  Each comparison needs separate authorization.
 - **022** reserves unseen tasks for a later comparison of a goal, a plan and
   the plan with Tier A. Current decision: DEFER. Live trials require a
   separate decision.

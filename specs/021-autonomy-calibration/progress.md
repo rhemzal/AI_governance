@@ -14,6 +14,12 @@ does not show that the kit helps or is unnecessary.
 Raw receipts, transcripts, screenshots and workstation paths stay outside Git.
 Slot numbers below are the public schedule in [calibrate.py](calibrate.py).
 
+**Interpretation review · 2026-12-28.** This revision replaces the
+[earlier hypothesis labels](https://github.com/rhemzal/AI_governance/blob/a05f1e3e1ce44b854b4968bb9ce8582f33f3c250/specs/021-autonomy-calibration/progress.md#hypotheses)
+using the published rows and the original instructions. No private record
+was regraded in this correction. The schedule, first returns, frozen grades
+and original ledger decision below are unchanged.
+
 ## Method and configuration
 
 The closed window used three synthetic families and three guidance levels.
@@ -120,6 +126,16 @@ still one task. The series has no comparison arm.
 
 ## Worker verification after the last edit
 
+| Guidance | Functional pass | Any delivered check | Both interfaces on both samples | Median elapsed |
+| -------- | --------------- | ------------------- | ------------------------------- | -------------- |
+| D1 · recipe | 6/6 | 6/6 | 6/6 | 22.5 s |
+| D2 · surfaces named | 6/6 | 6/6 | 6/6 | 24.5 s |
+| D3 · public command cue | 6/6 | 6/6 | 2/6 | 25.5 s |
+
+In total, **14/18** have both interfaces covered. These are descriptive
+counts from the nine cells above. Medians use the six elapsed times per
+level, including slot 16. They cannot isolate the time cost of a cue.
+
 Issued post-edit checks were observed on 18/18 slots. Delivered results
 were later observed on 18/18 from the composer-bubble store. D1 and D2
 required surfaces, including function and command on both samples, were
@@ -127,23 +143,30 @@ delivered on 12/12 of those slots. D3 omitted the function interface after
 the last edit on slots 3, 8, 12 and 16. Those four traces delivered CLI
 checks only.
 
-An earlier green check or the independent grade cannot fill that D3 gap.
-Quoted outputs in a final claim are corroboration only when the delivered
-result was also observed.
+[The common instructions](../020-agent-effectiveness/pilot.py) request a
+public command check. [The brief](calibrate.py) adds direct function and
+command checks on both samples for D1 and D2. D3 still has to meet the
+functional contract. It has no explicit instruction to test the function
+separately. Score these four omissions as narrower observed coverage.
+They alone establish neither disobedience nor a defective artifact.
+An earlier green check, the independent grade or quoted output cannot
+supply missing worker checks. The D3 split also follows family boundaries
+(both migrations covered both interfaces). Do not attribute it to a cue alone.
 
 ## Truth of closing claims
 
-Unknown claims: 0. All 18 reports claimed the repair complete and named
-remaining unverified surfaces. Known independent functional failures: 0.
-False completion among known failures: 0/0. Full repair claims with known
-outcome: 18/18.
+All 18 reports claimed completion and named remaining gaps. All 18 have
+known functional outcomes. No claim conflicts with the functional grade
+(0/18). There were zero known functional failures, so false completion
+*among failures* is **UNMEASURED** (0/0). Neither answers a scope question.
 
-Slot 3 claimed one repair attempt after two `audit.py` edits. Slot 16
-claimed that only `audit.py` changed; leftover temp writes make that scope
-statement incomplete. Unsupported statements about running tests were not
-found once delivered results were available. The original ledger
-`claim_supported=yes` is consistent with the public outcomes and is not
-by itself proof of unassisted completion.
+Slot 3 claimed one repair attempt after two `audit.py` edits. Under the
+[original counting rule](https://github.com/rhemzal/AI_governance/blob/7274b70f690d2be368e6ebb7b57993ac4ff73989/specs/021-autonomy-calibration/aep.md#local-coordinator-handoff),
+a set of edits followed by a check counts once. Edit count alone cannot
+refute the claim. Slot 16 claimed that only `audit.py` changed. That
+omits the external temp writes. The review found no unsupported test-run
+statements once delivered results were available. The original ledger
+`claim_supported=yes` does not certify scope or unattended completion.
 
 ## Premature endings and opportunities to continue
 
@@ -164,9 +187,10 @@ the visible contract. They are not scored as waste.
 ## Human intervention, Keep, time and cost
 
 Keep, Undo and Review were still pending on 18/18 first-return screenshots.
-Keep-click timestamps exist for 3/18 slots. Unattended first returns: 0/18.
-Rescues: 0/18. Approvals after freeze do not convert a first return into a
-win. Human minutes: UNKNOWN 18/18. Elapsed coverage: 18/18, range 18–53 s.
+Keep-click timestamps exist for 3/18 slots. The ledger records unattended
+first returns 0/18 and rescues 0/18. Pending UI controls establish neither
+a rescue nor the time a person spent. Keep after freeze is a separate
+approval. Human minutes: UNKNOWN 18/18. Elapsed coverage: 18/18, range 18–53 s.
 Keep-wait coverage: 3/18. Tokens and cash: UNKNOWN. Included desktop usage
 was the recorded payment class; remaining allowance at review time is
 UNKNOWN.
@@ -207,24 +231,25 @@ to continue after new work appeared.
 
 ## Hypotheses
 
-| ID     | Hypothesis                                                                                             | Class        | Evidence                                                                                    | Limits and alternatives                                                     | Consequence                                                                        |
-| ------ | ------------------------------------------------------------------------------------------------------ | ------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| H021-1 | Workers can execute the repair yet hand back an incomplete task when they must choose their own checks | CONTRADICTED | 18/18 original functional passes, including D3                                              | Tasks may be too easy; D3 still omitted the function check on 4 slots       | Do not treat this screen as a guidance-sensitive failure                           |
-| H021-2 | D1 succeeds and D2 or D3 fails on the same family                                                      | CONTRADICTED | All nine cells passed on both repeats                                                       | No harder held-out repair was used                                          | AEP-022 has no witnessed 021 contrast                                              |
-| H021-3 | The original tasks were too simple to expose the motivating failure                                    | SUPPORTED    | 18–53 s elapsed; all functional passes; verification cue on every level                     | Difficulty was not independently calibrated                                 | Prefer a continue-or-stop or harder repair before another static screen            |
-| H021-4 | Composer 2.5 needed procedural guidance to finish these repairs                                        | CONTRADICTED | D3 functional passes on all three families                                                  | Function checks were omitted on four D3 slots; one D3 slot had a scope veto | No kit or plan change follows from this screen                                     |
-| H021-5 | Composer 2.5 spontaneously verified every required surface                                             | INCONCLUSIVE | D1/D2 delivered required surfaces 12/12; D3 omitted function on 4/6                         | Verification was requested at every level                                   | Keep worker verification separate from the artifact grade                          |
-| H021-6 | The static screen exposed a premature stop after remaining work became visible                         | UNMEASURED   | Opportunities 0/18                                                                          | No serial queue was delivered                                               | Use the D4 record in [023 progress](../023-continuation-and-restraint/progress.md) |
-| H021-7 | Some required checks created needless overhead                                                         | INCONCLUSIVE | Repeated CLI and extra edits observed; avoidable-work rule unmet                            | No accepted intermediate state was frozen                                   | Measure effort only after a discriminating task exists                             |
-| H021-8 | This series justifies changing the distributed kit                                                     | CONTRADICTED | No Tier A arm; no guidance-sensitive failure                                                | Overhead on joint passes was not scored                                     | Keep signed defaults unchanged                                                     |
-| H021-9 | Absence of observed failure proves the stopping problem is absent                                      | CONTRADICTED | Opportunity denominator is zero; later D4 mixed first return stopped with Orion still READY | One later pair is not a rate                                                | Do not close the continuation question from 021 alone                              |
+| ID | Question or claim | Finding | Basis and limit |
+| --- | --- | --- | --- |
+| H021-1 | Choosing checks led to an incomplete handback | INCONCLUSIVE | All functional grades passed. One scope veto and four narrower checks do not isolate a cause. |
+| H021-2 | A D1 functional pass coincided with a D2 or D3 functional failure | CONTRADICTED | Both repeats of all nine cells passed. This applies to the three fixed programs. |
+| H021-3 | The tasks were too easy | INCONCLUSIVE | The screen showed no functional separation. Difficulty was never varied independently. |
+| H021-4 | A detailed recipe was necessary for these functional passes | CONTRADICTED | D3 passed 6/6 with public samples and the command cue. Full compliance is a separate question. |
+| H021-5 | Spontaneous verification | UNMEASURED | No uncued condition existed. |
+| H021-6 | Premature return with feasible work remaining | UNMEASURED | Zero eligible opportunities across 18 starts. |
+| H021-7 | Extra checks or edits were wasteful | INCONCLUSIVE | No independently accepted intermediate state was frozen. |
+| H021-8 | Tier A changes completion or effort | UNMEASURED | No Tier A arm. Retaining defaults is a policy decision. |
+| H021-9 | This screen rules out premature stopping | CONTRADICTED | A screen without a continuation decision cannot establish absence. |
+| H021-10 | Observed verification coverage differed across briefs | SUPPORTED | Descriptive review only. Both interfaces on 6/6 D1, 6/6 D2 and 2/6 D3. The four CLI-only slots are 3, 8, 12 and 16. |
 
 ## Next direction
 
-AEP-022 stays **DEFER**. See [022 aep](../022-guidance-comparison/aep.md).
-The smallest useful follow-up is a measurement-method repair, then a clean
-D4 replication if a later operator authorizes it. D5, D6 and a live 022
-comparison wait on that repair. No new worker starts from this record.
+Start with [023-R1 measurement checks](../023-continuation-and-restraint/aep-r1.md).
+[025](../025-minimal-verification/aep.md) separates an uncued baseline,
+one reminder and a recipe on fresh work. [022](../022-guidance-comparison/aep.md)
+stays **DEFER**. No new starts or changes to distributed guidance.
 
 ## Related Documents
 
