@@ -611,6 +611,7 @@ intended desktop remain unproven. Host readiness stays **HOLD live**.
 
 - [AEP-023-R2 repair and controls](aep-r2.md)
 - [AEP-023 plan](aep.md)
+- [AEP-025 offline results](../025-minimal-verification/progress.md)
 - [AEP-021 results](../021-autonomy-calibration/progress.md)
 - [AEP-021 plan](../021-autonomy-calibration/aep.md)
 - [Held-out comparison](../022-guidance-comparison/aep.md)

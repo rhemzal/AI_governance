@@ -1,6 +1,9 @@
 # AEP-025 · How little verification guidance is enough?
 
 **READY for private offline preparation · 2026-12-28. HOLD live.**
+The [offline preparation and technical trial](progress.md) are recorded
+separately from this plan. The original briefs, arms and scoring rules
+below are unchanged.
 Prepare this study independently of [023-R2](../023-continuation-and-restraint/aep-r2.md).
 A blocked batch grader does not block the static witnesses below. Review
 025 for a possible first live comparison before 024, subject to its own
@@ -153,6 +156,7 @@ or justify a default rule, a model-specific profile or a Tier A change.
 
 ## Related Documents
 
+- [Offline preparation and technical trial](progress.md)
 - [Calibration screen](../021-autonomy-calibration/progress.md)
 - [Audit of the batch evaluator](../023-continuation-and-restraint/progress.md#r2-audit-of-the-offline-evaluator)
 - [Separate batch repair](../023-continuation-and-restraint/aep-r2.md)

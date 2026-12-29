@@ -32,12 +32,14 @@ explains the next decisions. Find the plans in the upstream contributor guide.
   misstated which projects were present. Neither start qualifies for a rate.
 - **023-R1** passed its original offline tests. Additional checks found
   that merely listing directories could change a decision. **023-R2**
-  specifies how to repair the grader and test for missing evidence.
-- **025** can prepare a private comparison of no verification cue, one
+  repaired the offline grader; live host isolation remains unproven.
+- **025** prepared a private comparison of no verification cue, one
   reminder and a recipe independently of the batch experiment.
-- **024** waits for the grader repair before comparing queue feedback,
-  whole-batch status and a cue to check the workspace again. Both 024
-  and 025 require separate approval for live work.
+  Offline results stay separate from the nine scored starts, which remain
+  unauthorized. The contributor guide links that record.
+- **024** waits for host isolation and attribution before comparing queue
+  feedback, whole-batch status and a cue to check the workspace again.
+  Both 024 and 025 require separate approval for live work.
 - **022** reserves unseen tasks for a later comparison of a goal, a plan and
   the plan with Tier A. Current decision: DEFER. Live trials require a
   separate decision.
