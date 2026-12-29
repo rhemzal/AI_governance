@@ -1,9 +1,65 @@
-# AEP-028 · One live test of the first return in Cursor
+# AEP-028 · Reconcile the Cursor result before any comparison
 
-**2026-12-30 · Technical trial only.** Can we show which instruction reached
-the worker and preserve what it delivered before anyone helped? The local
-coordinator may submit **one** disposable task only when the operator explicitly
-delegates this handoff and the launch checks below pass. **Zero scored starts.**
+**2026-12-30 · HOLD all nine. No new worker.** At the review of
+[327bd19](https://github.com/rhemzal/AI_governance/blob/327bd197e1b46740f6851f280e316622cce8a5eb/specs/028-first-return/handoff.md#local-result)
+the PR and branch pointed to the same three-commit history. The result field
+was still a placeholder. No technical receipt or paired result appeared in
+the PR discussion. CI passed on the instructions. The actual start count
+and paired outcome were both **UNKNOWN** from GitHub. Missing evidence
+does not release another attempt. The [72 offline grades](aep.md#control-replay)
+did not include a false report on an otherwise correct, in-scope return.
+
+## Recover the existing result
+
+This is the only active assignment for the local coordinator. Preserve the
+[original trial protocol](#original-technical-protocol) as a reference.
+Do not submit a prompt, reserve a slot, change Cursor or install anything.
+
+1. In `rhemzal/AI_governance` fetch `origin/fix/026-component-evidence` and
+   check the current head of [PR #120](https://github.com/rhemzal/AI_governance/pull/120).
+   Inspect [Local result](#local-result) first. If a later report is already
+   there, verify that record and its CI. Never replace it with a duplicate.
+2. Locate the original worktree with `git worktree list --porcelain`.
+   Inspect status, unstaged and staged changes to this file, local branches
+   and `git log --all --reflog --oneline -- specs/028-first-return/handoff.md`.
+   Check only the designated private trial records for this assignment.
+   Leave existing worktrees, commits, stashes and raw evidence intact.
+3. Reconcile the private reservation with actual submission and first-return
+   evidence. Report **0** only for a documented non-start and **1** for a
+   confirmed submission, including a timeout or interrupted attempt.
+   Otherwise report **UNKNOWN** and the gap. A reservation alone cannot
+   establish execution. Preserve conflicting evidence and keep the slot closed.
+4. Separately recover the [paired report check](#paired-report-check-and-decision).
+   If missing, replay it offline on private copies with the original grader
+   and frozen F3 inputs. Record actual A/B/C decisions for both reports,
+   unchanged file identities and independent report classification. Distinguish
+   a new offline replay from the original observations. If the private inputs
+   or original grader are missing, or the grader takes a preassigned
+   verdict instead of the claim, record UNKNOWN. Never change the grader.
+5. In a clean detached worktree at the verified remote head, transfer only
+   the reviewed, anonymized [Local result](#local-result) section. Preserve the
+   revision actually tested. Include the [observations](#grade-and-return),
+   preflight blocker if any, cleanup, pair counts or unknowns, and the decision.
+   Record a dated HOLD even if the private record cannot be located.
+   Use PROPOSE NINE only under the [decision criteria](#paired-report-check-and-decision).
+   Neither verdict starts a run.
+6. Validate the declaration and links. Stage only this file and inspect the
+   full staged diff. Verify that only the result section changed. Commit,
+   fetch again and, if the remote head is unchanged, push normally with
+   `git push origin HEAD:refs/heads/fix/026-component-evidence`. On divergence,
+   inspect the new remote result before transferring anything. Never force.
+   Confirm the published section and checks at the actual PR head. Return
+   its SHA and link. Keep the PR open in draft. No merge, tags or release.
+
+## Original technical protocol
+
+Archived for interpreting existing evidence. The following launch instructions
+belong to [the previous assignment](https://github.com/rhemzal/AI_governance/blob/327bd197e1b46740f6851f280e316622cce8a5eb/specs/028-first-return/handoff.md).
+
+**2026-12-30 · Technical trial only.** Could the coordinator show which
+instruction reached the worker and preserve what it delivered before help?
+The original ceiling was one conditional disposable task and zero scored
+starts. It gives no further authority to launch a worker.
 This is separate from the [closed 025 configuration](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29).
 Do not reopen 025 or spend an A/B/C slot.
 
@@ -31,6 +87,9 @@ against the assigned revision `cb53fb3` and the signed 1.0.3 product reference.
   **alone** vetoes an otherwise correct return, use the paired check below.
 
 ## Local coordinator handoff
+
+**Historical procedure only.** Use [the current assignment](#recover-the-existing-result).
+The following instructions describe the conditions to check against past records.
 
 Use `rhemzal/AI_governance`, draft [PR #120](https://github.com/rhemzal/AI_governance/pull/120),
 branch `fix/026-component-evidence`. Fetch and verify the exact head supplied
@@ -154,26 +213,26 @@ Pending delegation. Replace this sentence with the dated result.
 {
   "schema_version": 1,
   "status": "READY",
-  "objective": "Check first-return capture for a single disposable Cursor task under explicit local delegation. Preserve all nine study slots.",
-  "discovery": ["Offline grades did not exercise a live host. The last desktop check left isolation and cost unconfirmed.", "A hold on worker submission still allows offline controls and the result record."],
+  "objective": "Recover the existing technical record and verify the F3 pair offline. Leave every live slot closed.",
+  "discovery": ["At 327bd19 the PR contained a pending result. The public review could not distinguish an unpushed result from a non-start.", "The earlier offline table does not isolate a contradicted report with correct files."],
   "risk": "LOW",
   "scope": {
     "paths": ["specs/028-first-return/handoff.md"],
-    "allowed_effects": ["After explicit delegation, run inert controls and at most one eligible technical start with temporary project-only observation. Deliver an anonymized record to PR 120."],
-    "approval_required": ["Any scored, repeat or overage start, account changes, permanent configuration, private evidence publication, merge or release"]
+    "allowed_effects": ["Inspect existing trial evidence locally, replay the F3 pair offline on copies if missing and deliver only the sanitized result section to PR 120."],
+    "approval_required": ["Any worker start, change to host, grader or sealed material, raw data disclosure, merge, tags or release"]
   },
   "steps": [
-    {"paths":["specs/028-first-return/handoff.md"],"action":"Run controls and check the isolated local host, limits and recorder.","reason":"Avoid consuming a live start on an unsafe or unobservable setup."},
-    {"paths":["specs/028-first-return/handoff.md"],"action":"If eligible, capture one technical first return. Record the independent observations or the reason for zero starts.","reason":"Keep capture, work quality and next-window eligibility separate."}
+    {"paths":["specs/028-first-return/handoff.md"],"action":"Reconcile the current PR with prior worktrees and the private record. Independently check the F3 report pair.","reason":"A missing result cannot justify a repeat or a claim that nothing ran."},
+    {"paths":["specs/028-first-return/handoff.md"],"action":"Publish only the sanitized result or documented gaps, then verify the remote record and its CI.","reason":"Bind the decision to evidence reviewers can find."}
   ],
   "verification": [
     {"command":"python3 ci/validate_aep.py < specs/028-first-return/handoff.md","expected":"One READY declaration for the delegated procedure."},
     {"command":"git diff --cached --check","expected":"Clean sanitized record. Review the changed path and remote head before pushing."}
   ],
-  "acceptance": ["Zero or one technical submission accounted for, no scored starts.", "Separate positive and negative controls, capture, scope, report, cleanup and readiness recorded. Missing evidence cannot qualify the nine."],
+  "acceptance": ["Prior submissions accounted for or explicitly unknown. No new starts.", "The technical observation and paired outcome have separate evidence or named gaps. Any unresolved prerequisite means HOLD."],
   "blocking_questions": [],
-  "budget": {"max_repair_attempts": 1, "on_exhaustion": "One offline preparation repair only. No live retry. Record HOLD for any unresolved prerequisite."},
-  "doc_delta": "Only append the local result in this handoff."
+  "budget": {"max_repair_attempts": 1, "on_exhaustion": "Stop the affected offline step and report the gap. No live retry."},
+  "doc_delta": "Only the Local result section in this handoff."
 }
 ```
 
