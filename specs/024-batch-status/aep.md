@@ -1,9 +1,10 @@
 # AEP-024 · Does whole-batch status change the next action?
 
-**HOLD live · 2026-12-28.** READY applies only to offline protocol review.
-The [current local handoff](../025-minimal-verification/handoff.md) reviews the
-existing T1 evidence and [remaining R2 limits](../023-continuation-and-restraint/progress.md#review-after-the-follow-up). Keep the
-six-cell 024 rehearsal for a later assignment. [The evaluator audit](../023-continuation-and-restraint/progress.md#r2-audit-of-the-offline-evaluator)
+**HOLD live · 2026-12-29.** READY applies only to offline protocol review.
+The [R2 replay](../023-continuation-and-restraint/progress.md#independent-replay-and-limits)
+confirmed 29 tests and found limits in the synthetic host verdict. The
+R2 budget is exhausted. The six-cell rehearsal remains unassigned.
+[The evaluator audit](../023-continuation-and-restraint/progress.md#r2-audit-of-the-offline-evaluator)
 found that the exact inspection requested in C can bias both outcomes.
 R1 passing its original tests is insufficient.
 

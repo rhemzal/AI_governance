@@ -1,8 +1,9 @@
 # AEP-023-R2 · Does the grader reward the right action?
 
-**Follow-up reviewed · 2026-12-29.** The original controls passed.
-See the [remaining limits](progress.md#review-after-the-follow-up) and
-[current local handoff](../025-minimal-verification/handoff.md).
+**Closed for this budget · 2026-12-29.** [The last repair](progress.md#remaining-r2-repair--2026-12-29)
+passed the specified controls. [Independent replay](progress.md#independent-replay-and-limits)
+limits what the helper can establish. Both attempts are spent. Preserve
+the original assignment below for reproduction only.
 
 First priority. Zero live starts. [The independent audit](progress.md#r2-audit-of-the-offline-evaluator)
 reproduced 11 passing tests and 57 matching scripted cases on `8a20733`.

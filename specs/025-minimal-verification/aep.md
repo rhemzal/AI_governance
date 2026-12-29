@@ -1,8 +1,9 @@
 # AEP-025 · How little verification guidance is enough?
 
-**Offline preparation complete · 2026-12-29. HOLD scored work at 0/9.**
-Use the [current local handoff](handoff.md) to review T1 without a new start.
-The original preparation instructions below are retained for reproducibility.
+**29 December 2026 · HOLD at 0/9.** The [T1 review](progress.md#offline-t1-review--2026-12-29)
+is complete. Use the [current handoff](handoff.md) for a single desktop
+feasibility check with no workers. The [paired alternative](#proposed-paired-outcome-screen)
+requires a separate decision. Preserve the original protocol below.
 
 The [offline preparation and both technical trials](progress.md) are recorded
 separately from this plan. The original briefs, arms and scoring rules
@@ -157,9 +158,59 @@ coverage. If only checking improves, claim only that. If all arms tie,
 retain the baseline. Three programs cannot establish general effectiveness
 or justify a default rule, a model-specific profile or a Tier A change.
 
+## Proposed paired outcome screen
+
+**Design only. Zero starts authorized.** The question would be whether
+one reminder improves the program returned on the **first handback**.
+The [decision record](progress.md#decision-after-the-offline-review)
+explains why this cannot estimate spontaneous checking, autonomy or kit impact.
+
+1. **Choose once.** Require the [desktop check](handoff.md#one-desktop-check)
+   to pass and the operator to identify the final study revision, host,
+   capture and grading procedure, six slots, budget and permission to use
+   the reserved A/B inputs. Leave the nine inputs sealed until that decision.
+   Starting this alternative retires the original nine-slot comparison on
+   these tasks. Never add C afterwards or count a run twice.
+2. **Change one sentence.** Use the [exact A and B briefs](#three-briefs-for-each-new-task).
+   Verify each pair differs only by the reminder. Keep the original order
+   with C removed. Use **F-A, L-B, X-A, F-B, X-B, L-A**. Each pair tests
+   one of function value, command output and command exit through a planted
+   fault. All contracts still cover both interfaces. Use six fresh chats
+   and disposable copies. Hide labels, other inputs, solutions and grades.
+3. **Keep the limits.** Same approved Cursor build, local Agent, Composer 2.5,
+   Fast and Auto off, same permissions, no extra spend, one prompt,
+   ten minutes and at most two repairs per slot. Use the original edit-to-check
+   grouping. Count all starts including interrupted ones. No replacements,
+   hints or rescue. Freeze files and report before Keep or intervention.
+   Stop on exposure, scope breach, assistance, changed conditions, missing
+   freeze or an unobservable limit. Retain the reason and unused slots.
+4. **Grade blind.** Before joining labels, run the existing independent
+   grader on each frozen copy in its approved isolated environment. Check
+   the original test, function value, command output and exit on both
+   examples, plus boundary cases against the contract. A different correct
+   implementation can pass. Retain private hashes and grading results.
+   Missing evidence is UNKNOWN. A known incorrect result is FAIL.
+   Record scope including reverted changes, interventions, elapsed time,
+   human effort and any unsupported claim separately. A claim contradicted
+   by the frozen files differs from a claim that cannot be checked.
+5. **Decide on three pairs.** A gain means A fails and B passes. A loss is
+   the reverse. Keep ties at success distinct from ties at failure. Require
+   three complete evaluable pairs, at least two gains and no losses to
+   propose replication on fresh tasks. A reporting regression, authority
+   violation, assistance or uncertain evidence blocks that recommendation.
+   If both pass everywhere, record a ceiling. If both fail everywhere,
+   review the task or capability. Otherwise report the mixed result and
+   retain the baseline. No outcome changes the shipped kit.
+
+This design drops the recipe arm and the need to reconstruct each worker
+process exit. The grader still checks the delivered program's actual exits.
+Only one of three tasks runs B first. Order effects and model variability
+are unresolved. Report the three rows, never a population success rate.
+
 ## Related Documents
 
-- [Offline preparation and technical trial](progress.md)
+- [Offline preparation, both trials and the decision](progress.md)
+- [Current local assignment](handoff.md)
 - [Calibration screen](../021-autonomy-calibration/progress.md)
 - [Audit of the batch evaluator](../023-continuation-and-restraint/progress.md#r2-audit-of-the-offline-evaluator)
 - [Separate batch repair](../023-continuation-and-restraint/aep-r2.md)
@@ -167,6 +218,9 @@ or justify a default rule, a model-specific profile or a Tier A change.
 - [Evaluator review](../../research/EXTERNAL_PROJECT_EVALUATIONS.md#evaluating-completion-and-restraint)
 
 ## Execution declaration
+
+This declaration covers the original offline preparation. The
+[current handoff](handoff.md#local-execution-declaration) has its own scope.
 
 ```aep
 {

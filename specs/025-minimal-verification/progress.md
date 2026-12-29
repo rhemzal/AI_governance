@@ -11,9 +11,9 @@ Composer 2.5, Fast off, Auto off
 **Technical starts:** 1 ungraded T0 trial and 1 ungraded T1 trial, both
 excluded from the nine-slot schedule
 
-**Next assignment:** operator decision. The offline T1 review is recorded
-below. Both technical slots are spent. Scored starts stay at 0/9. R2 does
-not gate this study.
+**Next assignment:** [One desktop feasibility check](handoff.md), zero
+workers. Both technical slots are spent. See the [decision after the offline review](#decision-after-the-offline-review).
+R2 does not gate this study.
 
 Private tasks, programs, graders, manifests, receipts and transcripts stay
 outside Git. This record keeps only aggregated outcomes and anonymized
@@ -239,7 +239,7 @@ and exits 7 and 0. A wrapper forwarding only stdout exited 0 in both cases.
 This illustrates loss of information at the wrapper boundary. It cannot
 recover either missing T1 observation.
 
-The [next decision](handoff.md#2-make-one-decision-then-stop) uses existing
+The [original assignment](https://github.com/rhemzal/AI_governance/blob/887f7f5d4d1f12588801730cac832acabaaaef28/specs/025-minimal-verification/handoff.md#2-make-one-decision-then-stop) uses existing
 records only. Any proposed comparison limited to final artifacts requires a
 separate decision before consuming any task. The original arms, scoring
 rules, order, budget and stop conditions remain unchanged.
@@ -318,9 +318,43 @@ configuration cannot support the original comparison. A later zero-worker
 check would be a new observation and is not authorized here. The nine
 tasks remain unused. No unchanged technical run is proposed.
 
+## Decision after the offline review
+
+**29 December 2026 · Keep the original nine on HOLD.** Review of
+[the published local findings](https://github.com/rhemzal/AI_governance/blob/f67393278bd324576621b2f78f8efa1a47b3a4d6/specs/025-minimal-verification/progress.md#offline-t1-review--2026-12-29)
+used aggregate evidence only. No raw desktop data was available to this
+review and no new session ran.
+
+- **What changed.** The frozen report compared all six delivered values
+  after the edit. T1 was one directed task, with one correct artifact.
+  The earlier public review had only the shell-hook summary. The local
+  review also identified a linked second **tool** exit of 0. Keep the
+  first process exit UNKNOWN. The expected 7 on a separate copy cannot
+  fill it. Neither checker exit is one of the two public example exits.
+- **What blocks both options.** Denial remains unproven for shell, file
+  read, search and indexing. User reads do not establish worker exposure.
+  T1's clean brief does not certify inherited guidance on A. The original
+  capture also has the read/write ID collision. Re-reading T1 cannot
+  create the missing observations.
+- **Why simplify.** A shorter series alone cannot fix access. The
+  [paired proposal](aep.md#proposed-paired-outcome-screen) keeps the reminder
+  closest to a low-cost rule. It grades delivered behavior without relying
+  on individual hook exits. This sacrifices the recipe comparison and any
+  inference about checks the worker performed. No serial grader is needed.
+- **Why a tie matters.** [021](../021-autonomy-calibration/progress.md#worker-verification-after-the-last-edit)
+  had 18 functional passes despite four D3 slots with command-only checking.
+  A correct artifact can hide a difference in checking. With a binary grade,
+  even a perfect B cannot yield two gains if A passes two of three tasks.
+  A ceiling would close this screen without a policy recommendation.
+
+There is **no qualified outcome-only window**. The [new local assignment](handoff.md)
+can gather one new observation about the desktop boundary using harmless
+stand-ins. Without credible separation, close this configuration and
+preserve the unused set. Do not start T2 or repeat the trace review.
+
 ## Related Documents
 
 - [AEP-025 plan](aep.md)
-- [AEP-023-R2 repair](../023-continuation-and-restraint/progress.md#r2-follow-up-repair--2026-12-29)
+- [AEP-023-R2 independent replay](../023-continuation-and-restraint/progress.md#independent-replay-and-limits)
 - [021 calibration](../021-autonomy-calibration/progress.md)
 - [022 reserve status](../022-guidance-comparison/aep.md)

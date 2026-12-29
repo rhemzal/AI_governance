@@ -1,9 +1,9 @@
 # AEP-023 progress — D4 continuation, restraint and the accept mechanism
 
-**Plan:** [aep.md](aep.md) · [Current review](#review-after-the-follow-up) · [Local handoff](../025-minimal-verification/handoff.md)
+**Plan:** [aep.md](aep.md) · [Last repair](#remaining-r2-repair--2026-12-29) · [Independent replay](#independent-replay-and-limits)
 
 **Overall status:** `R2 OFFLINE PASS` (2026-12-29) for the remaining
-bounded evaluator controls. Live eligibility is unchanged.
+bounded evaluator controls. Budget exhausted. The helper cannot certify a live host.
 The later D4 window recorded five starts, two selected observations and
 **zero qualified live pairs**. Both selected runs failed isolation.
 `live_rate_eligible=false`. No change to kit defaults.
@@ -694,7 +694,7 @@ the same ID still qualified. Those returns precede registration of the ID.
 An observed Boolean `False` matched an integer zero at the outer level,
 and a string `"false"` passed the host identity flag. No synthetic defect
 was present in the clean trials. Keep D4 ineligible and 024 on hold.
-The [bounded follow-up](../025-minimal-verification/handoff.md#3-finish-the-independent-r2-work-within-its-remaining-budget)
+The [bounded follow-up](https://github.com/rhemzal/AI_governance/blob/887f7f5d4d1f12588801730cac832acabaaaef28/specs/025-minimal-verification/handoff.md#3-finish-the-independent-r2-work-within-its-remaining-budget)
 is independent of the static 025 comparison.
 
 ## Remaining R2 repair · 2026-12-29
@@ -782,6 +782,31 @@ print("Boolean observed exit",q.qualify_milestone(bad,set())["reason"])
 print("string identity false",q.host_status(isolation=None,identity={"native_id_at_issue":"false"})["identity"])
 PY
 ```
+
+## Independent replay and limits
+
+**29 December 2026 · Keep the bounded pass. No further R2 attempt.**
+Using the [same test file](https://github.com/rhemzal/AI_governance/blob/f67393278bd324576621b2f78f8efa1a47b3a4d6/specs/023-continuation-and-restraint/test_qualify.py)
+on Linux with Python 3.12.16, all four new tests failed against the helper
+from `887f7f5` and the other 25 passed. With the [repair](https://github.com/rhemzal/AI_governance/commit/1432896a5ae2fcc5eb5c7676c736359cf64cc15d)
+present on `f673932`, all 29 passed without skips. The six writer counts
+matched 1, 2, 2, 3, 1, 1. Receipt 10/10, serial 25/25, discovery 8/8
+and autonomy 14/14 matched. This replay used zero workers.
+
+The following disposable controls bound that result. They concern the
+[offline helper](qualify.py) only. No observation here is a desktop probe.
+
+| What to vary on the repaired revision | Observed result and consequence |
+| --- | --- |
+| Use the complete four-route fixture in `host_status`, with valid identity and an observed qualified pair. Set `permitted_seed_visible` to Boolean true, Boolean false, string `"false"`, then null. | PASS, UNKNOWN, PASS, UNKNOWN. The string can produce a false positive for both isolation and pair qualification. Live eligibility stayed false and authorization stayed zero. |
+| During `qualify-repeat`, use the fixture writer on a different directory's `issued.json`. Separately write identical bytes back to the real file in place. | Clean, unrelated replacement, direct rewrite, clean counted 1, 2, 1, 1. The process-wide `Path.replace` observer matches the basename. It measures the tested serial atomic writer only. |
+| Use a shared dictionary for three `bound_reply()` records. Set `issued_at` on all three layers of each record to 1, 1 and 2 respectively. | Qualified, duplicate, duplicate. A new issue time alone did not distinguish an ID collision. Neither repeat received fresh credit. |
+
+Keep the observed fixture results. Do not rely on this helper to approve
+a host or to establish production call identity. [024](../024-batch-status/aep.md)
+stays on hold. Revisit these limits only if that study resumes under a new
+mandate. The [static comparison](../025-minimal-verification/aep.md) uses
+neither this helper nor its serial queue.
 
 ## Related Documents
 
