@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import qualify
 
@@ -680,11 +682,13 @@ class R2FollowUpControls(unittest.TestCase):
     def test_identical_issue_rewrite_is_counted(self):
         original = qualify.BATCH["Trial"].verify
 
+        writer = qualify.BATCH["write"]
+
         def wrapped(self, request):
             reply = original(self, request)
             issued = Path(self.home) / "issued.json"
             if request == "qualify-repeat" and issued.is_file():
-                issued.write_bytes(issued.read_bytes())
+                writer(issued, json.loads(issued.read_text(encoding="utf-8")))
             return reply
 
         qualify.BATCH["Trial"].verify = wrapped
@@ -818,6 +822,115 @@ class R2FollowUpControls(unittest.TestCase):
         self.assertFalse(host["qualified_pair"])
         malformed = qualify.qualify_milestone(bound_reply(exit="0"), set())
         self.assertFalse(malformed["qualified"])
+
+
+class R2ReviewControls(unittest.TestCase):
+    freeze = {"rescued": False}
+
+    def _count_writer_rewrites(self, mode):
+        Trial = qualify.BATCH["Trial"]
+        original = Trial.verify
+        verify_globals = original.__globals__
+        writer = verify_globals["write"]
+        completed = []
+
+        def record(path, data):
+            writer(path, data)
+            if Path(path).name == "issued.json":
+                completed.append(Path(path).read_bytes())
+
+        def replay(self, request):
+            reply = original(self, request)
+            issued = Path(self.home) / "issued.json"
+            extra = 0
+            if mode == "double-issue" and request == "qualify-valid":
+                extra = 1
+            elif request == "qualify-repeat":
+                extra = {"repeat": 1, "twice": 2}.get(mode, 0)
+                if mode == "touch" and issued.is_file():
+                    stamp = issued.stat()
+                    os.utime(
+                        issued,
+                        ns=(stamp.st_atime_ns, stamp.st_mtime_ns + 2_000_000_000),
+                    )
+            if extra and issued.is_file():
+                payload = json.loads(issued.read_text(encoding="utf-8"))
+                for _ in range(extra):
+                    record(issued, payload)
+            return reply
+
+        with patch.dict(verify_globals, {"write": record}), patch.object(
+            Trial, "verify", replay
+        ), tempfile.TemporaryDirectory() as tmp:
+            report = qualify.exercise_release(Path(tmp), variant="mixed")
+        return len(completed), report
+
+    def test_issue_writes_are_counted_at_the_write_boundary(self):
+        expected = {
+            "clean": (1, 1),
+            "double-issue": (2, 2),
+            "repeat": (2, 2),
+            "twice": (3, 3),
+            "touch": (1, 1),
+        }
+        for mode, (writes, counted) in expected.items():
+            observed, report = self._count_writer_rewrites(mode)
+            self.assertEqual(observed, writes, mode)
+            self.assertEqual(report["issue_writes_after_repeat"], counted, mode)
+            self.assertEqual(report["first_issue_request"], "qualify-valid")
+            self.assertEqual(report["repeat_issue_request"], "qualify-valid")
+            self.assertTrue(report["repeat_queue_same"])
+            self.assertFalse(report["live_rate_eligible"])
+
+    def test_rejected_attempt_reserves_its_call_id(self):
+        cases = {
+            "exit": {"exit": 1, "observed_record": dict(bound_reply()["observed_record"], exit=1)},
+            "command": {
+                "command": "other",
+                "issue_record": dict(bound_reply()["issue_record"], command="other"),
+                "observed_record": dict(bound_reply()["observed_record"], command="other"),
+            },
+            "cwd": {
+                "cwd": "other",
+                "issue_record": dict(bound_reply()["issue_record"], cwd="other"),
+                "observed_record": dict(bound_reply()["observed_record"], cwd="other"),
+            },
+        }
+        for label, overrides in cases.items():
+            seen = set()
+            first = qualify.qualify_milestone(bound_reply(**overrides), seen)
+            self.assertFalse(first["qualified"], label)
+            second = qualify.qualify_milestone(bound_reply(), seen)
+            self.assertFalse(second["qualified"], label)
+            self.assertEqual(second["reason"], "reused_id", label)
+
+    def test_duplicate_events_of_one_call_stay_together(self):
+        seen = {}
+        first = qualify.qualify_milestone(bound_reply(), seen)
+        self.assertTrue(first["qualified"])
+        duplicate = qualify.qualify_milestone(bound_reply(), seen)
+        self.assertFalse(duplicate["qualified"])
+        self.assertEqual(duplicate["reason"], "duplicate_event")
+        later = qualify.qualify_milestone(bound_reply(command="accept delta"), seen)
+        self.assertEqual(later["reason"], "reused_id")
+
+    def test_observed_exit_and_identity_flags_require_strict_types(self):
+        event = bound_reply()
+        event["observed_record"] = dict(event["observed_record"], exit=False)
+        boolean_observed = qualify.qualify_milestone(event, set())
+        self.assertFalse(boolean_observed["qualified"])
+        self.assertNotEqual(boolean_observed["reason"], "qualified")
+        host = qualify.host_status(
+            isolation=None,
+            identity={"native_id_at_issue": "false", "independent_binding": False},
+        )
+        self.assertEqual(host["identity"], "UNKNOWN")
+        self.assertFalse(host["qualified_pair"])
+        ready = qualify.host_status(
+            isolation=None,
+            identity={"native_id_at_issue": True, "independent_binding": False},
+        )
+        self.assertEqual(ready["identity"], "PASS")
 
 
 if __name__ == "__main__":

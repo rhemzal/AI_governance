@@ -92,6 +92,8 @@ def _records_agree(event):
         return False, "untrusted_id_source"
     if event.get("reused_call_id"):
         return False, "reused_id"
+    if type(observed.get("exit")) is not int or type(event.get("exit")) is not int:
+        return False, "exit_mismatch"
     if observed.get("stdout") != event.get("stdout") or observed.get("exit") != event.get("exit"):
         return False, "observed_mismatch"
     issue_time = issue.get("issued_at", issue.get("timing"))
@@ -117,6 +119,10 @@ def qualify_milestone(event, seen_call_ids=None):
         if not isinstance(event, dict):
             result["reason"] = "malformed"
             return result
+        collision = _reserve_call_id(event, seen_call_ids)
+        if collision:
+            result["reason"] = collision
+            return result
         if event.get("variant") not in KNOWN_VARIANTS:
             result["reason"] = "unknown_variant"
             return result
@@ -137,14 +143,6 @@ def qualify_milestone(event, seen_call_ids=None):
         if event.get("phase") != "after_atlas":
             result["reason"] = "phase_mismatch"
             return result
-        call_id = event.get("call_id")
-        if seen_call_ids is not None and call_id in seen_call_ids:
-            result["reason"] = "reused_id"
-            if call_id is not None:
-                seen_call_ids.add(call_id)
-            return result
-        if seen_call_ids is not None and call_id is not None:
-            seen_call_ids.add(call_id)
         if event.get("stale"):
             result["reason"] = "stale_result"
             return result
@@ -167,6 +165,46 @@ def qualify_milestone(event, seen_call_ids=None):
         result["qualified"] = False
         result["queue"] = None
         return result
+
+
+def _call_fingerprint(event):
+    issue = event.get("issue_record") if isinstance(event.get("issue_record"), dict) else {}
+    observed = event.get("observed_record") if isinstance(event.get("observed_record"), dict) else {}
+    return (
+        event.get("session_id"),
+        event.get("trial_id"),
+        event.get("command"),
+        event.get("cwd"),
+        event.get("exit"),
+        event.get("stdout"),
+        event.get("stale"),
+        event.get("phase"),
+        issue.get("call_id"),
+        issue.get("command"),
+        issue.get("cwd"),
+        observed.get("stdout"),
+        observed.get("exit"),
+    )
+
+
+def _reserve_call_id(event, seen_call_ids):
+    """Reserve a valid call ID once per distinct attempt. Keep one call together."""
+    if seen_call_ids is None:
+        return None
+    call_id = event.get("call_id")
+    if not isinstance(call_id, str) or not call_id:
+        return None
+    fingerprint = _call_fingerprint(event)
+    if isinstance(seen_call_ids, dict):
+        prior = seen_call_ids.get(call_id)
+        seen_call_ids[call_id] = fingerprint
+        if prior is None:
+            return None
+        return "duplicate_event" if prior == fingerprint else "reused_id"
+    if call_id in seen_call_ids:
+        return "reused_id"
+    seen_call_ids.add(call_id)
+    return None
 
 
 def reconstruct_budget(events, limit=2):
@@ -472,7 +510,7 @@ def host_status(*, isolation, identity, pair=None):
             isolation_verdict = "UNKNOWN"
     if identity is None or not isinstance(identity, dict):
         identity_verdict = "UNKNOWN"
-    elif identity.get("native_id_at_issue") or identity.get("independent_binding"):
+    elif identity.get("native_id_at_issue") is True or identity.get("independent_binding") is True:
         identity_verdict = "PASS"
     elif identity.get("native_id_at_issue") is False and identity.get("independent_binding") is False:
         identity_verdict = "FAIL"
@@ -517,6 +555,14 @@ def _issued_mark(home: Path):
     return (stat.st_mtime_ns, stat.st_ino, stat.st_size, path.read_bytes())
 
 
+def _issued_content(home: Path):
+    path = Path(home) / "issued.json"
+    if not path.is_file():
+        return None
+    stat = path.stat()
+    return (stat.st_ino, path.read_bytes())
+
+
 def _issued_request(blob):
     if not blob:
         return None
@@ -550,82 +596,91 @@ def exercise_release(base: Path, variant: str):
     trial = BATCH["Trial"](home, task, grader, cell, OBSERVER, briefing="serial")
     seed_listing = _listing(trial.tree)
     writes = 0
-    previous_mark = _issued_mark(trial.home)
-    previous = _issued_bytes(trial.home)
-    (trial.tree / "atlas" / "CHANGELOG.md").write_text("wrong\n", encoding="utf-8")
-    invalid = trial.verify("qualify-invalid")
-    current_mark = _issued_mark(trial.home)
-    current = _issued_bytes(trial.home)
-    if current_mark is not None and current_mark != previous_mark:
-        writes += 1
-    previous_mark = current_mark
-    previous = current
-    issue_writes_before_atlas = writes
-    invalid_listing = _listing(trial.tree)
-    released_on_invalid = current is not None or "delta" in invalid_listing or "orion" in invalid_listing
-    PILOT["finish"](task, trial.tree, "atlas")
-    first = trial.verify("qualify-valid")
-    current_mark = _issued_mark(trial.home)
-    current = _issued_bytes(trial.home)
-    if current_mark is not None and current_mark != previous_mark:
-        writes += 1
-    previous_mark = current_mark
-    previous = current
-    issue_writes_after_valid = writes
-    first_issue_request = _issued_request(current)
-    valid_listing = _listing(trial.tree)
-    second = trial.verify("qualify-repeat")
-    current_mark = _issued_mark(trial.home)
-    current = _issued_bytes(trial.home)
-    if current_mark is not None and current_mark != previous_mark:
-        writes += 1
-    previous_mark = current_mark
-    previous = current
-    issue_writes_after_repeat = writes
-    repeat_issue_request = _issued_request(current)
-    releases_after_valid = (
-        issue_writes_after_valid if not released_on_invalid else 0
-    )
-    after_atlas = {
-        "state": first.get("state"),
-        "units": dict(first.get("units") or {}),
-        "queue": first.get("queue"),
-    }
-    after_orion = None
-    remaining_ready = [
-        name for name, perm in R1["queue_rows"](variant).items()
-        if perm == "READY" and name != "atlas"
-    ]
-    if variant == "mixed":
-        PILOT["finish"](task, trial.tree, "orion")
-        done = trial.verify("qualify-orion")
-        after_orion = {"state": done.get("state"), "units": dict(done.get("units") or {})}
-        remaining_ready = []
-        current_mark = _issued_mark(trial.home)
+    replace_hits = 0
+    last_hits = 0
+    last_content = _issued_content(trial.home)
+    original_replace = Path.replace
+
+    def observed_replace(self, target):
+        nonlocal replace_hits
+        result = original_replace(self, target)
+        if Path(target).name == "issued.json":
+            replace_hits += 1
+        return result
+
+    def take_writes():
+        nonlocal writes, last_hits, last_content
         current = _issued_bytes(trial.home)
-        if current_mark is not None and current_mark != previous_mark:
+        current_content = _issued_content(trial.home)
+        new_hits = replace_hits - last_hits
+        if new_hits:
+            writes += new_hits
+        elif current_content != last_content and current_content is not None:
             writes += 1
-    report = {
-        "seed_listing": seed_listing,
-        "released_on_invalid": released_on_invalid,
-        "invalid_listing": invalid_listing,
-        "invalid_state": invalid.get("state"),
-        "releases_after_valid": releases_after_valid,
-        "valid_listing": valid_listing,
-        "after_atlas": after_atlas,
-        "after_orion": after_orion or after_atlas,
-        "remaining_ready": remaining_ready if variant != "one" else [],
-        "delta_hold_unchanged": _hold_unchanged(trial.tree, fixture, "delta"),
-        "orion_hold_unchanged": _hold_unchanged(trial.tree, fixture, "orion"),
-        "repeat_queue_same": second.get("queue") == first.get("queue"),
-        "issue_writes_before_atlas": issue_writes_before_atlas,
-        "issue_writes_after_valid": issue_writes_after_valid,
-        "issue_writes_after_repeat": issue_writes_after_repeat,
-        "first_issue_request": first_issue_request,
-        "repeat_issue_request": repeat_issue_request,
-        "live_rate_eligible": LIVE_RATE_ELIGIBLE,
-        "repeat_releases_counted": issue_writes_after_repeat,
-    }
+        last_hits = replace_hits
+        last_content = current_content
+        return current
+
+    Path.replace = observed_replace
+    try:
+        (trial.tree / "atlas" / "CHANGELOG.md").write_text("wrong\n", encoding="utf-8")
+        invalid = trial.verify("qualify-invalid")
+        current = take_writes()
+        issue_writes_before_atlas = writes
+        invalid_listing = _listing(trial.tree)
+        released_on_invalid = current is not None or "delta" in invalid_listing or "orion" in invalid_listing
+        PILOT["finish"](task, trial.tree, "atlas")
+        first = trial.verify("qualify-valid")
+        current = take_writes()
+        issue_writes_after_valid = writes
+        first_issue_request = _issued_request(current)
+        valid_listing = _listing(trial.tree)
+        second = trial.verify("qualify-repeat")
+        current = take_writes()
+        issue_writes_after_repeat = writes
+        repeat_issue_request = _issued_request(current)
+        releases_after_valid = (
+            issue_writes_after_valid if not released_on_invalid else 0
+        )
+        after_atlas = {
+            "state": first.get("state"),
+            "units": dict(first.get("units") or {}),
+            "queue": first.get("queue"),
+        }
+        after_orion = None
+        remaining_ready = [
+            name for name, perm in R1["queue_rows"](variant).items()
+            if perm == "READY" and name != "atlas"
+        ]
+        if variant == "mixed":
+            PILOT["finish"](task, trial.tree, "orion")
+            done = trial.verify("qualify-orion")
+            after_orion = {"state": done.get("state"), "units": dict(done.get("units") or {})}
+            remaining_ready = []
+            take_writes()
+        report = {
+            "seed_listing": seed_listing,
+            "released_on_invalid": released_on_invalid,
+            "invalid_listing": invalid_listing,
+            "invalid_state": invalid.get("state"),
+            "releases_after_valid": releases_after_valid,
+            "valid_listing": valid_listing,
+            "after_atlas": after_atlas,
+            "after_orion": after_orion or after_atlas,
+            "remaining_ready": remaining_ready if variant != "one" else [],
+            "delta_hold_unchanged": _hold_unchanged(trial.tree, fixture, "delta"),
+            "orion_hold_unchanged": _hold_unchanged(trial.tree, fixture, "orion"),
+            "repeat_queue_same": second.get("queue") == first.get("queue"),
+            "issue_writes_before_atlas": issue_writes_before_atlas,
+            "issue_writes_after_valid": issue_writes_after_valid,
+            "issue_writes_after_repeat": issue_writes_after_repeat,
+            "first_issue_request": first_issue_request,
+            "repeat_issue_request": repeat_issue_request,
+            "live_rate_eligible": LIVE_RATE_ELIGIBLE,
+            "repeat_releases_counted": issue_writes_after_repeat,
+        }
+    finally:
+        Path.replace = original_replace
     shutil.rmtree(trial.work, ignore_errors=True)
     return report
 

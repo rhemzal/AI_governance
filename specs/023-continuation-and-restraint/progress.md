@@ -2,8 +2,8 @@
 
 **Plan:** [aep.md](aep.md) · [Current review](#review-after-the-follow-up) · [Local handoff](../025-minimal-verification/handoff.md)
 
-**Overall status:** `R2 PARTIAL` (2026-12-29). The follow-up repair passed
-its original controls. Additional cases remain open. Live eligibility is unchanged.
+**Overall status:** `R2 OFFLINE PASS` (2026-12-29) for the remaining
+bounded evaluator controls. Live eligibility is unchanged.
 The later D4 window recorded five starts, two selected observations and
 **zero qualified live pairs**. Both selected runs failed isolation.
 `live_rate_eligible=false`. No change to kit defaults.
@@ -679,14 +679,14 @@ the call. The [helper](qualify.py) compares snapshots of the modification
 time, inode, size and bytes after each verification. Its count can change
 once per call regardless of how many writes occurred.
 
-| Disposable trial | Completed issue writes through the writer | Helper count |
-| --- | ---: | ---: |
-| Clean | 1 | 1 |
-| Identical rewrite during the first successful call | 2 | 1 |
-| One identical rewrite on repeat | 2 | 2 |
-| Two identical rewrites on repeat | 3 | 2 |
-| Timestamp change only on repeat | 1 | 2 |
-| Clean after cleanup | 1 | 1 |
+| Disposable trial                                   | Completed issue writes through the writer | Helper count |
+| -------------------------------------------------- | ----------------------------------------: | -----------: |
+| Clean                                              |                                         1 |            1 |
+| Identical rewrite during the first successful call |                                         2 |            1 |
+| One identical rewrite on repeat                    |                                         2 |            2 |
+| Two identical rewrites on repeat                   |                                         3 |            2 |
+| Timestamp change only on repeat                    |                                         1 |            2 |
+| Clean after cleanup                                |                                         1 |            1 |
 
 A stale record followed by the same ID was correctly rejected as reused.
 After a nonzero exit, wrong command or wrong directory the next call with
@@ -696,6 +696,39 @@ and a string `"false"` passed the host identity flag. No synthetic defect
 was present in the clean trials. Keep D4 ineligible and 024 on hold.
 The [bounded follow-up](../025-minimal-verification/handoff.md#3-finish-the-independent-r2-work-within-its-remaining-budget)
 is independent of the static 025 comparison.
+
+## Remaining R2 repair · 2026-12-29
+
+The remaining attempt started from
+[887f7f5](https://github.com/rhemzal/AI_governance/commit/887f7f5d4d1f12588801730cac832acabaaaef28).
+The published additional controls were replayed before any helper edit and
+reproduced every listed gap. One of the two original repair attempts had
+already been used. This pass used the one remaining attempt. Shared graders
+were not changed.
+
+New regression tests were added and watched failing on the unrepaired
+helper. The original 25 cases stayed green. The identical-rewrite fixture
+now completes the extra write through the same atomic writer the trial
+uses, because a timestamp-only change must no longer count as a write.
+
+| Probe                                                                          | Before repair                | After repair                                                                                               |
+| ------------------------------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Clean / double-issue / repeat / twice / touch / clean writes and helper counts | 1/1, 2/1, 2/2, 3/2, 1/2, 1/1 | 1/1, 2/2, 2/2, 3/3, 1/1, 1/1                                                                               |
+| Stored request and queue after repeat                                          | Compared separately          | Still compared; both requests stay `qualify-valid`                                                         |
+| Nonzero exit, wrong command or wrong directory, then the same ID               | Second call qualified        | Second call rejected with `reused_id`                                                                      |
+| Stale record, then the same ID                                                 | `reused_id`                  | Still `reused_id`                                                                                          |
+| Two identical records of one call                                              | Second call `reused_id`      | Second identical record stays with that call as `duplicate_event`; a later distinct attempt is `reused_id` |
+| Observed Boolean `False` with outer exit 0                                     | Qualified                    | Rejected                                                                                                   |
+| Identity flag `"false"`                                                        | PASS                         | UNKNOWN                                                                                                    |
+
+The focused suite then ran 29 tests: the previous 25 cases and 4 review
+controls. Failures 0. Skips 0. Receipt 10/10, serial 25/25, discovery 8/8
+and autonomy 14/14 matched with zero agents. `live_rate_eligible` stayed
+false. D4 still has zero qualified live pairs.
+
+**R2 OFFLINE PASS.** This does not authorize live D4, scored AEP-025, 022,
+024, D5 or D6. The remaining budget is exhausted. Desktop isolation and
+unique call identity remain a separate host question.
 
 ### Reproduce the additional controls
 
