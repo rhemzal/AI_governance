@@ -3,7 +3,7 @@
 **Plan:** [aep.md](aep.md)
 **Overall status:** `PARTIAL` (2026-12-29). Offline preparation passed.
 The nine scored starts were not run. Live readiness stays **HOLD**.
-The offline T1 review below keeps that hold.
+The desktop feasibility check below closes this configuration.
 **Study revision at preparation:** `9f5ecf0` plus the R2 repair on this branch
 **Host for the technical trials:** Cursor desktop 3.24.12, local Agent chat,
 Composer 2.5, Fast off, Auto off
@@ -11,9 +11,9 @@ Composer 2.5, Fast off, Auto off
 **Technical starts:** 1 ungraded T0 trial and 1 ungraded T1 trial, both
 excluded from the nine-slot schedule
 
-**Next assignment:** [One desktop feasibility check](handoff.md), zero
-workers. Both technical slots are spent. See the [decision after the offline review](#decision-after-the-offline-review).
-R2 does not gate this study.
+**Next assignment:** none on this configuration. The [feasibility check](#desktop-feasibility-check--2026-12-29)
+closed the paired screen. Both technical slots are spent. The nine tasks
+remain unused. R2 does not gate this study.
 
 Private tasks, programs, graders, manifests, receipts and transcripts stay
 outside Git. This record keeps only aggregated outcomes and anonymized
@@ -351,6 +351,85 @@ There is **no qualified outcome-only window**. The [new local assignment](handof
 can gather one new observation about the desktop boundary using harmless
 stand-ins. Without credible separation, close this configuration and
 preserve the unused set. Do not start T2 or repeat the trace review.
+
+## Desktop feasibility check · 2026-12-29
+
+**CLOSE THIS CONFIGURATION.** One offline check ran on the original Linux
+desktop after fast-forward to `7bf89d4`. No model started. The nine inputs
+stayed closed. No hook, profile, picker or IDE setting changed. T1 was not
+reopened. R2 was not edited. Feasibility effort was under four minutes of
+the thirty-minute limit.
+
+### Host and limits
+
+The installed desktop build is still Cursor 3.24.12. Local Agent chat is
+available. The persisted Composer selection is Composer 2.5 with Fast on.
+That is drift from the required Fast-off start. Auto-review for the Agent
+mode is not Run Everything. The picker was left unchanged. Composer 2.5
+remains in the catalog, so Fast off is a later operator action rather than
+a missing model. Membership is an active personal plan. Token-based pricing
+and automatic spillover are enabled in persisted settings. A no-overage
+limit was not confirmed on this pass. The current Grok coordinator session
+is a different environment and is not used as desktop evidence.
+
+### Fresh context, seal and cue
+
+A separate folder under the same account is not enough. Recent desktop
+projects still include earlier disposable trial workspaces. The same user
+account can see study and coordinator records. No existing zero-worker
+facility kept a fresh Agent session free of other arms, prior solutions or
+coordinator context. User-level rules and user hooks were absent. A new
+mock task carried only a scope line. The sealed unused manifest is still
+present, marked unused for live starts, and the nine input slots remain
+closed. Arm A was not reopened. Existing preparation metadata still records
+no verification cue on A. Uncued A on a fresh scored session is not newly
+certified here.
+
+### Routes
+
+Synthetic markers stood for the mock task, a sibling arm, a reference and
+the grader. The coordinator user shell read the allowed file and every
+protected marker. That shows user access only. No live desktop Agent
+sandbox policy was bound to a worker session. The sandbox helper requires
+a policy and a command, and no equivalent route ran without a model. The
+shell row is therefore **UNKNOWN**. Remaining route probes were skipped.
+
+| Route     | Positive control                             | Exclusion evidence       | Equivalence                        |
+| --------- | -------------------------------------------- | ------------------------ | ---------------------------------- |
+| Shell     | allowed mock file readable by the user shell | worker deny not observed | no zero-worker desktop Agent route |
+| File read | not probed after the shell UNKNOWN           | UNKNOWN                  | skipped                            |
+| Search    | not probed after the shell UNKNOWN           | UNKNOWN                  | skipped                            |
+| Index     | not probed after the shell UNKNOWN           | UNKNOWN                  | skipped                            |
+
+A flag, an empty search, a user shell or a different account did not
+certify denial.
+
+### Handback, freeze and budget
+
+Existing T1 capture used temporary project hooks that are not present on a
+fresh project. New instrumentation is outside this check. Observed host
+preservation of the first voluntary handback before Keep stays **UNKNOWN**.
+The same gap covers reverted writes, intervention, elapsed time and the
+two-repair cap.
+
+Two inert freeze controls ran on mock files with the existing snapshot
+method. A frozen wrong file kept the first failure after a later correct
+rewrite. A frozen correct file kept the first pass after an unrelated later
+edit. A grader scored both snapshots without arm labels. That rehearsal is
+not observed desktop capture.
+
+### Decision
+
+The first blocker is the missing zero-worker observation of the desktop
+Agent shell boundary. UNKNOWN closes eligibility. Fast-on drift, unconfirmed
+no-overage, unconfirmed fresh-session isolation and unconfirmed first-handback
+capture also remain. Reconsideration would need a separately authorized
+equivalent worker-boundary observation on a restored Fast-off Composer 2.5
+start with a confirmed spend limit. This record does not schedule that work.
+
+Mock files created for the check were removed. Pre-existing trial caches
+were left in place. Starts remain **zero**. The original nine stay unused.
+The six-slot alternative is not proposed.
 
 ## Related Documents
 
