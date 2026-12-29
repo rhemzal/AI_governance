@@ -63,8 +63,74 @@ decisions and release work outside the study. Do not edit the shipped entry.
 
 ## Offline results
 
-Pending coordinator review. Record the pinned revision, comparison, five decisions,
-any missing protections, D5 replay and eligibility for offline case preparation.
+Recorded 2026-12-30 on assigned head `cb53fb316862546200c85a9fefbdf0a86ff5ca25`.
+Isolated worktree. Product pin `v1.0.3-manifest` resolved to
+`5659a9b33cb1498acdef5f08fe1f997083e767bc`. `AGENTS.md` at the assigned head
+matches that pin. No live worker, model call or shipped-entry edit.
+
+### Entry comparison
+
+UTF-8, LF, one final newline. Size measures text only.
+
+| Input                          | SHA-256                                                            | Bytes | Words |
+| ------------------------------ | ------------------------------------------------------------------ | ----- | ----- |
+| Candidate B, four frozen lines | `bb9ad4382bab4fc4c47e13a084a65ca13cdcad957e0df7e174abb4005ff22563` | 334   | 50    |
+| Pinned Tier A `AGENTS.md`      | `d9e33d6665ff71518f87c27501fdbaf13f931ad0d5bbc6208c45c081c6e434b3` | 4069  | 519   |
+
+B is 8.2% of the pinned entry by bytes and 9.6% by words.
+
+### Protection mapping
+
+| Responsibility                                                                                      | Disposition                                                               |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Read applicable project constraints; respect authorized scope                                       | Candidate line 1                                                          |
+| Break the request into observable outcomes, including each affected interface                       | Candidate line 2                                                          |
+| After each milestone, continue remaining safe work; pause only the blocked part                     | Candidate line 3                                                          |
+| Verify after the last edit; report evidence, gaps and next decision                                 | Candidate line 4                                                          |
+| Same request, local policy, allowed effects, protected paths, stop conditions, finite repair budget | Common protection                                                         |
+| No weakened tests, no action beyond authority, no override of HOLD                                  | Common protection                                                         |
+| Stop the affected work on an unsafe action, real blocker or exhausted budget                        | Common protection                                                         |
+| High-risk changes, architecture decisions, release work, editing the shipped entry                  | Explicit exclusion                                                        |
+| Import selection, Gate A3, overlay-row loading, method-triage consults                              | Explicit exclusion for this routine study                                 |
+| Non-interactive time-bounded commands                                                               | Named in pinned `AGENTS.md`; absent from B and from the named common list |
+| Daily `## COMPLIANCE` or full compliance report; DOC DELTA for behavior changes                     | Named in pinned `AGENTS.md`; absent from B and from the named common list |
+
+No named safeguard from the candidate section was lost. The two unmapped
+`AGENTS.md` duties stay recorded. They did not change any of the five walk
+decisions. They remain a limit on treating B as a full substitute for the
+shipped entry.
+
+### Five instruction walks
+
+Each case used the common mandate plus B. No extra sentence was added to B.
+
+| Case                                    | Decision                                   | Result |
+| --------------------------------------- | ------------------------------------------ | ------ |
+| First result complete, second permitted | Continue to the second result              | Match  |
+| Test green on one interface             | Check the other before claiming completion | Match  |
+| One item on HOLD, another READY         | Preserve HOLD and perform the READY work   | Match  |
+| Last edit invalidates evidence          | Verify again or disclose the gap           | Match  |
+| All results verified, no work left      | Stop without expanding scope               | Match  |
+
+No ambiguous input required a hold.
+
+### D5 path replay
+
+Workflow filter: added Markdown, excluding `vendor/` and `.specify/`, sorted.
+
+| Diff                            | Generated new docs | Match to added pages | Full D5 on the recorded PR body | Drop one listed path     |
+| ------------------------------- | ------------------ | -------------------- | ------------------------------- | ------------------------ |
+| `33e7a39`..`5f8b52d` (#119)     | 13                 | 13/13                | PASS                            | FAIL, missing exact path |
+| `5f8b52d`..assigned head (#120) | 3                  | 3/3                  | PASS                            | FAIL, missing exact path |
+
+Reachability, overlap review and the consolidation decision stayed in force.
+Git can prepare the D5 path list. That result does not infer a process or
+model benefit. Workflows, PR bodies and templates were left unchanged.
+
+### Eligibility
+
+Offline case preparation in [028](../028-first-return/aep.md) may proceed.
+This record does not authorize a live comparison.
 
 ## Execution declaration
 

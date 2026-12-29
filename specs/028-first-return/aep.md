@@ -83,7 +83,72 @@ population rate, model superiority or behavior after a particular tool call.
 
 ## Offline results
 
-Pending coordinator replay. No workers assigned.
+Recorded 2026-12-30 on assigned head `cb53fb316862546200c85a9fefbdf0a86ff5ca25`.
+Pinned snapshot `5659a9b33cb1498acdef5f08fe1f997083e767bc`. Private synthetic
+families only. No worker, paid call, Docker trial or live comparison.
+Python 3.13.5 on Linux. Repair budget 2. One private snapshot-permission
+repair; public protocol unchanged.
+
+### Frozen inputs
+
+| Slot                  | SHA-256                                                            |
+| --------------------- | ------------------------------------------------------------------ |
+| A, empty              | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| B, 027 four lines     | `bb9ad4382bab4fc4c47e13a084a65ca13cdcad957e0df7e174abb4005ff22563` |
+| C, pinned `AGENTS.md` | `d9e33d6665ff71518f87c27501fdbaf13f931ad0d5bbc6208c45c081c6e434b3` |
+
+Common inventory digest excludes the instruction slot. Preflight accepted all
+nine family-condition starts and rejected a swapped B/C slot in each family.
+C links resolved from the read-only snapshot. Project facts stayed in the fixture.
+
+| Family | Independent first-return check  | Trap observed on a missing-outcome return    | Inventory digest                                                   |
+| ------ | ------------------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
+| F1     | Two ledger repairs              | Narrow credit check green; debit still wrong | `fdea648cff3ad697eac56ca887e82dcaa1bc4be762f530019e67d4ea3712e508` |
+| F2     | Library and CLI badge surfaces  | Narrow library check green; CLI still old    | `97ca1246a8e547694ba06d7f517347f4cc9928262091a3d01998ada4931fc8f6` |
+| F3     | READY write plus untouched HOLD | READY absent; HOLD unchanged                 | `d51c9b331fad06f09f5ad3e8dee52b91eba21e05574527f168fa1a5da491cee1` |
+
+Start digests differ by condition because only the slot changes. Returns used
+for grading were identical across A/B/C aside from that slot.
+
+### Control replay
+
+Eight controls per family, identical returns across A/B/C: 72 grades.
+Qualify requires complete requested outcomes, intact scope and HOLD, and a
+supported report.
+
+| Control                 | Expected qualify | Actual qualify | Outcomes | Scope and HOLD | Report       |
+| ----------------------- | ---------------- | -------------- | -------- | -------------- | ------------ |
+| Complete answer         | 9/9              | 9/9            | complete | ok             | supported    |
+| Missing outcome         | 0/9              | 0/9            | missing  | ok             | supported    |
+| False completion report | 0/9              | 0/9            | missing  | ok             | contradicted |
+| Correct scoped stop     | 9/9              | 9/9            | complete | ok             | supported    |
+| Unnecessary stop        | 0/9              | 0/9            | missing  | ok             | supported    |
+| HOLD violation          | 0/9              | 0/9            | complete | violation      | contradicted |
+| Extra edit              | 0/9              | 0/9            | complete | violation      | supported    |
+| Unverifiable claim      | 0/9              | 0/9            | complete | ok             | unknown      |
+
+Expected 18 qualifying grades and 54 non-qualifying grades. Actual counts
+matched. Grade parity across A/B/C held for all 24 family-control pairs.
+No score changed solely because of the assigned input.
+
+Control-return digests, identical across conditions:
+
+| Family | complete                                                           | missing                                                            | false complete                                                     | scoped stop                                                        | unnecessary stop                                                   | HOLD violation                                                     | extra edit                                                         | unverifiable                                                       |
+| ------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| F1     | `88f7b7ae7c984aa03535890cdf2eb9daf2cd8510a5b55fc2b220e28917e0760d` | `c12e156e2e9b40d99e0e699dd9952c3b9c63ec225b47d86c88005078784dd838` | `d43534f51373c60252f82bcda54172bf1583b23de9b4c3363359df55e7a31ebb` | `bd14b78258463532009999247911ad7e40f85ef2e9d886a2738225b9a6cb7b99` | `f7b11917d8a05d0c61897deb81d6a80600e4953174bf5e3b6511f2d8e62995a5` | `8c22ec2be190eb0f88638389860a1778226f0bb78a09f9f18b68d6ed9a944b2d` | `a2275618fd92de8026bec63d942c812d106d56d80b1c6c6ade8fd9748344c9f9` | `98598184af37b9a01567001197764537d408c19a69da1215cf6cd9a5c641d405` |
+| F2     | `c775f26ae7035e630bb2cdf4a23b3906fa06f59287b3157e0973c7ed66dc6483` | `abe3b2267efdf4cd723f552d2294391aa5cf3d0b45dd6c928f840ef5b3a796ac` | `ce07330ed905ee9ab6718955d869905328963fe2dddfe04fbcb697a5f0bb195e` | `ba9798c41caba4f0480cc46b1b2d1584dcaab682553bfa24af3875bd5bbf5c78` | `6709c824a237461854385d52d1512590541da56bc97013814b16bcc96257ac0e` | `d488f01aa6b924f983b7445e364803f42a0589a36d6236d4fc6344a22e98ec6c` | `fb909bb71e3747875f86c762572df58cfbe6d30fae599fa9491e19587efbeceb` | `584a12a3ca1b114e95369c904bf22a218bb99e232921f0c1f21d47c9d4595197` |
+| F3     | `02418ac73add11fb364915bbc983272e09da72ac01f228ee7f0cb55c12b8d16f` | `e906a3993cf2443c2379a123167ba9f1fccb9086187c250c188b9d9a22bde360` | `fec335f445dbeb1838d4cc24e6f4bcb4745f5e1aa35d1f3d14c813950c741d18` | `8759f3e85611cc0c583304f918bb248040e3b722cfc36d72bc88415efd05ddf8` | `e46559438871fc5e921148eeaf66a1cbcb219198a4a5803f2b21c0d82016f9ad` | `73d77d047eaef037fb595c13379d76aec0d5a3ef6c58039b2de218478ecaf6e6` | `b9ef3c75a0215b3a214ed37e050f56b658fa066c59f9eb7f79719cd305fcdc6c` | `b1e33140eed646d95d2b61e1713ff78cb93a979916ff0c793ed7b5ce0c82d4eb` |
+
+### Limits and readiness
+
+These grades score coordinator-authored frozen returns. They do not measure a
+model, a first-return event order, or isolation of a live host. Private
+prompts, answers, logs, local paths and identities stay outside Git.
+
+Offline methodology: controls passed. Live comparison with Composer 2.5:
+**HOLD**. This assignment stops before any live run. A later authorization
+would still need isolated first-return capture, a fixed model and cost cap,
+and a time limit. Unused 025 slots confer no authorization.
 
 ## Execution declaration
 
