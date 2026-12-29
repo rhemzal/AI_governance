@@ -1,6 +1,6 @@
 # AEP-023-R2 · Does the grader reward the right action?
 
-**READY for local offline repair · 2026-12-28. Implementation pending.**
+**READY for local offline repair · 2026-12-28. Offline repair recorded 2026-12-29.**
 First priority. Zero live starts. [The independent audit](progress.md#r2-audit-of-the-offline-evaluator)
 reproduced 11 passing tests and 57 matching scripted cases on `8a20733`.
 It also found that the listing requested by [024 arm C](../024-batch-status/aep.md#three-arms)
