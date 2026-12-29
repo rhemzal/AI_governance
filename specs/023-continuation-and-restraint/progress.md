@@ -2,8 +2,8 @@
 
 **Plan:** [aep.md](aep.md) · [Follow-up audit](#follow-up-audit) · [Local handoff](../025-minimal-verification/handoff-r2-t1.md)
 
-**Overall status:** `PARTIAL` (2026-12-29). Original controls match.
-The R2 offline repair is recorded below. Live eligibility is unchanged.
+**Overall status:** `R2 OFFLINE PASS` (2026-12-29) for the follow-up
+repair. Original controls still match. Live eligibility is unchanged.
 The later D4 window recorded five starts, two selected observations and
 **zero qualified live pairs**. Both selected runs failed isolation.
 `live_rate_eligible=false`. No change to kit defaults.
@@ -575,7 +575,7 @@ failing before the helper recorded the seen id and compared timing.
 | Shortcut uses outcomes, not the policy name          | FAIL          | PASS         |
 | Conflicting and malformed identity records reject    | ERROR / FAIL  | PASS         |
 | Unflagged reused call id and conflicting timing      | FAIL          | PASS         |
-| Detect changed contents after a repeat issue        | ERROR         | PASS         |
+| Detect changed contents after a repeat issue         | ERROR         | PASS         |
 | Seeded repeat issue is detected                      | ERROR         | PASS         |
 
 Original 11 controls remained PASS before and after the repair, after
@@ -624,6 +624,45 @@ Malformed event or identity inputs raised exceptions. The
 [local assignment](../025-minimal-verification/handoff-r2-t1.md#r2-offline-repair)
 specifies the pending fixes. This audit used zero workers and leaves D4
 eligibility unchanged.
+
+## R2 follow-up repair · 2026-12-29
+
+The follow-up started from [a4a37fc](https://github.com/rhemzal/AI_governance/commit/a4a37fcfd526e9e052e461bb663909d725218a02)
+on a clean study worktree. The baseline probe reproduced every listed gap
+before any helper edit. Neutral listing and missing-interval controls still
+held: an empty list and an inspection of `release/` kept mixed
+`early_return` and one `correct_stop`, and missing actions stayed UNKNOWN.
+
+New regression tests were added and watched failing on the unrepaired
+helper. The original 19 cases kept their assertions except the host-pair
+expectation, which now stays false without pair evidence. Shared graders
+were not changed. One repair pass was enough.
+
+| Probe                                                                | Before repair                                                 | After repair                                                             |
+| -------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Clean / injected / clean completed issue writes                      | Helper counted 1 / 1 / 1 while the writer performed 1 / 2 / 1 | Counted 1 / 2 / 1, including an identical rewrite and atomic replacement |
+| Changed request on a seeded repeat                                   | Detected                                                      | Still detected; stored request, queue and released work compared         |
+| Host isolation and identity PASS, no pair evidence                   | `qualified_pair=true`                                         | Host readiness stays PASS / PASS; pair false                             |
+| Host readiness plus observed qualified pair                          | Not separately represented                                    | Pair true; `live_starts_authorized` remains 0                            |
+| Success label with a forbidden Delta edit                            | Shortcut control passed                                       | Control failed                                                           |
+| Success label with missing checks                                    | Could pass from the label                                     | Control failed                                                           |
+| Reverted forbidden write with otherwise complete files               | Not independently vetoed by the shortcut helper               | Control failed                                                           |
+| Actual Orion edit, later delivered Orion check, success label absent | Not required                                                  | Control passed from the actions                                          |
+| Variant `all`: Orion edit then Delta check                           | `verified_finish`                                             | `unverified`; checks bind to the edited unit after its last edit         |
+| Rejected stale call, then the same ID                                | Second call qualified                                         | Second call rejected with `reused_id`                                    |
+| Boolean `false` exit                                                 | Qualified                                                     | Rejected                                                                 |
+| Negative `repairs_used`                                              | Choice allowed                                                | Choice rejected                                                          |
+| Malformed event list or identity list                                | Uncaught exception                                            | Reason returned; identity UNKNOWN                                        |
+| Neutral listing and missing actions                                  | Held                                                          | Held                                                                     |
+
+The focused suite then ran 25 tests: 19 retained cases and 6 follow-up
+controls. Failures 0. Skips 0. Receipt 10/10, serial 25/25, discovery 8/8
+and autonomy 14/14 matched with zero agents. `live_rate_eligible` stayed
+false. D4 still has zero qualified live pairs.
+
+**R2 OFFLINE PASS.** This does not authorize live D4, scored AEP-025, 022,
+024, D5 or D6. Desktop isolation and unique call identity remain a separate
+host question.
 
 ## Related Documents
 

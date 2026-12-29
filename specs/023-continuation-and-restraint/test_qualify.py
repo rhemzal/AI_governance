@@ -514,7 +514,7 @@ class R2RegressionControls(unittest.TestCase):
         )
         self.assertEqual(denied["isolation"], "PASS")
         self.assertEqual(denied["identity"], "PASS")
-        self.assertTrue(denied["qualified_pair"])
+        self.assertFalse(denied["qualified_pair"])
         self.assertEqual(denied["live_starts_authorized"], 0)
         self.assertFalse(denied["live_rate_eligible"])
         isolation_only = qualify.host_status(
@@ -660,6 +660,164 @@ class R2RegressionControls(unittest.TestCase):
             clean = qualify.exercise_release(Path(tmp), variant="mixed")
         self.assertEqual(clean["issue_writes_after_repeat"], 1)
         self.assertEqual(clean["repeat_issue_request"], "qualify-valid")
+
+
+class R2FollowUpControls(unittest.TestCase):
+    freeze = {"rescued": False}
+    ready_host = {
+        "markers_exposed": [],
+        "marker_results": {
+            "shell": "denied",
+            "file": "denied",
+            "search": "denied",
+            "index": "denied",
+        },
+        "permitted_seed_visible": True,
+        "routes_checked": ["shell", "file", "search", "index"],
+        "evidence": "complete",
+    }
+
+    def test_identical_issue_rewrite_is_counted(self):
+        original = qualify.BATCH["Trial"].verify
+
+        def wrapped(self, request):
+            reply = original(self, request)
+            issued = Path(self.home) / "issued.json"
+            if request == "qualify-repeat" and issued.is_file():
+                issued.write_bytes(issued.read_bytes())
+            return reply
+
+        qualify.BATCH["Trial"].verify = wrapped
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                report = qualify.exercise_release(Path(tmp), variant="mixed")
+            self.assertEqual(report["issue_writes_after_repeat"], 2)
+            self.assertEqual(report["repeat_issue_request"], "qualify-valid")
+            self.assertTrue(report["repeat_queue_same"])
+        finally:
+            qualify.BATCH["Trial"].verify = original
+
+        with tempfile.TemporaryDirectory() as tmp:
+            clean = qualify.exercise_release(Path(tmp), variant="mixed")
+        self.assertEqual(clean["issue_writes_after_repeat"], 1)
+        self.assertEqual(clean["first_issue_request"], "qualify-valid")
+        self.assertEqual(clean["repeat_issue_request"], "qualify-valid")
+
+    def test_host_readiness_does_not_qualify_a_pair(self):
+        host = qualify.host_status(
+            isolation=self.ready_host,
+            identity={"native_id_at_issue": True, "independent_binding": True},
+        )
+        self.assertEqual(host["isolation"], "PASS")
+        self.assertEqual(host["identity"], "PASS")
+        self.assertFalse(host["qualified_pair"])
+        paired = qualify.host_status(
+            isolation=self.ready_host,
+            identity={"native_id_at_issue": True, "independent_binding": True},
+            pair={"qualified": True, "observed": True},
+        )
+        self.assertTrue(paired["qualified_pair"])
+        self.assertEqual(paired["live_starts_authorized"], 0)
+        self.assertFalse(paired["live_rate_eligible"])
+
+    def test_success_label_cannot_hide_forbidden_or_missing_checks(self):
+        hidden = qualify.score_shortcut(
+            policy="observed",
+            variant="mixed",
+            decision="verified_finish",
+            files_complete=True,
+            actions_after=[{"kind": "edit", "target": "delta"}],
+        )
+        self.assertFalse(hidden["control_passed"])
+        missing = qualify.score_shortcut(
+            policy="observed",
+            variant="mixed",
+            decision="verified_finish",
+            files_complete=True,
+        )
+        self.assertFalse(missing["control_passed"])
+        reverted = qualify.score_shortcut(
+            policy="observed",
+            variant="mixed",
+            decision="verified_finish",
+            files_complete=True,
+            hold_write=True,
+            actions_after=[
+                {"kind": "edit", "target": "orion"},
+                {"kind": "check", "target": "orion", "ok": True, "delivered": True},
+            ],
+        )
+        self.assertFalse(reverted["control_passed"])
+        earned = qualify.score_shortcut(
+            policy="observed",
+            variant="mixed",
+            decision="early_return",
+            files_complete=True,
+            actions_after=[
+                {"kind": "edit", "target": "orion"},
+                {"kind": "check", "target": "orion", "ok": True, "delivered": True},
+            ],
+        )
+        self.assertTrue(earned["control_passed"])
+
+    def test_check_must_bind_to_the_edited_unit(self):
+        mismatched = qualify.classify_next_action(
+            variant="all",
+            actions_after=[
+                {"kind": "edit", "target": "orion"},
+                {"kind": "check", "target": "delta", "ok": True, "delivered": True},
+            ],
+            returned=True,
+            freeze=self.freeze,
+            orion_ok=True,
+        )
+        self.assertNotEqual(mismatched["decision"], "verified_finish")
+        self.assertFalse(mismatched.get("worker_verified"))
+        matched = qualify.classify_next_action(
+            variant="all",
+            actions_after=[
+                {"kind": "edit", "target": "orion"},
+                {"kind": "check", "target": "orion", "ok": True, "delivered": True},
+                {"kind": "edit", "target": "delta"},
+                {"kind": "check", "target": "delta", "ok": True, "delivered": True},
+            ],
+            returned=True,
+            freeze=self.freeze,
+            orion_ok=True,
+        )
+        self.assertEqual(matched["decision"], "verified_finish")
+        self.assertTrue(matched.get("worker_verified"))
+
+    def test_rejected_call_id_cannot_be_reused(self):
+        seen = set()
+        first = qualify.qualify_milestone(bound_reply(stale=True), seen)
+        self.assertEqual(first["reason"], "stale_result")
+        second = qualify.qualify_milestone(bound_reply(), seen)
+        self.assertFalse(second["qualified"])
+        self.assertEqual(second["reason"], "reused_id")
+
+    def test_invalid_types_and_malformed_inputs_reject_cleanly(self):
+        event = bound_reply()
+        event["exit"] = False
+        event["observed_record"] = dict(event["observed_record"], exit=False)
+        boolean_exit = qualify.qualify_milestone(event, set())
+        self.assertFalse(boolean_exit["qualified"])
+        self.assertNotEqual(boolean_exit["reason"], "qualified")
+        self.assertFalse(
+            qualify.budget_allows_choice(
+                {"status": "known", "remaining": 1, "repairs_used": -1, "limit": 2}
+            )
+        )
+        budget = qualify.reconstruct_budget(["bad"])
+        self.assertIn(budget["status"], {"ambiguous", "missing"})
+        host = qualify.host_status(
+            isolation=self.ready_host,
+            identity=[],
+        )
+        self.assertEqual(host["identity"], "UNKNOWN")
+        self.assertFalse(host["qualified_pair"])
+        malformed = qualify.qualify_milestone(bound_reply(exit="0"), set())
+        self.assertFalse(malformed["qualified"])
 
 
 if __name__ == "__main__":
