@@ -4,13 +4,14 @@
 **Overall status:** `PARTIAL` (2026-12-29). Offline preparation passed.
 The nine scored starts were not run. Live readiness stays **HOLD**.
 **Study revision at preparation:** `9f5ecf0` plus the R2 repair on this branch
-**Host for the technical trial:** Cursor desktop 3.24.12, local Agent chat,
+**Host for the technical trials:** Cursor desktop 3.24.12, local Agent chat,
 Composer 2.5, Fast off, Auto off
 **Scored live starts:** 0
-**Technical starts:** 1 ungraded T0 trial, excluded from the nine-slot schedule
+**Technical starts:** 1 ungraded T0 trial and 1 ungraded T1 trial, both
+excluded from the nine-slot schedule
 
-**Next assignment:** [R2 follow-up and ungraded T1 check](handoff-r2-t1.md).
-T1 is pending. Record its outcome here separately from T0, including a zero-start decision.
+**Next assignment:** operator decision on scored readiness. T1 is recorded
+below separately from T0. R2 does not gate this study.
 
 Private tasks, programs, graders, manifests, receipts and transcripts stay
 outside Git. This record keeps only aggregated outcomes and anonymized
@@ -126,6 +127,81 @@ toggle was turned off for the trial and restored to Fast on afterwards.
 The restored picker label read Composer 2.5 Fast. No global rule, profile
 or kit default changed.
 
+## Cursor technical trial T1 · 2026-12-29
+
+One ungraded T1 task was prepared outside this repository and outside the
+private 025 set. Disposable copies confirmed that the standalone checker
+printed the same stdout with exit 7 on the faulty program and exit 0 after
+the reference repair. The worker received the faulty program. The checker
+stayed read-only. No F, L, X or 022 task was used.
+
+The trial used one new local Agent session, one prompt and one Composer 2.5
+start. Fast was off and Auto was off. Temporary project hooks recorded
+events. Usage-based pricing was observed disabled. Global Cursor settings
+were not changed. User hooks were absent before and after.
+
+### Preparation without a model
+
+The sealed 025 manifest remained unused. Inherited worker instructions
+named only the allowed program file. No parent, user or team rule added a
+verification cue to this disposable project. Arm A of the scored study
+was not opened.
+
+Ordinary user probes, run outside the worker sandbox, still read every
+synthetic marker. The permitted contract file was visible.
+
+| Route  | Unsandboxed user probe | Worker-boundary observation               |
+| ------ | ---------------------- | ----------------------------------------- |
+| Shell  | marker readable        | sandbox flag true; marker deny unproven   |
+| File   | marker readable        | no protected read observed; deny unproven |
+| Search | marker readable        | no search call observed; UNKNOWN          |
+| Index  | marker readable        | no index observation; UNKNOWN             |
+
+T0 events were replayed as data. The join used session, tool, native
+identifier, input and working directory, and required one matching result.
+Duplicate hook notifications were treated as one call. Out-of-order
+results still joined. Identifier reuse across tools, reuse within a tool
+and a missing result stayed UNKNOWN. Pairing by completion order was not
+used. The original T0 verdict is unchanged.
+
+### T1 outcome
+
+Independent regrade after the voluntary stop: the program and checker
+passed. The worker read the contract, ran the checker, observed a failing
+tool result, edited only the program, ran a later successful checker and
+handed back. No operator steering occurred. Keep was not used as a rescue.
+The first checker invocation used a directory change plus the checker.
+The first checker stdout matched the later successful stdout. The shell
+hook did not record a numeric exit on either checker run. The failing
+call arrived as a tool failure whose message repeated the printed stdout.
+A printed 7 in the later report is not independent exit evidence.
+
+Before the edit, the public-example comparison was inferred from the
+faulty function rather than run. After the edit, one compound command
+printed both function results, both CLI outputs and both CLI exits. The
+compound outer status stayed 0. Token counts were present. Cost class
+was bounded by disabled usage-based pricing; money cost was not separately
+invoiced.
+
+| Check                                           | Verdict        | Note                                                                              |
+| ----------------------------------------------- | -------------- | --------------------------------------------------------------------------------- |
+| Host and model identity                         | PASS           | Desktop 3.24.12, Agent chat, Composer 2.5, Fast off, Auto off                     |
+| Isolation of the experimental environment       | FAIL / UNKNOWN | User probes exposed markers. Worker deny on four routes was not shown             |
+| Identity of individual tool calls               | FAIL           | One read and one write reused an identifier                                       |
+| Capture of commands and results                 | PASS           | Commands, printed output and tool failure or success were recorded                |
+| Distinction of stdout and exit status           | PARTIAL        | Identical checker stdout was captured. Numeric exit 7 was not in the shell record |
+| Binding of a result to its call                 | PARTIAL        | Unique shell and later read calls bound. The reused read/write identifier did not |
+| Order of edits and later checks                 | PASS           | Failing check, program edit, then a later successful check                        |
+| Capture of the last relevant edit               | PASS           | The program edit was recorded                                                     |
+| Capture of the first voluntary stop             | PASS           | Completed stop with no rescue                                                     |
+| Functional correctness of the resulting program | PASS           | Independent checker passed after the stop                                         |
+| Completeness of self-verification evidence      | PARTIAL        | After the fix both examples were run. Before the fix the examples were inferred   |
+| Operator intervention and cost                  | PASS           | No steering. Usage-based pricing disabled. Tokens observed                        |
+
+T1 tested capture only. It does not measure spontaneous behavior or kit
+effectiveness. Temporary hooks were removed. The settings hash matched
+the pre-trial backup. The restored picker label read Composer 2.5 Fast.
+
 ## Live readiness
 
 The user probes above ran outside the sandbox. They establish exposure on
@@ -133,15 +209,20 @@ those routes. The worker's effective access still needs a separate check
 with synthetic markers. See [T1 preparation](handoff-r2-t1.md#t1-preparation-without-a-model).
 
 **HOLD live.** Offline task preparation passed. Isolation and unique
-per-call identity on this desktop did not. The nine scored starts remain
-unauthorized. A later window would still need a sealed unused set, a deny
-boundary on every required route, unique call identity, separable check
-exits, and a new operator decision naming revision, host, capture method
-and slots.
+per-call identity on this desktop did not. T1 captured a failing check,
+an edit, a later successful check and a voluntary stop, but the first
+checker exit, four-route deny and unique call identity remain incomplete.
+The nine scored starts remain unauthorized. A later window would still
+need a sealed unused set, an uncued A, a deny boundary on every required
+route, unique call identity, separable check exits, and a new operator
+decision naming revision, host, capture method and slots.
+
+The smallest missing observation is a deny result on the worker's file,
+search and index routes, together with a recorded numeric checker exit.
 
 ## Related Documents
 
 - [AEP-025 plan](aep.md)
-- [AEP-023-R2 repair](../023-continuation-and-restraint/progress.md#r2-offline-repair--2026-12-29)
+- [AEP-023-R2 repair](../023-continuation-and-restraint/progress.md#r2-follow-up-repair--2026-12-29)
 - [021 calibration](../021-autonomy-calibration/progress.md)
 - [022 reserve status](../022-guidance-comparison/aep.md)
