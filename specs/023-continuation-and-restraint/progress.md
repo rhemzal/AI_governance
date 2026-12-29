@@ -1,6 +1,6 @@
 # AEP-023 progress — D4 continuation, restraint and the accept mechanism
 
-**Plan:** [aep.md](aep.md) · [Current evaluator audit](#r2-audit-of-the-offline-evaluator) · [Repair handoff](aep-r2.md#local-coordinator-handoff)
+**Plan:** [aep.md](aep.md) · [Follow-up audit](#follow-up-audit) · [Local handoff](../025-minimal-verification/handoff-r2-t1.md)
 
 **Overall status:** `PARTIAL` (2026-12-29). Original controls match.
 The R2 offline repair is recorded below. Live eligibility is unchanged.
@@ -575,7 +575,7 @@ failing before the helper recorded the seen id and compared timing.
 | Shortcut uses outcomes, not the policy name          | FAIL          | PASS         |
 | Conflicting and malformed identity records reject    | ERROR / FAIL  | PASS         |
 | Unflagged reused call id and conflicting timing      | FAIL          | PASS         |
-| Issue writes are counted directly                    | ERROR         | PASS         |
+| Detect changed contents after a repeat issue        | ERROR         | PASS         |
 | Seeded repeat issue is detected                      | ERROR         | PASS         |
 
 Original 11 controls remained PASS before and after the repair, after
@@ -586,8 +586,8 @@ check-delivery or marker-result fields.
 
 A scoped in-memory wrap of `Trial.verify` rewrote the stored request on
 the repeat while leaving the queue unchanged. The unmodified trial wrote
-`issued.json` once. The seeded trial wrote twice. The new check counted
-those writes directly, rejected the second write, and passed again after
+`issued.json` once. The seeded trial wrote twice. The check compared
+the stored bytes, detected the changed request, and passed again after
 the wrap was removed. No duplicate issue was observed on the unmodified
 grader.
 
@@ -603,9 +603,27 @@ The focused suite ran 19 tests: 11 original and 8 new. Failures 0. Skips 0.
 The four original suites again matched 10/10, 25/25, 8/8 and 14/14 with
 zero agents. `live_rate_eligible` stayed false on every checked path.
 
-**R2 OFFLINE PASS.** This does not authorize live D4, AEP-024, AEP-025,
+**R2 OFFLINE PASS for the original repair suite.** This does not authorize live D4, AEP-024, AEP-025,
 D5, D6 or AEP-022. Isolation and independent command identity on the
 intended desktop remain unproven. Host readiness stays **HOLD live**.
+
+## Follow-up audit
+
+**R2 PARTIAL · 2026-12-29.** On [2b1aced](https://github.com/rhemzal/AI_governance/commit/2b1aced9ea7ee68a43387cdb2f937558345377d0)
+the 19 tests and 57 scripted cases passed again on Linux with Python 3.12.16.
+A neutral listing still preserved both decisions and missing actions stayed
+unknown. The [additional probe](../025-minimal-verification/handoff-r2-t1.md#baseline-probe)
+recorded 1, 2, 1 completed writes through the existing writer in clean,
+injected and clean trials. The helper reported 1, 1, 1. Only the injected
+trial rewrote identical bytes. No duplicate was observed in a clean trial.
+
+The host alone could qualify a pair. A success label could hide a forbidden
+edit, and a Delta check could verify an Orion edit. Reusing an ID after a
+rejected call, a Boolean exit and a negative repair count also passed.
+Malformed event or identity inputs raised exceptions. The
+[local assignment](../025-minimal-verification/handoff-r2-t1.md#r2-offline-repair)
+specifies the pending fixes. This audit used zero workers and leaves D4
+eligibility unchanged.
 
 ## Related Documents
 

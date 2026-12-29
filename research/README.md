@@ -32,7 +32,8 @@ explains the next decisions. Find the plans in the upstream contributor guide.
   misstated which projects were present. Neither start qualifies for a rate.
 - **023-R1** passed its original offline tests. Additional checks found
   that merely listing directories could change a decision. **023-R2**
-  repaired the offline grader; live host isolation remains unproven.
+  corrected that decision. A follow-up audit found that identical repeated
+  writes could still go undetected. The contributor guide links the R2 and T1 handoff.
 - **025** prepared a private comparison of no verification cue, one
   reminder and a recipe independently of the batch experiment.
   Offline results stay separate from the nine scored starts, which remain

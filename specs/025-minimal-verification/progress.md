@@ -9,6 +9,9 @@ Composer 2.5, Fast off, Auto off
 **Scored live starts:** 0
 **Technical starts:** 1 ungraded T0 trial, excluded from the nine-slot schedule
 
+**Next assignment:** [R2 follow-up and ungraded T1 check](handoff-r2-t1.md).
+T1 is pending. Record its outcome here separately from T0, including a zero-start decision.
+
 Private tasks, programs, graders, manifests, receipts and transcripts stay
 outside Git. This record keeps only aggregated outcomes and anonymized
 failure causes.
@@ -124,6 +127,10 @@ The restored picker label read Composer 2.5 Fast. No global rule, profile
 or kit default changed.
 
 ## Live readiness
+
+The user probes above ran outside the sandbox. They establish exposure on
+those routes. The worker's effective access still needs a separate check
+with synthetic markers. See [T1 preparation](handoff-r2-t1.md#t1-preparation-without-a-model).
 
 **HOLD live.** Offline task preparation passed. Isolation and unique
 per-call identity on this desktop did not. The nine scored starts remain

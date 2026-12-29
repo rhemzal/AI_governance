@@ -1,6 +1,9 @@
 # AEP-025 · How little verification guidance is enough?
 
 **READY for private offline preparation · 2026-12-28. HOLD live.**
+For the next local assignment use the [R2 and T1 handoff](handoff-r2-t1.md).
+T1 is a separate, ungraded measurement check. All nine scored slots remain on hold.
+
 The [offline preparation and technical trial](progress.md) are recorded
 separately from this plan. The original briefs, arms and scoring rules
 below are unchanged.

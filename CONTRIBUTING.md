@@ -53,6 +53,7 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
+- **Next assignment for PR #119** — [Repair the remaining R2 cases and check Cursor capture with T1](specs/025-minimal-verification/handoff-r2-t1.md). Start from this checkout and return anonymized results through the same branch. The nine scored starts remain on hold.
 - **After the [1.0.3 release](usage/AUDIT_REPORT.md#signed-stable-manifest-103-release-closure--2026-12-27)** — [AEP-020 · Check the evaluator](specs/020-agent-effectiveness/aep.md) and [offline coordinator handoff](specs/020-agent-effectiveness/aep.md#local-coordinator-handoff).
 - **Closed desktop window** — [AEP-021 · Review the existing Cursor Composer 2.5 records](specs/021-autonomy-calibration/aep.md) and [anonymized results](specs/021-autonomy-calibration/progress.md).
 - **Deferred comparison** — [AEP-022 · Separate the plan from Tier A on unseen tasks](specs/022-guidance-comparison/aep.md). Live work needs a new decision. Current decision: DEFER.
