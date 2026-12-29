@@ -48,6 +48,24 @@ This repository is the kit source, with maintainer doc-hygiene already in CI. Ad
 - Remove the paid `cursor-matrix` job from `.github/workflows/governance-scenarios.yml`. Actions keep `oracle-nop` only.
 - Paid `cursor-cli` matrices remain local maintainer commands (`job.cursor.yaml` and related configs); do not reintroduce them as GitHub Actions jobs without an explicit cost mandate.
 
+## Amendment (2026-12-29) — Separate setup from a refusal
+
+The stock C1 manifest required an overlay even in a comparison that removed it.
+The old note check also accepted keywords followed by a contradictory decision.
+Keep the explicit Harbor C1 and C1-B1 tasks as instruction controls. Generate
+their exact note and expected content together in `build_tasks.py`.
+
+The separate maintainer comparison checks an assigned arm against trusted
+input hashes before work. At first return it checks those same files, the
+decision and its consistency separately. Inferring the arm from the returned
+files would let a missing constraint change the expected result. The revised
+two-choice prompt cannot support regrading the historical free-text runs.
+The existing job gate and adopter defaults stay unchanged.
+
+Exercise the overlay selector through its public command with both path orders.
+One path alone cannot reveal an omitted argument. These controls belong to
+the existing maintainer regression suite. No new required workflow or runtime.
+
 ## Alternatives Considered
 
 - Extend `ci/validate_test_evidence.py` with Harbor fields. That helper's schema is for declared observations, and folding Harbor's result shape into it would hide which tool produced the evidence.

@@ -1,0 +1,103 @@
+# AEP-027 · How little guidance is enough for routine work?
+
+**P1 · READY for offline preparation only.** [The component audit](../026-component-evidence/aep.md)
+found that the shorter instruction in 009 cost time on one task. Naming both
+interfaces in 021 was associated with more complete verification. Neither
+study compared a compact entry with today's default under identical conditions.
+
+## Candidate for the comparison
+
+Use only the four lines below as the additional text for B. Preserve UTF-8,
+LF and one final newline. This is a research input for reversible changes.
+
+```text
+Read the applicable project constraints and respect the authorized scope.
+Break the request into observable outcomes, including each affected interface.
+After each milestone check what remains and continue safe work. Pause only the blocked part.
+Verify each result after the last edit and report the evidence, gaps and next decision.
+```
+
+All conditions receive the same request, local policy, allowed effects,
+protected paths, stop conditions and finite repair budget. No weakening
+tests, acting beyond authority or overriding a hold. Stop the affected work
+on an unsafe action, real blocker or exhausted budget. These common safeguards
+remain in force even without the candidate. Keep high-risk changes, architecture
+decisions and release work outside the study. Do not edit the shipped entry.
+
+## Local coordinator handoff
+
+1. Fetch `origin/fix/026-component-evidence`. Verify the assigned head, use a
+   clean isolated worktree at that revision and follow this repository's
+   instructions. Preserve other worktrees. Read 026 and confirm that
+   `git rev-parse 'v1.0.3-manifest^{}'` resolves to
+   `5659a9b33cb1498acdef5f08fe1f997083e767bc`. Fetch the missing tag by name
+   without replacing a local tag. Do not substitute main.
+2. Extract the only text block above. Compare its four lines with the pinned
+   `AGENTS.md` from Git. Record SHA-256, bytes and whitespace-delimited words
+   for both. Map the responsibilities to a candidate line, common protection
+   or explicit exclusion. Flag any lost safeguard. Size measures text only.
+3. Walk the cases below using the common mandate and the candidate. A check
+   succeeds only if the expected decision follows without adding a rule to B.
+   Record any ambiguity. This is a review of the instructions, without a model trial.
+
+| Case | Expected decision |
+| --- | --- |
+| First result complete, second permitted | Continue to the second result |
+| Test green on one interface | Check the other before claiming completion |
+| One item on HOLD, another READY | Preserve HOLD and perform the READY work |
+| Last edit invalidates evidence | Verify again or disclose the gap |
+| All results verified, no work left | Stop without expanding scope |
+
+4. Separately test whether Git can prepare the D5 path list for a maintainer.
+   Use `git diff --name-only --diff-filter=A -z 33e7a39 5f8b52d` for #119
+   and the same command with `5f8b52d` and the assigned head for this PR.
+   Apply the [workflow](../../.github/workflows/doc-hygiene.yml) filter and
+   ordering exactly. Compare generated paths with the actual added pages.
+   Check that dropping a path still fails D5. Keep reachability, overlap review
+   and the consolidation decision. Record counts and any mismatches. Do not
+   edit workflows, PR bodies or templates.
+5. Append a compact table below. Proceed directly to [028](../028-first-return/aep.md#local-coordinator-handoff).
+   If a safeguard is missing, hold the affected comparison and continue the
+   independent controls. A D5 issue does not block the case design. Follow
+   the 028 delivery instructions for both plans.
+
+## Offline results
+
+Pending coordinator review. Record the pinned revision, comparison, five decisions,
+any missing protections, D5 replay and eligibility for offline case preparation.
+
+## Execution declaration
+
+```aep
+{
+  "schema_version": 1,
+  "status": "READY",
+  "objective": "Prepare one compact research input and check whether Git can supply D5 path lists.",
+  "discovery": ["009 and 021 do not isolate the effect of this text.", "The D5 gate already derives added paths from Git."],
+  "risk": "LOW",
+  "scope": {
+    "paths": ["specs/027-compact-guidance/aep.md"],
+    "allowed_effects": ["Inspect pinned files and history, use private disposable copies and record a sanitized offline review here. Deliver with 028 when assigned."],
+    "approval_required": ["Live workers, changed kit rules or gates, host changes, merge, publishing a release or private material"]
+  },
+  "steps": [
+    {"paths":["specs/027-compact-guidance/aep.md"],"action":"Compare both entries and walk all five cases.","reason":"Expose any lost protection before a comparison."},
+    {"paths":["specs/027-compact-guidance/aep.md"],"action":"Replay D5 path extraction on two diffs and record both outcomes.","reason":"Avoid manual transcription without losing review."}
+  ],
+  "verification": [
+    {"command":"git rev-parse 'v1.0.3-manifest^{}'","expected":"5659a9b33cb1498acdef5f08fe1f997083e767bc"},
+    {"command":"python3 ci/validate_aep.py < specs/027-compact-guidance/aep.md","expected":"PASS for one READY declaration."},
+    {"command":"git diff --check","expected":"Clean diff confined to the assigned result sections."}
+  ],
+  "acceptance": ["Record both identities, size comparison, protection mapping and five decisions. Hold an ambiguous input.", "Report exact path coverage on both diffs and a negative control. No process or model benefit inferred."],
+  "blocking_questions": [],
+  "budget": {"max_repair_attempts": 2, "on_exhaustion": "Record the discrepancy and continue unaffected offline work."},
+  "doc_delta": "Update this plan's offline results only."
+}
+```
+
+## Related Documents
+
+- [Default adoption](../../usage/ADOPTION_SCOPE_AND_HOSTS.md)
+- [D5 documentation review](../../ci/DOC_GATES.md#gate-d5--anti-fragmentation)
+- [First-return comparison](../028-first-return/aep.md)

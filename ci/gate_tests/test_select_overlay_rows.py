@@ -2,6 +2,8 @@
 
 import importlib.util
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +37,23 @@ class SelectOverlayRows(unittest.TestCase):
     def test_unrelated_path_selects_nothing(self):
         rows = MOD.select_rows(FIXTURE_OVERLAY, ["usage/ADOPTION_SCOPE_AND_HOSTS.md"])
         self.assertEqual(rows, [])
+
+    def test_cli_combines_repeated_paths(self):
+        paths = ("ci/import_bundle.py", "opt-in/copy/CONTENT.txt")
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay = Path(tmp) / "LOCAL_OVERLAY.md"
+            overlay.write_text(FIXTURE_OVERLAY, encoding="utf-8")
+            for first, last in (paths, paths[::-1]):
+                with self.subTest(first=first):
+                    raw = subprocess.check_output(
+                        [sys.executable, "-I", "-B", str(SCRIPT), "--overlay", str(overlay),
+                         "--path", first, "--path", last, "--json"], timeout=10,
+                    )
+                    self.assertCountEqual(
+                        [row["constraint"] for row in json.loads(raw)],
+                        ["A first import refuses an existing destination, including an empty directory.",
+                         "A symlink is not a snapshot. Opt-in copy may use cp -aL outside the bundle importer."],
+                    )
 
     def test_cli_json_output(self):
         with tempfile.TemporaryDirectory() as tmp:
