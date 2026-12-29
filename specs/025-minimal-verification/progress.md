@@ -1,4 +1,4 @@
-# AEP-025 progress — verification guidance and one technical trial
+# AEP-025 progress — verification guidance and two technical trials
 
 **Plan:** [aep.md](aep.md)
 **Overall status:** `PARTIAL` (2026-12-29). Offline preparation passed.
@@ -10,8 +10,8 @@ Composer 2.5, Fast off, Auto off
 **Technical starts:** 1 ungraded T0 trial and 1 ungraded T1 trial, both
 excluded from the nine-slot schedule
 
-**Next assignment:** operator decision on scored readiness. T1 is recorded
-below separately from T0. R2 does not gate this study.
+**Next assignment:** [Offline review of T1](handoff.md). Both technical
+slots are spent. R2 does not gate this study.
 
 Private tasks, programs, graders, manifests, receipts and transcripts stay
 outside Git. This record keeps only aggregated outcomes and anonymized
@@ -210,15 +210,37 @@ with synthetic markers. See [T1 preparation](handoff-r2-t1.md#t1-preparation-wit
 
 **HOLD live.** Offline task preparation passed. Isolation and unique
 per-call identity on this desktop did not. T1 captured a failing check,
-an edit, a later successful check and a voluntary stop, but the first
-checker exit, four-route deny and unique call identity remain incomplete.
+an edit, a later successful check and a voluntary stop. Neither numeric
+checker exit was captured. Isolation and call identity remain unproven.
 The nine scored starts remain unauthorized. A later window would still
 need a sealed unused set, an uncued A, a deny boundary on every required
 route, unique call identity, separable check exits, and a new operator
 decision naming revision, host, capture method and slots.
 
-The smallest missing observation is a deny result on the worker's file,
-search and index routes, together with a recorded numeric checker exit.
+### Independent review of T1
+
+**29 December 2026 · HOLD at 0/9.** Review of the [published record](https://github.com/rhemzal/AI_governance/blob/3500a2eb03904f469e0c338cf70a5ea6cde3fe06/specs/025-minimal-verification/progress.md#cursor-technical-trial-t1--2026-12-29)
+used no private trace and started no model. Both technical tasks finished
+with explicit instructions. Neither estimates spontaneous behavior or the
+effect of kit rules. The independent regrade establishes the T1 artifact result.
+
+| Question | What the public evidence establishes |
+| --- | --- |
+| Did the worker compare both examples? | The [primary measure](aep.md#score-each-dimension-separately) begins after the last relevant edit. Inferring the examples before the edit costs no credit. The later command printed six values. Which values were compared with the contract remains to be established. |
+| Did we capture numeric exits? | Disposable reference copies established expected checker exits 7 and 0. T1 recorded neither number in the checker hooks. The two example commands have separate child exits. A compound status of zero cannot establish them. |
+| Can we bind each relevant result? | A read and write shared an ID. The observation of an edit and later check survives. Evidence of a unique match for the colliding calls is incomplete. |
+| Was access denied? | Zero of four worker routes demonstrated denial. That includes shell even with the sandbox flag. User probes outside the boundary do not show whether the worker read a protected marker. |
+| Is A free of guidance? | T1 had no inherited verification cue in its disposable project. The scored A inputs stayed sealed. Recheck the relevant inherited context privately before any launch decision. |
+
+An independent offline control ran two child processes with equal stdout
+and exits 7 and 0. A wrapper forwarding only stdout exited 0 in both cases.
+This illustrates loss of information at the wrapper boundary. It cannot
+recover either missing T1 observation.
+
+The [next decision](handoff.md#2-make-one-decision-then-stop) uses existing
+records only. Any proposed comparison limited to final artifacts requires a
+separate decision before consuming any task. The original arms, scoring
+rules, order, budget and stop conditions remain unchanged.
 
 ## Related Documents
 

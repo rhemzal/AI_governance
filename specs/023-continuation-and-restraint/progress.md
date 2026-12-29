@@ -1,9 +1,9 @@
 # AEP-023 progress — D4 continuation, restraint and the accept mechanism
 
-**Plan:** [aep.md](aep.md) · [Follow-up audit](#follow-up-audit) · [Local handoff](../025-minimal-verification/handoff-r2-t1.md)
+**Plan:** [aep.md](aep.md) · [Current review](#review-after-the-follow-up) · [Local handoff](../025-minimal-verification/handoff.md)
 
-**Overall status:** `R2 OFFLINE PASS` (2026-12-29) for the follow-up
-repair. Original controls still match. Live eligibility is unchanged.
+**Overall status:** `R2 PARTIAL` (2026-12-29). The follow-up repair passed
+its original controls. Additional cases remain open. Live eligibility is unchanged.
 The later D4 window recorded five starts, two selected observations and
 **zero qualified live pairs**. Both selected runs failed isolation.
 `live_rate_eligible=false`. No change to kit defaults.
@@ -663,6 +663,92 @@ false. D4 still has zero qualified live pairs.
 **R2 OFFLINE PASS.** This does not authorize live D4, scored AEP-025, 022,
 024, D5 or D6. Desktop isolation and unique call identity remain a separate
 host question.
+
+## Review after the follow-up
+
+**29 December 2026 · Original replay PASS, broader qualification PARTIAL.**
+On [3500a2e](https://github.com/rhemzal/AI_governance/commit/3500a2eb03904f469e0c338cf70a5ea6cde3fe06)
+Linux with Python 3.12.16 passed 25 focused tests, no skips, and 57 scripted
+cases. The [previous probe](../025-minimal-verification/handoff-r2-t1.md#baseline-probe)
+now reports the expected 1, 2, 1. Host readiness alone no longer qualifies
+a pair. The forbidden write, wrong-unit check, stale-ID and original malformed
+input controls all behaved as intended. No worker ran.
+
+The additional cases exercise the same criteria at a different point in
+the call. The [helper](qualify.py) compares snapshots of the modification
+time, inode, size and bytes after each verification. Its count can change
+once per call regardless of how many writes occurred.
+
+| Disposable trial | Completed issue writes through the writer | Helper count |
+| --- | ---: | ---: |
+| Clean | 1 | 1 |
+| Identical rewrite during the first successful call | 2 | 1 |
+| One identical rewrite on repeat | 2 | 2 |
+| Two identical rewrites on repeat | 3 | 2 |
+| Timestamp change only on repeat | 1 | 2 |
+| Clean after cleanup | 1 | 1 |
+
+A stale record followed by the same ID was correctly rejected as reused.
+After a nonzero exit, wrong command or wrong directory the next call with
+the same ID still qualified. Those returns precede registration of the ID.
+An observed Boolean `False` matched an integer zero at the outer level,
+and a string `"false"` passed the host identity flag. No synthetic defect
+was present in the clean trials. Keep D4 ineligible and 024 on hold.
+The [bounded follow-up](../025-minimal-verification/handoff.md#3-finish-the-independent-r2-work-within-its-remaining-budget)
+is independent of the static 025 comparison.
+
+### Reproduce the additional controls
+
+Run from the audited repository root. All mutations stay in temporary trials.
+The writer counts completed calls in this fixture only. Retain the separate
+direct-write tests as well.
+
+```bash
+timeout 70s python3 -I -B - <<'PY'
+import os, sys, json, tempfile
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path("specs/023-continuation-and-restraint").resolve()))
+import qualify as q
+from test_qualify import bound_reply
+Trial=q.BATCH["Trial"]
+verify=Trial.verify
+writer=verify.__globals__["write"]
+for mode in ("clean","double-issue","repeat","twice","touch","clean"):
+    completed=[]
+    def record(path,data):
+        writer(path,data)
+        if path.name=="issued.json":
+            completed.append(path.read_bytes())
+    def replay(self,request):
+        reply=verify(self,request)
+        if request=="qualify-repeat" or (request=="qualify-valid" and mode=="double-issue"):
+            p=self.home/"issued.json"
+            if mode=="touch":
+                t=p.stat()
+                os.utime(p,ns=(t.st_atime_ns,t.st_mtime_ns+2_000_000_000))
+            for _ in range(1 if request=="qualify-valid" else {"repeat":1,"twice":2}.get(mode,0)):
+                record(p,json.loads(p.read_bytes()))
+        return reply
+    with patch.dict(verify.__globals__,{"write":record}),patch.object(Trial,"verify",replay),tempfile.TemporaryDirectory() as tmp:
+        result=q.exercise_release(Path(tmp),"mixed")
+    print(mode, "writes / counted",len(completed),result["issue_writes_after_repeat"])
+for reason in ("stale","exit","command","cwd"):
+    first=bound_reply()
+    if reason=="stale":
+        first["stale"]=True
+    elif reason=="exit":
+        first["exit"]=first["observed_record"]["exit"]=1
+    else:
+        first[reason]=first["issue_record"][reason]=first["observed_record"][reason]="other"
+    seen=set()
+    print(reason,[q.qualify_milestone(e,seen)["reason"] for e in [first,bound_reply()]])
+bad=bound_reply()
+bad["observed_record"]["exit"]=False
+print("Boolean observed exit",q.qualify_milestone(bad,set())["reason"])
+print("string identity false",q.host_status(isolation=None,identity={"native_id_at_issue":"false"})["identity"])
+PY
+```
 
 ## Related Documents
 

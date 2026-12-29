@@ -32,13 +32,14 @@ explains the next decisions. Find the plans in the upstream contributor guide.
   misstated which projects were present. Neither start qualifies for a rate.
 - **023-R1** passed its original offline tests. Additional checks found
   that merely listing directories could change a decision. **023-R2**
-  corrected that decision. A follow-up audit found that identical repeated
-  writes could still go undetected. The contributor guide links the R2 and T1 handoff.
+  corrected that decision. The follow-up detected an identical rewrite on
+  repeat, but counted two writes in one call as one.
 - **025** prepared a private comparison of no verification cue, one
   reminder and a recipe independently of the batch experiment.
-  Offline results stay separate from the nine scored starts, which remain
-  unauthorized. The contributor guide links that record.
-- **024** waits for host isolation and attribution before comparing queue
+  Both ungraded Cursor tasks finished. Evidence of isolation, call identity
+  and process exits remains incomplete. All nine scored slots remain unused.
+  The contributor guide links the offline review.
+- **024** waits for evaluator repairs, isolation and attribution before comparing queue
   feedback, whole-batch status and a cue to check the workspace again.
   Both 024 and 025 require separate approval for live work.
 - **022** reserves unseen tasks for a later comparison of a goal, a plan and

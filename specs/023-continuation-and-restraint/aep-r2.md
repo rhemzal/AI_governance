@@ -1,8 +1,8 @@
 # AEP-023-R2 · Does the grader reward the right action?
 
-**Follow-up required · 2026-12-29.** Start with the
-[R2 and T1 handoff](../025-minimal-verification/handoff-r2-t1.md).
-The original offline repair below covered the first set of cases.
+**Follow-up reviewed · 2026-12-29.** The original controls passed.
+See the [remaining limits](progress.md#review-after-the-follow-up) and
+[current local handoff](../025-minimal-verification/handoff.md).
 
 First priority. Zero live starts. [The independent audit](progress.md#r2-audit-of-the-offline-evaluator)
 reproduced 11 passing tests and 57 matching scripted cases on `8a20733`.

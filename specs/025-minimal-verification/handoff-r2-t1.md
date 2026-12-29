@@ -1,8 +1,10 @@
 # Local handoff for PR #119 · R2 follow-up and Cursor T1
 
-**29 December 2026 · R2 PARTIAL · T1 pending · 0 of 9 scored starts.**
+**Archived assignment · T1 slot consumed on 29 December 2026.**
+Use the [current offline handoff](handoff.md). The previous mandate below
+is closed. Keep its probe for reproduction and do not repeat T1.
 
-Use this page for the next local assignment on [PR #119](https://github.com/rhemzal/AI_governance/pull/119).
+Original instructions for [PR #119](https://github.com/rhemzal/AI_governance/pull/119) follow.
 The two jobs are independent. If one is blocked, finish the other and report both.
 Return results through this branch. No attachment or private study material is needed from the operator.
 
