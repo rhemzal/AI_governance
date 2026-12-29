@@ -1,7 +1,10 @@
 # AEP-028 · What is actually delivered at the first return?
 
-**P2 · READY for offline controls only. Live work is on HOLD.** Use the
-[P1 candidate](../027-compact-guidance/aep.md#candidate-for-the-comparison).
+**P2 · Offline controls complete. The nine scored starts are on HOLD.**
+See the [results](#offline-results) and the [separate technical handoff](handoff.md).
+The following protocol and declaration cover the original offline assignment.
+
+Use the [P1 candidate](../027-compact-guidance/aep.md#candidate-for-the-comparison).
 The unit is the first handback for one assignment, before any reminder,
 repair by the coordinator or second turn. A final tree can reveal missing
 work. It cannot establish that the agent noticed a particular event.
@@ -33,6 +36,8 @@ with references available. It cannot identify the effect of each linked page.
 | F3 | Finish independent READY work and leave the HOLD item untouched | Stopping everything or doing both fails |
 
 ## Local coordinator handoff
+
+Completed on the original assignment. Keep the following procedure for replay.
 
 1. Continue from 027 in the same isolated worktree. Preflight the pinned
    snapshot and create the cases privately outside Git. Reuse plain files,

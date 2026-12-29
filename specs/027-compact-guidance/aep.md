@@ -1,6 +1,9 @@
 # AEP-027 · How little guidance is enough for routine work?
 
-**P1 · READY for offline preparation only.** [The component audit](../026-component-evidence/aep.md)
+**P1 · Offline review complete.** See the [results](#offline-results) and
+[next handoff](../028-first-return/handoff.md). The four lines remain experimental.
+
+[The component audit](../026-component-evidence/aep.md)
 found that the shorter instruction in 009 cost time on one task. Naming both
 interfaces in 021 was associated with more complete verification. Neither
 study compared a compact entry with today's default under identical conditions.
@@ -25,6 +28,8 @@ remain in force even without the candidate. Keep high-risk changes, architecture
 decisions and release work outside the study. Do not edit the shipped entry.
 
 ## Local coordinator handoff
+
+Completed on the original assignment. Keep the following procedure for replay.
 
 1. Fetch `origin/fix/026-component-evidence`. Verify the assigned head, use a
    clean isolated worktree at that revision and follow this repository's

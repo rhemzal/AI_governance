@@ -53,10 +53,11 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
-- **Current handoff** — [026 · Component audit and P0 repairs](specs/026-component-evidence/aep.md).
-  Start with [027 · P1 compact guidance](specs/027-compact-guidance/aep.md#local-coordinator-handoff),
-  then [028 · P2 first-return comparison](specs/028-first-return/aep.md#local-coordinator-handoff).
-  Only the offline preparation is ready. Both handoffs use this repository alone.
+- **Current handoff** — [028 · One conditional Cursor capture trial](specs/028-first-return/handoff.md).
+  Requires explicit delegation. All nine scored starts remain on hold.
+  See [026 · Component audit](specs/026-component-evidence/aep.md),
+  [027 · Compact guidance results](specs/027-compact-guidance/aep.md#offline-results)
+  and [028 · Offline controls](specs/028-first-return/aep.md#offline-results).
 - **PR #119 outcome** — [Desktop configuration closed](specs/025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29). The check could not establish worker isolation. Both comparisons stayed unstarted. There is no open assignment on this configuration.
 - **After the [1.0.3 release](usage/AUDIT_REPORT.md#signed-stable-manifest-103-release-closure--2026-12-27)** — [AEP-020 · Check the evaluator](specs/020-agent-effectiveness/aep.md) and [offline coordinator handoff](specs/020-agent-effectiveness/aep.md#local-coordinator-handoff).
 - **Closed desktop window** — [AEP-021 · Review the existing Cursor Composer 2.5 records](specs/021-autonomy-calibration/aep.md) and [anonymized results](specs/021-autonomy-calibration/progress.md).
