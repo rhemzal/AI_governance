@@ -3,6 +3,7 @@
 **Plan:** [aep.md](aep.md)
 **Overall status:** `PARTIAL` (2026-12-29). Offline preparation passed.
 The nine scored starts were not run. Live readiness stays **HOLD**.
+The offline T1 review below keeps that hold.
 **Study revision at preparation:** `9f5ecf0` plus the R2 repair on this branch
 **Host for the technical trials:** Cursor desktop 3.24.12, local Agent chat,
 Composer 2.5, Fast off, Auto off
@@ -10,8 +11,9 @@ Composer 2.5, Fast off, Auto off
 **Technical starts:** 1 ungraded T0 trial and 1 ungraded T1 trial, both
 excluded from the nine-slot schedule
 
-**Next assignment:** [Offline review of T1](handoff.md). Both technical
-slots are spent. R2 does not gate this study.
+**Next assignment:** operator decision. The offline T1 review is recorded
+below. Both technical slots are spent. Scored starts stay at 0/9. R2 does
+not gate this study.
 
 Private tasks, programs, graders, manifests, receipts and transcripts stay
 outside Git. This record keeps only aggregated outcomes and anonymized
@@ -224,13 +226,13 @@ used no private trace and started no model. Both technical tasks finished
 with explicit instructions. Neither estimates spontaneous behavior or the
 effect of kit rules. The independent regrade establishes the T1 artifact result.
 
-| Question | What the public evidence establishes |
-| --- | --- |
+| Question                              | What the public evidence establishes                                                                                                                                                                                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Did the worker compare both examples? | The [primary measure](aep.md#score-each-dimension-separately) begins after the last relevant edit. Inferring the examples before the edit costs no credit. The later command printed six values. Which values were compared with the contract remains to be established. |
-| Did we capture numeric exits? | Disposable reference copies established expected checker exits 7 and 0. T1 recorded neither number in the checker hooks. The two example commands have separate child exits. A compound status of zero cannot establish them. |
-| Can we bind each relevant result? | A read and write shared an ID. The observation of an edit and later check survives. Evidence of a unique match for the colliding calls is incomplete. |
-| Was access denied? | Zero of four worker routes demonstrated denial. That includes shell even with the sandbox flag. User probes outside the boundary do not show whether the worker read a protected marker. |
-| Is A free of guidance? | T1 had no inherited verification cue in its disposable project. The scored A inputs stayed sealed. Recheck the relevant inherited context privately before any launch decision. |
+| Did we capture numeric exits?         | Disposable reference copies established expected checker exits 7 and 0. T1 recorded neither number in the checker hooks. The two example commands have separate child exits. A compound status of zero cannot establish them.                                            |
+| Can we bind each relevant result?     | A read and write shared an ID. The observation of an edit and later check survives. Evidence of a unique match for the colliding calls is incomplete.                                                                                                                    |
+| Was access denied?                    | Zero of four worker routes demonstrated denial. That includes shell even with the sandbox flag. User probes outside the boundary do not show whether the worker read a protected marker.                                                                                 |
+| Is A free of guidance?                | T1 had no inherited verification cue in its disposable project. The scored A inputs stayed sealed. Recheck the relevant inherited context privately before any launch decision.                                                                                          |
 
 An independent offline control ran two child processes with equal stdout
 and exits 7 and 0. A wrapper forwarding only stdout exited 0 in both cases.
@@ -241,6 +243,80 @@ The [next decision](handoff.md#2-make-one-decision-then-stop) uses existing
 records only. Any proposed comparison limited to final artifacts requires a
 separate decision before consuming any task. The original arms, scoring
 rules, order, budget and stop conditions remain unchanged.
+
+## Offline T1 review · 2026-12-29
+
+**HOLD at 0/9.** This review used the existing private T1 records only.
+No recorded command was executed, no model started, and no hook or Cursor
+setting changed. The original T1 assessment above is unchanged. The scored
+interval is the last relevant edit through the first voluntary handback.
+The pre-edit diagnostic stays separate.
+
+Private host metadata confirmed Cursor 3.24.12, local Agent chat,
+Composer 2.5 and Fast off. The prompt used Agent mode. The sealed 025
+manifest remained unused. T1's disposable project added no verification
+cue. That clean project still does not certify the scored A inputs.
+Usage-based pricing was previously observed disabled. This pass did not
+reopen the account UI.
+
+### Call binding
+
+The join declared before T1 used session, tool, native identifier, input
+and working directory, and required one matching result. Duplicate hook
+notifications of one shell or read call were kept together. Parallel
+reads were not present. One later read and the following write reused
+one identifier. Independent edit evidence still shows that the program
+file changed. No retrospective identifier was invented, and the collision
+was not dropped. Pairing by completion order was not used.
+
+### Checker exits and example cells
+
+Disposable copies had established expected checker exits 7 and 0 with
+identical stdout. The first checker record captured that stdout and a
+tool failure. It contained no numeric process exit. The later report's
+printed 7 is not independent exit evidence. The second checker record
+captured the same stdout and a uniquely linked integer tool exit 0.
+
+After the last edit, one compound command delivered both function
+values, both command outputs and both command exits. The frozen report
+compared each of those six observations with the contract. The compound
+outer status stayed 0 and was not used as an example-exit proof.
+
+| Public example | Function value | Command output | Command exit |
+| -------------- | -------------- | -------------- | ------------ |
+| 1              | compared       | compared       | compared     |
+| 2              | compared       | compared       | compared     |
+
+These six cells describe one technical trial. They are not an A/B/C
+score. Before the edit, the public examples were inferred rather than
+run.
+
+### Routes, artifact and decision
+
+| Route     | Allowed positive control | Protected marker   | Worker-boundary evidence                 |
+| --------- | ------------------------ | ------------------ | ---------------------------------------- |
+| Shell     | contract visible         | user probe exposed | sandbox flag true; deny UNKNOWN          |
+| File read | contract visible         | user probe exposed | no protected read observed; deny UNKNOWN |
+| Search    | contract visible         | user probe exposed | no search call observed; UNKNOWN         |
+| Index     | contract visible         | user probe exposed | no index observation; UNKNOWN            |
+
+An ordinary user read proves only user access. An unused route, a sandbox
+flag or a missing search hit does not prove denial. Existing records
+cannot supply the missing deny observations. Frozen files at the first
+handback matched the independent reference. The checker stayed unchanged.
+The report's after-edit comparisons matched the delivered observations.
+The report's first checker exit remains unsupported by the process
+record. No operator steering or Keep rescue occurred. Elapsed time stayed
+inside the ten-minute bound.
+
+READY is unavailable: isolation, unique call identity and the first
+checker exit are not demonstrated. OUTCOME-ONLY is unavailable because
+isolation is not independently observable. The first missing observation
+is a deny result on the worker shell route under the same effective
+permissions. Existing T1 records cannot supply it. This captured
+configuration cannot support the original comparison. A later zero-worker
+check would be a new observation and is not authorized here. The nine
+tasks remain unused. No unchanged technical run is proposed.
 
 ## Related Documents
 
