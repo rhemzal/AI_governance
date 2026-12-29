@@ -38,9 +38,10 @@ explains the next decisions. Find the plans in the upstream contributor guide.
 - **025** prepared a private comparison of no verification cue, one
   reminder and a recipe independently of the batch experiment.
   In one directed trial the report compared all six post-edit results.
-  Isolation remains unproven. All nine scored slots remain unused.
-  The contributor guide links a desktop check for a possible comparison
-  of delivered programs with and without a single reminder.
+  The desktop check could not establish worker isolation. The study
+  closed this configuration with all nine scored slots unused. The
+  six-slot alternative also stayed unstarted. See the contributor guide
+  for the decision and archived procedures.
 - **024** waits for evaluator qualification, isolation and attribution before comparing queue
   feedback, whole-batch status and a cue to check the workspace again.
   Both 024 and 025 require separate approval for live work.

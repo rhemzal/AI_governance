@@ -21,9 +21,10 @@ remaining repair allowance is unresolved. Zero pairs qualify. Early return
 and restraint remain UNMEASURED.
 
 [023-R1](aep-r1.md) recorded the original controls and host failures.
-[023-R2](aep-r2.md) is the next offline repair. [025](../025-minimal-verification/aep.md)
-can prepare private static controls independently. [024](../024-batch-status/aep.md)
-waits for the corrected evaluator and separate host evidence. Keep the
+[023-R2](progress.md#independent-replay-and-limits) exhausted its repair
+budget. The separate [025 desktop check](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29)
+closed that configuration. [024](../024-batch-status/aep.md)
+waits for evaluator qualification and separate host evidence. Keep the
 private issuer outside Git. No new worker starts from this plan.
 
 ## Why this follows the first screen

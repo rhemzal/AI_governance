@@ -1,7 +1,9 @@
 # PR #119 · Can this desktop support a fair comparison?
 
-**29 December 2026 · READY for one offline check after delegation.**
-No worker starts. [T1 is closed](progress.md#offline-t1-review--2026-12-29).
+**Archived on 29 December 2026 · [CLOSE THIS CONFIGURATION](progress.md#desktop-feasibility-check--2026-12-29).**
+The one permitted check is complete. Do not repeat it or start a worker.
+The instructions and execution declaration below are historical.
+[T1 is closed](progress.md#offline-t1-review--2026-12-29).
 [R2 has no attempts left](../023-continuation-and-restraint/progress.md#independent-replay-and-limits).
 The [previous assignment](https://github.com/rhemzal/AI_governance/blob/887f7f5d4d1f12588801730cac832acabaaaef28/specs/025-minimal-verification/handoff.md)
 is archived. Neither the original nine nor the proposed six may start.
@@ -94,10 +96,12 @@ Return the commit, tree, result link and any unmet checks. Leave PR #119 open.
 ## Related Documents
 
 - [Original protocol and separate proposal](aep.md)
-- [Local findings and audit](progress.md)
+- [Final desktop decision](progress.md#desktop-feasibility-check--2026-12-29)
 - [Observation requirements](../023-continuation-and-restraint/aep-r1.md#what-must-be-observed)
 
 ## Local execution declaration
+
+The following declaration applied only to the completed check.
 
 ```aep
 {

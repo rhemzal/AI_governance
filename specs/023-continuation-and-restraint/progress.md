@@ -516,10 +516,10 @@ observed no duplicate issue in the unmodified grader.
 
 Keep the five starts, zero qualified live pairs, unknown historical repair
 allowance and `live_rate_eligible=false`. The tested remote session failed
-isolation and independent attribution. The intended desktop remains
-unverified. [025 private offline preparation](../025-minimal-verification/aep.md#local-coordinator-handoff)
-can proceed independently. Every live window stays closed. Append the
-eventual R2 repair evidence below this audit without replacing it.
+isolation and independent attribution. The desktop was unverified at
+that point. The [025 preparation](../025-minimal-verification/progress.md#offline-preparation--2026-12-29)
+and [desktop decision](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29) followed separately.
+See the [final R2 replay](#independent-replay-and-limits) for the repair outcome.
 
 ## R2 offline repair · 2026-12-29
 
@@ -621,9 +621,9 @@ The host alone could qualify a pair. A success label could hide a forbidden
 edit, and a Delta check could verify an Orion edit. Reusing an ID after a
 rejected call, a Boolean exit and a negative repair count also passed.
 Malformed event or identity inputs raised exceptions. The
-[local assignment](../025-minimal-verification/handoff-r2-t1.md#r2-offline-repair)
-specifies the pending fixes. This audit used zero workers and leaves D4
-eligibility unchanged.
+[archived assignment](../025-minimal-verification/handoff-r2-t1.md#r2-offline-repair)
+specified the [follow-up repair](#r2-follow-up-repair--2026-12-29).
+This audit used zero workers and leaves D4 eligibility unchanged.
 
 ## R2 follow-up repair · 2026-12-29
 

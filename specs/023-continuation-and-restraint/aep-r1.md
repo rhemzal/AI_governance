@@ -2,8 +2,8 @@
 
 **Original offline plan · 2026-12-28.** [R1 ran](progress.md#r1-offline-qualification--2026-12-28).
 [The independent audit](progress.md#r2-audit-of-the-offline-evaluator)
-limits the pass to the assertions exercised. Use [R2](aep-r2.md) for the
-next local repair. The original instructions follow. Zero new
+limits the pass to the assertions exercised. The [R2 replay](progress.md#independent-replay-and-limits)
+records both spent attempts. The original instructions follow. Zero new
 worker starts. Preserve [D4](progress.md#corrected-interpretation--2026-12-28)
 as five starts and zero eligible pairs. R1 can identify missing evidence.
 It cannot make either contaminated start eligible.

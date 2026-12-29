@@ -18,9 +18,10 @@ functionally. There is no Tier A arm.
 [Both interfaces](progress.md#worker-verification-after-the-last-edit)
 were checked after the last edit on 6/6 D1, 6/6 D2 and 2/6 D3 attempts.
 D3 retained a command cue. Spontaneous verification is UNMEASURED.
-[025](../025-minimal-verification/aep.md) proposes testing a minimal cue.
-[023-R1](../023-continuation-and-restraint/aep-r1.md) comes first. AEP-022
-stays **DEFER**. No new worker starts from this plan.
+[025](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29) closed this desktop configuration
+before comparing cues. See the [023 replay](../023-continuation-and-restraint/progress.md#independent-replay-and-limits)
+for the separate evaluator limits. AEP-022 stays **DEFER**.
+No new worker starts from this plan.
 
 ## Question
 

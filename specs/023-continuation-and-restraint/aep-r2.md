@@ -5,7 +5,7 @@ passed the specified controls. [Independent replay](progress.md#independent-repl
 limits what the helper can establish. Both attempts are spent. Preserve
 the original assignment below for reproduction only.
 
-First priority. Zero live starts. [The independent audit](progress.md#r2-audit-of-the-offline-evaluator)
+Zero live starts. [The independent audit](progress.md#r2-audit-of-the-offline-evaluator)
 reproduced 11 passing tests and 57 matching scripted cases on `8a20733`.
 It also found that the listing requested by [024 arm C](../024-batch-status/aep.md#three-arms)
 can change the verdict even when the worker makes the same decision.
@@ -130,9 +130,9 @@ report PARTIAL or BLOCKED and the smallest missing check. Preserve all D4
 observations and zero eligible live pairs. The tested remote session failed
 isolation and attribution. Desktop readiness is unproven. **HOLD live**.
 
-Proceed separately with [025 private preparation](../025-minimal-verification/aep.md#local-coordinator-handoff)
-even if R2 hits a blocker. Keep 024, live 025, 022, D5 and D6 out of this
-handoff. No changes to shipped rules or profiles.
+The [025 preparation](../025-minimal-verification/progress.md#offline-preparation--2026-12-29)
+finished independently. The [desktop decision](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29)
+closed that configuration. No live work or changes to shipped rules or profiles follow.
 
 ## Related Documents
 

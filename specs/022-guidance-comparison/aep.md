@@ -35,7 +35,8 @@ series can identify a plan or Tier A effect. The signed source and original
 grader were available for the earlier review. A live window still needs a
 sealed unseen set, an observed failure that matches those tasks and a
 separate operator decision. No sealed reserve is evidenced.
-[023-R1](../023-continuation-and-restraint/aep-r1.md) takes priority.
+The [subsequent 023 replay](../023-continuation-and-restraint/progress.md#independent-replay-and-limits)
+and [025 desktop decision](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29) leave this deferral in place.
 
 ## Local coordinator handoff
 

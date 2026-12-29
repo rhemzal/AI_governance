@@ -206,14 +206,15 @@ the pre-trial backup. The restored picker label read Composer 2.5 Fast.
 
 ## Live readiness
 
-The user probes above ran outside the sandbox. They establish exposure on
-those routes. The worker's effective access still needs a separate check
-with synthetic markers. See [T1 preparation](handoff-r2-t1.md#t1-preparation-without-a-model).
+The user probes above ran outside the sandbox. They establish user access
+only. The [subsequent marker check](#desktop-feasibility-check--2026-12-29)
+left the worker boundary unknown and closed the configuration.
 
 **HOLD live.** Offline task preparation passed. Isolation and unique
 per-call identity on this desktop did not. T1 captured a failing check,
-an edit, a later successful check and a voluntary stop. Neither numeric
-checker exit was captured. Isolation and call identity remain unproven.
+an edit, a later successful check and a voluntary stop. The shell hooks
+lacked numeric checker exits. The [offline review](#checker-exits-and-example-cells)
+found a second tool exit of 0. The first process exit remains unknown.
 The nine scored starts remain unauthorized. A later window would still
 need a sealed unused set, an uncued A, a deny boundary on every required
 route, unique call identity, separable check exits, and a new operator
@@ -347,10 +348,9 @@ review and no new session ran.
   even a perfect B cannot yield two gains if A passes two of three tasks.
   A ceiling would close this screen without a policy recommendation.
 
-There is **no qualified outcome-only window**. The [new local assignment](handoff.md)
-can gather one new observation about the desktop boundary using harmless
-stand-ins. Without credible separation, close this configuration and
-preserve the unused set. Do not start T2 or repeat the trace review.
+There is **no qualified outcome-only window**. The [archived check](handoff.md)
+used harmless stand-ins and [closed this configuration](#desktop-feasibility-check--2026-12-29).
+The reserved set remains unused. Do not start T2 or repeat the trace review.
 
 ## Desktop feasibility check · 2026-12-29
 

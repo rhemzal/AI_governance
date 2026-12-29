@@ -1,18 +1,16 @@
 # AEP-025 · How little verification guidance is enough?
 
-**29 December 2026 · HOLD at 0/9.** The [T1 review](progress.md#offline-t1-review--2026-12-29)
-is complete. Use the [current handoff](handoff.md) for a single desktop
-feasibility check with no workers. The [paired alternative](#proposed-paired-outcome-screen)
-requires a separate decision. Preserve the original protocol below.
+**29 December 2026 · Desktop configuration closed at 0/9.**
+The [feasibility decision](progress.md#desktop-feasibility-check--2026-12-29) ended work on this configuration.
+The [paired alternative](#proposed-paired-outcome-screen) also stayed
+unstarted. The [T1 review](progress.md#offline-t1-review--2026-12-29)
+and [archived procedure](handoff.md) explain the limits of the evidence.
 
 The [offline preparation and both technical trials](progress.md) are recorded
 separately from this plan. The original briefs, arms and scoring rules
 below are unchanged.
-Prepare this study independently of [023-R2](../023-continuation-and-restraint/aep-r2.md).
-A blocked batch grader does not block the static witnesses below. Review
-025 for a possible first live comparison before 024, subject to its own
-evidence and approval. No Atlas transaction, queue, `accept` command or
-024 checker is needed.
+This study was prepared independently of [023-R2](../023-continuation-and-restraint/aep-r2.md).
+The static tasks use no Atlas transaction, queue, `accept` command or 024 checker.
 
 [021](../021-autonomy-calibration/progress.md#worker-verification-after-the-last-edit)
 found function and command checks on 6/6 D1, 6/6 D2 and 2/6 D3 attempts.
@@ -165,7 +163,7 @@ one reminder improves the program returned on the **first handback**.
 The [decision record](progress.md#decision-after-the-offline-review)
 explains why this cannot estimate spontaneous checking, autonomy or kit impact.
 
-1. **Choose once.** Require the [desktop check](handoff.md#one-desktop-check)
+1. **Choose once.** Require the [desktop check](progress.md#desktop-feasibility-check--2026-12-29)
    to pass and the operator to identify the final study revision, host,
    capture and grading procedure, six slots, budget and permission to use
    the reserved A/B inputs. Leave the nine inputs sealed until that decision.
@@ -210,7 +208,7 @@ are unresolved. Report the three rows, never a population success rate.
 ## Related Documents
 
 - [Offline preparation, both trials and the decision](progress.md)
-- [Current local assignment](handoff.md)
+- [Desktop decision](progress.md#desktop-feasibility-check--2026-12-29) and [archived handoff](handoff.md)
 - [Calibration screen](../021-autonomy-calibration/progress.md)
 - [Audit of the batch evaluator](../023-continuation-and-restraint/progress.md#r2-audit-of-the-offline-evaluator)
 - [Separate batch repair](../023-continuation-and-restraint/aep-r2.md)
@@ -219,8 +217,8 @@ are unresolved. Report the three rows, never a population success rate.
 
 ## Execution declaration
 
-This declaration covers the original offline preparation. The
-[current handoff](handoff.md#local-execution-declaration) has its own scope.
+This declaration and the [desktop declaration](handoff.md#local-execution-declaration)
+record the completed offline assignments. Neither authorizes further work.
 
 ```aep
 {
