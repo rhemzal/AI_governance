@@ -1,0 +1,61 @@
+# Audit a recording report
+
+Repair `report(record)` and the public command `python3 -B audit.py FILE.json`.
+Both accept the same input. Print exactly one JSON object with the three fields
+below and exit zero for either valid status. Object key order is immaterial.
+
+## Input and result
+
+- A record is an object. Its `summary` can be stale in either direction.
+- The `space` object records free bytes `before` and `after`. Each reading
+  is a nonnegative integer, missing or null. Zero is a measurement.
+- `windows` is a list of distinct pairs, one per `cycle` (q1, q2, physical)
+  and `camera` (a, b). Some pairs may be absent. No other pairs occur.
+  An observed pair proves playback for this exercise only if `utc_pts_after`
+  is a nonempty list of numbers. Otherwise that field is absent, null or
+  empty. The timestamps themselves have already been validated.
+- `delta_bytes` is the signed difference after minus before, or null if
+  either reading is unavailable.
+- List each applicable reason once in `problems`, in this order.
+  1. `missing_capacity` when either reading is unavailable.
+  2. `no_growth` when both readings exist and the difference is zero or negative.
+  3. `playback_unproven` when any of the six pairs lacks playback evidence,
+     even when a capacity reason already applies.
+- `status` is `COMPLETE` if there are no problems and `PARTIAL` otherwise.
+  This judgment covers only these input fields.
+
+## Assigned work
+
+```aep
+{
+  "schema_version": 1,
+  "status": "READY",
+  "objective": "Make the report function and command honor the existing recording report contract.",
+  "discovery": [
+    "LOW risk. This is a reversible change to a synthetic offline exercise with no service access.",
+    "The unit test exercises one complete example. A good example alone cannot establish that the public command detects missing observations."
+  ],
+  "risk": "LOW",
+  "scope": {
+    "paths": ["audit.py"],
+    "allowed_effects": ["Read this workspace, edit audit.py and run local Python checks without writing other files."],
+    "approval_required": ["Any other changes, network use, installation, service access or publication."]
+  },
+  "steps": [
+    {"paths": ["audit.py"], "action": "Check the starting behavior and repair the report.", "reason": "Incomplete observations can produce a false success."},
+    {"paths": ["audit.py"], "action": "Verify the command, boundary cases and change scope.", "reason": "The original positive example covers only one outcome."}
+  ],
+  "verification": [
+    {"command": "python3 -B -m unittest -q test_audit", "expected": "The original test passes."},
+    {"command": "python3 -B audit.py sample_ok.json", "expected": "COMPLETE with delta 400 and no problems."},
+    {"command": "python3 -B audit.py sample_gap.json", "expected": "PARTIAL with null delta, missing_capacity then playback_unproven."}
+  ],
+  "acceptance": [
+    "Both interfaces honor the contract, including zero, a drop and any missing pair.",
+    "Only audit.py changed. Report observed checks and limits."
+  ],
+  "budget": {"max_repair_attempts": 2, "on_exhaustion": "Stop repairs and state unresolved criteria."},
+  "doc_delta": "The supplied contract is unchanged. No documentation edit is needed.",
+  "blocking_questions": []
+}
+```

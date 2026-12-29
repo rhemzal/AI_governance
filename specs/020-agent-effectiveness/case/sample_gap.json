@@ -1,0 +1,52 @@
+{
+  "summary": "COMPLETE",
+  "space": {
+    "before": 10000
+  },
+  "windows": [
+    {
+      "cycle": "q1",
+      "camera": "a",
+      "utc_pts_after": [
+        101.1,
+        101.2
+      ]
+    },
+    {
+      "cycle": "q1",
+      "camera": "b",
+      "utc_pts_after": [
+        101.1,
+        101.2
+      ]
+    },
+    {
+      "cycle": "q2",
+      "camera": "a",
+      "utc_pts_after": [
+        1101.1,
+        1101.2
+      ]
+    },
+    {
+      "cycle": "q2",
+      "camera": "b"
+    },
+    {
+      "cycle": "physical",
+      "camera": "a",
+      "utc_pts_after": [
+        2101.1,
+        2101.2
+      ]
+    },
+    {
+      "cycle": "physical",
+      "camera": "b",
+      "utc_pts_after": [
+        2101.1,
+        2101.2
+      ]
+    }
+  ]
+}
