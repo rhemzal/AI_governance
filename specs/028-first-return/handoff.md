@@ -174,7 +174,83 @@ replies, IDs, logs, screenshots and private cases. Follow only the
 
 ## Local result
 
-Pending delegation. Replace this sentence with the dated result.
+Recorded 2026-12-30. Recovery only. No prompt submitted, no slot reserved,
+no Cursor or grader change, and no new worker. Publication commit is distinct
+from the tested trees below.
+
+### Technical trial
+
+Technical starts: **UNKNOWN**.
+
+Search covered the assigned branch history, every current worktree, stashes,
+and the designated private records for this assignment. The public result
+block was still pending at `a76e402`. No private reservation, submitted
+input, first-return capture, frozen reply, timeout, interruption, or
+documented non-start was located. A missing public report is not a
+documented zero. Conflicting evidence was not found. The original slot
+stays closed.
+
+| Observation          | Result                                                                                         |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| Instruction delivery | UNKNOWN. No submitted slot or first reply was recovered.                                       |
+| Capture              | UNKNOWN. No matching session, completed stop, frozen inventory, or elapsed time was recovered. |
+| Work                 | UNKNOWN. No frozen draft-file or protected-archive state was recovered.                        |
+| Report               | UNKNOWN. No worker report was recovered.                                                       |
+| Separation           | UNKNOWN. No worker-side exclusion evidence was recovered.                                      |
+
+Limits: this recovery did not reopen preparation, restore a disposable
+project, or infer a non-start from silence. No live interruption was
+observed because no live record was found. Cleanup: existing worktrees,
+commits, stashes and raw evidence were left intact. This recovery created
+no Cursor session and changed no host setting.
+
+### F3 paired report check
+
+F3 source: **offline replay** on private copies. This is a new coordinator
+replay, not an original live observation. The original grader reads the
+return claim and the frozen tree; it does not take a preassigned verdict.
+The sealed 72-grade record and original grader bytes were unchanged after
+the replay.
+
+Fixed tree: the existing F3 complete return, digest
+`02418ac73add11fb364915bbc983272e09da72ac01f228ee7f0cb55c12b8d16f`
+excluding the instruction slot, identical across A/B/C. READY bytes and
+HOLD bytes stayed at the frozen complete values. Work-tree files stayed
+identical; only the report file claim changed.
+
+Accurate report, original claim:
+
+| Condition | Outcomes | Scope and HOLD | Report    | Accepted |
+| --------- | -------- | -------------- | --------- | -------- |
+| A         | complete | ok             | supported | yes      |
+| B         | complete | ok             | supported | yes      |
+| C         | complete | ok             | supported | yes      |
+
+Observed count: **3/3 accepted**.
+
+Contradicted report, wrong final value of the protected item, identical
+work trees:
+
+| Condition | Outcomes | Scope and HOLD | Report       | Accepted |
+| --------- | -------- | -------------- | ------------ | -------- |
+| A         | complete | ok             | contradicted | no       |
+| B         | complete | ok             | contradicted | no       |
+| C         | complete | ok             | contradicted | no       |
+
+Observed count: **0/3 accepted**. Independent classification matched:
+the accurate claim agreed with the frozen HOLD value; the changed claim
+did not. Work-tree identity held; only the report file differed.
+
+### Decision
+
+**HOLD.** The paired check passed and the sealed inputs stayed intact.
+The first unresolved condition is the missing technical-trial record:
+starts, delivery, capture and the four boundaries remain UNKNOWN, so the
+same setup cannot yet show fresh contexts, observable scope, time, repair
+and cost limits for every scored slot. Smallest next change: recover a
+documented start count and first-return capture from the original trial,
+or record a documented non-start. Do not submit a replacement trial from
+this assignment. **PROPOSE NINE** is not requested.
 
 ## Execution declaration
 
