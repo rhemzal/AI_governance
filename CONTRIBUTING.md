@@ -53,8 +53,9 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
-- **Current handoff** — [028 · Recover the technical result and check the report pair](specs/028-first-return/handoff.md#recover-the-existing-result).
-  Use existing evidence only. No new technical start. All nine scored starts remain on hold.
+- **Current handoff** — [028-T2 · Verify one first return in Cursor](specs/028-first-return/handoff.md#028-t2-local-handoff).
+  [Recovery is complete](specs/028-first-return/handoff.md#local-result). The original start count is unknown. The offline F3 pair passed.
+  One unscored observation needs explicit delegation and preflight. All nine scored starts remain on hold.
   See [026 · Component audit](specs/026-component-evidence/aep.md),
   [027 · Compact guidance results](specs/027-compact-guidance/aep.md#offline-results)
   and [028 · Offline controls](specs/028-first-return/aep.md#offline-results).
