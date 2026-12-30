@@ -53,9 +53,9 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
-- **Current handoff** — [028-T2-R2 · Verify access and capture in a disposable Cursor project](specs/028-first-return/handoff.md#028-t2-r2-local-handoff).
-  [R1 reached the model picker and stopped before sending](specs/028-first-return/handoff.md#028-t2-r1-result). The [earlier count remains unknown](specs/028-first-return/handoff.md#local-result).
-  A separately delegated local coordinator may make one conditional, unscored observation. All nine scored starts remain on hold.
+- **Current handoff** — [028-T2-R3 · Check a restricted local Cursor session](specs/028-first-return/handoff.md#028-t2-r3-local-handoff).
+  [R2 loaded the project and stopped before sending](specs/028-first-return/handoff.md#028-t2-r2-result). The [earlier count remains unknown](specs/028-first-return/handoff.md#local-result).
+  Do not repeat the Auto-review setup. One unscored observation needs separate delegation and verified restrictions. All nine scored starts remain on hold.
   See [026 · Component audit](specs/026-component-evidence/aep.md),
   [027 · Compact guidance results](specs/027-compact-guidance/aep.md#offline-results)
   and [028 · Offline controls](specs/028-first-return/aep.md#offline-results).
