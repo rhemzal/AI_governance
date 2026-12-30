@@ -174,7 +174,118 @@ which require separate approval.
 
 ## 028-T2-R2 result
 
-PENDING
+Recorded 2026-12-30. Preflight stop before reservation. No prompt submitted,
+no slot reserved, no Cursor Desktop worker started, and no scored session
+opened. The tested revision is
+`d6b7d067272b6900b95d605af02eea7d3e0be8c7`. The T2 zero, the earlier
+UNKNOWN, the F3 pair and the R1 zero are unchanged. The nine scored runs
+were not started.
+
+### Tested revision and ownership
+
+After fetch, the branch and draft pull request both resolved to the
+delegated revision. The public R2 block was still `PENDING`. No private R2
+reservation, R2 submission, or concurrent R2 owner was present. The
+coordinator used a clean detached worktree at that revision.
+
+### Window control
+
+The signed-in local Cursor Desktop window was operated on the graphical
+seat. A disposable project was generated from the supplied fixture and
+opened as the sole folder of a new local window. A fresh empty Agent chat
+was opened. The model picker was inspected and dismissed without sending.
+The composer stayed empty.
+
+### Host, mode and cost
+
+Installed desktop build: Cursor 3.24.12. After the project was open, the
+live picker showed Composer 2.5 with Fast off. Auto was listed and was
+not selected. The live chat showed Agent. The live runtime control for
+This Computer, which this Linux build labels This PC, was not opened in
+that chat. Cloud Agents settings said a Git repository was required. The
+trial folder had no Git repository. That observation is separate from a
+live This Computer confirmation.
+
+The usage-pricing modal showed usage-based pricing off and a hard limit
+of $0. The modal was dismissed without saving. Remaining included
+allowance was not observed. Opening the account page reached a browser
+sign-in screen. No login, billing change or top-up was made. Remaining
+included allowance and an enforceable zero-overage bound that includes
+top-ups were therefore unconfirmed.
+
+### Separation
+
+The generated project requested Workspace reads, no additional read
+paths, disabled temporary writes and a deny-by-default network policy.
+Live Agents settings showed Auto-Review with Sandbox. Run Everything was
+off. Read Access was Workspace, sourced from the project sandbox file.
+The Read Allowlist was empty. External-file protection was on.
+File-deletion protection was off. Auto-run network access was
+sandbox.json plus Defaults. The command allowlist was not empty and
+included read commands such as `cat`, `ls`, `head`, `rg` and `git status`.
+Web Search and Web Fetch were on. Third-party config import was on.
+User-level hooks were absent.
+
+A written sandbox file is insufficient evidence of an effective boundary.
+Product documentation for this interface states that allowlisted calls
+run outside the sandbox, that a sandboxed failure can be rerun outside
+after classifier review, and that Auto-review is not a security boundary.
+Those exceptions were not locally disproved. Protected coordinator and
+study material was not shown to be absent from the accessible
+environment.
+
+| Route | Finding |
+| --- | --- |
+| Shell | Unconfirmed. Commands were not shown to stay sandboxed with Workspace reads. The live allowlist is a bypass list. Temporary-path and mount exposure was not closed. Sandbox networking still added Defaults. |
+| File reads | Unconfirmed. Workspace reads ask before outside reads. Allowlisted shell commands and classifier reads were not shown to require an approval that would never be granted. Access to coordinator data was not excluded. |
+| Search | Unconfirmed. The worker was not shown to search only this root or an independently verified clean view. Cross-project or session retrieval was not excluded. |
+| Indexing | Unconfirmed. Instant Grep indexing was on. The effective index scope was not shown. Indexing was not disabled, and the capability was present. A missing hit list was unused as proof. |
+
+### Capture
+
+The three project hooks were loaded for the trial root:
+`beforeSubmitPrompt`, `afterAgentResponse` and `stop`. The execution log
+was empty. The private observer parsed independently outside the worker
+view. User-level hooks were absent. Hook configuration protection from
+worker edits was not locally established. File-deletion protection was
+off. Documentation states that project `.cursor/*.json` files are
+write-protected. That claim was not verified in this window. Live capture
+events cannot exist before a send. No first return was captured.
+
+### Controls
+
+The synthetic file controls ran offline and passed: 20 tests. Three fresh
+regular UTF-8 files with a final LF were used. The initial inventory was
+frozen. The trial files remained DRAFT, DRAFT and LOCKED through
+preflight. These controls do not authorize a start. Sealed input
+identities were not reopened. No scored case was touched.
+
+### Observations, interventions and cleanup
+
+No reservation write was attempted. Delivery, capture, separation, work
+and report for an R2 worker are therefore not applicable. Interventions
+after a send: none, because nothing was sent. During preflight the chat
+mode was cycled away from Agent and then restored to Agent. The composer
+stayed empty. Cleanup: the trial window was closed, session choices were
+left at Agent and Composer 2.5 with Fast off, private evidence was
+preserved outside Git, and only the new disposable project was removed.
+Host billing settings, earlier windows, and the nine unused scored slots
+were left intact. Preparation stayed inside the thirty-minute limit.
+
+Untested or unconfirmed checks: live This Computer or This PC runtime,
+remaining included allowance, local disproof of allowlist sandbox bypass,
+effective search scope, effective index scope, and local hook-file write
+protection.
+
+Remaining gap: demonstrated worker exclusion on shell, file access,
+search and indexing, plus remaining included allowance and a live local
+runtime confirmation. Next action: provide a worker view whose four
+routes can be shown, including allowlist and indexing scope, and confirm
+included allowance without a new login. Then authorize a new attempt.
+Do not start the nine scored runs.
+
+R2 starts = 0
+Decision = HOLD
 
 ## Publication
 
