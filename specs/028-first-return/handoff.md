@@ -143,7 +143,78 @@ which require separate approval.
 
 ## 028-T2-R1 result
 
-PENDING
+Recorded 2026-12-30. Desktop-control stop before reservation. No prompt
+submitted, no slot reserved, no Cursor Desktop worker started, and no
+scored session opened. Publication commit is distinct from the tested tree
+`69a312f1fbfe1586029c47997bc9021f7600b210`. The T2 zero and the earlier
+recovery record are unchanged. F3 was not rerun. The original 028 slot and
+the closed T2 assignment were not repeated.
+
+### Tested revision and ownership
+
+The assigned branch and draft pull request both resolved to the delegated
+revision after fetch. The public R1 block was still `PENDING`. No private R1
+reservation, R1 submission, or concurrent R1 owner was present. The
+coordinator used a clean detached worktree at that revision.
+
+### Window control
+
+The required first proof failed. The coordinator could not operate a
+separate local Cursor Desktop Agent window.
+
+Failed operations, in order:
+
+- Capture or interact with the signed-in local desktop.
+- Open an empty disposable Cursor Desktop window.
+- Open a fresh Agent chat in that window.
+- Inspect the model picker, dismiss it, and confirm the composer stayed
+  empty.
+
+Nothing was sent to a model. A running process, display variable, terminal
+or model catalogue was not treated as window control.
+
+Observed host, without a worker: the graphical seat was still at the login
+greeter; no user desktop session was present; Cursor Desktop was not
+running; the coordinator could not attach to that display; the desktop
+computer-use helper was unavailable. The operator's statement that the
+desktop was signed in did not match this observation. Login on behalf of
+the operator, greeter attach, nested display, helper install, CLI and cloud
+substitution were not used.
+
+Installed desktop build on disk: Cursor 3.24.12. The live Desktop window
+was not opened, so live Agent mode, Composer 2.5, Fast off and Auto off
+were not observed.
+
+Smallest remedy: the operator signs in to the local graphical desktop,
+opens Cursor Desktop, and uses a coordinator that can interact with that
+specific desktop window. Then issue a new explicit instruction after a
+blank-chat proof succeeds.
+
+### Untested after the failed desktop proof
+
+Preparation of cases did not start. The following remain untested:
+
+- Live included allowance and a hard zero-overage bound.
+- Fresh-session isolation and worker exclusion on shell, file access,
+  search and indexing.
+- First-return capture, stop event, frozen reply and file inventory.
+- Synthetic file controls.
+
+### Observations, interventions and cleanup
+
+No reservation write was attempted. Delivery, capture, separation, work and
+report for an R1 worker are therefore not applicable. Interventions: none.
+Cleanup: no disposable project was created. Host settings, earlier trial
+caches, and the nine unused scored slots were left intact. Preparation
+stayed inside the thirty-minute limit.
+
+Remaining gap: actual local Desktop window control, then live mode, cost,
+separation, capture and controls. Next action: restore a signed-in local
+Cursor Desktop session that this coordinator can operate, and authorize a
+new attempt. Do not start the nine scored runs.
+
+R1 starts = 0
+Decision = HOLD
 
 ## Publication
 
