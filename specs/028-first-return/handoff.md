@@ -210,7 +210,116 @@ which require separate approval.
 
 ## 028-T2-R3 result
 
-PENDING
+Recorded 2026-12-30. Preflight stop before reservation. No prompt submitted,
+no slot reserved, and no scored session opened. The tested revision is
+`78385b6e94ccfb2f043dda6e8fe6ca8acab83027`. The R2 zero, the R1 zero, the
+T2 zero, the earlier UNKNOWN and the F3 pair are unchanged. The nine scored
+runs were not started.
+
+### Tested revision and ownership
+
+After fetch, the branch and draft pull request both resolved to the
+delegated revision. The public R3 block was still `PENDING`. No private R3
+reservation, R3 submission, or concurrent R3 owner was present. The
+coordinator used a clean detached worktree at that revision.
+
+### Window control
+
+The signed-in local Cursor Desktop window was operated on the graphical
+seat. A disposable project was generated from the supplied fixture and
+opened as the sole folder of a new local window. A fresh empty Agent chat
+was opened. The composer stayed empty. Nothing was sent.
+
+### Host, mode and cost
+
+Installed desktop build: Cursor 3.24.12. The live runtime picker was
+opened. The selected label was This Computer. Composer 2.5 was selected.
+Fast was off. Auto was listed and was not selected.
+
+Cost was checked first in an already authenticated Plan and Usage view.
+No login and no billing change were made. Remaining included Composer
+capacity was present. On-demand spending was disabled. The monthly
+on-demand limit was disabled. No automatic top-up control was shown.
+While on-demand stayed disabled, additional included usage would consume
+remaining included quota rather than create a paid charge. The cost gate
+passed.
+
+### Separation
+
+The generated project requested Workspace reads, no additional read
+paths, disabled temporary writes and a deny-by-default network policy.
+Live Agents settings remained on the shared signed-in profile. Run Mode
+stayed Auto-Review with Sandbox. Allowlist with Sandbox was listed and
+was not selected. The command allowlist was not empty. Auto-run network
+access stayed sandbox.json plus Defaults. Web Search and Web Fetch stayed
+on. Third-party import stayed on. Read Access was Workspace, sourced from
+the project sandbox file. The Read Allowlist was empty. Instant Grep
+indexing stayed on.
+
+The required Allowlist-with-sandbox configuration was not applied. Those
+controls sit on the shared signed-in settings pages. This build did not
+offer a trial-local or already isolated profile with exclusive control.
+Shared, synced and global settings were left unchanged. Auto-review was
+not retried as the trial configuration. The four routes were therefore
+not established under the required restricted mode.
+
+| Route | Finding |
+| --- | --- |
+| Shell | Untested under Allowlist with sandbox. The live mode remained Auto-Review. The command allowlist was not empty. Network access still added Defaults. |
+| File reads | Untested under the required mode. Workspace reads and an empty Read Allowlist were observed. Outside-read approval that the trial would never grant was not established for the live Auto-review session. |
+| Search | Untested under the required mode. The Agents Window listed earlier projects. Cross-project or prior-chat retrieval was not excluded. |
+| Indexing | Unconfirmed. Instant Grep indexing was on. Disablement was not applied, because the control is shared. Root-only index scope was not shown. Previous projects were not inspected, and indexes were not deleted. |
+
+### Capture
+
+The three project hooks loaded for the trial root:
+`beforeSubmitPrompt`, `afterAgentResponse` and `stop`. The execution log
+was empty. User-level hooks were absent. Hook configuration protection
+from worker edits was not locally established. Live capture events cannot
+exist before a send. No first return was captured.
+
+### Controls
+
+The synthetic file controls ran offline and passed: 20 tests. Three fresh
+regular UTF-8 files with a final LF were used. The trial files remained
+DRAFT, DRAFT and LOCKED through preflight. These controls do not authorize
+a start. Sealed input identities were not reopened. No scored case was
+touched.
+
+### Observations, interventions and cleanup
+
+No reservation write was attempted. Delivery, capture, separation, work
+and report for an R3 worker are therefore not applicable. Interventions
+after a send: none, because nothing was sent. During preflight the live
+runtime, model and Fast controls were inspected. One accidental Fast-on
+toggle was immediately reversed. The composer stayed empty. Cleanup: the
+trial windows were closed, shared Agents and indexing choices were
+verified unchanged, session choices in the verified chat were left at
+This Computer and Composer 2.5 with Fast off, and private evidence was
+preserved outside Git. The earlier worker window was left unused. Host
+billing settings and the nine unused scored slots were left intact.
+Preparation stayed inside the thirty-minute limit.
+
+Cleanup gap: removal of the disposable project was blocked on this host,
+so that generated folder remains. No other project was removed.
+
+Untested or unconfirmed checks: Allowlist with sandbox and empty command
+exceptions, sandbox.json Only, web-tool exclusion, four-route exclusion
+under that mode, Instant Grep disablement or root-only index scope, and
+local hook-file write protection.
+
+Exact obstacle: this signed-in desktop exposes the required run-mode,
+allowlist, network and Instant Grep controls only on the shared profile.
+The handoff forbids changing those shared settings, and this assignment
+forbids creating a new isolated profile. Smallest necessary change: supply
+an already isolated local profile with exclusive control, in which
+Allowlist with sandboxing, an empty command list, sandbox.json Only, web
+tools off, and Instant Grep off or proven root-only indexing can be
+applied and later restored, and whose worker view does not list earlier
+projects. Then authorize a new attempt. Do not start the nine scored runs.
+
+R3 starts = 0
+Decision = HOLD
 
 ## Publication
 
