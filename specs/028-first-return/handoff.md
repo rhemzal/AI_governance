@@ -1,10 +1,161 @@
 # AEP-028 · Can we observe the first return in Cursor?
 
-**HOLD all nine scored starts.** The [R2 result](#028-t2-r2-result)
-shows the project was loaded and **zero prompts were sent**. Only the
-[R3 handoff](#028-t2-r3-local-handoff) is active. The original task,
-inputs and scoring stay fixed.
+**HOLD all nine scored starts.** The [R3 result](#028-t2-r3-result)
+closed at zero starts because the required Allowlist controls lived on
+the shared signed-in profile. Only the [R4 handoff](#028-t2-r4-local-handoff)
+is active. The original task, inputs and scoring stay fixed.
 
+## Review of 0e9577f
+
+On 2026-12-30 [the R3 commit](https://github.com/rhemzal/AI_governance/commit/0e9577fde38f456290c0d0930dc0e3d98ed9f6cc)
+directly followed [the R3 assignment](https://github.com/rhemzal/AI_governance/commit/78385b6e94ccfb2f043dda6e8fe6ca8acab83027).
+Only its result block changed. The branch and pull ref matched. There was
+no intervening reservation. The delivery check, 20 offline fixture tests
+and PR checks passed. No live sample exists to judge Composer or the kit.
+
+Keep the [R3 zero](#028-t2-r3-result), [R2 zero](#028-t2-r2-result),
+[R1 zero](#028-t2-r1-result), [T2 zero](#028-t2-result),
+[earlier UNKNOWN](#technical-trial), [F3 pair](#f3-paired-report-check)
+and [72 offline grades](aep.md#control-replay) intact. No recovery, replay
+or reuse of the closed 025 configuration.
+
+## 028-T2-R4 local handoff
+
+**Do not retry R3 on the shared profile.** The only new question is whether
+an already isolated signed-in local profile can run this task with
+Allowlist and sandboxing, without automatic approval outside the sandbox.
+Use the existing fixture. No new tool, account, installation, CLI, cloud,
+billing change, extra spend, global hook, policy exception or permanent
+change to the shared profile.
+
+Direct operator delegation naming **028-T2-R4** is required. Allow
+**30 minutes for preparation** and **one conditional unscored send,
+10 minutes maximum**. The handoff itself grants no start.
+
+1. Fetch `origin/fix/026-component-evidence` in `rhemzal/AI_governance`.
+   Check the branch and [draft PR #120](https://github.com/rhemzal/AI_governance/pull/120)
+   against the delegated SHA. Use a clean detached worktree there.
+   Require [PENDING](#028-t2-r4-result) and one owner. Check private state
+   for any prior R4 activity. Resolve divergence or uncertainty without a
+   new start or overwrite. An existing result needs read-back only.
+2. **Check cost first.** In an already authenticated Plan and Usage view
+   for the same account on the isolated profile, confirm remaining included
+   capacity for Composer and no paid spillover, on-demand spending or
+   automatic top-ups. Confirm that no additional charge can occur. Record
+   only the conclusions. A sign-in page, saved preference or limit alone is
+   insufficient. Do not log in for the operator. If blocked, record the
+   missing evidence and finish independent read-only checks without
+   changing settings. Then go to step 6 with no reservation.
+3. [Prepare the project](#disposable-project) and complete the
+   [preflight](#preflight). Any failure or unknown skips reservation and
+   submission. State which local control or evidence is missing. Mark
+   untested items explicitly. Go to step 6.
+4. Only after every preflight check passes, replace `PENDING` with
+   `RESERVED` on its own line. Add `Preflight = PASS`, the date, the
+   delegated SHA and a short sanitized basis for each conclusion.
+   [Commit and push](#publication-r4) only this section. Require both refs
+   at the reservation SHA and read it back there. A failed or uncertain
+   write forbids submission. A reservation alone proves no start.
+5. Only the uninterrupted reservation owner may recheck the actual window,
+   cost, access and capture, then make the [single observation](#one-submission).
+   After interruption or restart reconcile evidence without resubmitting.
+6. Close the trial window, restore and verify all temporary choices on the
+   isolated profile, retain private evidence outside Git and remove only
+   the new disposable project. Leave the shared profile unchanged.
+   [Publish](#publication-r4) the outcome even if blocked. Record any cleanup
+   gap. If this configuration cannot meet the conditions, close it on HOLD.
+   Identify the one change that could justify reopening. Schedule no retry.
+
+The disposable project, preflight table, one-submission rules and decision
+rule remain those already stated for R3, including This Computer,
+Composer 2.5, Fast off, Auto off, Allowlist with sandboxing, empty command
+and Read Allowlists, sandbox.json Only, web tools off, Instant Grep off or
+root-only indexing, four-route evidence, and hook-file protection. Shared,
+synced and global settings stay untouched. Use only the isolated profile.
+
+## 028-T2-R4 result
+
+PENDING
+
+## Publication R4
+
+Only edit the [028-T2-R4 result](#028-t2-r4-result) section after this
+handoff is published. Preserve the R3 result and all earlier reports. For
+the final record replace PENDING or RESERVED with a dated summary, the
+tested revision, evidence of window control, build, mode, cost protection,
+controls, each of the four access findings and the capture result. Include
+interventions, cleanup, gaps and next action. Identify any untested checks.
+Include two separate plain lines, choosing one value on each.
+
+- `R4 starts = 0`, `R4 starts = 1` or `R4 starts = UNKNOWN`. A confirmed
+  submission counts even if interrupted. Uncertain submission stays UNKNOWN.
+- `Decision = HOLD` or `Decision = PROPOSE NINE`.
+
+For a proposal also include four standalone lines, each backed by a brief
+observation. Use `Delivery = PASS`, `Capture = PASS`, `Isolation = PASS`
+and `Transfer = PASS` only when demonstrated. Transfer covers the sealed
+identities, repeatable setup, budgets and first-return method for F1–F3.
+A failed or unknown condition stays visible with HOLD.
+
+No raw prompts, replies, labels, paths, session IDs, screenshots or logs.
+Run `python3 ci/validate_aep.py < specs/028-first-return/handoff.md`
+and `git diff --cached --check`. Check links, privacy and the complete
+staged diff. Commit only this file. Check both remote refs for concurrent changes before
+each normal `git push origin HEAD:refs/heads/fix/026-component-evidence`.
+For a confirmed submission the result commit must directly follow the
+reservation. On divergence preserve the local evidence and report the
+conflict. Never overwrite another record.
+No force, merge, tags, release or change to kit defaults.
+
+## Verify delivery R4
+
+After the final push, run this from the result worktree. It checks publication
+and basic consistency only. A prior zero or a reservation alone cannot pass.
+
+```bash
+GIT_TERMINAL_PROMPT=0 python3 -I - <<'PY'
+import re
+import subprocess
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True, timeout=60).strip()
+
+url = "https://github.com/rhemzal/AI_governance"
+branch, pr = "refs/heads/fix/026-component-evidence", "refs/pull/120/head"
+sha = git("rev-parse", "HEAD")
+refs = git("ls-remote", "--refs", url + ".git", branch, pr)
+remote = {ref: oid for oid, ref in map(str.split, refs.splitlines())}
+if remote != {branch: sha, pr: sha}:
+    raise SystemExit(f"Unconfirmed. Local {sha}, branch {remote.get(branch)}, PR {remote.get(pr)}")
+path = "specs/028-first-return/handoff.md"
+body = git("show", f"{sha}:{path}")
+blocks = re.findall(r"^## 028-T2-R4 result\n(.*?)(?=^## |\Z)", body, re.M | re.S)
+if len(blocks) != 1 or re.search(r"^(PENDING|RESERVED)$", blocks[0], re.M):
+    raise SystemExit("Missing, ambiguous or unfinished R4 record")
+count = re.findall(r"^R4 starts = (.*)$", blocks[0], re.M)
+decision = re.findall(r"^Decision = (.*)$", blocks[0], re.M)
+if count not in (["0"], ["1"], ["UNKNOWN"]) or decision not in (["HOLD"], ["PROPOSE NINE"]):
+    raise SystemExit("Require one R4 count and one decision")
+if decision == ["PROPOSE NINE"] and count != ["1"]:
+    raise SystemExit("Only a confirmed submission can support a proposal")
+if count == ["1"]:
+    parent = git("show", f"{sha}^:{path}")
+    prior = re.findall(r"^## 028-T2-R4 result\n(.*?)(?=^## |\Z)", parent, re.M | re.S)
+    if (len(prior) != 1 or not prior[0].strip().startswith("RESERVED\n")
+            or re.findall(r"^Preflight = (.*)$", prior[0], re.M) != ["PASS"]):
+        raise SystemExit("Check the reservation history before accepting a submission")
+if decision == ["PROPOSE NINE"]:
+    for field in ("Delivery", "Capture", "Isolation", "Transfer"):
+        if re.findall(rf"^{field} = (.*)$", blocks[0], re.M) != ["PASS"]:
+            raise SystemExit(f"Missing or conflicting proposal field: {field}")
+print(f"{url}/blob/{sha}/{path}#028-t2-r4-result")
+PY
+```
+
+Read the linked report and verify its evidence. Return **PUBLISHED**, the
+permalink, checks for that SHA and the separate readiness decision. If the
+write or read-back cannot be confirmed, return **UNCONFIRMED**, the known
+SHAs and the redacted blocker. Do not retry a submission.
 ## Review of e927e7b
 
 On 2026-12-30 [the R2 commit](https://github.com/rhemzal/AI_governance/commit/e927e7be8ac64a71babfca6c96165eb711333c16)
@@ -27,6 +178,9 @@ and [72 offline grades](aep.md#control-replay) intact. No recovery, replay
 or reuse of the closed 025 configuration.
 
 ## 028-T2-R3 local handoff
+
+**Closed.** The R3 assignment produced the following non-start. Use the
+[R4 handoff](#028-t2-r4-local-handoff).
 
 **Do not retry R2 under Auto-review.** The only new question is whether
 the same signed-in Linux desktop can run this task in a restricted local
@@ -815,13 +969,13 @@ this assignment. **PROPOSE NINE** is not requested.
 {
   "schema_version": 1,
   "status": "READY",
-  "objective": "Check first-return capture for 028-T2-R3 and document the outcome. Preparation is ready. One unscored submission requires explicit delegation and every preflight condition.",
-  "discovery": ["At e927e7b R2 stopped before reservation. Workspace reads and project hooks loaded, but Auto-review allowed command exceptions. Runtime, capacity, protection and index scope were unresolved.", "The potential live send is high risk. Test only a stricter local configuration under separate delegation. Preserve the existing task, observer and acceptance rules."],
+  "objective": "Check first-return capture for 028-T2-R4 and document the outcome. Preparation is ready. One unscored submission requires explicit delegation and every preflight condition.",
+  "discovery": ["At 0e9577f R3 stopped before reservation. The required Allowlist controls lived on the shared signed-in profile. An isolated profile is now the only permitted place to tighten those controls.", "The potential live send is high risk. Test only the isolated local configuration under separate delegation. Preserve the existing task, observer and acceptance rules."],
   "risk": "HIGH",
   "scope": {
     "paths": ["specs/028-first-return/handoff.md"],
-    "allowed_effects": ["Inspect the existing local desktop, reuse the disposable project and its passive hooks. With explicit delegation, temporarily narrow trial settings and restore them. Publish only the sanitized R3 section to draft PR 120 under the local handoff mandate."],
-    "approval_required": ["Explicit 028-T2-R3 delegation for temporary restrictions in an isolated trial, the reservation and at most one conditional unscored send", "Separate authority for any scored start, added cost, persistent change or access expansion, disclosure, merge, tags or release"]
+    "allowed_effects": ["Inspect the isolated local desktop profile, reuse the disposable project and its passive hooks. With explicit delegation, temporarily narrow isolated trial settings and restore them. Publish only the sanitized R4 section to draft PR 120 under the local handoff mandate."],
+    "approval_required": ["Explicit 028-T2-R4 delegation for temporary restrictions in an isolated trial, the reservation and at most one conditional unscored send", "Separate authority for any scored start, added cost, persistent change or access expansion, disclosure, merge, tags or release"]
   },
   "steps": [
     {"paths":["specs/028-first-return/handoff.md"],"action":"Confirm ownership and capacity. Run offline controls and verify the actual runtime, stricter local settings, four boundaries and capture setup. Record a blocked outcome or, only on explicit delegation, publish and read back a single reservation.","reason":"Establish the host and limits before risking a submission."},
@@ -830,13 +984,13 @@ this assignment. **PROPOSE NINE** is not requested.
   "verification": [
     {"command":"timeout 60s python3 -I -B -m unittest discover -s specs/028-first-return -p test_capture_fixture.py -q","expected":"All offline controls pass. Verify the actual host independently."},
     {"command":"python3 ci/validate_aep.py < specs/028-first-return/handoff.md","expected":"One READY declaration. Check the operator mandate separately."},
-    {"command":"git diff --cached --check","expected":"Clean diff confined to the R3 result. Review privacy and both remote refs for every write."},
+    {"command":"git diff --cached --check","expected":"Clean diff confined to the R4 handoff and result. Review privacy and both remote refs for every write."},
     {"command":"git ls-remote --refs https://github.com/rhemzal/AI_governance.git refs/heads/fix/026-component-evidence refs/pull/120/head","expected":"Both refs match the expected commit. Run Verify delivery and review the linked evidence after the final write."}
   ],
-  "acceptance": ["One R3 accounting record with actual desktop evidence or a reason for any non-start or uncertainty. Preserve all four older reports.", "Record delivery, capture and separation independently of quality. All nine scored slots remain closed."],
+  "acceptance": ["One R4 accounting record with actual desktop evidence or a reason for any non-start or uncertainty. Preserve the R3 result and all older reports.", "Record delivery, capture and separation independently of quality. All nine scored slots remain closed."],
   "blocking_questions": [],
   "budget": {"max_repair_attempts": 0, "on_exhaustion": "Preserve the first failure and publish HOLD. Never retry a submission."},
-  "doc_delta": "Only the 028-T2-R3 result section, including the reservation when eligible."
+  "doc_delta": "The 028-T2-R4 handoff and result sections, including the reservation when eligible. Do not overwrite the R3 result."
 }
 ```
 
