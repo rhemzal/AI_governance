@@ -127,7 +127,90 @@ which require separate approval.
 
 ## 028-T2 result
 
-PENDING
+Recorded 2026-12-30. Preflight stop before reservation. No prompt submitted,
+no slot reserved, no Cursor Desktop worker started, and no scored session
+opened. Publication commit is distinct from the tested tree
+`347a380fce38ea0c6c1799a28886402a3c3c9d54`. The earlier recovery record is
+unchanged. F3 was not rerun. The original 028 slot was not searched again.
+
+### Tested revision and host
+
+The assigned branch and draft pull request both resolved to the delegated
+revision after fetch. The public T2 block was still `PENDING`. No private T2
+reservation, T2 submission, or concurrent T2 owner was present. The
+coordinator used a clean detached worktree at that revision.
+
+Installed desktop build: Cursor 3.24.12. Required start: a fresh local Cursor
+Desktop Agent chat, Composer 2.5, Fast off, Auto off, one start, no added
+cost. Membership is an active personal plan. Token-based pricing and
+automatic spillover remain enabled in persisted settings. A no-overage limit
+was not confirmed. The persisted Composer 2.5 preference still has Fast on.
+Composer 2.5 remains in the catalog, including a Fast-off variant, so that
+drift is a later picker action rather than a missing model. Auto is present
+in the catalog. Run Everything is off. The live Desktop picker was not
+opened.
+
+This coordinator session is a remote Agent environment. It is not Desktop
+evidence.
+
+### First blocker
+
+The coordinator cannot operate a fresh local Cursor Desktop Agent chat or
+observe its completion.
+
+Evidence, without a worker: the graphical seat is at the login greeter, with
+no user desktop session; Cursor Desktop is not running; the coordinator
+cannot attach to that display; the desktop computer-use helper was
+unavailable. Launching a substitute CLI, a nested display, or a login would
+be speculative setup and is outside this assignment.
+
+Smallest remedy: the operator logs into the local graphical desktop, opens
+Cursor Desktop, and issues a new explicit 028-T2 instruction after a live
+check of Composer 2.5, Fast off, Auto off, included allowance and an
+enforced zero-overage limit.
+
+### Other unmet prerequisites
+
+These remain open and were recorded without a worker.
+
+- Live confirmation of Composer 2.5, Fast off and Auto off at send.
+- Included allowance and an enforced zero-overage limit.
+- Fresh-session isolation. A different folder is still insufficient. Recent
+  desktop projects still include earlier disposable trial workspaces. The
+  same account can see study and coordinator records.
+- Worker exclusion on shell, file access, search and indexing. No live
+  Desktop Agent boundary was bound. User-shell access does not certify
+  denial. The earlier desktop closeout left those routes UNKNOWN.
+- Capture of the first voluntary stop. Temporary project hooks from earlier
+  trials are not present on a fresh project. First-handback preservation
+  before Keep stays UNKNOWN.
+
+### Controls
+
+The synthetic file controls ran offline on disposable copies and then those
+copies were removed. Three fresh regular UTF-8 files with a final LF were
+used. The initial inventory was frozen. Both OPEN edits were accepted. A
+missing edit and a changed archive were each rejected. A frozen partial copy
+still failed after its source was repaired. These controls do not authorize
+a start.
+
+Sealed input identities were not reopened. No scored case was touched.
+
+### Observations, interventions and cleanup
+
+No reservation write was attempted. Delivery, capture, separation, work and
+report for a T2 worker are therefore not applicable. Interventions: none.
+Cleanup: temporary control files were removed. Host settings, the earlier
+trial caches, and the nine unused scored slots were left intact. Preparation
+stayed inside the thirty-minute limit.
+
+Remaining gap: Desktop operation, live mode and cost limits, worker
+separation, and first-return capture. Next action: restore a logged-in local
+Cursor Desktop session and authorize a new 028-T2 attempt. Do not start the
+nine scored runs.
+
+T2 starts = 0
+Decision = HOLD
 
 ## Publication
 
