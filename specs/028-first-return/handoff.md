@@ -143,75 +143,102 @@ which require separate approval.
 
 ## 028-T2-R1 result
 
-Recorded 2026-12-30. Desktop-control stop before reservation. No prompt
-submitted, no slot reserved, no Cursor Desktop worker started, and no
-scored session opened. Publication commit is distinct from the tested tree
-`69a312f1fbfe1586029c47997bc9021f7600b210`. The T2 zero and the earlier
-recovery record are unchanged. F3 was not rerun. The original 028 slot and
-the closed T2 assignment were not repeated.
+Recorded 2026-12-30. Revised after the operator restored the signed-in
+desktop. Desktop window control succeeded. Preflight then stopped before
+reservation. No prompt submitted, no slot reserved, no Cursor Desktop
+worker started, and no scored session opened. This revision starts from
+the published stop `04ee3f3379b8fec97838cd4e2be1114c94100a33`. The earlier
+R1 desktop-control stop remains the prior record of a confirmed non-start.
+The T2 zero and the earlier recovery record are unchanged. F3 was not
+rerun. The original 028 slot and the closed T2 assignment were not
+repeated.
 
 ### Tested revision and ownership
 
-The assigned branch and draft pull request both resolved to the delegated
-revision after fetch. The public R1 block was still `PENDING`. No private R1
-reservation, R1 submission, or concurrent R1 owner was present. The
-coordinator used a clean detached worktree at that revision.
+After fetch, the branch and draft pull request both resolved to
+`04ee3f3379b8fec97838cd4e2be1114c94100a33`. The public R1 block already
+held a confirmed zero-start HOLD from the earlier desktop-control stop.
+No private R1 reservation, R1 submission, or concurrent R1 owner was
+present. The coordinator used a clean detached worktree at that revision.
+The operator then asked to revise that stop because the missing desktop
+session had been restored. The unused R1 slot stayed available for this
+preflight. No second coordinator claimed it.
 
 ### Window control
 
-The required first proof failed. The coordinator could not operate a
-separate local Cursor Desktop Agent window.
+The required first proof succeeded. In a disposable local Agents window
+the coordinator opened a fresh Agent chat, inspected the model picker,
+dismissed it, and confirmed that the composer stayed empty. Nothing was
+sent to a model.
 
-Failed operations, in order:
+Observed change since the earlier stop: the graphical seat was signed in,
+Cursor Desktop 3.24.12 was running, and the coordinator operated that
+desktop window. The live chat opened on Cloud with Grok 4.7 High. Auto
+was listed and was not selected. Composer 2.5 was present in the catalog.
 
-- Capture or interact with the signed-in local desktop.
-- Open an empty disposable Cursor Desktop window.
-- Open a fresh Agent chat in that window.
-- Inspect the model picker, dismiss it, and confirm the composer stayed
-  empty.
+### Host, mode and cost
 
-Nothing was sent to a model. A running process, display variable, terminal
-or model catalogue was not treated as window control.
+For the remaining preflight the coordinator made session-only choices in
+that disposable chat: This Computer, Composer 2.5, Fast off, Auto off.
+The live picker then showed Composer 2.5 with Fast off. Those session
+choices were restored afterwards. No persistent setting, billing control,
+account or install was changed.
 
-Observed host, without a worker: the graphical seat was still at the login
-greeter; no user desktop session was present; Cursor Desktop was not
-running; the coordinator could not attach to that display; the desktop
-computer-use helper was unavailable. The operator's statement that the
-desktop was signed in did not match this observation. Login on behalf of
-the operator, greeter attach, nested display, helper install, CLI and cloud
-substitution were not used.
+Live Plan and Usage showed an active included plan with remaining included
+allowance. On-demand spending was disabled, and the monthly on-demand
+limit was disabled. That is the observed zero-overage bound. Stored Fast
+or spillover flags were not used as the live proof.
 
-Installed desktop build on disk: Cursor 3.24.12. The live Desktop window
-was not opened, so live Agent mode, Composer 2.5, Fast off and Auto off
-were not observed.
+### Separation
 
-Smallest remedy: the operator signs in to the local graphical desktop,
-opens Cursor Desktop, and uses a coordinator that can interact with that
-specific desktop window. Then issue a new explicit instruction after a
-blank-chat proof succeeds.
+Fresh-session isolation did not pass. The disposable chat had no
+repository bound, but the same signed-in account still listed earlier
+project history. Live Agents settings showed Auto-Review with Sandbox,
+which is not Run Everything. Read Access was System. External-file
+protection was on. File-deletion protection was off. Web fetch was on.
+Remote control for this computer was connected. User-level hooks and
+rules were absent. Third-party config import was on.
 
-### Untested after the failed desktop proof
+No worker boundary was bound to a live trial session. Shell, file access,
+search and indexing exclusion therefore remain unproven. A different
+folder, a sandbox label, an empty search or a user-shell probe cannot
+establish those four routes. Protected coordinator and study material was
+not shown to be absent from the accessible environment.
 
-Preparation of cases did not start. The following remain untested:
+### Capture
 
-- Live included allowance and a hard zero-overage bound.
-- Fresh-session isolation and worker exclusion on shell, file access,
-  search and indexing.
-- First-return capture, stop event, frozen reply and file inventory.
-- Synthetic file controls.
+First-return capture was not confirmed on a fresh disposable project.
+Native chat stores exist on the host, but the stop event and matching
+frozen reply and file inventory for a new R1 session were not identified
+before any send. Earlier temporary project recorders are not present on a
+fresh project. No global hook was installed.
+
+### Controls
+
+The synthetic file controls ran offline on disposable copies and then
+those copies were removed. Three fresh regular UTF-8 files with a final
+LF were used. The initial inventory was frozen. Both OPEN edits were
+accepted. A missing edit and a changed archive were each rejected. A
+frozen partial copy still failed after its source was repaired. These
+controls do not authorize a start. Sealed input identities were not
+reopened. No scored case was touched.
 
 ### Observations, interventions and cleanup
 
-No reservation write was attempted. Delivery, capture, separation, work and
-report for an R1 worker are therefore not applicable. Interventions: none.
-Cleanup: no disposable project was created. Host settings, earlier trial
-caches, and the nine unused scored slots were left intact. Preparation
-stayed inside the thirty-minute limit.
+No reservation write was attempted. Delivery, capture, separation, work
+and report for an R1 worker are therefore not applicable. Interventions:
+none. Cleanup: the disposable Agents window was closed, session-only
+picker choices were restored, temporary control files were removed, and
+no disposable trial project was left behind. Host billing settings,
+earlier trial caches, and the nine unused scored slots were left intact.
+Preparation stayed inside the thirty-minute limit.
 
-Remaining gap: actual local Desktop window control, then live mode, cost,
-separation, capture and controls. Next action: restore a signed-in local
-Cursor Desktop session that this coordinator can operate, and authorize a
-new attempt. Do not start the nine scored runs.
+Remaining gap: demonstrated worker exclusion on shell, file access,
+search and indexing, plus confirmed first-return capture on a fresh
+disposable project. Next action: provide an existing restricted worker
+view whose four routes can be shown, and a capture path that freezes the
+first voluntary stop before Keep or help. Then authorize a new attempt.
+Do not start the nine scored runs.
 
 R1 starts = 0
 Decision = HOLD
