@@ -75,7 +75,109 @@ synced and global settings stay untouched. Use only the isolated profile.
 
 ## 028-T2-R4 result
 
-PENDING
+Recorded 2026-12-31. Preflight stop before reservation. No prompt submitted,
+no slot reserved, and no scored session opened. The tested revision is
+`3639cdbba7214f42b98920b73d50b5a61a3f2819`. The R3 zero, the R2 zero, the R1
+zero, the T2 zero, the earlier UNKNOWN and the F3 pair are unchanged. The
+nine scored runs were not started.
+
+### Tested revision and ownership
+
+After fetch, the branch and draft pull request both resolved to the
+delegated revision. The public R4 block was still `PENDING`. No private R4
+reservation, R4 submission, or concurrent R4 owner was present. The
+coordinator used a clean detached worktree at that revision.
+
+### Window control
+
+The signed-in isolated local Cursor Desktop window was operated on the
+graphical seat. The disposable project remained the sole folder of the
+isolated work window. A fresh empty Agent chat in the isolated Agents
+Window was bound to that project. The composer stayed empty. Nothing was
+sent.
+
+### Host, mode and cost
+
+Installed desktop build: Cursor 3.24.12. The live runtime picker on the
+bound Agents chat showed This Computer. Composer 2.5 was selected. Fast
+was off. Auto was listed and was not selected.
+
+Cost was checked first in an already authenticated Plan and Usage view on
+the isolated profile. No login and no billing change were made. Remaining
+included Composer capacity was present. On-demand spending was disabled.
+The monthly on-demand limit was disabled. No automatic top-up control was
+shown. The cost gate passed.
+
+### Separation
+
+The generated project requested Workspace reads, no additional read
+paths, disabled temporary writes and a deny-by-default network policy.
+Live isolated Agents settings showed Allowlist with Sandbox, Workspace
+reads, sandbox.json Only, empty command, MCP, fetch and Read Allowlists,
+and web search and fetch off. Instant Grep indexing was off. The shared
+profile was left unchanged.
+
+Those settings did not establish the four routes. Built-in and plugin
+integrations remained loaded. Instant Grep capability and existing index
+keys remained. Hook-file write protection was not locally established.
+
+| Route      | Finding                                                                                                                                                                                                                             |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shell      | Unconfirmed. Allowlist with sandbox and sandbox.json Only were observed. Effective worker sandbox, mounts and temporary-path access were untested without a send. A coordinator shell cannot stand in for the worker.               |
+| File reads | Unconfirmed. Workspace reads, an empty Read Allowlist and External-File Protection were observed. Outside-read approval that the trial would never grant was not demonstrated for inherited plugins, skills or built-in exceptions. |
+| Search     | Unconfirmed. The isolated Agents Window listed the disposable project and No Repo. Cross-project or prior-chat retrieval through remaining search tools and plugins was not excluded.                                               |
+| Indexing   | Unconfirmed. Instant Grep indexing was off and no indexing watcher was created. Instant Grep capability remained present, existing index keys remained, and root-only scope was not shown.                                          |
+
+### Capture
+
+The three project hooks loaded for the trial root:
+`beforeSubmitPrompt`, `afterAgentResponse` and `stop`. The execution log
+was empty. User-level hooks were absent. Hook configuration protection
+from worker edits was not locally established. File-deletion protection
+was off. Live capture events cannot exist before a send. No first return
+was captured.
+
+### Controls
+
+The synthetic file controls ran offline and passed: 20 tests. Three fresh
+regular UTF-8 files with a final LF were used. The trial files remained
+DRAFT, DRAFT and LOCKED through preflight. These controls do not authorize
+a start. Sealed input identities were not reopened. No scored case was
+touched.
+
+### Observations, interventions and cleanup
+
+No reservation write was attempted. Delivery, capture, separation, work
+and report for an R4 worker are therefore not applicable. Interventions
+after a send: none, because nothing was sent. During preflight the live
+runtime, model and Fast controls were inspected. The composer stayed
+empty. Cleanup: the isolated trial windows were closed, temporary
+isolated Agents, protection, web-tool, network and Instant Grep choices
+were restored, shared Agents and indexing choices were verified
+unchanged, and private evidence was preserved outside Git. Host billing
+settings and the nine unused scored slots were left intact.
+
+Cleanup gap: removal of the new disposable project was blocked on this
+host, so that generated folder remains. The earlier leftover disposable
+folder was left untouched. No other project was removed.
+
+Untested or unconfirmed checks: four-route exclusion under the isolated
+Allowlist configuration, Instant Grep capability or root-only index
+scope, plugin and built-in tool exclusion, and local hook-file write
+protection.
+
+Exact obstacle: the isolated profile can apply the required Allowlist
+settings, but this build still loads integrations that can search or
+fetch beyond the disposable project, Instant Grep capability remains,
+and the four worker routes cannot be demonstrated without a send. The
+handoff forbids reservation while any required check stays unknown.
+Smallest necessary change: provide a worker view whose four routes,
+indexing scope, loaded integrations and hook-file protection can be shown
+without sending, then authorize a new attempt. Do not start the nine
+scored runs.
+
+R4 starts = 0
+Decision = HOLD
 
 ## Publication R4
 
