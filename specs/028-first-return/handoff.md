@@ -240,7 +240,88 @@ verify publication consistency. Reviewers must assess the underlying evidence.
 
 ## 028-CAL1 result
 
-PENDING
+Recorded 2026-12-31. Preflight stop before reservation. No prompt submitted,
+no slot reserved, and no scored session opened. The tested revision is
+`569848a731bb4305e5463320972adf7199e8b98d`. No reservation commit exists.
+The R4 zero, the R3 zero, the R2 zero, the R1 zero, the T2 zero, the earlier
+UNKNOWN and the F3 pair are unchanged. The nine scored runs were not started.
+
+### Tested revision and ownership
+
+After fetch, the branch and draft pull request both resolved to the
+delegated revision. The public CAL1 block was still `PENDING`. No private
+CAL1 reservation, CAL1 submission, or concurrent CAL1 owner was present.
+The coordinator used a clean detached worktree at that revision.
+
+### Host, mode and cost
+
+Installed desktop build: Cursor 3.24.12. Cost was checked first in an
+already authenticated Plan and Usage view on the isolated profile. No login
+and no billing change were made. Remaining included Composer capacity was
+present. On-demand spending was disabled. The monthly on-demand limit was
+disabled. No automatic top-up control was shown. The cost gate passed.
+
+The live isolated Agents chat later showed This Computer. Composer 2.5 was
+not selected for a send, because reservation never opened. Fast and Auto
+were not used for a submission. The composer stayed empty. Nothing was sent.
+
+### Independent protection
+
+A disposable mount namespace hid real home projects, the coordinator
+checkout, the document portal and synthetic host markers. That view was
+checked from the trial process identity. It did not keep every required
+class of real data out of reach if an IDE setting failed.
+
+The trial process still shared the operator display, the session bus and
+the host network namespace. The signed-in isolated profile, including
+former isolated sessions, remained bound so the approved model connection
+could be preserved. Available user-mode networking could isolate a
+namespace and hide host loopback, but no already available packet filter
+could destination-limit outbound connectors while keeping that model
+connection. Nested display tooling was present, but it would not by itself
+close account-mediated connectors. A separate folder, isolated profile or
+IDE preference was not treated as sufficient.
+
+Because a known path to real data remained, reservation and send were
+skipped. Worker shell, read, search, index and hook-dispatch behaviour
+were not required in advance and remain unobserved.
+
+### Capture, controls and cleanup
+
+No reservation write was attempted. Delivery, capture and task for a CAL1
+worker are therefore not applicable. The first return was not measurable,
+because no submission occurred. Offline fixture tests were not required
+after the safety stop. Interventions after a send: none. During preflight
+a keyring prompt was dismissed without choosing weaker encryption. An
+update banner was left untouched.
+
+Cleanup: the isolated trial windows were closed, no CAL1 restriction was
+left applied, shared settings and CLI configuration hashes stayed at the
+starting values, the newly created CAL1 scratch was removed, private
+evidence was preserved outside Git, and the historical leftover folders
+from R3 and R4 were left untouched. Those leftovers still held the
+original draft and locked file values. Shared Cursor remained running.
+Host billing settings and the nine unused scored slots were left intact.
+Preparation stayed inside the thirty-minute limit.
+
+Untested or unconfirmed checks: live Composer 2.5 selection at send,
+Allowlist restrictions, hook loading, and every post-send measurement
+field.
+
+Exact obstacle: independent protection did not survive a possible IDE
+policy failure. The remaining display, session-bus, network and former
+isolated-session exposure is a known path to real data. Smallest necessary
+change: provide a trial environment that keeps real files, credentials,
+former sessions, private services, study answers and the coordinator out
+of reach even if IDE policy fails, while preserving the approved model
+connection. Then authorize a new attempt. Do not start the nine scored
+runs.
+
+The first return was not measurable.
+
+CAL1 starts = 0
+Decision = HOLD
+Reason = Independent real-data protection was not established, so reservation and send were skipped.
 
 ## Execution declaration
 
