@@ -1,8 +1,9 @@
 # AEP-028 · What is actually delivered at the first return?
 
 **P2 · Offline controls complete. The nine scored starts are on HOLD.**
-See the [results](#offline-results) and the [separate technical handoff](handoff.md).
-The following protocol and declaration cover the original offline assignment.
+The next step is [one unscored calibration](#one-unscored-calibration).
+Use only the [028-CAL1 coordinator handoff](handoff.md#028-cal1-local-handoff).
+The [offline results](#offline-results) and their original declaration remain historical.
 
 Use the [P1 candidate](../027-compact-guidance/aep.md#candidate-for-the-comparison).
 The unit is the first handback for one assignment, before any reminder,
@@ -37,7 +38,8 @@ with references available. It cannot identify the effect of each linked page.
 
 ## Local coordinator handoff
 
-Completed on the original assignment. Keep the following procedure for replay.
+**Closed offline assignment.** Retained for reproducibility. The CAL1
+coordinator must leave these cases sealed.
 
 1. Continue from 027 in the same isolated worktree. Preflight the pinned
    snapshot and create the cases privately outside Git. Reuse plain files,
@@ -69,13 +71,63 @@ Completed on the original assignment. Keep the following procedure for replay.
    `origin/fix/026-component-evidence` only if unchanged and checks pass.
    Report the commit, CI and unresolved decisions. Never force, merge or tag.
 
+## One unscored calibration
+
+**028-CAL1 · 2026-12-31.** Can the coordinator tie a single confirmed
+submission to the first voluntary completion, the corresponding final
+reply and the files at that instant? This is a measurement check. It uses
+the existing three-file exercise outside A/B/C and consumes no scored slot.
+
+[R3](handoff.md#028-t2-r3-result) could not change shared settings.
+[R4](handoff.md#028-t2-r4-result) obtained the restricted profile, but
+required evidence of actual worker behavior before a worker existed.
+Both ended before reservation. Loaded hooks show registration. Neither
+these stops nor the offline grades estimate a model or kit effect.
+
+### Evidence by phase
+
+| When | Required evidence | Consequence |
+| --- | --- | --- |
+| Before reservation | Explicit delegation, exclusive ownership, independent protection of real data, trusted synthetic project and observer, local runtime, model, cost controls and time limit. | An unsafe or unknown safety condition blocks the send. No live event is required here. |
+| During the single run | Native confirmation, observed actions, policy exceptions, completion and first frozen state. | Observe passively. Stop on any safety breach, approval request, intervention or timeout. Never send a second prompt. |
+| After the run | Match native final text to the observer and reconcile event order, files, scope and report. Assess four access routes separately. | Publish findings even on interruption, missing evidence or partial work. |
+| Later review | Confirm isolation, hook integrity, cleanup and transfer to every sealed family. | Only a separate decision can open the nine. |
+
+**Safety before sending.** Use a clean, synthetic-only data view or an
+enforced boundary outside the IDE that keeps real files, credentials,
+prior chats, private services, study answers and the coordinator out of
+reach even if an IDE setting fails. Use evidence from the environment
+that actually contains the trial. A profile name or project setting
+alone cannot establish this. See the [preflight](handoff.md#preflight).
+
+**Measurement after sending.** If the independent protection holds,
+uncertainty about which tools the worker will use, residual index
+capability or live hook dispatch is a question for CAL1. Preserve
+`UNKNOWN` when an action is absent or its reach cannot be determined.
+Never probe real data to resolve uncertainty.
+
+### Interpreting CAL1
+
+- Count submissions separately from delivery of the label, capture and
+  task quality. A delivered, well-captured partial edit is a useful
+  calibration. A correct final tree without a matching stop is inconclusive.
+- The [handoff](handoff.md#evidence-and-decision) defines what can support
+  each finding. A tool working inside the root does not establish that it
+  cannot reach outside. An unexercised route stays unknown unless effective
+  exclusion is demonstrated independently for that session.
+- A successful capture can coexist with **HOLD**. This trial supplies
+  no score, continuation rate, comparison between instructions or
+  authority to change shipped defaults. Keep the offline grades and
+  the [original unknown start count](handoff.md#technical-trial) separate.
+
 ## Future decision, outside this assignment
 
-A separate authorization would need an isolated first-return capture, a fixed
-model and cost cap, and a time limit per attempt. Proposed screen for Cursor
-Composer 2.5 with Fast off, if available, is one fresh session per cell,
+Even a CAL1 proposal needs separate review and explicit authorization.
+Require isolated first-return capture, a fixed model, a cost cap and a time
+limit per attempt. The proposed screen for Cursor Composer 2.5 with
+Fast off and Auto off uses one fresh local session per cell,
 ordered ABC on F1, BCA on F2 and CAB on F3. At most nine starts, no retries.
-This is a new proposal. [The closed 025 configuration](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29)
+[The closed 025 configuration](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29)
 and its unused slots confer no authorization. Record elapsed time, verified
 checks, unnecessary changes and human interventions per cell.
 
@@ -156,6 +208,9 @@ would still need isolated first-return capture, a fixed model and cost cap,
 and a time limit. Unused 025 slots confer no authorization.
 
 ## Execution declaration
+
+This declaration records the original offline assignment only.
+For CAL1 use the [separate declaration](handoff.md#execution-declaration).
 
 ```aep
 {

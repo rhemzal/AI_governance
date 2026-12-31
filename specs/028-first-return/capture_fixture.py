@@ -1,4 +1,4 @@
-"""Disposable Linux fixture for the unscored 028-T2-R2 observation. No IDE launcher."""
+"""Disposable Linux fixture for one unscored AEP-028 observation. No IDE launcher."""
 
 import fcntl
 import hashlib
