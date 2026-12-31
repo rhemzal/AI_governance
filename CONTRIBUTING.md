@@ -53,10 +53,10 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
-- **Current handoff** — [028-CAL1 · One unscored observation in Cursor](specs/028-first-return/handoff.md#028-cal1-local-handoff).
-  [R3](specs/028-first-return/handoff.md#028-t2-r3-result) and [R4](specs/028-first-return/handoff.md#028-t2-r4-result) closed with zero starts.
-  [The revised method](specs/028-first-return/aep.md#one-unscored-calibration) separates data protection before sending from observations during the run.
-  Only explicit delegation can open the calibration. Check the [CAL1 record](specs/028-first-return/handoff.md#028-cal1-result) before acting. All nine scored starts stay on hold.
+- **Current handoff** — [028-ENV1 · Review isolation on this machine](specs/028-first-return/handoff.md#028-env1-local-handoff).
+  [CAL1 closed with zero submissions](specs/028-first-return/handoff.md#028-cal1-result). No first return was available.
+  Check the [ENV1 record](specs/028-first-return/handoff.md#028-env1-result) before acting. No worker starts.
+  [All nine scored runs remain on hold](specs/028-first-return/aep.md#cal1-decision).
   See [026 · Component audit](specs/026-component-evidence/aep.md),
   [027 · Compact guidance results](specs/027-compact-guidance/aep.md#offline-results)
   and [028 · Offline controls](specs/028-first-return/aep.md#offline-results).

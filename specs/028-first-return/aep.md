@@ -1,8 +1,9 @@
 # AEP-028 · What is actually delivered at the first return?
 
 **P2 · Offline controls complete. The nine scored starts are on HOLD.**
-The next step is [one unscored calibration](#one-unscored-calibration).
-Use only the [028-CAL1 coordinator handoff](handoff.md#028-cal1-local-handoff).
+[CAL1 closed before submission](#cal1-decision). No first return was available.
+The only current assignment is the [028-ENV1 local review](handoff.md#028-env1-local-handoff).
+It uses no worker and cannot release any scored slot.
 The [offline results](#offline-results) and their original declaration remain historical.
 
 Use the [P1 candidate](../027-compact-guidance/aep.md#candidate-for-the-comparison).
@@ -38,8 +39,7 @@ with references available. It cannot identify the effect of each linked page.
 
 ## Local coordinator handoff
 
-**Closed offline assignment.** Retained for reproducibility. The CAL1
-coordinator must leave these cases sealed.
+**Closed offline assignment.** Retained for reproducibility. Keep these cases sealed.
 
 1. Continue from 027 in the same isolated worktree. Preflight the pinned
    snapshot and create the cases privately outside Git. Reuse plain files,
@@ -73,7 +73,7 @@ coordinator must leave these cases sealed.
 
 ## One unscored calibration
 
-**028-CAL1 · 2026-12-31.** Can the coordinator tie a single confirmed
+**028-CAL1 · Closed 2026-12-31.** Can the coordinator tie a single confirmed
 submission to the first voluntary completion, the corresponding final
 reply and the files at that instant? This is a measurement check. It uses
 the existing three-file exercise outside A/B/C and consumes no scored slot.
@@ -98,7 +98,7 @@ enforced boundary outside the IDE that keeps real files, credentials,
 prior chats, private services, study answers and the coordinator out of
 reach even if an IDE setting fails. Use evidence from the environment
 that actually contains the trial. A profile name or project setting
-alone cannot establish this. See the [preflight](handoff.md#preflight).
+alone cannot establish this. See the [preflight](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#preflight).
 
 **Measurement after sending.** If the independent protection holds,
 uncertainty about which tools the worker will use, residual index
@@ -111,7 +111,7 @@ Never probe real data to resolve uncertainty.
 - Count submissions separately from delivery of the label, capture and
   task quality. A delivered, well-captured partial edit is a useful
   calibration. A correct final tree without a matching stop is inconclusive.
-- The [handoff](handoff.md#evidence-and-decision) defines what can support
+- The [archived protocol](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#evidence-and-decision) defines what can support
   each finding. A tool working inside the root does not establish that it
   cannot reach outside. An unexercised route stays unknown unless effective
   exclusion is demonstrated independently for that session.
@@ -120,11 +120,36 @@ Never probe real data to resolve uncertainty.
   authority to change shipped defaults. Keep the offline grades and
   the [original unknown start count](handoff.md#technical-trial) separate.
 
+## CAL1 decision
+
+**No captured return. Keep all nine on HOLD.** The [published result](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#028-cal1-result)
+at `7eb9cec` directly follows the [delegation](https://github.com/rhemzal/AI_governance/commit/569848a731bb4305e5463320972adf7199e8b98d).
+The only change replaced the pending record. There was no reservation and
+the coordinator documented zero submissions. There is no response to
+grade and no observation of early stopping or of recorder failure.
+
+The cost check passed. The trial hid real project files, but still shared
+the display, session bus and host network. Its authenticated profile
+retained earlier sessions. The coordinator could not show that real data
+would stay out of reach if the IDE policy failed. No live model selection,
+hook dispatch, first stop or transfer to the three families was observed.
+These findings describe the setup. They provide no evidence of a data
+leak or of Composer 2.5 performance.
+
+[028-ENV1](handoff.md#028-env1-local-handoff) asks which concrete change,
+if any, could close those exposures on this machine. Retire the unchanged
+setup. Only new evidence for a specific alternative warrants reviewing
+another **unscored** calibration under a new mandate.
+
 ## Future decision, outside this assignment
 
-Even a CAL1 proposal needs separate review and explicit authorization.
-Require isolated first-return capture, a fixed model, a cost cap and a time
-limit per attempt. The proposed screen for Cursor Composer 2.5 with
+A local feasibility review alone cannot qualify the nine. First require a
+newly authorized unscored trial, one confirmed submission and PASS on every
+[measurement and protection field](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#evidence-and-decision)
+including transfer and cleanup. Task quality is recorded separately.
+Opening the nine then requires separate review and explicit authorization,
+isolated first-return capture, a fixed model, a cost cap and a time limit
+per attempt. The proposed screen for Cursor Composer 2.5 with
 Fast off and Auto off uses one fresh local session per cell,
 ordered ABC on F1, BCA on F2 and CAB on F3. At most nine starts, no retries.
 [The closed 025 configuration](../025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29)
@@ -210,7 +235,7 @@ and a time limit. Unused 025 slots confer no authorization.
 ## Execution declaration
 
 This declaration records the original offline assignment only.
-For CAL1 use the [separate declaration](handoff.md#execution-declaration).
+For ENV1 see the [current declaration](handoff.md#execution-declaration).
 
 ```aep
 {
