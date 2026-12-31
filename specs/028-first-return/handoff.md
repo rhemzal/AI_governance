@@ -119,7 +119,83 @@ for that revision. Report UNCONFIRMED if either ref or the record differs.
 
 ## 028-ENV1 result
 
-PENDING
+Recorded 2026-12-31. Local isolation review only. No Cursor window, worker,
+reservation, prompt, sign-in, install, guest start or settings change.
+The tested revision is `715c279bb77f38ab76536248748bd2f5fb75b053`.
+Elapsed time stayed inside the twenty-minute limit. CAL1 was not repeated.
+The nine scored runs were not started.
+
+### Ownership and option considered
+
+After fetch, the branch and draft pull request both resolved to the
+delegated revision. The public ENV1 block was still unfilled. No competing
+ENV1 owner was present. The coordinator used a clean detached worktree at
+that revision.
+
+The published CAL1 setup remains insufficient and was not reused. The
+review then looked for at most one existing local option: a private
+graphical session, a distinct user session, or a disposable guest already
+available on this computer. None of those existed. Tools present on the
+path, unused images and the operator session were not treated as a
+candidate. No candidate was assembled from partial controls.
+
+Checked, without starting anything: current login seats and sessions,
+already running displays, already available guest managers and unused
+local images, nested-display helpers, user-mode network helpers and
+whether a packet filter was already installed. Profile contents, private
+chats, logs and personal files were left unopened.
+
+### Findings
+
+No existing candidate was available, so the five candidate findings stay
+unknown. The checks below record why no current option could take PASS.
+
+| Exposure | Finding | Basis |
+| --- | --- | --- |
+| Display | UNKNOWN | No private graphical session was already running. Only the operator display was present. A nested-display helper on the path is not an existing isolated session. |
+| Session bus | UNKNOWN | Only the operator user session was active. No distinct trial session or bus was already in place. A session helper on the path is not an existing boundary. |
+| Network | UNKNOWN | No independently enforced destination policy was already installed. User-mode network helpers cannot by themselves exclude unrelated connectors while preserving the model connection. |
+| Profile | UNKNOWN | No clean trial identity was already available. Profile contents were not inspected. The earlier signed-in isolated profile is not a clean history boundary. |
+| Storage | UNKNOWN | No existing candidate session exposed a synthetic-only file view. A mount tool on the path is not an existing candidate. |
+
+### Smallest next decision
+
+The first actionable change on this machine is an operator-authorized
+private graphical session with its own display and its own session bus,
+using helpers already present. That change needs operator consent. It
+does not need a new install. Extra paid cost is not expected for that
+step. Verify it by showing that a process in the new session cannot open
+the operator display, clipboard, screen, session bus, portals or keyring.
+
+That first change would still leave network, profile and storage open.
+A later authorized step would need an independently enforced network
+policy that blocks private services and unrelated connectors while
+keeping the approved model connection. No packet filter is installed
+now, so that step needs operator consent and may need a system package
+change. Extra Cursor cost is not expected; other cost stays UNKNOWN.
+Verify it by showing the model endpoint reachable and a private service
+plus an unrelated connector unreachable, without probing personal data.
+
+A clean trial identity is a separate operator action. It needs a history
+boundary with no former sessions, synced operator data or account
+integrations. Sign-in or account preparation requires the operator.
+Whether a clean signed-in identity already exists is UNKNOWN. Extra
+account cost is UNKNOWN. Verify it from metadata that the trial identity
+has no former sessions or operator secrets, without opening private
+chats.
+
+Storage can be closed only inside that same future candidate, by exposing
+synthetic files alone and keeping real files, answers, recorder and
+coordinator state out of reach. Verify the trial view from the candidate
+process identity.
+
+Do not implement these changes from this review. Do not start a guest or
+a model session. Even a later CANDIDATE would still need a separate
+decision and a new unscored calibration. The nine remain closed.
+
+ENV1 starts = 0
+ENV1 outcome = BLOCKED
+Decision = HOLD
 
 ## Execution declaration
 
