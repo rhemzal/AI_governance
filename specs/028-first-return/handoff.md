@@ -1,8 +1,49 @@
 # AEP-028 · One unscored calibration in Cursor
 
-**028-CAL2 closed at one interrupted start. All nine scored runs remain on HOLD.**
-[CAL2 evidence](#028-cal2-result) · [CAL1 decision](aep.md#cal1-decision) ·
-[Earlier results](#closed-assignments)
+**028-CAL3 closed at one accidental start. All nine scored runs remain on HOLD.**
+[CAL3 evidence](#028-cal3-result) · [CAL2 evidence](#028-cal2-result) ·
+[CAL1 decision](aep.md#cal1-decision) · [Earlier results](#closed-assignments)
+
+## 028-CAL3 result
+
+Recorded 2027-01-01. One confirmed accidental submission. The generated
+calibration prompt was not submitted. No reservation was published.
+The source revision is `006c355d340b2a381040c62ab004de54f63f5bd3`.
+The operator authorized continuation after CAL2. CAL1 and CAL2 stay
+closed. The nine scored runs were not started.
+
+The live isolated chat showed This Computer. The selected model was
+Grok 4.7 High, not Composer 2.5. Fast and Auto were not confirmed off
+for a calibration send. Independent protection held: the jailed process
+used a private display, a private session bus and a network namespace
+that allowed the approved model hosts and hid the operator home,
+coordinator checkout, leftover folders and operator display.
+
+A folder-dialog path was typed into the composer by mistake and
+submitted. The started chat confirmed native dispatch. The opened
+workspace was the project hook folder, not the synthetic work root.
+The trusted observer stayed blank. The files remained DRAFT, DRAFT and
+LOCKED. Stop clicks did not halt the run before a reply arrived. No
+second prompt was sent. The generated calibration prompt stayed unused.
+
+Delivery = UNKNOWN
+Capture = FAIL
+Shell = UNKNOWN
+Reads = UNKNOWN
+Search = UNKNOWN
+Indexing = UNKNOWN
+Hook integrity = UNKNOWN
+Transfer = UNKNOWN
+Cleanup = PASS
+Task = FAIL
+
+Delivery stays UNKNOWN because the accidental submission was not the
+calibration prompt and no calibration label could appear. Capture
+failed: the observer did not record a calibration start. The first
+return was not measurable.
+
+CAL3 starts = 1
+Decision = HOLD
 
 ## 028-CAL2 result
 
