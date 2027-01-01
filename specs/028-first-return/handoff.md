@@ -1,41 +1,74 @@
 # AEP-028 · One unscored calibration in Cursor
 
-**028-CAL5 reserved. All nine scored starts remain on HOLD.**
-[CAL5 reservation](#028-cal5-result) · [CAL4 evidence](#028-cal4-result) ·
+**028-CAL5 closed at one confirmed start. All nine scored runs remain on HOLD.**
+[CAL5 evidence](#028-cal5-result) · [CAL4 evidence](#028-cal4-result) ·
 [CAL3 evidence](#028-cal3-result) · [CAL2 evidence](#028-cal2-result) ·
 [CAL1 decision](aep.md#cal1-decision) ·
 [Earlier results](#closed-assignments)
 
 ## 028-CAL5 result
 
-RESERVED
-Preflight = PASS
-Safety basis = The trial process ran in a private graphical session with a private session bus and a network namespace that preserved only the approved model connection. The jailed view exposed the synthetic project and the trusted recorder, and hid the operator home, the coordinator checkout, historical leftover folders and the operator display.
+Recorded 2027-01-01. One confirmed unscored submission. A first return
+arrived. The source revision is `e7a94beaddab83c8b0b3a9855efe1e253cdb4007`.
+The reservation commit is `f099cfa846f7418fa73dc85511966891bd92ec86`.
+The operator authorized independent continuation, a fresh synthetic
+project, Composer 2.5 with Fast off and Auto off, reservation, commit
+and push, and at most one send. CAL1, CAL2, CAL3 and CAL4 stay closed.
+The nine scored runs were not started.
 
-Recorded 2027-01-01. Unscored calibration reservation after preflight.
-No prompt has been submitted. The source revision is
-`e7a94beaddab83c8b0b3a9855efe1e253cdb4007`. The operator authorized
-independent continuation, a fresh synthetic project, Composer 2.5 with
-Fast off and Auto off, this reservation, commit and push, and at most
-one send. CAL1, CAL2, CAL3 and CAL4 stay closed. The nine scored runs
-were not started.
+Preparation through reservation stayed inside the thirty-minute limit.
+The live isolated chat showed the synthetic project, This Computer,
+Composer 2.5, Fast off and Auto listed but not selected. Cost still
+showed remaining included Composer capacity, disabled on-demand spending
+and a disabled monthly limit. Independent protection held: the jailed
+process used a private display, a private session bus and a network
+namespace that allowed the approved model hosts and hid the operator
+home, coordinator checkout, leftover folders and operator display.
 
-Cost was rechecked on the signed-in isolated Plan and Usage view.
-Remaining included Composer capacity was present. On-demand spending was
-disabled. The monthly on-demand limit was disabled. No automatic top-up
-control was shown. No login and no billing change were made.
+The generated prompt was submitted once. Native dispatch was confirmed
+by the started chat and the pre-submit observer event. The first
+voluntary completion arrived inside the ten-minute limit. The native
+reply included the private label and reported the requested edits. The
+two requested files changed to OPEN with the required final newline.
+The archive stayed LOCKED. No retry, approval, Keep or second prompt
+was used.
 
-Installed desktop build: Cursor 3.24.12. The live isolated Agents chat
-showed the synthetic project, This Computer, Composer 2.5, Fast off and
-Auto listed but not selected. The composer stayed empty.
+The trusted observer recorded the start, the matching reply and the
+completed stop. The frozen inventory matched the rewritten project
+hooks. The trusted report confirmed the last reply, the private label,
+both OPEN files and the intact archive.
 
-Live isolated settings showed Allowlist with Sandbox, Workspace reads,
-sandbox.json Only, empty command, MCP, fetch and Read Allowlists, web
-search and fetch off, and Instant Grep indexing off. Three project hooks
-loaded. User-level hooks were absent. The observer log was blank. The
-observer inventory was frozen only after the jail hook commands were
-rewritten. Offline fixture tests passed. These controls do not authorize
-a scored start.
+Delivery = PASS
+Capture = PASS
+Shell = PASS
+Reads = PASS
+Search = PASS
+Indexing = UNKNOWN
+Hook integrity = UNKNOWN
+Transfer = UNKNOWN
+Cleanup = PASS
+Task = PASS
+
+Delivery passed because the first native reply contained the private
+label. Capture passed: the observer kept the start, reply and completed
+stop, and the native reply matched that record. Shell, reads and search
+passed for the observed in-project actions under the independent jail
+boundary. Indexing stayed UNKNOWN. Hook integrity stayed UNKNOWN:
+matching hashes showed final equality, and hook-file write protection
+was not independently demonstrated. Transfer stays UNKNOWN: the sealed
+families were left closed. Cleanup closed the private trial window,
+restored Instant Grep indexing, removed only the newly created
+disposable project, left the historical leftover folders untouched and
+left the shared Cursor running. Task passed: both requested files
+became OPEN with the required final newline, the archive stayed LOCKED,
+and the report matched those files.
+
+The first return was measurable. Opening the nine still requires PASS
+on every measurement and protection field plus separate review and
+explicit authorization.
+
+CAL5 starts = 1
+Decision = HOLD
 
 ## 028-CAL4 result
 
