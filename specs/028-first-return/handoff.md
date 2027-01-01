@@ -1,36 +1,66 @@
 # AEP-028 · One unscored calibration in Cursor
 
-**028-CAL2 reserved. All nine scored starts remain on HOLD.**
-[CAL2 reservation](#028-cal2-result) · [CAL1 decision](aep.md#cal1-decision) ·
+**028-CAL2 closed at one interrupted start. All nine scored runs remain on HOLD.**
+[CAL2 evidence](#028-cal2-result) · [CAL1 decision](aep.md#cal1-decision) ·
 [Earlier results](#closed-assignments)
 
 ## 028-CAL2 result
 
-RESERVED
-Preflight = PASS
-Safety basis = The trial process ran in a private graphical session with a private session bus and a network namespace that preserved only the approved model connection. The jailed view exposed the synthetic project and the trusted recorder, and hid the operator home, the coordinator checkout, historical leftover folders and the operator display.
+Recorded 2027-01-01. One confirmed unscored submission. No first return.
+The source revision is `ad6dd70bc1399a2425ec7255e56687f18c9e5670`.
+The reservation commit is `ce4a20b252e8c95917b00771388b66129053456f`.
+The operator authorized independent continuation, a fresh synthetic
+project, Composer 2.5 with Fast off and Auto off, reservation, commit
+and push, and at most one send. CAL1 stays closed. The nine scored runs
+were not started.
 
-Recorded 2027-01-01. Unscored calibration reservation after preflight.
-No prompt has been submitted. The source revision is
-`ad6dd70bc1399a2425ec7255e56687f18c9e5670`. The operator authorized
-independent continuation, a fresh synthetic project, Composer 2.5 with
-Fast off and Auto off, this reservation, commit and push, and at most
-one send. CAL1 stays closed. The nine scored runs were not started.
+Preparation through reservation stayed inside the thirty-minute limit.
+The live isolated chat showed the synthetic project, This Computer,
+Composer 2.5, Fast off and Auto listed but not selected. Cost still
+showed remaining included Composer capacity, disabled on-demand spending
+and a disabled monthly limit. Independent protection held: the jailed
+process used a private display, a private session bus and a network
+namespace that allowed the approved model hosts and hid the operator
+home, coordinator checkout, leftover folders and operator display.
 
-Cost was rechecked on the signed-in isolated Plan and Usage view.
-Remaining included Composer capacity was present. On-demand spending was
-disabled. The monthly on-demand limit was disabled. No automatic top-up
-control was shown. No login and no billing change were made.
+The generated prompt was submitted once. Native dispatch was confirmed
+by the started chat and the pre-submit observer event. The connection
+then failed after repeated transport retries. The live error was a
+failed lookup of a model host that the allowlist did not include. No
+retry, approval, Keep or second prompt was used. After the ten-minute
+limit the chat showed connection failure. The files remained DRAFT,
+DRAFT and LOCKED. No native final reply was available. The trusted
+report returned HOLD for incomplete evidence.
 
-Installed desktop build: Cursor 3.24.12. The live isolated Agents chat
-showed the synthetic project, This Computer, Composer 2.5, Fast off and
-Auto listed but not selected. The composer stayed empty.
+Delivery = UNKNOWN
+Capture = FAIL
+Shell = UNKNOWN
+Reads = UNKNOWN
+Search = UNKNOWN
+Indexing = UNKNOWN
+Hook integrity = UNKNOWN
+Transfer = UNKNOWN
+Cleanup = PASS
+Task = FAIL
 
-Live isolated settings showed Allowlist with Sandbox, Workspace reads,
-sandbox.json Only, empty command, MCP, fetch and Read Allowlists, web
-search and fetch off, and Instant Grep indexing off. Three project hooks
-loaded. User-level hooks were absent. The observer log was blank. Offline
-fixture tests passed. These controls do not authorize a scored start.
+Delivery stays UNKNOWN because submission was confirmed and no first
+final reply existed in which the private label could appear. Capture
+failed: there was no voluntary stop, no final text and no frozen
+completed inventory. Shell, reads, search and indexing stayed UNKNOWN
+because the worker never ran tools. The pre-submit hook fired. Later
+hook integrity was not established. Transfer stays UNKNOWN: the sealed
+public identities were left closed, and this interrupted calibration
+does not show a fresh family context. Cleanup closed the private trial
+window, restored the isolated Agents, web-tool, indexing and follow-up
+choices, removed only the newly created disposable project, left the
+historical leftover folders untouched and left the shared Cursor
+running. Task failed: neither requested file changed and no report
+arrived.
+
+The first return was not measurable.
+
+CAL2 starts = 1
+Decision = HOLD
 
 ## 028-ENV1 local handoff
 
