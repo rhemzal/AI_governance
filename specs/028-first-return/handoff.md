@@ -1,8 +1,36 @@
-# AEP-028 · Can this computer host an isolated trial?
+# AEP-028 · One unscored calibration in Cursor
 
-**CAL1 closed at zero starts. All nine scored runs remain on HOLD.**
-[Decision](aep.md#cal1-decision) · [CAL1 evidence](#028-cal1-result) ·
+**028-CAL2 reserved. All nine scored starts remain on HOLD.**
+[CAL2 reservation](#028-cal2-result) · [CAL1 decision](aep.md#cal1-decision) ·
 [Earlier results](#closed-assignments)
+
+## 028-CAL2 result
+
+RESERVED
+Preflight = PASS
+Safety basis = The trial process ran in a private graphical session with a private session bus and a network namespace that preserved only the approved model connection. The jailed view exposed the synthetic project and the trusted recorder, and hid the operator home, the coordinator checkout, historical leftover folders and the operator display.
+
+Recorded 2027-01-01. Unscored calibration reservation after preflight.
+No prompt has been submitted. The source revision is
+`ad6dd70bc1399a2425ec7255e56687f18c9e5670`. The operator authorized
+independent continuation, a fresh synthetic project, Composer 2.5 with
+Fast off and Auto off, this reservation, commit and push, and at most
+one send. CAL1 stays closed. The nine scored runs were not started.
+
+Cost was rechecked on the signed-in isolated Plan and Usage view.
+Remaining included Composer capacity was present. On-demand spending was
+disabled. The monthly on-demand limit was disabled. No automatic top-up
+control was shown. No login and no billing change were made.
+
+Installed desktop build: Cursor 3.24.12. The live isolated Agents chat
+showed the synthetic project, This Computer, Composer 2.5, Fast off and
+Auto listed but not selected. The composer stayed empty.
+
+Live isolated settings showed Allowlist with Sandbox, Workspace reads,
+sandbox.json Only, empty command, MCP, fetch and Read Allowlists, web
+search and fetch off, and Instant Grep indexing off. Three project hooks
+loaded. User-level hooks were absent. The observer log was blank. Offline
+fixture tests passed. These controls do not authorize a scored start.
 
 ## 028-ENV1 local handoff
 
