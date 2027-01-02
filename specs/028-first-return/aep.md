@@ -1,9 +1,10 @@
 # AEP-028 · What is actually delivered at the first return?
 
 **P2 · Offline controls complete. The nine scored starts are on HOLD.**
-[CAL1 closed before submission](#cal1-decision). No first return was available.
-The only current assignment is the [028-ENV1 local review](handoff.md#028-env1-local-handoff).
-It uses no worker and cannot release any scored slot.
+[CAL5 recorded a measurable first return](#env1-and-cal2-through-cal5).
+Use only the [028-CAL6 coordinator handoff](handoff.md#028-cal6-local-handoff).
+Review the existing evidence first. A repeat needs a specific gap and a
+direct operator mandate. No scored session is authorized.
 The [offline results](#offline-results) and their original declaration remain historical.
 
 Use the [P1 candidate](../027-compact-guidance/aep.md#candidate-for-the-comparison).
@@ -136,15 +137,55 @@ hook dispatch, first stop or transfer to the three families was observed.
 These findings describe the setup. They provide no evidence of a data
 leak or of Composer 2.5 performance.
 
-[028-ENV1](handoff.md#028-env1-local-handoff) asks which concrete change,
-if any, could close those exposures on this machine. Retire the unchanged
-setup. Only new evidence for a specific alternative warrants reviewing
-another **unscored** calibration under a new mandate.
+[ENV1](handoff.md#028-env1-result) subsequently assessed what was already
+available on the same machine. Its scope excluded starting or changing
+the environment.
+
+## ENV1 and CAL2 through CAL5
+
+**Reviewed 2027-01-02 at [5e9dc63](https://github.com/rhemzal/AI_governance/commit/5e9dc63cc22ae4ed39c9c5ddf5de7b0dcfc9f487).**
+The eight commits after [715c279](https://github.com/rhemzal/AI_governance/commit/715c279bb77f38ab76536248748bd2f5fb75b053)
+form a single chain. Each changed only the handoff. ENV1 replaced only
+its pending entry. CAL2, CAL4 and CAL5 each have a reservation directly
+between the stated source and result. CAL3 is an unreserved incident.
+The CAL1 publication checker covers a different record. This review used
+the actual Git parents, changed paths, reservation text and outcome fields.
+
+| Record | What the coordinator reported | Implication |
+| --- | --- | --- |
+| [ENV1](handoff.md#028-env1-result) | Zero submissions. No existing candidate. Five UNKNOWN findings. | BLOCKED for that inventory. A later temporary environment is a different observation. |
+| [CAL2](handoff.md#028-cal2-result) | One Composer 2.5 dispatch. A required model host was missing from the allowlist. No final reply. | Transport failure. No behavioral inference. |
+| [CAL3](handoff.md#028-cal3-result) | A path reached a Grok 4.7 High chat in the hook directory. The intended prompt was never sent. | Count the accidental dispatch. Exclude it from Composer evidence. A project hook cannot cover an unopened project. |
+| [CAL4](handoff.md#028-cal4-result) | One Composer reply. Hooks changed after fingerprinting. Both files lacked the requested final newline despite the report. | Delivery passed. Capture and task failed. This observed discrepancy has no matching stop snapshot. |
+| [CAL5](handoff.md#028-cal5-result) | One Composer reply. Final hook paths preceded fingerprinting. The native reply, label and first completed stop matched. Two OPEN lines with final LF and the LOCKED archive were recorded. | Delivery, capture and task passed for this unscored case. No intervention was reported. |
+
+Four dispatches include three intended Composer submissions, two returned
+Composer replies and **one matched first return**. The incident is included
+only in the dispatch count. Zero scored starts. This is no estimate of
+completion, autonomy or the benefit of any entry. The earlier unmeasured
+attempt and six non-starts through CAL1 remain unchanged.
+
+**What changed on this computer?** The [CAL5 reservation](https://github.com/rhemzal/AI_governance/blob/f099cfa846f7418fa73dc85511966891bd92ec86/specs/028-first-return/handoff.md#028-cal5-result)
+describes a private display and session bus, a restricted network namespace
+and a file view hiding the operator home and checkout. It reports Cursor
+3.24.12 on This Computer, Composer 2.5, Fast off and Auto unselected.
+The public record cannot independently establish account history isolation,
+connector exclusions or effective access for individual worker routes.
+The submitted Shell, Reads and Search passes describe in-project actions.
+Reconcile them with the effective restrictions before relying on them.
+No raw host evidence was inspected in this review.
+
+**Three fields stayed UNKNOWN in CAL5.** Instant Grep off alone leaves
+index reach unproven. Matching final hashes leave protection during the
+run unproven. A recorder for five files cannot grade F1–F3 by itself.
+[CAL6](handoff.md#028-cal6-local-handoff) checks existing evidence and
+rehearses transfer before the coordinator considers a new observation.
+Later controls cannot retroactively certify CAL5.
 
 ## Future decision, outside this assignment
 
-A local feasibility review alone cannot qualify the nine. First require a
-newly authorized unscored trial, one confirmed submission and PASS on every
+Qualifying evidence must come from one authorized unscored trial with
+one confirmed submission and PASS on every
 [measurement and protection field](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#evidence-and-decision)
 including transfer and cleanup. Task quality is recorded separately.
 Opening the nine then requires separate review and explicit authorization,
@@ -235,7 +276,7 @@ and a time limit. Unused 025 slots confer no authorization.
 ## Execution declaration
 
 This declaration records the original offline assignment only.
-For ENV1 see the [current declaration](handoff.md#execution-declaration).
+For CAL6 see the [current declaration](handoff.md#execution-declaration).
 
 ```aep
 {

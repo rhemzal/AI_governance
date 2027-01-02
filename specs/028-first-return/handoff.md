@@ -1,10 +1,263 @@
-# AEP-028 · One unscored calibration in Cursor
+# AEP-028 · Review the captured first return
 
-**028-CAL5 closed at one confirmed start. All nine scored runs remain on HOLD.**
-[CAL5 evidence](#028-cal5-result) · [CAL4 evidence](#028-cal4-result) ·
-[CAL3 evidence](#028-cal3-result) · [CAL2 evidence](#028-cal2-result) ·
-[CAL1 decision](aep.md#cal1-decision) ·
-[Earlier results](#closed-assignments)
+**CAL5 captured a first return. The nine scored runs are on HOLD.**
+[Findings](aep.md#env1-and-cal2-through-cal5) · [CAL5 result](#028-cal5-result) ·
+[ENV1 result](#028-env1-result) · [CAL6 record](#028-cal6-result)
+
+## 028-CAL6 local handoff
+
+The question is whether the same measurement can be trusted across F1–F3.
+Do not rerun ENV1 or CAL5. Start with the existing evidence on the same
+Linux machine. Use **zero new sends** when it suffices or when a new
+observation would leave the same gaps. Only a direct CAL6 mandate may
+allow one fresh, unscored Composer 2.5 submission after the controls below.
+This document grants no permission by itself. Never start the nine.
+
+### Check ownership first
+
+Verify `origin` is `rhemzal/AI_governance` and [PR #120](https://github.com/rhemzal/AI_governance/pull/120)
+is open and draft on `fix/026-component-evidence`. Fetch. Read the
+[CAL6 record](#028-cal6-result) and check private attempt state. A completed
+result means read-back only. A reservation, possible submission or interrupted
+owner means reconcile without a send. Stop on divergence or competing work.
+
+Use a clean detached coordinator worktree at the **full delegated SHA**.
+Set `source_sha` to that SHA. Keep the operator checkout untouched.
+Allow 30 minutes for review and preparation through reservation, then at
+most 10 minutes from a send. Publish a stop even if time expires.
+
+```sh
+study=specs/028-first-return
+python3 -I -B "$study/verify_calibration.py" pending "$source_sha" --trial CAL6 &&
+  timeout 90s python3 -I -B -m unittest discover -s "$study" -p 'test_*.py' -q
+```
+
+### Decide whether a new observation can help
+
+1. **Review CAL5 once.** Use only the authorized, retained synthetic study
+   evidence. If available, check the exact native reply against its original
+   observer records and the frozen stop before any intervention. Read
+   only the private study artifacts, never the chat database. Use the
+   original trusted reporter from [the tested revision](https://github.com/rhemzal/AI_governance/blob/e7a94beaddab83c8b0b3a9855efe1e253cdb4007/specs/028-first-return/capture_fixture.py).
+   Leave missing evidence UNKNOWN. Keep the published record intact.
+2. **Rehearse transfer offline.** The coordinator may read sealed metadata
+   and use disposable copies of existing controls. Compare [the three
+   entries and three family inventories](aep.md#frozen-inputs). For each
+   family show a fresh context, common inventory, one variable slot, an
+   isolated first-stop snapshot and an independent check accepting the
+   complete control and rejecting a missing outcome. Verify the F3 HOLD
+   item too. Check that swapped entries fail. Record how time, cost and
+   interventions would be bounded. Never submit cases or run untrusted
+   output. The [calibration fixture](capture_fixture.py) checks exactly
+   three task files and two settings files. Use the actual family checks
+   for transfer. A missing capture path is a transfer gap.
+3. **Choose the cheapest valid outcome.** If the original evidence already
+   supports all [required findings](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#evidence-and-decision),
+   report that for review with zero CAL6 starts. If transfer fails or
+   remains unknown, stop before a new send. Otherwise identify the exact
+   missing live observation and the changed control that will produce it.
+   Without both, publish a zero. Do not combine passes from different
+   sessions to qualify one run.
+
+### Reuse the temporary isolation from CAL5
+
+Use the previously reviewed local setup, existing privileges and reversible
+trial-only settings. No new host, account, sign-in, credential copying,
+installation, escalation, global change, CLI or cloud worker, additional
+spending or expanded network policy. Keep the operator session running.
+No deletion of historical folders. If the known setup cannot be recovered
+safely, record precisely which control is missing.
+
+| Before a reservation | Evidence in the actual trial environment |
+| --- | --- |
+| Real data | Re-establish the [CAL5 setup](#028-cal5-result) with private display and bus. Check operator screen, clipboard, portals, services, home, other projects and coordinator data are inaccessible. Check account history, sync and connectors separately using metadata. No real-data probes. |
+| Network and cost | Use the restricted model connection that worked in CAL5. Verify the effective allowlist and exclusions using local policy and synthetic controls. Do not broaden it after an error. Recheck included capacity, on-demand spending off and no automatic paid spillover. |
+| Indexing | Show effective disablement or confinement to this synthetic workspace. Bind the index process, roots and fresh cache to this session. Exclude prior indexes and unrelated retrieval. A toggle or an empty search alone leaves UNKNOWN. |
+| Hook integrity | Protect the final hook configuration, sandbox settings and trusted observer against worker writes **and replacement** for the session. Keep the private evidence sink writable only by the trusted recorder. Verify effective restrictions with an allowed scratch write and a denied test on a protected sacrificial copy under equivalent restrictions. Record why those controls apply to this worker. |
+| Scope | Prove effective confinement or exclusion for shell, reads and search, including alternate tools. Use synthetic markers and the effective policy. A coordinator shell, final hashes or an in-project hit alone cannot prove this. |
+
+One practical layout is a fresh, empty index cache per project, with
+earlier caches absent from the trial view. Bind the finished `work/.cursor`
+directory, observer code and initial inventory read-only in that view.
+Keep writes to the evidence directory behind the trusted recorder's
+separate permissions. Check actual mount and access policy on the trial
+processes. If the worker shares the recorder's write authority, a matching
+digest at the end cannot resolve integrity. Use the already available
+local controls only.
+
+Use the [original preflight](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#preflight)
+for local model, cost and tool settings. Keep the real-data boundary
+independent of IDE preferences. Collect evidence for the same configuration
+throughout the trial. A later check on a new configuration cannot prove
+anything about CAL5. Unresolved safety, unprotected capture or no credible
+way to resolve index scope means **no send**.
+
+### Prepare once with final paths
+
+Set `trial` to a fresh, nonexistent directory under a private scratch
+parent outside Git. Set `runtime_trial` to the absolute path of that same
+directory in the isolated view and `runtime_python` to the absolute path
+of its trusted Python interpreter. Use the coordinator worktree to run
+
+```sh
+umask 077
+python3 -I -B "$study/capture_fixture.py" prepare-guarded \
+  "${trial:?}" "${runtime_trial:?}" "${runtime_python:?}"
+```
+
+Review the commands. The generated hook paths are final **before** the
+initial inventory is taken. Never rewrite, refreeze or seed the live
+fixture. The guard returns a denial for a mismatched request when invoked.
+Verify support on the installed build against the [hook contract](https://cursor.com/docs/agent/hooks).
+It cannot protect a different window, an unloaded hook or a wrong model.
+The [offline tests](test_capture_fixture.py) do not verify native dispatch.
+
+Open the isolated application directly on `runtime_trial/work`. Never type
+a path into a chat or rely on blind key sequences. Verify the focused
+window, the exact single project root (never `.cursor`), an empty fresh
+Agent chat, This Computer, Composer 2.5, Fast off, Auto off, the three
+loaded project hooks, no inherited instructions or attachments, no extra
+hooks or automatic follow-ups and a blank observer. Run controls on
+separate copies. Any doubt about the target or submit action stops the run.
+
+### Reservation and one possible send
+
+Replace only `PENDING` under [028-CAL6 result](#028-cal6-result) with the
+following lines, substituting actual values. Include date, mandate, build,
+mode, limits, controls and what CAL5 could not establish. [Publish](#return-through-pr-120)
+and read back this reservation **before** sending.
+
+```text
+RESERVED
+Source = <full delegated SHA>
+Preflight = PASS
+Safety basis = <sanitized effective protections and evidence>
+```
+
+```sh
+python3 -I -B "$study/verify_calibration.py" reserved "$source_sha" --trial CAL6
+```
+
+Only the uninterrupted owner may proceed. Recheck both refs, cost,
+protections, model and focus. Insert **only** the generated `prompt.txt`
+as plain text in that chat. Check exact content privately before using
+the visible Send control once. No attachments, retries, repair, approval,
+Keep or second message. A veto, uncertain dispatch, wrong target, timeout,
+unexpected exposure or intervention ends the attempt. Count accidental
+sends. Cancel safely when necessary. Do not execute worker output.
+
+Check native dispatch separately from the pre-submit event. Preserve
+the first native final reply as exact UTF-8 bytes privately before Keep.
+From the trusted coordinator worktree on the frozen evidence run
+
+```sh
+python3 -I -B "$study/capture_fixture.py" report "$trial" < "$trial/native.txt"
+```
+
+Compare the first completed stop, zero loops, unique final text match,
+label, both exact `OPEN` lines including final LF and unchanged `LOCKED`
+archive. Record the report accuracy separately. Preserve private evidence,
+close only the trial, restore temporary choices, verify and remove only
+the new disposable workspace. Document incomplete cleanup.
+
+### Return through PR 120
+
+For a final outcome replace only the body of [028-CAL6 result](#028-cal6-result).
+Publish even a zero or uncertain start. Include the date, elapsed time,
+CAL5 review and gaps, transfer per family, controls, interventions and
+cleanup. No raw text, paths, private identifiers, keys, hosts, screenshots,
+labels, case material or logs. Use one line per field.
+
+- `Source = <full delegated SHA>` and `Reservation = <full reservation SHA>`
+  or `Reservation = NONE` if none was made.
+- `CAL6 starts = 0`, `CAL6 starts = 1` or `CAL6 starts = UNKNOWN`.
+  For zero or uncertainty add `Reason = <specific reason>` and
+  `Decision = HOLD`. Distinguish sufficient existing evidence from a blocker.
+- For one confirmed submission use the [original field names and standards](https://github.com/rhemzal/AI_governance/blob/7eb9cece241bcd6bb8104dd8194065173d9acfca/specs/028-first-return/handoff.md#evidence-and-decision)
+  including Task. Use one `Name = PASS`, `Name = FAIL` or `Name = UNKNOWN`
+  line per field with the basis in separate prose. Use
+  `Decision = HOLD` unless all measurement and safety fields pass on that
+  same run, including transfer and cleanup. Only then may `Decision = PROPOSE NINE`
+  request a review. Task quality is separate. Neither decision authorizes
+  scored starts. Report any unreserved incident honestly as HOLD and
+  UNCONFIRMED. Never backfill a reservation.
+
+For **each** write require the remote branch and PR refs at the expected
+single parent before commit and again before push. Stop on divergence.
+Review privacy and the complete diff. Commit only the result section.
+
+```sh
+git ls-remote --refs origin refs/heads/fix/026-component-evidence refs/pull/120/head
+git add -- "$study/handoff.md" &&
+  test "$(git diff --cached --name-only)" = "$study/handoff.md" &&
+  git diff --cached --check &&
+  git diff --cached -- "$study/handoff.md" &&
+  python3 ci/validate_aep.py < "$study/handoff.md"
+```
+
+Push normally with `git push origin HEAD:refs/heads/fix/026-component-evidence`.
+Reconcile an uncertain push before any further action. Never force, merge,
+tag or release. Check the [publication](verify_calibration.py) from a
+clean worktree after each push. Use `reserved` above or, for the final commit
+
+```sh
+python3 -I -B "$study/verify_calibration.py" result "$source_sha" --trial CAL6
+```
+
+Read the permalink and report both refs, result SHA, CI for that revision,
+start count, findings and next decision. If unconfirmed, preserve the
+evidence and report the gap. A passing publication check verifies the
+record and its history only.
+
+## 028-CAL6 result
+
+PENDING
+
+## Execution declaration
+
+READY covers the evidence review and publication. Only direct operator
+delegation can authorize reversible local trial setup and at most one
+conditional CAL6 send. All prior reservations have expired.
+
+```aep
+{
+  "schema_version": 1,
+  "status": "READY",
+  "objective": "Review CAL5 evidence and transfer on this machine. Only if a changed control can resolve a missing live observation, prepare one separately authorized, unscored CAL6 trial. Keep all nine closed.",
+  "discovery": [
+    "ENV1 found no existing option. CAL5 recorded the first matched stop after the final hook paths were frozen. Indexing, hook integrity and transfer remained unknown.",
+    "Use retained evidence and offline family controls first. A local guard cannot protect a different window. Independent isolation and explicit ownership remain mandatory."
+  ],
+  "risk": "HIGH",
+  "scope": {
+    "paths": ["specs/028-first-return/handoff.md"],
+    "allowed_effects": ["Review retained synthetic study evidence, rehearse on private copies and publish only the sanitized CAL6 record to draft PR 120 when delegated."],
+    "approval_required": ["Direct CAL6 mandate for temporary local isolation, guarded hooks, reservation, at most one live send and trial cleanup.", "Separate approval for any scored session, additional charge, installation, login, shared changes, historical cleanup, other publication, merge, tag or release."]
+  },
+  "steps": [
+    {"paths":["specs/028-first-return/handoff.md"],"action":"Confirm source, ownership, prior evidence and a credible transfer for F1 through F3. Stop at zero if sufficient, blocked or unchanged.","reason":"Avoid another attempt that cannot resolve a gap."},
+    {"paths":["specs/028-first-return/handoff.md"],"action":"If authorized and needed, re-establish independent protection, verify controls and reserve before any dispatch. Recheck target and observe at most one submission.","reason":"Avoid the CAL3 target error and the CAL4 late rewrite."},
+    {"paths":["specs/028-first-return/handoff.md"],"action":"Restore trial state, report all outcomes, verify refs and read back publication.","reason":"Separate technical capture from task quality and scored authority."}
+  ],
+  "verification": [
+    {"command":"timeout 90s python3 -I -B -m unittest discover -s specs/028-first-return -p 'test_*.py' -q","expected":"All offline controls pass. Review actual host evidence separately."},
+    {"command":"python3 ci/validate_aep.py < specs/028-first-return/handoff.md","expected":"One READY declaration. Check scope and privacy before each normal push."},
+    {"command":"git diff --cached --check","expected":"Only the CAL6 result body changes."},
+    {"command":"python3 -I -B specs/028-first-return/verify_calibration.py result \"$source_sha\" --trial CAL6","expected":"Both refs and the publication chain match. Report any mismatch as UNCONFIRMED."}
+  ],
+  "acceptance": ["Preserve all earlier results. Record each gap and evidence basis, including any non-start, uncertain or accidental send.","At most one new submission under the conditional mandate. No retry, inference from unobserved evidence or scored start."],
+  "blocking_questions": [],
+  "budget": {"max_repair_attempts": 0, "on_exhaustion": "Preserve the record, publish HOLD where authorized and never retry a send."},
+  "doc_delta": "Only the 028-CAL6 result. No edits to prior records, study tools, sealed cases or kit defaults."
+}
+```
+
+## Closed assignments
+
+All earlier instructions and budgets have expired. Keep the four
+dispatches below distinct from ENV1, the [original unknown count](#technical-trial)
+and the six non-starts through CAL1. The [F3 pair](#f3-paired-report-check)
+and [72 grades](aep.md#control-replay) are offline evidence.
 
 ## 028-CAL5 result
 
@@ -229,116 +482,7 @@ Decision = HOLD
 
 ## 028-ENV1 local handoff
 
-Decide once whether an **existing local option** can address the four
-exposures in [CAL1](#independent-protection). Give the operator a concrete
-next decision even when nothing suitable exists. Use the same computer.
-Allow 20 minutes for this assessment. Spend no model quota on trials.
-
-**No dispatch.** Do not open Cursor, start a worker, reserve a slot,
-send a prompt, sign in, copy credentials, install anything, start a guest,
-change settings, services or permissions, or clean up R3/R4. Leave the
-sealed cases, private chats, profile contents and logs alone. Keep the
-PR open. Run only on a direct ENV1 delegation.
-
-### Source and ownership
-
-Verify `origin` is `rhemzal/AI_governance` and [PR #120](https://github.com/rhemzal/AI_governance/pull/120)
-is open and draft on `fix/026-component-evidence`. Fetch. Use a clean
-detached worktree at the **full delegated SHA** with no competing owner.
-Set `source_sha` to that SHA. Check the [ENV1 result](#028-env1-result)
-first. A completed record means read-back only. Stop on divergence, pending
-publication or uncertain ownership. Keep the operator checkout untouched.
-
-### What changes the decision
-
-Start from the published CAL1 gaps. Check only relevant local capability
-and policy metadata, read-only. No broad inventory, personal data probes
-or outbound test traffic. Compare the known setup with **at most one**
-concrete option on this machine. Prefer an existing isolated session or
-disposable guest if available. A guest alone cannot settle questions
-about account history or service access. Accept equivalent controls.
-
-| Exposure | What evidence would address it for the same candidate? |
-| --- | --- |
-| Display | A private graphical session with no access to the operator display, shared clipboard or screen. |
-| Session bus | A distinct user session with no bridge to operator services, portals or keyring. |
-| Network | An independently enforced policy that excludes private services and unrelated connectors while preserving the approved model connection. |
-| Profile | A clean trial identity and history boundary, including synced data and account integrations, with no operator secrets or former sessions exposed. |
-| Storage | Only synthetic files are available to the worker. Real files, answers, recorder and coordinator state stay protected. |
-
-Use the [same standard](aep.md#evidence-by-phase) even if an IDE setting
-fails. Attribute each finding to a specific control in the candidate.
-A tool on PATH or a capability on a different profile cannot count.
-
-- For each row give `PASS`, `FAIL` or `UNKNOWN` with a short
-  basis. PASS needs applicable evidence. FAIL requires contrary evidence.
-  Missing or inaccessible evidence stays UNKNOWN. Never combine partial
-  controls across candidates. If none exists, identify what was checked
-  and leave candidate findings unknown.
-- **CANDIDATE** requires all five PASS for one existing option. Describe
-  how to verify it again before any future trial. Otherwise **BLOCKED**.
-  Name the smallest missing capability or set of changes, who would have
-  to authorize it and one concrete way to verify each change. State whether
-  extra cost or operator action would be required, preserving uncertainty.
-  Identify the first actionable change on this machine. For example, if
-  a guest solves desktop sharing but account history remains accessible,
-  specify which account control is missing and how to check it. Avoid a
-  generic request for another host. Do not implement the proposal.
-  If the time limit expires report the gaps.
-- Both outcomes close ENV1. Another look at the same configuration needs
-  new evidence. Even CANDIDATE requires a separate decision and a new
-  unscored calibration before the nine can be considered.
-
-### Publish one sanitized result
-
-Replace only `PENDING` under [028-ENV1 result](#028-env1-result). Report
-date, full delegated SHA, elapsed time, the option considered or its
-absence, five findings and their basis, the smallest next decision and
-check results. Include `ENV1 outcome = CANDIDATE` or `ENV1 outcome = BLOCKED`,
-`ENV1 starts = 0` and `Decision = HOLD`. Report any departure honestly and
-stop on unexpected side effects. Keep host names, paths, identifiers,
-addresses, credentials, raw output, policies and evidence files private.
-
-From the worktree root review the complete patch and run the checks below.
-Only this section may change. On a failed check preserve the patch locally
-and report the blocker. The check below guards the historical text. Review
-the actual findings separately.
-
-```sh
-study=specs/028-first-return
-test "$(git rev-parse HEAD)" = "$source_sha" &&
-  git add -- "$study/handoff.md" &&
-  test "$(git diff --cached --name-only)" = "$study/handoff.md" &&
-  git diff --exit-code &&
-  git diff --cached --check &&
-  git diff --cached -- "$study/handoff.md" &&
-  python3 ci/validate_aep.py < "$study/handoff.md" &&
-  python3 -I -B - "$study/handoff.md" <<'PY'
-import subprocess, sys
-def blob(rev):
-    return subprocess.check_output(["git", "show", rev + ":" + sys.argv[1]])
-old, new = blob("HEAD"), blob("")
-left, marker, right = old.partition(b"\nPENDING\n")
-body = new[len(left):-len(right)]
-if (not marker or old.count(marker) != 1 or new != left + body + right or
-        not body.strip() or b"PENDING" in body or b"\n## " in body):
-    raise SystemExit("Expected only the ENV1 result in place of PENDING")
-PY
-```
-
-Before committing and again before pushing, require **both** refs below at
-`source_sha`. Commit only the reviewed change with that single parent.
-Use a normal push to `origin HEAD:refs/heads/fix/026-component-evidence`.
-Never force, merge, tag or release. On an uncertain push reconcile first.
-
-```sh
-git ls-remote --refs origin refs/heads/fix/026-component-evidence refs/pull/120/head
-```
-
-After the push require both refs at the result SHA. Read the actual
-`specs/028-first-return/handoff.md#028-env1-result` on GitHub at that
-SHA. Return its permalink, the commit, outcome, remaining gap and CI
-for that revision. Report UNCONFIRMED if either ref or the record differs.
+**Closed.** [Archived instructions](https://github.com/rhemzal/AI_governance/blob/5e9dc63cc22ae4ed39c9c5ddf5de7b0dcfc9f487/specs/028-first-return/handoff.md#028-env1-local-handoff).
 
 ## 028-ENV1 result
 
@@ -419,46 +563,6 @@ decision and a new unscored calibration. The nine remain closed.
 ENV1 starts = 0
 ENV1 outcome = BLOCKED
 Decision = HOLD
-
-## Execution declaration
-
-```aep
-{
-  "schema_version": 1,
-  "status": "READY",
-  "objective": "Decide once whether an existing option on this machine addresses the CAL1 exposures. Publish the evidence limits and smallest next decision without launching a trial.",
-  "discovery": [
-    "CAL1 at 7eb9cec hid projects but retained a shared display, session bus, network and signed-in history. There was no first return.",
-    "Use only local policy evidence and the existing record. The original configuration is a known insufficient control. An unavailable alternative is a valid finding."
-  ],
-  "risk": "LOW",
-  "scope": {
-    "paths": ["specs/028-first-return/handoff.md"],
-    "allowed_effects": ["Read relevant non-sensitive metadata. Under explicit ENV1 delegation, publish one sanitized result section to draft PR 120."],
-    "approval_required": ["Any host mutation, worker, reservation, new charge, account action, private data access, historical cleanup, other publication, merge, tag or release."]
-  },
-  "steps": [
-    {"paths":["specs/028-first-return/handoff.md"],"action":"Confirm source, ownership and pending record. Evaluate at most one existing local option against the CAL1 gaps and storage requirement.","reason":"Avoid another attempt on a known insufficient setup."},
-    {"paths":["specs/028-first-return/handoff.md"],"action":"Record the evidence and proposed next decision. Verify the one-section patch, both remote refs and published result.","reason":"A candidate can justify a later review only. The nine remain on hold."}
-  ],
-  "verification": [
-    {"command":"python3 ci/validate_aep.py < specs/028-first-return/handoff.md","expected":"One READY declaration. Review privacy and all five findings independently."},
-    {"command":"git diff --cached --check","expected":"Clean diff. Inspect that only the ENV1 result changes."},
-    {"command":"git ls-remote --refs origin refs/heads/fix/026-component-evidence refs/pull/120/head","expected":"Both refs match the delegated parent before publication and the result SHA after publication."}
-  ],
-  "acceptance": ["One review with five findings, explicit uncertainty and a concrete next decision even if blocked.","Zero starts, no host changes and no edits to historical results. All scored work stays closed."],
-  "blocking_questions": [],
-  "budget": {"max_repair_attempts": 0, "on_exhaustion": "Preserve evidence, report the gap and stop. No repeated preflight or trial."},
-  "doc_delta": "Only the 028-ENV1 result in this handoff."
-}
-```
-
-## Closed assignments
-
-The instructions and budgets below have expired. Keep the [original unknown
-count](#technical-trial) separate from the six confirmed non-starts.
-The [F3 pair](#f3-paired-report-check) and [72 grades](aep.md#control-replay)
-are offline evidence.
 
 ## 028-CAL1 local handoff
 
@@ -1101,7 +1205,7 @@ Completed at [81449d5](https://github.com/rhemzal/AI_governance/blob/81449d50ace
 The [earlier audit](https://github.com/rhemzal/AI_governance/blob/81449d50aceeb27f91000701447354e89216df7c/specs/028-first-return/handoff.md#review-of-the-offline-results)
 and [original protocol](https://github.com/rhemzal/AI_governance/blob/327bd197e1b46740f6851f280e316622cce8a5eb/specs/028-first-return/handoff.md#local-coordinator-handoff)
 remain available. The following report and decision are historical.
-Use only the [current handoff](#028-env1-local-handoff).
+Use only the [current handoff](#028-cal6-local-handoff).
 
 ## Local result
 

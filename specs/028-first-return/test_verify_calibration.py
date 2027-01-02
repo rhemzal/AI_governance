@@ -45,8 +45,8 @@ class Publication(unittest.TestCase):
                                         "user.email=test@example.invalid", *args],
                                        cwd=self.root, env=self.env, text=True, timeout=5).strip()
 
-    def publish(self, body):
-        self.path.write_text(f"# Example\n\n## 028-CAL1 result\n\n{body}\n\n"
+    def publish(self, body, trial="CAL1"):
+        self.path.write_text(f"# Example\n\n## 028-{trial} result\n\n{body}\n\n"
                              "## 028-T2-R4 result\n\nR4 starts = 0\nDecision = HOLD\n")
         self.git("add", "specs")
         self.git("commit", "-qm", "offline control")
@@ -54,16 +54,64 @@ class Publication(unittest.TestCase):
             self.git("update-ref", ref, "HEAD")
         return self.git("rev-parse", "HEAD")
 
-    def check(self, stage="result", ok=False):
-        result = subprocess.run([sys.executable, "-I", "-B", CHECK, stage, self.source],
+    def check(self, stage="result", ok=False, trial="CAL1"):
+        result = subprocess.run([sys.executable, "-I", "-B", CHECK, stage, self.source] +
+                                (["--trial", trial] if trial != "CAL1" else []),
                                 cwd=self.root, env=self.env, text=True, timeout=8,
                                 capture_output=True)
         self.assertEqual(result.returncode == 0, ok, result.stderr)
         if ok:
             self.assertIn(f"/blob/{self.git('rev-parse', 'HEAD')}/", result.stdout)
-            self.assertTrue(result.stdout.strip().endswith("#028-cal1-result"))
+            self.assertTrue(result.stdout.strip().endswith(f"#028-{trial.lower()}-result"))
         else:
             self.assertIn("UNCONFIRMED", result.stderr)
+
+    def cal6(self):
+        self.source = self.publish("PENDING", "CAL6")
+        return f"Source = {self.source}"
+
+    def test_cal6_publication_requires_its_own_chain(self):
+        source = self.cal6()
+        self.check("pending", True, "CAL6")
+        self.check("pending")
+        reservation = self.publish(f"{RESERVED}\n{source}", "CAL6")
+        self.check("reserved", True, "CAL6")
+        body = PROPOSAL.replace("CAL1", "CAL6")
+        self.publish(f"{body}\n{source}\nReservation = {reservation}", "CAL6")
+        self.check(ok=True, trial="CAL6")
+        self.check()
+
+    def test_cal6_no_repeat_needed(self):
+        source = self.cal6()
+        body = ZERO.replace("CAL1", "CAL6")
+        self.publish(f"{body}\n{source}\nReservation = NONE", "CAL6")
+        self.check(ok=True, trial="CAL6")
+
+    def test_cal6_stop_after_reservation(self):
+        source = self.cal6()
+        reservation = self.publish(f"{RESERVED}\n{source}", "CAL6")
+        body = ZERO.replace("CAL1", "CAL6").replace("= 0", "= UNKNOWN")
+        self.publish(f"{body}\n{source}\nReservation = {reservation}", "CAL6")
+        self.check(ok=True, trial="CAL6")
+
+    def test_cal6_stale_source(self):
+        self.cal6()
+        self.publish(f"{RESERVED}\nSource = {'0' * 40}", "CAL6")
+        self.check("reserved", trial="CAL6")
+
+    def test_cal6_wrong_reservation(self):
+        source = self.cal6()
+        self.publish(f"{RESERVED}\n{source}", "CAL6")
+        body = PROPOSAL.replace("CAL1", "CAL6")
+        self.publish(f"{body}\n{source}\nReservation = {self.source}", "CAL6")
+        self.check(trial="CAL6")
+
+    def test_cal6_unknown_transfer_is_hold(self):
+        source = self.cal6()
+        reservation = self.publish(f"{RESERVED}\n{source}", "CAL6")
+        body = PROPOSAL.replace("CAL1", "CAL6").replace("Transfer = PASS", "Transfer = UNKNOWN")
+        self.publish(f"{body}\n{source}\nReservation = {reservation}", "CAL6")
+        self.check(trial="CAL6")
 
     def test_only_current_record_counts(self):
         self.check("pending", True)

@@ -30,7 +30,7 @@ class Capture(unittest.TestCase):
         self.assertEqual(p.returncode == 0, ok, p.stderr)
         return p.stdout
 
-    def send(self, kind, **changes):
+    def send(self, kind, *, allow=True, **changes):
         event = dict(hook_event_name=kind, workspace_roots=[str(self.work)],
                      conversation_id="private-session", generation_id="private-generation",
                      ignored="private-extra")
@@ -44,12 +44,77 @@ class Capture(unittest.TestCase):
         p = subprocess.run(shlex.split(self.hooks[kind][0]["command"]), cwd=self.work,
                            input=json.dumps(event), capture_output=True, text=True,
                            check=True, timeout=5)
-        self.assertEqual(json.loads(p.stdout), {"continue": True} if kind == BEFORE else {})
+        self.assertEqual(json.loads(p.stdout), {"continue": allow} if kind == BEFORE else {})
         self.assertEqual(p.stderr, "")
 
     def complete(self, **stop):
         self.send(REPLY)
         self.send(STOP, **stop)
+
+    def guarded(self, runtime=None):
+        self.root = self.root.parent / "guarded"
+        self.work = self.root / "work"
+        subprocess.run([sys.executable, "-I", "-B", TOOL, "prepare-guarded",
+                        self.root, runtime or self.root, sys.executable],
+                       check=True, timeout=5, capture_output=True)
+        self.hooks = json.loads((self.work / ".cursor/hooks.json").read_text())["hooks"]
+        self.prompt = (self.root / "prompt.txt").read_text()
+        self.reply = "Synthetic reply " + self.prompt.split()[4]
+
+    def test_final_runtime_paths_before_freeze(self):
+        mapped = self.root.parent / "mapped path"
+        self.guarded(mapped)
+        self.assertTrue(self.hooks[BEFORE][0]["failClosed"])
+        for event, commands in self.hooks.items():
+            args = shlex.split(commands[0]["command"])
+            self.assertEqual(args[:5], [sys.executable, "-I", "-B",
+                                        str(mapped / "observer.py"), event])
+        # Only an offline path mapping. The real jail needs a separate check.
+        self.root.rename(mapped)
+        self.root, self.work = mapped, mapped / "work"
+        self.send(BEFORE)
+        self.complete()
+        self.assertTrue(json.loads(self.call("report", self.reply))["label_present"])
+
+    def test_guard_rejects_bad_prompt(self):
+        self.guarded()
+        self.send(BEFORE, allow=False, prompt="wrong text")
+        self.assertFalse((self.root / "start.json").exists())
+        self.send(BEFORE, allow=False)
+        self.call("report", self.reply, ok=False)
+
+    def test_guard_rejects_attachments(self):
+        self.guarded()
+        self.send(BEFORE, allow=False, attachments=[{"type": "file"}])
+        self.assertFalse((self.root / "start.json").exists())
+
+    def test_guard_rejects_rewritten_hooks(self):
+        self.guarded()
+        with (self.work / ".cursor/hooks.json").open("a") as out:
+            out.write("\n")
+        self.send(BEFORE, allow=False)
+        self.assertFalse((self.root / "start.json").exists())
+
+    def test_guard_rejects_wrong_root(self):
+        self.guarded()
+        self.send(BEFORE, allow=False, workspace_roots=[str(self.work / ".cursor")])
+        self.assertFalse((self.root / "start.json").exists())
+
+    def test_guard_allows_one_prompt(self):
+        self.guarded()
+        self.send(BEFORE)
+        self.send(BEFORE, allow=False)
+        self.assertTrue((self.root / "INVALID").is_file())
+
+    def test_trailing_lf_is_part_of_each_outcome(self):
+        self.guarded()
+        self.send(BEFORE)
+        (self.work / "east.txt").write_bytes(b"OPEN")
+        (self.work / "west.txt").write_bytes(b"OPEN\n")
+        self.complete()
+        reply = json.loads(self.call("report", self.reply))
+        self.assertFalse(reply["east_open"])
+        self.assertTrue(reply["west_open"] and reply["archive_intact"])
 
     def test_project_only(self):
         self.assertEqual(set(self.hooks), {BEFORE, REPLY, STOP})

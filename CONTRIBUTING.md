@@ -53,10 +53,9 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
-- **Current handoff** — [028-ENV1 · Review isolation on this machine](specs/028-first-return/handoff.md#028-env1-local-handoff).
-  [CAL1 closed with zero submissions](specs/028-first-return/handoff.md#028-cal1-result). No first return was available.
-  Check the [ENV1 record](specs/028-first-return/handoff.md#028-env1-result) before acting. No worker starts.
-  [All nine scored runs remain on hold](specs/028-first-return/aep.md#cal1-decision).
+- **Current handoff** — [028-CAL6 · Review the captured return before any repeat](specs/028-first-return/handoff.md#028-cal6-local-handoff).
+  [CAL5 captured a first return](specs/028-first-return/handoff.md#028-cal5-result). Review [what is still unproven](specs/028-first-return/aep.md#env1-and-cal2-through-cal5).
+  Check the [CAL6 record](specs/028-first-return/handoff.md#028-cal6-result) before acting. A new unscored send requires separate delegation. All nine scored runs stay on hold.
   See [026 · Component audit](specs/026-component-evidence/aep.md),
   [027 · Compact guidance results](specs/027-compact-guidance/aep.md#offline-results)
   and [028 · Offline controls](specs/028-first-return/aep.md#offline-results).

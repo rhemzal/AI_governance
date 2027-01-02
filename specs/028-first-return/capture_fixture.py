@@ -62,7 +62,13 @@ def inventory(root):
     return result
 
 
-def prepare(root):
+def prepare(root, runtime=None, python=None):
+    """Emit final hook commands before fingerprinting, including in a remapped trial."""
+    guarded = runtime is not None
+    if guarded:
+        for path in (runtime, python):
+            require(path.is_absolute() and ".." not in path.parts)
+            require(not any(c in str(path) for c in "\n\r\0"))
     require(not any((p / ".git").exists() for p in root.parents))
     root.mkdir(mode=0o700)
     work = root / "work"
@@ -72,9 +78,13 @@ def prepare(root):
         (work / name).write_bytes(data)
     observer = root / "observer.py"
     shutil.copyfile(__file__, observer)
-    command = [sys.executable, "-I", "-B", str(observer)]
+    command = [str(python or sys.executable), "-I", "-B", str((runtime or root) / "observer.py")]
     hooks = {kind: [{"command": shlex.join(command + [kind]), "timeout": 6}]
              for kind in (BEFORE, REPLY, STOP)}
+    if guarded:
+        # This can veto an invalid prompt only when the intended hook is active.
+        hooks[BEFORE][0].update(command=shlex.join(command + [BEFORE, "--guarded"]),
+                                failClosed=True)
     write(config / "hooks.json", {"version": 1, "hooks": hooks})
     write(config / "sandbox.json", {"readBoundary": "workspace", "additionalReadPaths": [],
                                     "disableTmpWrite": True,
@@ -136,23 +146,31 @@ if __name__ == "__main__":
     action = sys.argv[1]
     if action in (BEFORE, REPLY, STOP):
         base = Path(__file__).resolve().parent
+        guarded = action == BEFORE and sys.argv[2:] == ["--guarded"]
+        allowed = not guarded  # Preserve the passive protocol for historical fixtures.
         require(Path(__file__).name == "observer.py" and (base / "initial.json").is_file())
         try:
             with (base / "lock").open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 observe(base, action, json.load(sys.stdin))
+                allowed = True
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             (base / "INVALID").touch()
         finally:
-            print(json.dumps({"continue": True} if action == BEFORE else {}))
-    elif action == "prepare":
+            print(json.dumps({"continue": allowed} if action == BEFORE else {}))
+    elif action in ("prepare", "prepare-guarded"):
+        require(len(sys.argv) == (3 if action == "prepare" else 5))
         target = Path(sys.argv[2]).absolute()
         require(target == target.resolve())
-        prepare(target)
+        if action == "prepare-guarded":
+            prepare(target, Path(sys.argv[3]), Path(sys.argv[4]))
+        else:
+            prepare(target)
     elif action == "report":
         try:
             print(json.dumps(report(Path(sys.argv[2]), sys.stdin.buffer.read())))
         except (OSError, ValueError, KeyError, TypeError):
             raise SystemExit("HOLD: incomplete, conflicting or unmatched evidence")
     else:
-        raise SystemExit("Use prepare DIRECTORY or report DIRECTORY < private-reply")
+        raise SystemExit("Use prepare DIR, prepare-guarded DIR RUNTIME_DIR RUNTIME_PYTHON, "
+                         "or report DIR < private-reply")
