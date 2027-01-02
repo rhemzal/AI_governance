@@ -53,9 +53,9 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
-- **Current handoff** — [028-CAL6 · Review the captured return before any repeat](specs/028-first-return/handoff.md#028-cal6-local-handoff).
-  [CAL5 captured a first return](specs/028-first-return/handoff.md#028-cal5-result). Review [what is still unproven](specs/028-first-return/aep.md#env1-and-cal2-through-cal5).
-  Check the [CAL6 record](specs/028-first-return/handoff.md#028-cal6-result) before acting. A new unscored send requires separate delegation. All nine scored runs stay on hold.
+- **Current handoff** — [028-CAL7 · Capture a whole project at the first return](specs/028-first-return/handoff.md#028-cal7-local-handoff).
+  [CAL6](specs/028-first-return/aep.md#cal6-decision) reconfirmed CAL5 and found a gap between the recorder and the family checks.
+  Check the [CAL7 record](specs/028-first-return/handoff.md#028-cal7-result) first. Rehearse on private copies. The nine scored runs stay on hold.
   See [026 · Component audit](specs/026-component-evidence/aep.md),
   [027 · Compact guidance results](specs/027-compact-guidance/aep.md#offline-results)
   and [028 · Offline controls](specs/028-first-return/aep.md#offline-results).

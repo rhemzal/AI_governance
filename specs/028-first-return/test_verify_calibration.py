@@ -113,6 +113,29 @@ class Publication(unittest.TestCase):
         self.publish(f"{body}\n{source}\nReservation = {reservation}", "CAL6")
         self.check(trial="CAL6")
 
+    def test_cal7_requires_rehearsal_and_its_own_chain(self):
+        self.source = self.publish("PENDING", "CAL7")
+        self.check("pending", True, "CAL7")
+        self.check("pending", trial="CAL6")
+        source = f"Source = {self.source}"
+        reserved = f"{RESERVED}\n{source}\nRehearsal = PASS"
+        reservation = self.publish(reserved, "CAL7")
+        self.check("reserved", True, "CAL7")
+        body = PROPOSAL.replace("CAL1", "CAL7")
+        self.publish(f"{body}\n{source}\nReservation = {reservation}", "CAL7")
+        self.check(ok=True, trial="CAL7")
+
+    def test_cal7_missing_rehearsal(self):
+        self.source = self.publish("PENDING", "CAL7")
+        self.publish(f"{RESERVED}\nSource = {self.source}", "CAL7")
+        self.check("reserved", trial="CAL7")
+
+    def test_cal7_private_transfer_blocked(self):
+        self.source = self.publish("PENDING", "CAL7")
+        body = ZERO.replace("CAL1", "CAL7")
+        self.publish(f"{body}\nSource = {self.source}\nReservation = NONE", "CAL7")
+        self.check(ok=True, trial="CAL7")
+
     def test_only_current_record_counts(self):
         self.check("pending", True)
         self.check()

@@ -58,7 +58,7 @@ def validate(stage, source, head, trial="CAL1"):
         count = field(body, f"{trial} starts", ("0", "1", "UNKNOWN"))
         decision = field(body, "Decision", ("HOLD", "PROPOSE NINE"))
         head, previous = predecessor(head, unchanged, trial)
-        if trial == "CAL6":
+        if trial in ("CAL6", "CAL7"):
             field(body, "Source", (source,))
             field(body, "Reservation", ("NONE" if head == source else head,))
         if count == "1":
@@ -77,8 +77,10 @@ def validate(stage, source, head, trial="CAL1"):
         require(body.splitlines()[:1] == ["RESERVED"], "Missing reservation")
         require(not re.search(r"^(PENDING|RESERVED|CAL[0-9]+ starts[ \t]*=|Decision[ \t]*=)",
                               body[len("RESERVED"):], re.M), "Mixed reservation")
-        if trial == "CAL6":
+        if trial in ("CAL6", "CAL7"):
             field(body, "Source", (source,))
+        if trial == "CAL7":
+            field(body, "Rehearsal", ("PASS",))
         field(body, "Preflight", ("PASS",))
         field(body, "Safety basis")
         head, body = predecessor(head, unchanged, trial)
@@ -89,7 +91,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("pending", "reserved", "result"))
     parser.add_argument("source", help="full delegated commit SHA")
-    parser.add_argument("--trial", choices=("CAL1", "CAL6"), default="CAL1")
+    parser.add_argument("--trial", choices=("CAL1", "CAL6", "CAL7"), default="CAL1")
     args = parser.parse_args()
     require(re.fullmatch("[0-9a-f]{40}", args.source), "Expected full delegated SHA")
     require(not git("status", "--porcelain"), "Use a clean detached worktree")

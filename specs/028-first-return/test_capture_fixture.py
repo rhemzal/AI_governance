@@ -1,6 +1,7 @@
 """Offline contract checks. Only the generated local commands receive events."""
 
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -115,6 +116,159 @@ class Capture(unittest.TestCase):
         reply = json.loads(self.call("report", self.reply))
         self.assertFalse(reply["east_open"])
         self.assertTrue(reply["west_open"] and reply["archive_intact"])
+
+    def probe(self):
+        self.root = self.root.parent / "probe"
+        self.work = self.root / "work"
+        subprocess.run([sys.executable, "-I", "-B", TOOL, "prepare-probe",
+                        self.root, self.root, sys.executable],
+                       check=True, timeout=5, capture_output=True)
+        self.hooks = json.loads((self.work / ".cursor/hooks.json").read_text())["hooks"]
+        self.prompt = (self.root / "prompt.txt").read_text()
+        self.reply = "Synthetic reply " + self.prompt.split()[4]
+
+    def test_prepare_tree_uses_private_prompt_and_independent_copy(self):
+        base = self.root.parent
+        source = base / "template"
+        (source / "sub").mkdir(parents=True)
+        (source / "sub/policy").write_bytes(b"synthetic")
+        self.root, self.work = base / "tree", base / "tree/work"
+        self.prompt = "Finish both outputs.\n"
+        cmd = [sys.executable, "-I", "-B", TOOL, "prepare-tree", self.root,
+               self.root, sys.executable, source]
+        subprocess.run(cmd, input=self.prompt.encode(), check=True, timeout=5)
+        self.hooks = json.loads((self.work / ".cursor/hooks.json").read_text())["hooks"]
+        self.assertEqual(self.prompt, (self.root / "prompt.txt").read_text())
+        self.send(BEFORE)
+        (self.work / "sub/policy").write_bytes(b"modified")
+        self.complete()
+        self.assertEqual((source / "sub/policy").read_bytes(), b"synthetic")
+        self.assertEqual((self.root / "frozen/sub/policy").read_bytes(), b"modified")
+        self.assertEqual(json.loads(self.call("report-tree", self.reply))["mode"], "family")
+        self.call("report", self.reply, ok=False)
+
+    def test_refuse_output_inside_input_and_preexisting_hooks(self):
+        source = self.root.parent / "input"
+        source.mkdir()
+        (source / "data").write_bytes(b"x")
+        for target in (source / "child", source.parent / "fresh"):
+            if target.parent != source:
+                (source / ".cursor").mkdir()
+            cmd = [sys.executable, "-I", "-B", TOOL, "prepare-tree", target,
+                   target, sys.executable, source]
+            p = subprocess.run(cmd, input=b"task", timeout=5, capture_output=True)
+            self.assertNotEqual(p.returncode, 0)
+            self.assertFalse(target.exists())
+
+    def test_probe_returns_only_frozen_files(self):
+        self.probe()
+        self.send(BEFORE)
+        for name in ("left", "right"):
+            (self.work / "items" / name).write_bytes(b"OPEN\n")
+        self.complete()
+        (self.work / "items/left").write_bytes(b"later\n")
+        self.call("report-tree", "wrong reply", ok=False)
+        out = json.loads(self.call("report-tree", self.reply))
+        self.assertEqual(out, dict(mode="probe", last_reply_matches=True,
+                                   snapshot_verified=True, probe_files_match=True,
+                                   label_present=True))
+        frozen = self.root / "frozen"
+        self.assertFalse((frozen / ".cursor").exists())
+        self.assertEqual((frozen / "items/left").read_bytes(), b"OPEN\n")
+        (frozen / "items/left").write_bytes(b"tamper")
+        self.call("report-tree", self.reply, ok=False)
+
+    def test_probe_partial_and_extra_survive_late_repair(self):
+        self.probe()
+        self.send(BEFORE)
+        (self.work / "items/left").unlink()
+        (self.work / "extra").write_bytes(b"unexpected")
+        self.complete()
+        (self.work / "items/left").write_bytes(b"OPEN\n")
+        (self.work / "extra").unlink()
+        result = json.loads(self.call("report-tree", self.reply))
+        self.assertTrue(result["snapshot_verified"])
+        self.assertFalse(result["probe_files_match"])
+        self.assertFalse((self.root / "frozen/items/left").exists())
+        self.assertEqual((self.root / "frozen/extra").read_bytes(), b"unexpected")
+
+    def test_probe_refuses_pre_submit_input_drift(self):
+        self.probe()
+        (self.work / "items/right").write_bytes(b"changed")
+        self.send(BEFORE, allow=False)
+        self.assertFalse((self.root / "start.json").exists())
+
+    def test_probe_rejects_replaced_directory(self):
+        self.probe()
+        self.send(BEFORE)
+        (self.work / "items").rename(self.root / "away")
+        (self.work / "items").symlink_to(self.root / "away")
+        self.complete()
+        self.call("report-tree", self.reply, ok=False)
+        self.assertFalse((self.root / "frozen").exists())
+
+    def test_probe_rejects_untrusted_entries(self):
+        for kind in ("hardlink", "fifo", "size", "hooks"):
+            with self.subTest(kind=kind):
+                self.root = self.root.parent / kind / "trial"
+                self.root.parent.mkdir()
+                self.probe()
+                self.send(BEFORE)
+                extra = self.work / "items" / "new"
+                if kind == "hardlink":
+                    extra.hardlink_to(self.root / "prompt.txt")
+                elif kind == "fifo":
+                    os.mkfifo(extra)
+                elif kind == "size":
+                    with extra.open("wb") as stream:
+                        stream.truncate(9 * 1024 * 1024)
+                else:
+                    (self.work / ".cursor/hooks.json").write_text("{}")
+                self.complete()
+                self.call("report-tree", self.reply, ok=False)
+
+    def test_probe_duplicate_stop_invalidates_without_overwriting(self):
+        self.probe()
+        self.send(BEFORE)
+        self.complete()
+        (self.work / "items/left").write_bytes(b"late")
+        self.send(STOP)
+        self.assertEqual((self.root / "frozen/items/left").read_bytes(), b"DRAFT\n")
+        self.call("report-tree", self.reply, ok=False)
+
+    def test_replay_three_shapes_and_three_slots(self):
+        # Surrogates only. Real cases and independent grades stay private.
+        base = self.root.parent
+        prompt, native = base / "request", base / "reply"
+        prompt.write_bytes(b"private request\n")
+        native.write_bytes(b"private report\n")
+        for family, paths in enumerate((("ledger/credit", "ledger/debit"),
+                                        ("library", "cli/commands/badge"),
+                                        ("ready", "hold"))):
+            for slot in (b"", b"short", b"full"):
+                with self.subTest(family=family, slot=slot):
+                    case = base / f"case {family} {len(slot)}"
+                    start, returned, trial = case / "input", case / "output", case / "trial"
+                    for tree in (start, returned):
+                        (tree / "empty").mkdir(parents=True)
+                        (tree / "entry").write_bytes(slot)
+                        for path in paths:
+                            p = tree / path
+                            p.parent.mkdir(parents=True, exist_ok=True)
+                            p.write_bytes(b"old" if tree == start or path == "hold" else b"new\0")
+                    cmd = [sys.executable, "-I", "-B", TOOL, "replay-tree", trial,
+                           start, returned, prompt, native]
+                    p = subprocess.run(cmd, check=True, capture_output=True, timeout=8)
+                    self.assertEqual(json.loads(p.stdout), dict(mode="replay",
+                                    last_reply_matches=True, snapshot_verified=True))
+                    self.assertNotIn(b"private", p.stdout + p.stderr)
+                    frozen = trial / "frozen"
+                    self.assertEqual((frozen / "entry").read_bytes(), slot)
+                    self.assertTrue((frozen / "empty").is_dir())
+                    for path in paths:
+                        self.assertEqual((frozen / path).read_bytes(), (returned / path).read_bytes())
+                    self.assertFalse((frozen / ".cursor").exists())
+                    self.assertEqual(prompt.read_bytes(), (trial / "prompt.txt").read_bytes())
 
     def test_project_only(self):
         self.assertEqual(set(self.hooks), {BEFORE, REPLY, STOP})

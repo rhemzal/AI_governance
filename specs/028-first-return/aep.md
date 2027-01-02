@@ -1,10 +1,10 @@
 # AEP-028 · What is actually delivered at the first return?
 
 **P2 · Offline controls complete. The nine scored starts are on HOLD.**
-[CAL5 recorded a measurable first return](#env1-and-cal2-through-cal5).
-Use only the [028-CAL6 coordinator handoff](handoff.md#028-cal6-local-handoff).
-Review the existing evidence first. A repeat needs a specific gap and a
-direct operator mandate. No scored session is authorized.
+[CAL6 confirmed the first return but found a capture gap](#cal6-decision).
+Use only the [028-CAL7 coordinator handoff](handoff.md#028-cal7-local-handoff).
+Replay the private controls through the tree recorder before considering
+one separately authorized, unscored observation. No scored sessions.
 The [offline results](#offline-results) and their original declaration remain historical.
 
 Use the [P1 candidate](../027-compact-guidance/aep.md#candidate-for-the-comparison).
@@ -178,9 +178,42 @@ No raw host evidence was inspected in this review.
 **Three fields stayed UNKNOWN in CAL5.** Instant Grep off alone leaves
 index reach unproven. Matching final hashes leave protection during the
 run unproven. A recorder for five files cannot grade F1–F3 by itself.
-[CAL6](handoff.md#028-cal6-local-handoff) checks existing evidence and
-rehearses transfer before the coordinator considers a new observation.
+[CAL6](handoff.md#028-cal6-result) reviewed the existing evidence and
+rehearsed transfer offline.
 Later controls cannot retroactively certify CAL5.
+
+## CAL6 decision
+
+**HOLD at 0/9.** On 2027-01-02 the [CAL6 result](https://github.com/rhemzal/AI_governance/blob/61962b5da5b68bf77c257b83fa606c948cd1f650/specs/028-first-return/handoff.md#028-cal6-result)
+replaced the pending section in a single direct child of
+[the assignment](https://github.com/rhemzal/AI_governance/commit/a0950805242b68b274ddba063b3181e08e9b1fd9). Both remote refs matched the
+result check. There was no reservation and no new submission. The local
+coordinator used the original reporter on retained CAL5 evidence and
+confirmed the native reply, first completed stop and expected file bytes.
+
+| Observation | What it establishes |
+| --- | --- |
+| All nine input combinations were accepted and swapped entries were rejected. | Setup checks distinguished the assigned inputs. No worker ran. |
+| Private copies passed complete controls and rejected missing outcomes. | The family graders can distinguish these cases given the right copy. |
+| The original recorder expects three fixed task files and two settings files. | It cannot supply an arbitrary family tree at the first stop. The offline copies leave that connection untested. |
+| Indexing and hook integrity stayed UNKNOWN. | Existing settings and final digests do not show scope and write protection throughout CAL5. |
+
+This review checked the public record. The original host and private
+families were unavailable. The [tree mode](capture_fixture.py) added after
+CAL6 preserves a private copy of relative paths, directories and file bytes.
+The observer checks the prompt, session, reply, first stop and snapshot.
+Existing independent checks must still grade the frozen work and original
+reply. An intact snapshot can contain the wrong answer.
+
+The [local replay](handoff.md#rehearse-the-actual-transfer) compares
+complete and missing returns in each cell before the one conditional
+nested probe. For a future family trial the fixture also accepts
+`prepare-tree DIR RUNTIME_DIR RUNTIME_PYTHON INPUT_DIR` with exact
+prompt bytes on stdin. It creates a new copy with `mode=family`.
+This interface is for later review. CAL7 permits only `replay-tree`
+on private controls and `prepare-probe` for its unscored project. Synthetic events test the recorder only. Neither those
+events nor later isolation controls may upgrade the historical findings.
+No package, shipped rule or product hook changes.
 
 ## Future decision, outside this assignment
 
@@ -276,7 +309,7 @@ and a time limit. Unused 025 slots confer no authorization.
 ## Execution declaration
 
 This declaration records the original offline assignment only.
-For CAL6 see the [current declaration](handoff.md#execution-declaration).
+For CAL7 see the [current declaration](handoff.md#execution-declaration).
 
 ```aep
 {
