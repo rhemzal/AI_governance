@@ -1,5 +1,10 @@
 # AEP-023 progress — D4 continuation, restraint and the accept mechanism
 
+**Closed to further development · 2026-12-29.** Retain the helper, tests
+and known counterexamples for reproduction. No R3, budget reset or live
+qualification is assigned. [The component audit](../026-component-evidence/aep.md)
+records the decision. Subsequent comparisons have no dependency on this helper.
+
 **Plan:** [aep.md](aep.md) · [Last repair](#remaining-r2-repair--2026-12-29) · [Independent replay](#independent-replay-and-limits)
 
 **Overall status:** `R2 OFFLINE PASS` (2026-12-29) for the remaining

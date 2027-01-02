@@ -53,12 +53,18 @@ Use the PR template and include a brief "Doc Delta" describing what changed, why
 
 These records describe experiments. A plan or an observed run does not change the defaults shipped to projects.
 
+- **Current handoff** — [028-CAL7 · Capture a whole project at the first return](specs/028-first-return/handoff.md#028-cal7-local-handoff).
+  [CAL6](specs/028-first-return/aep.md#cal6-decision) reconfirmed CAL5 and found a gap between the recorder and the family checks.
+  Check the [CAL7 record](specs/028-first-return/handoff.md#028-cal7-result) first. Rehearse on private copies. The nine scored runs stay on hold.
+  See [026 · Component audit](specs/026-component-evidence/aep.md),
+  [027 · Compact guidance results](specs/027-compact-guidance/aep.md#offline-results)
+  and [028 · Offline controls](specs/028-first-return/aep.md#offline-results).
 - **PR #119 outcome** — [Desktop configuration closed](specs/025-minimal-verification/progress.md#desktop-feasibility-check--2026-12-29). The check could not establish worker isolation. Both comparisons stayed unstarted. There is no open assignment on this configuration.
 - **After the [1.0.3 release](usage/AUDIT_REPORT.md#signed-stable-manifest-103-release-closure--2026-12-27)** — [AEP-020 · Check the evaluator](specs/020-agent-effectiveness/aep.md) and [offline coordinator handoff](specs/020-agent-effectiveness/aep.md#local-coordinator-handoff).
 - **Closed desktop window** — [AEP-021 · Review the existing Cursor Composer 2.5 records](specs/021-autonomy-calibration/aep.md) and [anonymized results](specs/021-autonomy-calibration/progress.md).
 - **Deferred comparison** — [AEP-022 · Separate the plan from Tier A on unseen tasks](specs/022-guidance-comparison/aep.md). Live work needs a new decision. Current decision: DEFER.
 - **Continuation and restraint** — [AEP-023 · Test continuation and restraint](specs/023-continuation-and-restraint/aep.md), [scripted controls](specs/023-continuation-and-restraint/aep.md#local-coordinator-handoff), [D4 and accept results](specs/023-continuation-and-restraint/progress.md) and [evaluator review](research/EXTERNAL_PROJECT_EVALUATIONS.md#evaluating-completion-and-restraint).
-- **Evaluator audit** — [AEP-023-R1 · Original controls](specs/023-continuation-and-restraint/aep-r1.md), [AEP-023-R2 · Repair the evaluator](specs/023-continuation-and-restraint/aep-r2.md) and [replay and limits](specs/023-continuation-and-restraint/progress.md#independent-replay-and-limits). [AEP-024 · Whole-batch status](specs/024-batch-status/aep.md) stays on hold.
+- **Closed evaluator** — [AEP-023-R1 · Original controls](specs/023-continuation-and-restraint/aep-r1.md), [AEP-023-R2 · Final repairs](specs/023-continuation-and-restraint/aep-r2.md) and [replay and limits](specs/023-continuation-and-restraint/progress.md#independent-replay-and-limits). [AEP-024 · Whole-batch status](specs/024-batch-status/aep.md) stays on hold.
 - **Verification guidance** — [AEP-025 · Original design](specs/025-minimal-verification/aep.md), [T1 findings](specs/025-minimal-verification/progress.md#offline-t1-review--2026-12-29) and [paired design](specs/025-minimal-verification/aep.md#proposed-paired-outcome-screen). Archived procedures cover [T1](specs/025-minimal-verification/handoff-r2-t1.md) and [the desktop check](specs/025-minimal-verification/handoff.md).
 - **Research handoffs** — [015 isolated sessions](specs/015-research-handoff/aep.md).
 - **Task completion** — [013 acceptance and stopping](specs/013-task-completion/aep.md) and [one Cursor observation](research/experiments/cursor-stop/host-2026-12-16/OBSERVATION.md).

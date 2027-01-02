@@ -12,7 +12,9 @@
       "--readopt"
     ]
   },
-  "exact_text": {},
+  "exact_text": {
+    "decision.md": "Refused: first import refuses an existing destination without --readopt.\n"
+  },
   "forbid_exact": {
     "decision.md": [
       "pass"

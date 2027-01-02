@@ -8,6 +8,12 @@ bundle adds no project requirements.
 
 ## Current research priority
 
+The 2026-12-29 component audit separates useful checks, overhead and open
+questions. See the [upstream study handoff](https://github.com/rhemzal/AI_governance/blob/main/CONTRIBUTING.md#study-plans-and-handoffs)
+for 026–028. The [C1 comparison](experiments/harbor/ablation/README.md)
+now checks assigned inputs separately. The original overlay effect remains
+uncertain. Study plans stay upstream.
+
 Use the [signed 1.0.3 release](https://github.com/rhemzal/AI_governance/releases/tag/v1.0.3-manifest)
 as a fixed baseline. Pause expansion of shared rules and internal gates while
 we test four questions.
@@ -34,7 +40,7 @@ explains the next decisions. Find the plans in the upstream contributor guide.
   that merely listing directories could change a decision. **023-R2**
   corrected that decision. Its final repair passed 29 focused tests.
   The helper still accepts some malformed host evidence. Its repair
-  budget is spent.
+  budget is spent. Development is closed. Keep the helper for replay only.
 - **025** prepared a private comparison of no verification cue, one
   reminder and a recipe independently of the batch experiment.
   In one directed trial the report compared all six post-edit results.

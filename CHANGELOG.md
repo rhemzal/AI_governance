@@ -4,6 +4,11 @@ This project follows a lightweight changelog intended for governance-kit consume
 
 ## Unreleased
 
+- Maintainer checks now cover repeated overlay selector paths. Harbor C1
+  requires the exact refusal note. The separate comparison checks the
+  assigned inputs before grading. Earlier free-text results remain historical.
+  Import settings, Tier A instructions and Stop behavior are unchanged.
+
 ## v1.0.3-manifest — 2026-12-27
 
 Stable follow-up cut of manifest contract `1.0`, published as signed tag

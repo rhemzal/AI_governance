@@ -1,5 +1,12 @@
 # 010 progress — Discriminative Harbor matrix for AGENTS ablation
 
+> **Interpretation update · 2026-12-29.** The historical observations below
+> remain unchanged. The stock manifest penalized a withheld overlay even
+> after a correct refusal. The original CLI grading setup cannot be recovered
+> here. Treat the apparent overlay effect as a hypothesis. See the
+> [component audit](../026-component-evidence/aep.md#c1-refusal) and
+> [revised controls](../../research/experiments/harbor/ablation/README.md#offline-comparison-contract).
+
 **Plan:** [aep.md](aep.md)  
 **Overall status:** `COMPLETE` (AEP 010 acceptance met). Operator **declined** further paid spontaneous overlay on/off Harbor matrix (2026-12-11). Discriminative evidence remains the CLI spontaneous series; host Harbor path proven via oracle/nop + stock C1 smoke **ACCEPT**. Shipped defaults unchanged.  
 **Predecessor:** [009 progress](../009-governance-simplification/progress.md)  
