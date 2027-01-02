@@ -211,7 +211,67 @@ record and its history only.
 
 ## 028-CAL6 result
 
-PENDING
+Recorded 2027-01-02. Evidence review and offline transfer rehearsal only.
+No prompt submitted, no slot reserved, and no scored session opened.
+The source revision is `a0950805242b68b274ddba063b3181e08e9b1fd9`.
+No reservation commit exists. The operator authorized the full CAL6
+handoff, including a conditional unscored send if a changed control could
+resolve a remaining live gap. CAL5 and earlier records stay closed.
+The nine scored runs were not started.
+
+Elapsed time stayed inside the thirty-minute review limit.
+
+### Ownership and CAL5 review
+
+After fetch, the branch and draft pull request both resolved to the
+delegated revision. The public CAL6 block was still PENDING. No private
+CAL6 reservation, CAL6 submission, or competing owner was present.
+The coordinator used a clean detached worktree at that revision.
+
+Retained CAL5 synthetic study evidence was reviewed once with the original
+trusted reporter from the tested CAL5 revision. The native reply matched
+the original observer record. The start, matching reply and completed stop
+were present in order. Both requested files were OPEN with the required
+final newline. The archive stayed LOCKED. Final hook and sandbox hashes
+matched the freeze. The published CAL5 record was left intact.
+
+That review reconfirmed a measurable CAL5 first return. It did not close
+the three remaining CAL5 gaps. Indexing stayed UNKNOWN: Instant Grep off
+alone does not bind index process, roots or a fresh cache. Hook integrity
+stayed UNKNOWN: matching final hashes show only final equality. Transfer
+stayed UNKNOWN in the CAL5 record because the sealed families were left
+closed and a five-file recorder cannot grade F1 through F3 by itself.
+
+### Offline transfer
+
+Sealed entry hashes and the three family inventory digests matched the
+published freeze. All nine family-condition starts passed preflight.
+Each family kept a common inventory and one variable slot. Swapped B/C
+entries failed preflight. Disposable copies showed a fresh context, an
+isolated first-stop snapshot, and independent checks that accepted the
+complete control and rejected a missing outcome. The F3 HOLD item stayed
+intact on the complete control. Time, cost and interventions remain
+bounded by the existing thirty-minute review, ten-minute post-send,
+included-capacity and no-retry limits.
+
+The trusted first-return recorder still fingerprints exactly three task
+files and two settings files. Family trees do not have that shape. The
+recorder therefore cannot freeze a family first-stop inventory or grade
+F1 through F3. That missing capture path leaves transfer unknown.
+
+### Decision
+
+A new three-file CAL6 observation would leave the same transfer gap.
+Indexing and hook integrity also remain unresolved from CAL5. Because
+transfer stayed unknown, reservation and send were skipped. Existing
+evidence is insufficient for every required finding. The blocker is the
+missing family capture path.
+
+Source = a0950805242b68b274ddba063b3181e08e9b1fd9
+Reservation = NONE
+CAL6 starts = 0
+Reason = Transfer remained unknown because the trusted first-return recorder still cannot freeze or grade a family tree, so a new three-file observation would leave the same gap.
+Decision = HOLD
 
 ## Execution declaration
 
